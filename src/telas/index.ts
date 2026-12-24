@@ -13,12 +13,13 @@ import { TelaFone } from './Fone';
 import { TelaMao } from './Mao';
 import { TelaCurva } from './Curva';
 import { TelaMetodo } from './MetodoTela';
+import { TelaOrdens } from './Ordens';
 
 export const TELAS: Record<Exclude<Tela['k'], 'licao'>, React.ComponentType<any>> = {
   conversas: TelaConversas, conversa: TelaConversa, livre: Livre, ligacao: TelaLigacao,
   missoes: TelaMissoes, missao: TelaMissao,
   historias: TelaHistorias, historia: TelaHistoria, reais: TelaReais, real: TelaReal,
-  metodo: TelaMetodo, curva: TelaCurva, mao: TelaMao, fone: TelaFone, radio: TelaRadio, episodio: TelaEpisodio, cancao: TelaCancao,
+  ordens: TelaOrdens, metodo: TelaMetodo, curva: TelaCurva, mao: TelaMao, fone: TelaFone, radio: TelaRadio, episodio: TelaEpisodio, cancao: TelaCancao,
   xadrez: TelaXadrez, licaox: TelaLicaoX, partida: TelaPartida, jogo: TelaJogo,
   ouvido: TelaOuvido,
 } as any;

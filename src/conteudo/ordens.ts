@@ -111,13 +111,13 @@ s parado | Стой и не дви'гайся пять секу'нд. | Fica par
 @b1u9
 q | Обойди' стул и сядь на него'. | Dá a volta na cadeira e senta nela. | Empurra a cadeira e fica de pé. | Senta no chão ao lado da cadeira.
 q | Не встава'й, про'сто подними' о'бе ноги'. | Não levanta, só ergue as duas pernas. | Levanta e fica num pé só. | Sem sentar, dobra os joelhos.
-s pula | Попры'гай, пока' я не скажу' «стоп». | Pula até eu dizer "stop".
+s pulaate | Попры'гай, пока' я не скажу' «стоп». | Pula até eu dizer "stop".
 q | Подойди' к две'ри, но не открыва'й её. | Vai até a porta, mas não abre. | Abre a porta, mas não sai. | Fecha a porta e volta.
 q | Дотро'нься до того', что стои'т бли'же всего' к тебе'. | Encosta no que está mais perto de você. | Encosta no que está mais longe de você. | Aponta pro que está mais perto de você.
-s baixo | Снача'ла поверни' телефо'н экра'ном вниз, а пото'м вверх. | Primeiro vira o celular com a tela pra baixo, depois pra cima.
+s baixocima | Снача'ла поверни' телефо'н экра'ном вниз, а пото'м вверх. | Primeiro vira o celular com a tela pra baixo, depois pra cima.
 q | Похло'пай в ладо'ши сто'лько раз, ско'лько букв в сло'ве «мо'ре». | Bate palma tantas vezes quantas letras tem na palavra "мо'ре". | Bate palma uma vez pra cada vogal de "мо'ре". | Diz as letras da palavra "мо'ре".
 q | Пройди'сь по ко'мнате так, как бу'дто ты опа'здываешь. | Anda pelo quarto como se estivesse atrasado. | Anda pelo quarto como se estivesse com sono. | Sai do quarto porque está atrasado.
-s sacode | Встряхни' телефо'н, но то'лько оди'н раз. | Sacode o celular, mas só uma vez.
+s sacode1 | Встряхни' телефо'н, но то'лько оди'н раз. | Sacode o celular, mas só uma vez.
 q | Ляг на' пол, а е'сли не хо'чешь, про'сто сядь. | Deita no chão, ou, se não quiser, só senta. | Deita no sofá e dorme. | Senta no chão e depois deita.
 `;
 
