@@ -4,7 +4,7 @@ import type { Ex } from './motor/gerador';
 
 export type Telas = {
   licao: { id?: string; titulo: string; ex: Ex[]; ouvido?: boolean; atividade?: string; falas?: string[] };
-  conversas: {}; conversa: { id: string }; ligacao: {};
+  conversas: {}; conversa: { id: string }; livre: {}; ligacao: {};
   missoes: {}; missao: { id: string };
   historias: {}; historia: { id: string };
   reais: {}; real: { id: string };

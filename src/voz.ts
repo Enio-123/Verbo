@@ -50,4 +50,6 @@ export function falarPt(texto: string, f: Fala = {}) {
   if (c?.voz === 'p') { tocar(c, { aoFim: f.aoFim }).catch(() => vozDoCelular(texto, f, 'pt-BR')); return; }
   parar(); vozDoCelular(texto, f, 'pt-BR');
 }
+/** Tem gravação deste texto dentro do app? */
+export const temClipe = (texto: string) => !!acharClipe(texto);
 export const pararFala = () => { vez++; Speech.stop(); parar(); };

@@ -13,6 +13,7 @@ import { T } from '../ui/Texto';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
+import { ListaConsertos } from '../ui/Consertos';
 import { Ru } from '../ui/Ru';
 import { Resultado } from '../exercicios/comum';
 import { Escolha } from '../exercicios/Escolha';
@@ -34,23 +35,6 @@ const RUSSO = /[А-Яа-яЁё]/;
 export type Notas = { id: string; nota: number }[];
 type Conserto = { ru: string; dito: string; porque: string };
 type Props = { titulo: string; exercicios: Ex[]; ofensiva: number; ouvido?: boolean; onFim: (notas: Notas) => void; onSair: (notas: Notas) => void };
-
-/** A fala errada riscada e a certa embaixo, com o motivo. */
-export function ListaConsertos({ itens }: { itens: Conserto[] }) {
-  return (
-    <View style={{ alignSelf: 'stretch', gap: 10 }}>
-      <T v="rotulo">{itens.length === 1 ? 'Uma coisa pra consertar na fala' : `${itens.length} coisas pra consertar na fala`}</T>
-      {itens.map((f, i) => (
-        <View key={i} style={{ padding: 16, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, gap: 4 }}>
-          {f.dito ? <T style={{ color: cor.fraco, textDecorationLine: 'line-through', fontFamily: fonte.m }}>{f.dito}</T> : null}
-          <Ru texto={f.ru} tam={19} peso="s" />
-          {f.porque ? <T v="mini">{comAcento(f.porque)}</T> : null}
-        </View>
-      ))}
-      <T v="mini">Amanhã elas viram uma lição curta na aba Praticar.</T>
-    </View>
-  );
-}
 
 export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: Props) {
   const ins = useSafeAreaInsets();
