@@ -1,4 +1,5 @@
 import type { Estado, Regra } from '../store';
+import { juntarNotas } from './notas';
 
 const DIA = 86400000;
 const revisadoEm = (c: { vence: number; int: number }) => c.vence - c.int * DIA;
@@ -40,7 +41,7 @@ function mesclarMetodo(a: Estado, b: Estado) {
   for (const f of b.falas ?? []) { const k = `${f.em}|${f.ru}`, x = falas.get(k); falas.set(k, x ? { ...x, feito: x.feito ?? f.feito } : f); }
   return {
     regras: porChave<Regra>(a.regras, b.regras, (x, y) => ({ vistas: uniao(x.vistas, y.vistas), certas: uniao(x.certas, y.certas), dec: menor(x.dec, y.dec), acesa: menor(x.acesa, y.acesa) })),
-    provas: porChave(a.provas, b.provas, (x, y) => (y.nota > x.nota ? y : x)),
+    provas: porChave(a.provas, b.provas, juntarNotas),
     falas: [...falas.values()].sort((x, y) => y.em - x.em).slice(0, 60),
     feito: porChave(a.feito, b.feito, (x, y) => Math.max(x, y)),
     ouvido: porChave(a.ouvido, b.ouvido, maisVisto),

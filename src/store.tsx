@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import { Cartao, novoCartao, revisar } from './motor/srs';
 import { mesclar } from './motor/mesclar';
+import type { NotaProva } from './motor/notas';
 import type { Papel } from './metodo/tipos';
 import * as nuvem from './nuvem';
 
@@ -19,7 +20,7 @@ export type Estado = {
   diasFeitos: string[];
   zeradoEm?: number; // quando o progresso foi apagado (vence a mesclagem com aparelhos antigos)
   regras: Record<string, Regra>;
-  provas: Record<string, { nota: number; em: number; ok: boolean }>;
+  provas: Record<string, NotaProva>; // nível -> melhor nota de cada parte
   falas: FalaErrada[];
   feito: Record<string, number>; // atividade -> vezes concluída
   ouvido: Record<string, { ok: number; n: number }>; // par de sons -> acertos e tentativas

@@ -31,8 +31,8 @@ F Там, спра'ва. | Ali, à direita.
 ? Что он купи'л? | Хлеб и я'йца. | Хлеб и сыр. | Ма'сло и я'йца.
 ? Ско'лько э'то сто'ит? | Сто пятьдеся'т рубле'й. | Две'сти рубле'й. | Сто рубле'й.
 ? Где ка'сса? | Спра'ва. | Сле'ва. | На у'лице.
-E Escreva pra um amigo novo: seu nome, onde você mora, quem é da sua família e o que gosta de fazer. | 20 | seu nome=зовут,я ; onde mora=живу,из ; família=мам*,пап*,брат*,сестр*,семь* ; o que gosta de fazer=люблю,нравится
-S Как вас зову'т? | Como você se chama? | зовут ...; я ...
+E Escreva pra um amigo novo: seu nome, onde você mora, quem é da sua família e o que gosta de fazer. | 20 | seu nome=зовут,имя ; onde mora=живу,из ; família=мам*,пап*,брат*,сестр*,семь* ; o que gosta de fazer=люблю,нравится
+S Как вас зову'т? | Como você se chama? | зовут ...; имя ...
 S Где вы живёте? | Onde você mora? | живу ...; в ...
 S У вас есть брат и'ли сестра'? | Você tem irmão ou irmã? | да; нет; есть ...; сестра; брат
 S Что вы де'лали вчера'? | O que você fez ontem? | читал*; работал*; играл*; смотрел*; слушал*; учил*; был* ...; спал*; гулял*

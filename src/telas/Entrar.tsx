@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
@@ -44,7 +44,7 @@ export function Entrar() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: ins.top + 56, paddingBottom: ins.bottom + 24, paddingHorizontal: 24, justifyContent: 'space-between', gap: 32 }} keyboardShouldPersistTaps="handled">
         <View style={{ gap: 8 }}>
           <T style={{ fontFamily: fonte.b, fontSize: 48, lineHeight: 52, letterSpacing: -1.2 }}>Verbo</T>
@@ -59,7 +59,7 @@ export function Entrar() {
               </Pressable>
             ))}
           </View>
-          {criar ? <Campo rotulo="Seu nome" value={nome} onChangeText={setNome} placeholder="Como quer ser chamado" autoComplete="name" maxLength={40} /> : null}
+          {criar ? <Campo rotulo="Seu nome" value={nome} onChangeText={setNome} placeholder="Como o app deve chamar você" autoComplete="name" maxLength={40} /> : null}
           <Campo rotulo="Usuário" value={usuario} onChangeText={t => setUsuario(t.toLowerCase().replace(/\s/g, ''))} placeholder="ex.: enio" autoCapitalize="none" autoCorrect={false} autoComplete="username" maxLength={24} />
           <Campo rotulo="Senha" value={senha} onChangeText={setSenha} placeholder="Pelo menos 6 caracteres" secureTextEntry autoComplete={criar ? 'new-password' : 'current-password'} onSubmitEditing={enviar} />
           {erro ? <T style={{ color: cor.errado }} accessibilityLiveRegion="polite">{erro}</T> : null}
@@ -72,6 +72,6 @@ export function Entrar() {
           <T v="mini" style={{ textAlign: 'center' }}>Sem conta o progresso fica só neste aparelho.</T>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }

@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Delete } from 'lucide-react-native';
+import { ArrowBigUp, Delete } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { cor, fonte } from '../theme';
 import { T } from './Texto';
@@ -8,30 +8,50 @@ import { T } from './Texto';
 // Teclado cirílico próprio (layout ЙЦУКЕН), para não depender do teclado do celular.
 const LINHAS = ['йцукенгшщзхъ', 'фывапролджэ', 'ячсмитьбюё'];
 
-function Tecla({ r, onPress, flex = 1, children }: { r: string; onPress: () => void; flex?: number; children?: React.ReactNode }) {
+/** `segura`: continua repetindo enquanto o dedo estiver em cima. */
+function Tecla({ r, onPress, flex = 1, children, ligada, segura }: { r: string; onPress: () => void; flex?: number; children?: React.ReactNode; ligada?: boolean; segura?: boolean }) {
+  const cb = useRef(onPress), t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  cb.current = onPress;
+  const soltar = () => { if (t.current) clearTimeout(t.current); t.current = null; };
+  useEffect(() => soltar, []);
+  const repetir = () => { cb.current(); t.current = setTimeout(repetir, 70); };
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={r}
+      accessibilityState={ligada === undefined ? undefined : { selected: ligada }}
+      delayLongPress={380}
+      onLongPress={segura ? repetir : undefined}
+      onPressOut={segura ? soltar : undefined}
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }}
-      style={({ pressed }) => ({ flex, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.10)' })}
+      style={({ pressed }) => ({ flex, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: ligada ? 'rgba(255,176,32,0.22)' : pressed ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.10)' })}
     >
       {children ?? <T style={{ fontFamily: fonte.m, fontSize: 18 }}>{r}</T>}
     </Pressable>
   );
 }
 
-export function TecladoRu({ onTecla, onApagar }: { onTecla: (c: string) => void; onApagar: () => void }) {
+type Props = {
+  onTecla: (c: string) => void; onApagar: () => void;
+  /** Para escrever um texto: pontuação e letra maiúscula. */ texto?: boolean;
+  /** A próxima letra começa uma frase. */ maiuscula?: boolean;
+};
+export function TecladoRu({ onTecla, onApagar, texto, maiuscula = false }: Props) {
+  const [troca, setTroca] = useState(false), sobe = !!texto && maiuscula !== troca;
+  const letra = (c: string) => { onTecla(c); setTroca(false); };
   return (
     <View style={{ gap: 6 }}>
       {LINHAS.map((l, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 5, paddingHorizontal: i === 1 ? 10 : 0 }}>
-          {[...l].map(c => <Tecla key={c} r={c} onPress={() => onTecla(c)} />)}
-          {i === 2 ? <Tecla r="apagar" flex={1.5} onPress={onApagar}><Delete size={20} color={cor.texto} /></Tecla> : null}
+          {[...l].map(c => { const x = sobe ? c.toUpperCase() : c; return <Tecla key={c} r={x} onPress={() => letra(x)} />; })}
+          {i === 2 ? <Tecla r="apagar" flex={1.5} segura onPress={onApagar}><Delete size={20} color={cor.texto} /></Tecla> : null}
         </View>
       ))}
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        <Tecla r="espaço" flex={1} onPress={() => onTecla(' ')}><T v="mini" style={{ color: cor.texto }}>espaço</T></Tecla>
+      <View style={{ flexDirection: 'row', gap: texto ? 5 : 4 }}>
+        {texto ? <Tecla r="maiúscula" flex={1.3} ligada={sobe} onPress={() => setTroca(x => !x)}><ArrowBigUp size={22} color={sobe ? cor.ambar : cor.texto} fill={sobe ? cor.ambar : 'none'} /></Tecla> : null}
+        {texto ? ['-', ','].map(c => <Tecla key={c} r={c} onPress={() => onTecla(c)} />) : null}
+        <Tecla r="espaço" flex={texto ? 3.4 : 1} onPress={() => onTecla(' ')}><T v="mini" style={{ color: cor.texto }}>espaço</T></Tecla>
+        {texto ? ['.', '?', '!'].map(c => <Tecla key={c} r={c} onPress={() => onTecla(c)} />) : null}
       </View>
     </View>
   );

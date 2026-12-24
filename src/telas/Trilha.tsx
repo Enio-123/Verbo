@@ -7,6 +7,8 @@ import { Unidade } from '../curso/tipos';
 import { KM_TOTAL, kmAte, paradaDe } from '../conteudo/transiberiana';
 import { metodoDe } from '../metodo';
 import { licoesDaUnidade, regraId, type Ex } from '../motor/gerador';
+import { partesFeitas, PASSA } from '../motor/notas';
+import { provaAberta } from '../motor/prova';
 import { acesa, ineditasLivres, META_REGRA, regraDe, unidadeAtual, unidadeFeita } from '../motor/progresso';
 import { comAcento, embaralhar } from '../motor/texto';
 import { Pontos } from '../exercicios/Metodo';
@@ -141,16 +143,16 @@ export function Trilha({ abrir, topo, baixo }: { abrir: Abrir; topo: number; bai
     </View>
   );
   const pe = nivel === 'Alfabeto' ? null : (() => {
-    const pode = feitasNivel === us.length || estado.liberarTudo;
+    const pode = provaAberta(estado, nivel), feitas = p ? partesFeitas(p.partes) : 0;
     return (
       <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: p?.ok ? cor.ambar : cor.linha, padding: 18, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <GraduationCap size={26} color={cor.ambar} />
           <T v="sub" style={{ flex: 1 }}>Prova do {nivel}</T>
-          {p ? <T style={{ fontFamily: fonte.b, fontSize: 20, color: p.ok ? cor.certo : cor.mudo }}>{Math.round(p.nota)}%</T> : null}
+          {feitas === 5 ? <T style={{ fontFamily: fonte.b, fontSize: 20, color: p.ok ? cor.certo : cor.mudo }}>{p.nota}%</T> : feitas ? <T v="mini">{feitas} de 5 partes</T> : null}
         </View>
-        <T style={{ color: cor.mudo }}>{pode ? 'Cinco partes, no formato da prova oficial russa (ТРКИ). Passa com 66% em cada uma.' : 'Abre quando você passar por todas as paradas deste nível.'}</T>
-        <Botao titulo={p ? 'Fazer de novo' : 'Fazer a prova'} desativado={!pode} onPress={() => ir({ k: 'prova', nivel })} style={{ marginTop: 6 }} />
+        <T style={{ color: cor.mudo }}>{!pode ? 'Abre quando você passar por todas as paradas deste nível.' : p?.ok ? 'Você passou nas cinco partes.' : `Cinco partes, no formato da prova oficial russa (ТРКИ). Passa com ${PASSA}% em cada uma.`}</T>
+        <Botao titulo={!feitas ? 'Fazer a prova' : p.ok ? 'Ver as notas' : 'Continuar a prova'} tipo={p?.ok ? 'secundario' : 'principal'} desativado={!pode} onPress={() => ir({ k: 'prova', nivel })} style={{ marginTop: 6 }} />
       </View>
     );
   })();

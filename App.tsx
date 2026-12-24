@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Pressable, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
@@ -92,7 +92,7 @@ function Raiz() {
           <View style={{ flex: 1, backgroundColor: cor.fundo }}>
             <BlurTargetView ref={alvo} style={{ flex: 1 }}>
               <Fundo />
-              {conteudo}
+              <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{conteudo}</KeyboardAvoidingView>
             </BlurTargetView>
 
             {modo && !aberta ? (
