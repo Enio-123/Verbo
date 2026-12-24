@@ -1,0 +1,33 @@
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
+import { Ex } from '../motor/gerador';
+import { comAcento } from '../motor/texto';
+import { cor, fonte, raio } from '../theme';
+import { T } from '../ui/Texto';
+import { falar } from '../voz';
+import { BotaoSom, Linha, PropsEx } from './comum';
+
+export function Nova({ ex, onPronto }: PropsEx<Extract<Ex, { t: 'nova' }>>) {
+  const l = ex.letra;
+  useEffect(() => {
+    onPronto(() => ({ v: 'certo', certa: '', notas: [] }));
+    setTimeout(() => falar(comAcento(l.ex)), 300);
+  }, [ex]);
+  return (
+    <View>
+      <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s, marginBottom: 8 }}>Nova letra</T>
+      <View style={{ alignItems: 'center', paddingVertical: 28, borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha }}>
+        <T style={{ fontFamily: fonte.s, fontSize: 120, lineHeight: 132 }}>{l.l}{l.l.toLowerCase() !== l.l ? ' ' + l.l.toLowerCase() : ''}</T>
+        <T v="sub" style={{ marginTop: 4 }}>som: {l.som}</T>
+      </View>
+      {l.nota ? <T style={{ marginTop: 20, color: cor.mudo }}>{l.nota}</T> : null}
+      <Linha style={{ marginTop: 24 }}>
+        <BotaoSom texto={comAcento(l.ex)} tam={52} />
+        <View>
+          <T v="ru">{comAcento(l.ex)}</T>
+          <T v="mini">{l.exPt}</T>
+        </View>
+      </Linha>
+    </View>
+  );
+}

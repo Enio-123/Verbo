@@ -1,25 +1,41 @@
 {
   "expo": {
-    "name": "verbo",
+    "name": "Verbo",
     "slug": "verbo",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0A09",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.enio.verbo",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
+        "NSSpeechRecognitionUsageDescription": "O Verbo transforma sua fala em texto para corrigir a pronúncia."
+      }
     },
     "android": {
+      "package": "com.enio.verbo",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B0A09",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": ["android.permission.RECORD_AUDIO"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-font",
+      ["expo-speech-recognition", {
+        "microphonePermission": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
+        "speechRecognitionPermission": "O Verbo transforma sua fala em texto para corrigir a pronúncia."
+      }]
+    ]
   }
 }
