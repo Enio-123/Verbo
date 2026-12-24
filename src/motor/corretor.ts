@@ -24,6 +24,8 @@ const BASE = { m: 0, f: 6, n: 12 } as const;
 const VERBO_ESTADO = new Set(['быть']);
 const FICA = new Set('жить работать учиться сидеть лежать стоять отдыхать находиться быть'.split(' '));
 const VAI = new Set('идти пойти поехать ехать прийти приехать'.split(' '));
+// «на» com o final de onde está também é o veículo (е`ду на авто`бусе), então só vale com quem vai a pé, e não com chuva, filme ou aula, que também «идут»
+const A_PE = new Set('идти пойти прийти'.split(' ')), ANDA_SOZINHO = new Set('снег дождь фильм урок спектакль концерт игра матч'.split(' '));
 const TEMPO = new Set('понедельник вторник среда четверг пятница суббота воскресенье час раз день год неделя минута утро вечер время месяц зима лето осень весна ночь секунда праздник выходной начало конец свадьба убыток'.split(' '));
 const DENTRO = new Set('поезд машина автобус вагон метро такси самолёт трамвай троллейбус время лес дождь снег'.split(' '));
 const MEU = /^(мо|тво|сво)(й|я|е|и|его|ей|ему|ю|ем|им|их|ими)$/; // мой também é "lave", do verbo мыть
@@ -89,7 +91,7 @@ export function corrigir(frase: string[], fem?: boolean): Conserto[] {
         // я живу` в дом, я иду` в шко`ле: o final contradiz o verbo
         const antes = ps.slice(0, i).flatMap(x => x.verbo).map(x => simples(x.lema.dic)), fica = antes.some(x => FICA.has(x)), vai = antes.some(x => VAI.has(x)), l = n.nome[0];
         if (fica && !vai && !antes.some(x => MOVE.has(x)) && !serve(n, [LOC])) { const f = forma(l, LOC); poe(j, f, `É onde está, não pra onde vai: ${f}.`, 'o'); arrumarAdjetivos(i + 1, j, l, LOC); }
-        else if (vai && !fica && p.w !== 'на' && ps[i - 1]?.verbo.some(x => VAI.has(simples(x.lema.dic))) && !n.nome.some(x => caso(x) === ACC)) { const f = forma(l, ACC); poe(j, f, `É pra onde vai, não onde está: ${f}.`, 'r'); arrumarAdjetivos(i + 1, j, l, ACC); }
+        else if (vai && !fica && (p.w !== 'на' || (ps[i - 1]?.verbo.some(x => A_PE.has(simples(x.lema.dic))) && !ps.slice(0, i).some(x => ANDA_SOZINHO.has(x.w)))) && ps[i - 1]?.verbo.some(x => VAI.has(simples(x.lema.dic))) && !n.nome.some(x => caso(x) === ACC)) { const f = forma(l, ACC); poe(j, f, `É pra onde vai, não onde está: ${f}.`, 'r'); arrumarAdjetivos(i + 1, j, l, ACC); }
       }
       if (n && soNome(n) && j > i + 1 && !r.some(x => x.i === j)) { const l = n.nome.find(x => pede.includes(caso(x))); if (l && !n.nome.some(x => ps.slice(i + 1, j).every(a => a.adj.some(y => combina(y, x))))) arrumarAdjetivos(i + 1, j, l, caso(l)); }
     }

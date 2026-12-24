@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Eye, Volume2 } from 'lucide-react-native';
 import { useMovimento } from '../audio/sensores';
-import { lugar, lugares, objeto, objetos, ordensCorpo, ordensSala, type Ordem, type OrdemCorpo } from '../conteudo/ordens';
+import { DENTRO, fica, ficaPt, lugar, lugares, objeto, objetos, ondeFicou, ordensCorpo, ordensSala, type Ordem, type OrdemCorpo } from '../conteudo/ordens';
 import { comAcento, embaralhar } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
@@ -41,12 +41,6 @@ export function TelaOrdens() {
 
 const Som = ({ ru, tam = 56 }: { ru: string; tam?: number }) => <Pressable accessibilityRole="button" accessibilityLabel="Ouvir a ordem" onPress={() => falar(ru, { quem: 'gota' })} style={({ pressed }) => ({ width: tam, height: tam, borderRadius: tam * 0.34, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={tam * 0.46} color={cor.ambarTexto} strokeWidth={2.3} /></Pressable>;
 const Fim = ({ txt, sair, aoFim }: { txt: string; sair: () => void; aoFim: () => void }) => <Quadro titulo="Ela manda, você faz" sair={sair} fechar rodape={<Botao titulo="Terminar" onPress={aoFim} />}><View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}><Gota tam={130} humor="feliz" /><T v="titulo">Pronto</T><T style={{ color: cor.mudo, textAlign: 'center' }}>{txt}</T></View></Quadro>;
-/** Frase de onde a coisa ficou: «Кни`га на столе`.» */
-const maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
-const DENTRO: Record<string, string> = { livro: 'в кни`ге', gorro: 'в ша`пке' }, DENTRO_PT: Record<string, string> = { livro: 'dentro do livro', gorro: 'dentro do gorro' };
-const fica = (l: string) => DENTRO[l] ?? lugar(l).fica, ficaPt = (l: string) => DENTRO_PT[l] ?? lugar(l).pt;
-export const ondeFicou = (o: string, l: string) => `${maiuscula(objeto(o).nome)} ${fica(l)}.`;
-
 function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim: () => void }) {
   const { width } = useWindowDimensions(), largura = Math.min(width - 32, 440);
   const lista = useMemo(() => embaralhar(ordensSala().filter(o => o.desde === desde)).slice(0, 8), []), [i, setI] = useState(0), o: Ordem | undefined = lista[i];

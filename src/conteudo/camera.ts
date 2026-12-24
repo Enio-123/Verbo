@@ -30,7 +30,7 @@ const texto = `
 разде'лочная доска' = tábua de corte = a wooden cutting board
 спи'чки = fósforos = a box of matches|matches
 свеча' = vela = a candle
-мусо'рное ведро' = lixeira = a trash can
+му'сорное ведро' = lixeira = a trash can
 подно'с = bandeja = a serving tray
 кофева'рка = cafeteira = a coffee maker
 тёрка = ralador = a cheese grater

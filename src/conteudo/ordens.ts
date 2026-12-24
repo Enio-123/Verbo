@@ -42,6 +42,12 @@ export const objetos: Objeto[] = [
   O('carta', 'a carta', "письмо'", "письмо'"),
 ];
 export const objeto = (id: string) => objetos.find(o => o.id === id)!;
+const maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
+/** Dois objetos também servem de lugar: a chave vai dentro do livro, o telefone dentro do gorro. */
+export const DENTRO: Record<string, string> = { livro: 'в кни`ге', gorro: 'в ша`пке' }, DENTRO_PT: Record<string, string> = { livro: 'dentro do livro', gorro: 'dentro do gorro' };
+export const fica = (l: string) => DENTRO[l] ?? lugar(l).fica, ficaPt = (l: string) => DENTRO_PT[l] ?? lugar(l).pt;
+/** Frase de onde a coisa ficou: «Кни`га на столе`.» */
+export const ondeFicou = (o: string, l: string) => `${maiuscula(objeto(o).nome)} ${fica(l)}.`;
 
 // @unidade
 // objeto lugar | ordem | português       (várias etapas: objeto lugar + objeto lugar)
