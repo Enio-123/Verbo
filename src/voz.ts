@@ -5,7 +5,7 @@ import { acharClipe, type Quem } from './audio/indice';
 import { parar, tocar } from './audio/tocar';
 import { semAcento } from './motor/texto';
 
-export type Fala = { lento?: boolean; quem?: Quem; velocidade?: number; aoPalavra?: (i: number) => void; aoFim?: () => void };
+export type Fala = { lento?: boolean; quem?: Quem; velocidade?: number; aoPalavra?: (i: number) => void; /** ms desde o começo da fala */ aoTempo?: (ms: number) => void; aoFim?: () => void };
 
 let vozRu: string | undefined;
 let procurou = false;
@@ -36,10 +36,12 @@ export function falar(texto: string, op: boolean | Fala = {}) {
   tocar(c, {
     velocidade: f.velocidade ?? (f.lento && !jaLento ? 0.68 : 1),
     aoFim: () => { f.aoPalavra?.(-1); f.aoFim?.(); },
-    aoTempo: f.aoPalavra && c.palavras.length ? ms => {
+    aoTempo: (f.aoPalavra && c.palavras.length) || f.aoTempo ? ms => {
+      f.aoTempo?.(ms);
+      if (!f.aoPalavra) return;
       let k = -1;
       for (let i = 0; i < c.palavras.length && c.palavras[i][0] <= ms + 30; i++) k = i;
-      if (k !== ultima) { ultima = k; f.aoPalavra!(k); }
+      if (k !== ultima) { ultima = k; f.aoPalavra(k); }
     } : undefined,
   }).catch(() => { if (eu === vez) vozDoCelular(texto, f); });
 }

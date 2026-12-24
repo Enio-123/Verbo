@@ -2,11 +2,15 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { AudioLines, BookOpen, Camera, ChevronRight, Crown, Ear, GraduationCap, Hand, Headphones, Hourglass, Map as Mapa, MessageCircle, PenLine, Phone, Puzzle, Radio, Store, Swords, Users } from 'lucide-react-native';
+import { blocosAspecto } from '../conteudo/aspecto';
 import { conversas } from '../conteudo/conversas';
 import { episodios, cancoes } from '../conteudo/radio';
 import { historias } from '../conteudo/historias';
 import { licoesXadrez } from '../conteudo/xadrez';
+import { grupos as caminhos } from '../conteudo/mapa';
 import { missoes } from '../conteudo/missoes';
+import { ordensCorpo } from '../conteudo/ordens';
+import { familias } from '../conteudo/pecas';
 import { gruposReais } from '../conteudo/reais';
 import { licaoDasFalas } from '../motor/gerador';
 import { aberta, falasDeOntem, ondeAbre } from '../motor/progresso';
@@ -40,10 +44,10 @@ function grupos(e: Estado): Grupo[] {
       { rot: 'Ouvido russo', sub: 'Um minuto separando sons parecidos', I: Ear, tela: { k: 'ouvido' }, desde: 'alf2' },
     ] },
     { titulo: 'Entender', itens: [
-      { rot: 'Peças', sub: 'Monte e leia palavras pelos pedaços', I: Puzzle, tela: { k: 'metodo', qual: 'pecas' }, desde: 'a1u1' },
-      { rot: 'Mapa do movimento', sub: 'O caminho mostra qual é o verbo', I: Mapa, tela: { k: 'metodo', qual: 'mapa' }, desde: 'a1u16' },
-      { rot: 'Pedra e areia', sub: 'A ação acabou ou ainda corre?', I: Hourglass, tela: { k: 'metodo', qual: 'aspecto' }, desde: 'a1u15' },
-      { rot: 'Ela manda, você faz', sub: 'Ordens na sala e com o corpo', I: Hand, tela: { k: 'ordens' }, desde: 'a1u8' },
+      { rot: 'Peças', sub: 'Monte e leia palavras pelos pedaços', I: Puzzle, tela: { k: 'metodo', qual: 'pecas' }, desde: familias()[0].desde },
+      { rot: 'Mapa do movimento', sub: 'O caminho mostra qual é o verbo', I: Mapa, tela: { k: 'metodo', qual: 'mapa' }, desde: caminhos[0].desde },
+      { rot: 'Pedra e areia', sub: 'A ação acabou ou ainda corre?', I: Hourglass, tela: { k: 'metodo', qual: 'aspecto' }, desde: blocosAspecto[0].desde },
+      { rot: 'Ela manda, você faz', sub: 'Ordens na sala e com o corpo', I: Hand, tela: { k: 'ordens' }, desde: ordensCorpo()[0].desde },
     ] },
     { titulo: 'Mão e olho', itens: [
       { rot: 'Letra de mão', sub: 'Ler bilhete e escrever com o dedo', I: PenLine, tela: { k: 'mao' }, desde: 'alf1' },
