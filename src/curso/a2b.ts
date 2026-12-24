@@ -69,7 +69,7 @@ export const a2b: Unidade[] = [
       { ru: 'Когда` ты возвраща`ешься домо`й?', pt: 'Quando você volta para casa?', ptAlt: ['Quando você volta pra casa?', 'Quando você vai voltar para casa?'] },
       { ru: 'Фильм начина`ется в семь.', pt: 'O filme começa às sete.' },
       { ru: 'Уро`к конча`ется в два.', pt: 'A aula acaba às duas.', ptAlt: ['A aula termina às duas.'] },
-      { ru: 'Почему` ты смеёшься?', pt: 'Por que você está rindo?', ptAlt: ['Por que você ri?', 'Do que você está rindo?'] },
+      { ru: 'Почему` ты смеёшься?', pt: 'Por que você está rindo?', ptAlt: ['Por que você ri?'] },
       { ru: 'Она` всегда` улыба`ется.', pt: 'Ela sempre sorri.', ptAlt: ['Ela está sempre sorrindo.'] },
       { ru: 'Я не бою`сь соба`к.', pt: 'Eu não tenho medo de cachorros.', ptAlt: ['Não tenho medo de cachorros.', 'Eu não tenho medo de cachorro.', 'Não tenho medo de cachorro.'] },
       { ru: 'Мне нра`вится э`тот го`род.', pt: 'Eu gosto desta cidade.', ptAlt: ['Gosto desta cidade.', 'Eu gosto dessa cidade.', 'Gosto dessa cidade.'] },
@@ -165,7 +165,7 @@ export const a2b: Unidade[] = [
       { ru: 'Я ви`жу зелёную ку`ртку.', pt: 'Eu vejo uma jaqueta verde.', ptAlt: ['Vejo uma jaqueta verde.', 'Estou vendo uma jaqueta verde.'] },
       { ru: 'Футбо`лка сто`ит пятьсо`т рубле`й.', pt: 'A camiseta custa quinhentos rublos.', ptAlt: ['A camiseta custa 500 rublos.'] },
       { ru: 'Где мо`жно купи`ть оде`жду?', pt: 'Onde dá para comprar roupa?', ptAlt: ['Onde posso comprar roupa?', 'Onde se compra roupa?'] },
-      { ru: 'Э`ти ту`фли сли`шком ма`ленькие.', pt: 'Estes sapatos são pequenos demais.', ptAlt: ['Esses sapatos são pequenos demais.', 'Estes sapatos são muito pequenos.', 'Esses sapatos estão pequenos demais.'] },
+      { ru: 'Э`ти ту`фли сли`шком ма`ленькие.', pt: 'Estes sapatos são pequenos demais.', ptAlt: ['Esses sapatos são pequenos demais.', 'Esses sapatos estão pequenos demais.'] },
     ],
     lacunas: [
       { ru: 'Я хочу` купи`ть ___ руба`шку.', pt: 'Quero comprar uma camisa vermelha.', op: ['кра`сную', 'кра`сная', 'кра`сный'] },
@@ -221,7 +221,7 @@ export const a2b: Unidade[] = [
   },
   {
     id: 'a2u16', nivel: 'A2', titulo: 'Datas e meses',
-    dica: '"Em janeiro" é в + prepositivo: в январе`, в ма`е. Na data o dia é um ordinal neutro (porque число` é neutro) e o mês vai no genitivo: Сего`дня пе`рвое ма`я. Pra dizer "no dia", o ordinal também vai pro genitivo: второ`го ма`рта. E o ano: в 2025 году` (em 2025).',
+    dica: '"Em janeiro" é в + preposicional: в январе`, в ма`е. Na data o dia é um ordinal neutro (porque число` é neutro) e o mês vai no genitivo: Сего`дня пе`рвое ма`я. Pra dizer "no dia", o ordinal também vai pro genitivo: второ`го ма`рта. E o ano: в 2025 году` (em 2025).',
     palavras: [
       { ru: 'янва`рь', pt: 'janeiro' },
       { ru: 'февра`ль', pt: 'fevereiro' },
@@ -250,7 +250,7 @@ export const a2b: Unidade[] = [
       { ru: 'В Брази`лии в декабре` жа`рко.', pt: 'No Brasil faz calor em dezembro.', ptAlt: ['No Brasil, em dezembro, faz calor.', 'Em dezembro faz calor no Brasil.'] },
       { ru: 'В а`вгусте у нас о`тпуск.', pt: 'Em agosto nós temos férias.', ptAlt: ['Em agosto temos férias.', 'Em agosto a gente tem férias.', 'Nossas férias são em agosto.'] },
       { ru: 'Уро`ки начина`ются в сентябре`.', pt: 'As aulas começam em setembro.' },
-      { ru: 'Я роди`лся в 1995 году`.', pt: 'Eu nasci em 1995.', ptAlt: ['Nasci em 1995.'] },
+      { ru: 'Я роди`лся в двухты`сячном году`.', pt: 'Eu nasci no ano 2000.', ptAlt: ['Eu nasci em 2000.', 'Nasci em 2000.', 'Nasci no ano 2000.'] },
       { ru: 'Она` родила`сь тре`тьего октября`.', pt: 'Ela nasceu em três de outubro.', ptAlt: ['Ela nasceu no dia três de outubro.', 'Ela nasceu dia três de outubro.'] },
       { ru: 'Сего`дня два`дцать пя`тое декабря`.', pt: 'Hoje é vinte e cinco de dezembro.', ptAlt: ['Hoje é dia vinte e cinco de dezembro.', 'Hoje é 25 de dezembro.'] },
       { ru: 'В ноябре` ча`сто идёт дождь.', pt: 'Em novembro chove muito.', ptAlt: ['Em novembro chove com frequência.', 'Chove muito em novembro.'] },
@@ -261,12 +261,12 @@ export const a2b: Unidade[] = [
       { ru: 'Сего`дня ___ ма`я.', pt: 'Hoje é primeiro de maio.', op: ['пе`рвое', 'пе`рвый', 'пе`рвая'] },
       { ru: 'Сего`дня пе`рвое ___.', pt: 'Hoje é primeiro de maio.', op: ['ма`я', 'май', 'ма`е'] },
       { ru: 'В ___ о`чень хо`лодно.', pt: 'Em janeiro faz muito frio.', op: ['январе`', 'янва`рь', 'января`'] },
-      { ru: 'Я роди`лся в 1995 ___.', pt: 'Eu nasci em 1995.', op: ['году`', 'год', 'го`да'] },
+      { ru: 'Я роди`лся в двухты`сячном ___.', pt: 'Eu nasci no ano 2000.', op: ['году`', 'год', 'го`да'] },
     ],
   },
   {
     id: 'a2u17', nivel: 'A2', titulo: 'Na casa',
-    dica: 'Под (debaixo), над (acima), ря`дом с (ao lado) e ме`жду (entre) pedem o instrumental: под столо`м, над крова`тью, ря`дом с окно`м, ме`жду шка`фом и дива`ном. Já в e на pra dizer onde algo está usam o prepositivo: в спа`льне, на по`лке. Atenção: cozinha é на ку`хне, com на.',
+    dica: 'Под (debaixo), над (acima), ря`дом с (ao lado) e ме`жду (entre) pedem o instrumental: под столо`м, над крова`тью, ря`дом с окно`м, ме`жду шка`фом и дива`ном. Já в e на pra dizer onde algo está usam o preposicional: в спа`льне, на по`лке. Atenção: cozinha é на ку`хне, com на.',
     palavras: [
       { ru: 'кварти`ра', pt: 'apartamento' },
       { ru: 'ко`мната', pt: 'cômodo' },
@@ -287,7 +287,7 @@ export const a2b: Unidade[] = [
     ],
     frases: [
       { ru: 'У нас больша`я кварти`ра.', pt: 'Nós temos um apartamento grande.', ptAlt: ['Temos um apartamento grande.', 'A gente tem um apartamento grande.', 'Nosso apartamento é grande.'] },
-      { ru: 'В кварти`ре три ко`мнаты.', pt: 'O apartamento tem três cômodos.', ptAlt: ['No apartamento há três cômodos.', 'O apartamento tem três quartos.'] },
+      { ru: 'В кварти`ре три ко`мнаты.', pt: 'O apartamento tem três cômodos.', ptAlt: ['No apartamento há três cômodos.'] },
       { ru: 'Ма`ма на ку`хне.', pt: 'A mamãe está na cozinha.', ptAlt: ['Mamãe está na cozinha.', 'A mãe está na cozinha.'] },
       { ru: 'Ко`шка спит под крова`тью.', pt: 'A gata está dormindo debaixo da cama.', ptAlt: ['A gata dorme debaixo da cama.', 'A gata está dormindo embaixo da cama.', 'A gata dorme embaixo da cama.'] },
       { ru: 'Карти`на виси`т над дива`ном.', pt: 'O quadro está pendurado acima do sofá.', ptAlt: ['O quadro fica acima do sofá.', 'O quadro está acima do sofá.', 'O quadro fica em cima do sofá.'] },
@@ -385,7 +385,7 @@ export const a2b: Unidade[] = [
       { ru: 'Он вы`ше, чем оте`ц.', pt: 'Ele é mais alto do que o pai.', ptAlt: ['Ele é mais alto que o pai.'] },
       { ru: 'В Москве` холодне`е, чем в Ри`о.', pt: 'Em Moscou faz mais frio do que no Rio.', ptAlt: ['Em Moscou faz mais frio que no Rio.', 'Em Moscou é mais frio que no Rio.'] },
       { ru: 'Здесь всё дёшево.', pt: 'Aqui tudo é barato.', ptAlt: ['Tudo é barato aqui.', 'Aqui é tudo barato.'] },
-      { ru: 'Э`то сли`шком до`рого.', pt: 'Isso é caro demais.', ptAlt: ['Isto é caro demais.', 'É caro demais.', 'Isso é muito caro.'] },
+      { ru: 'Э`то сли`шком до`рого.', pt: 'Isso é caro demais.', ptAlt: ['Isto é caro demais.', 'É caro demais.'] },
       { ru: 'Пого`да сего`дня ху`же.', pt: 'O tempo hoje está pior.', ptAlt: ['Hoje o tempo está pior.'] },
     ],
     lacunas: [
@@ -398,7 +398,7 @@ export const a2b: Unidade[] = [
   },
   {
     id: 'a2u20', nivel: 'A2', titulo: 'Viagem',
-    dica: 'Pra contar onde você esteve: был/была` в + prepositivo: Я был в Росси`и, Она` была` в Пари`же. Quando tem movimento (pra onde), o в pede acusativo: Я лечу` в Москву`; sem movimento (onde), prepositivo: Я в Москве`. Praia e mar usam на: на пля`же, на мо`ре.',
+    dica: 'Pra contar onde você esteve: был/была` в + preposicional: Я был в Росси`и, Она` была` в Пари`же. Quando tem movimento (pra onde), o в pede acusativo: Я лечу` в Москву`; sem movimento (onde), preposicional: Я в Москве`. Praia e mar usam на: на пля`же, на мо`ре.',
     palavras: [
       { ru: 'гости`ница', pt: 'hotel' },
       { ru: 'па`спорт', pt: 'passaporte' },

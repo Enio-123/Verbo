@@ -35,7 +35,7 @@ export const a1: Unidade[] = [
       { ru: 'Как дела`? Норма`льно.', pt: 'Como vai? Normal.', ptAlt: ['Tudo bem? Normal.', 'Como vai? Tudo normal.'] },
     ],
     lacunas: [
-      { ru: 'Меня` ___ Ива`н.', pt: 'Meu nome é Ivan.', op: ['зову`т', 'зову`', 'зва`ть'] },
+      { ru: 'Меня` ___ Ива`н.', pt: 'Meu nome é Ivan.', op: ['зову`т', 'зову`', 'зовёт'] },
       { ru: 'Как ___ зову`т?', pt: 'Como você se chama?', op: ['тебя`', 'ты', 'твой'] },
       { ru: '___ у`тро!', pt: 'Bom dia!', op: ['До`брое', 'До`брый', 'До`брая'] },
       { ru: '___ день!', pt: 'Boa tarde!', op: ['До`брый', 'До`брое', 'До`брая'] },
@@ -173,7 +173,7 @@ export const a1: Unidade[] = [
   },
   {
     id: 'a1u5', nivel: 'A1', titulo: 'Verbos em -ать',
-    dica: 'Verbos em -ать tiram o -ть e recebem: я -ю, ты -ешь, он/она` -ет, мы -ем, вы -ете, они` -ют. Exemplo: чита`ть → я чита`ю, ты чита`ешь, они` чита`ют. O presente russo serve para "eu leio" e "eu estou lendo".',
+    dica: 'Muitos verbos em -ать tiram o -ть e recebem: я -ю, ты -ешь, он/она` -ет, мы -ем, вы -ете, они` -ют. Exemplo: чита`ть → я чита`ю, ты чита`ешь, они` чита`ют. O presente russo serve para "eu leio" e "eu estou lendo".',
     palavras: [
       { ru: 'чита`ть', pt: 'ler', img: 'livroaberto' },
       { ru: 'знать', pt: 'saber' },

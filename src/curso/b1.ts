@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const b1: Unidade[] = [
   {
     id: 'b1u1', nivel: 'B1', titulo: 'Muitos amigos',
-    dica: 'No plural os casos também mudam. Genitivo: -ов/-ей ou sem terminação (мно`го друзе`й, студе`нтов, книг). Dativo: -ам/-ям (но`вым студе`нтам). Instrumental: -ами/-ями (с друзья`ми). Preposicional: -ах/-ях (о друзья`х). Os adjetivos seguem: -ых/-их no genitivo e preposicional, -ым/-им no dativo, -ыми/-ими no instrumental.',
+    dica: 'No plural os casos também mudam. Genitivo: -ов/-ев/-ей ou sem terminação (мно`го друзе`й, студе`нтов, книг). Dativo: -ам/-ям (но`вым студе`нтам). Instrumental: -ами/-ями (с друзья`ми). Preposicional: -ах/-ях (о друзья`х). Os adjetivos seguem: -ых/-их no genitivo e preposicional, -ым/-им no dativo, -ыми/-ими no instrumental.',
     palavras: [
       { ru: 'сосе`д', pt: 'vizinho' },
       { ru: 'колле`га', pt: 'colega (de trabalho)' },
@@ -24,7 +24,7 @@ export const b1: Unidade[] = [
     frases: [
       { ru: 'У меня` мно`го друзе`й.', pt: 'Eu tenho muitos amigos.', ptAlt: ['Tenho muitos amigos.'] },
       { ru: 'Мы ходи`ли в кино` с друзья`ми.', pt: 'Nós fomos ao cinema com os amigos.', ptAlt: ['Fomos ao cinema com os amigos.', 'Fomos ao cinema com amigos.'] },
-      { ru: 'Она` ча`сто ду`мает о друзья`х.', pt: 'Ela pensa muito nos amigos.', ptAlt: ['Ela pensa frequentemente nos amigos.', 'Ela sempre pensa nos amigos.'] },
+      { ru: 'Она` ча`сто ду`мает о друзья`х.', pt: 'Ela pensa muito nos amigos.', ptAlt: ['Ela pensa frequentemente nos amigos.', 'Ela pensa com frequência nos amigos.'] },
       { ru: 'Преподава`тель помога`ет но`вым студе`нтам.', pt: 'O professor ajuda os novos alunos.', ptAlt: ['O professor ajuda os novos estudantes.', 'A professora ajuda os novos alunos.'] },
       { ru: 'В го`роде мно`го иностра`нцев.', pt: 'Há muitos estrangeiros na cidade.', ptAlt: ['Tem muitos estrangeiros na cidade.', 'Na cidade há muitos estrangeiros.'] },
       { ru: 'Мы пригласи`ли сосе`дей на у`жин.', pt: 'Nós convidamos os vizinhos para jantar.', ptAlt: ['Convidamos os vizinhos para jantar.', 'Convidamos os vizinhos para o jantar.'] },
@@ -89,7 +89,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u3', nivel: 'B1', titulo: 'Passar e atravessar',
-    dica: 'Mais prefixos: пере- = atravessar (перейти` у`лицу), под- = chegar perto (подойти` к окну`, com к + dativo), от- = se afastar (отойти` от две`ри), до- = chegar até (дойти` до вокза`ла, com до + genitivo), за- = dar uma passadinha (зайти` в апте`ку), про- = passar por (пройти` ми`мо музе`я). O imperfectivo é sempre -ходи`ть: переходи`ть, подходи`ть. De veículo: перее`хать, подъе`хать, дое`хать.',
+    dica: 'Mais prefixos: пере- = atravessar (перейти` у`лицу), под- = chegar perto (подойти` к окну`, com к + dativo), от- = se afastar (отойти` от две`ри), до- = chegar até (дойти` до вокза`ла, com до + genitivo), за- = dar uma passadinha (зайти` в апте`ку), про- = passar por (пройти` ми`мо музе`я). A pé, o imperfectivo é -ходи`ть: переходи`ть, подходи`ть. De veículo: перее`хать, подъе`хать, дое`хать (imperfectivo -езжа`ть: переезжа`ть).',
     palavras: [
       { ru: 'перейти`', pt: 'atravessar (perf.)' },
       { ru: 'переходи`ть', pt: 'atravessar (imperf.)' },
@@ -126,7 +126,7 @@ export const b1: Unidade[] = [
       { ru: 'Мы ___ у`лицу на перекрёстке.', pt: 'Nós atravessamos a rua no cruzamento.', op: ['перешли`', 'зашли`', 'подошли`'] },
       { ru: 'Он подошёл ___ окну`.', pt: 'Ele se aproximou da janela.', op: ['к', 'до', 'от'] },
       { ru: 'Как дойти` до ___?', pt: 'Como chegar até a estação?', op: ['вокза`ла', 'вокза`лу', 'вокза`л'] },
-      { ru: 'Я ___ в апте`ку за лека`рством.', pt: 'Eu passei na farmácia para comprar remédio.', op: ['зашёл', 'перешёл', 'отошёл'] },
+      { ru: 'Я ___ в апте`ку за лека`рством.', pt: 'Eu passei na farmácia para comprar remédio.', op: ['зашёл', 'перешёл', 'дошёл'] },
       { ru: 'Мы прошли` ми`мо ___.', pt: 'Nós passamos pelo museu.', op: ['музе`я', 'музе`й', 'музе`ю'] },
     ],
   },
@@ -280,7 +280,7 @@ export const b1: Unidade[] = [
       { ru: 'Как ты себя` чу`вствуешь?', pt: 'Como você está se sentindo?', ptAlt: ['Como você se sente?'] },
       { ru: 'Он ду`мает то`лько о себе`.', pt: 'Ele só pensa em si mesmo.', ptAlt: ['Ele só pensa nele mesmo.', 'Ele pensa só em si mesmo.'] },
       { ru: 'Мы ве`рим друг дру`гу.', pt: 'Nós confiamos um no outro.', ptAlt: ['A gente confia um no outro.', 'Confiamos um no outro.', 'Nós acreditamos um no outro.'] },
-      { ru: 'Они` ча`сто ду`мают друг о дру`ге.', pt: 'Eles pensam muito um no outro.', ptAlt: ['Eles pensam frequentemente um no outro.', 'Eles sempre pensam um no outro.'] },
+      { ru: 'Они` ча`сто ду`мают друг о дру`ге.', pt: 'Eles pensam muito um no outro.', ptAlt: ['Eles pensam frequentemente um no outro.', 'Eles pensam com frequência um no outro.'] },
       { ru: 'Роди`тели забо`тятся о свои`х де`тях.', pt: 'Os pais cuidam dos seus filhos.', ptAlt: ['Os pais cuidam dos filhos.', 'Os pais cuidam dos próprios filhos.'] },
       { ru: 'Она` сама` пригото`вила у`жин.', pt: 'Ela mesma preparou o jantar.', ptAlt: ['Ela preparou o jantar sozinha.', 'Ela mesma fez o jantar.', 'Ela fez o jantar sozinha.'] },
       { ru: 'Мы горди`мся свои`м сы`ном.', pt: 'Nós temos orgulho do nosso filho.', ptAlt: ['Temos orgulho do nosso filho.', 'Nós nos orgulhamos do nosso filho.'] },
@@ -341,7 +341,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u9', nivel: 'B1', titulo: 'Peça e mande',
-    dica: 'O imperativo sai do presente: чита`ют → чита`й(те), говоря`т → говори`(те). Perfectivo é pedido concreto, uma vez só: Закро`й дверь. Imperfectivo é convite ou "pode ir": Сади`тесь! Com не use o imperfectivo: Не опа`здывай! A exceção é o aviso de perigo: Не забу`дь! Para "vamos", use дава`й(те) + perfectivo no "nós" (Дава`й пойдём в кино`) ou + infinitivo imperfectivo (Дава`йте говори`ть по-ру`сски).',
+    dica: 'O imperativo sai da forma do они`: чита`ют → чита`й(те), говоря`т → говори`(те), закро`ют → закро`й(те). Perfectivo é pedido concreto, uma vez só: Закро`й дверь. Imperfectivo é convite ou "pode ir": Сади`тесь! Com не use o imperfectivo: Не опа`здывай! A exceção é o aviso pra uma coisa não acontecer sem querer: Не забу`дь! Para "vamos", use дава`й(те) + perfectivo no "nós" (Дава`й пойдём в кино`) ou + infinitivo imperfectivo (Дава`йте говори`ть по-ру`сски).',
     palavras: [
       { ru: 'закры`ть', pt: 'fechar (perf.)' },
       { ru: 'откры`ть', pt: 'abrir (perf.)' },
@@ -372,11 +372,11 @@ export const b1: Unidade[] = [
       { ru: 'Поторопи`сь, мы опа`здываем!', pt: 'Anda logo, estamos atrasados!', ptAlt: ['Se apressa, estamos atrasados!', 'Apresse-se, estamos atrasados!', 'Anda logo, a gente está atrasado!'] },
       { ru: 'Не тро`гай, э`то горя`чее!', pt: 'Não toca, está quente!', ptAlt: ['Não toque, está quente!', 'Não mexe, está quente!'] },
       { ru: 'Включи`те, пожа`луйста, свет.', ruAlt: ['Включи`те свет, пожа`луйста.'], pt: 'Acenda a luz, por favor.', ptAlt: ['Liga a luz, por favor.', 'Acendam a luz, por favor.', 'Ligue a luz, por favor.'] },
-      { ru: 'Дава`й не бу`дем ссо`риться.', pt: 'Vamos não brigar.', ptAlt: ['Não vamos brigar.'] },
+      { ru: 'Дава`й не бу`дем ссо`риться.', pt: 'Não vamos brigar.', ptAlt: ['Vamos não brigar.', 'Vamos parar de brigar.'] },
     ],
     lacunas: [
       { ru: '___ окно`, пожа`луйста.', pt: 'Fecha a janela, por favor.', op: ['Закро`й', 'Закро`ет', 'Закры`л'] },
-      { ru: 'Не ___, всё бу`дет хорошо`.', pt: 'Não se preocupe, vai ficar tudo bem.', op: ['волну`йся', 'волнова`ться', 'волну`ешься'] },
+      { ru: 'Не ___, всё бу`дет хорошо`.', pt: 'Não se preocupe, vai ficar tudo bem.', op: ['волну`йся', 'волну`ется', 'волну`ешься'] },
       { ru: 'Не ___ мне рабо`тать.', pt: 'Não me atrapalha, estou trabalhando.', op: ['меша`й', 'помеша`й', 'меша`ешь'] },
       { ru: 'Дава`й ___ в кино`.', pt: 'Vamos ao cinema.', op: ['пойдём', 'пойдёт', 'пошёл'] },
       { ru: 'Дава`йте ___ по-ру`сски.', pt: 'Vamos falar em russo.', op: ['говори`ть', 'говори`м', 'говори`те'] },
@@ -411,7 +411,7 @@ export const b1: Unidade[] = [
       { ru: 'Ле`кция начина`ется в де`вять.', pt: 'A aula começa às nove.', ptAlt: ['A palestra começa às nove.'] },
       { ru: 'Он живёт в общежи`тии.', pt: 'Ele mora no alojamento estudantil.', ptAlt: ['Ele mora no alojamento.', 'Ele mora na moradia estudantil.'] },
       { ru: 'Ты был на ле`кции вчера`?', pt: 'Você foi à aula ontem?', ptAlt: ['Você estava na aula ontem?', 'Você foi na aula ontem?'] },
-      { ru: 'Мо`жно взять твой конспе`кт?', pt: 'Posso pegar as suas anotações?', ptAlt: ['Posso pegar suas anotações?', 'Posso pegar o seu caderno?'] },
+      { ru: 'Мо`жно взять твой конспе`кт?', pt: 'Posso pegar as suas anotações?', ptAlt: ['Posso pegar suas anotações?', 'Posso pegar as tuas anotações?'] },
       { ru: 'В ию`не у нас се`ссия.', pt: 'Em junho temos época de provas.', ptAlt: ['Em junho é a nossa época de provas.', 'Em junho temos a época de provas.'] },
       { ru: 'Е`сли сдашь все экза`мены, полу`чишь стипе`ндию.', pt: 'Se você passar em todas as provas, vai ganhar bolsa.', ptAlt: ['Se você passar em todas as provas, vai receber a bolsa.', 'Se passar em todas as provas, vai ganhar a bolsa.'] },
       { ru: 'Че`рез год я получу` дипло`м.', pt: 'Daqui a um ano eu recebo o diploma.', ptAlt: ['Daqui a um ano vou receber o diploma.', 'Em um ano eu recebo o diploma.'] },

@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const a2: Unidade[] = [
   {
     id: 'a2u1', nivel: 'A2', titulo: 'Falar sobre',
-    dica: 'Para dizer "sobre" use о + preposicional, o mesmo caso do "onde" (в шко`ле): говори`ть о рабо`те, ду`мать о ма`ме. Antes de vogal o о vira об: об э`том. Pronomes: обо мне, о тебе`, о нём, о ней e о себе` (sobre si mesmo). Em português a gente "pensa em" e "sonha com", mas em russo é tudo о: мечта`ть о мо`ре.',
+    dica: 'Para dizer "sobre" use о + preposicional, o mesmo caso do "onde" (в шко`ле): говори`ть о рабо`те, ду`мать о ма`ме. Antes de а, э, и, о, у o о vira об: об э`том. Pronomes: обо мне, о тебе`, о нём, о ней e о себе` (sobre si mesmo). Em português a gente "pensa em" e "sonha com", mas em russo é tudo о: мечта`ть о мо`ре.',
     palavras: [
       { ru: 'ду`мать', pt: 'pensar' },
       { ru: 'расска`зывать', pt: 'contar', alt: ['narrar'] },
@@ -21,7 +21,7 @@ export const a2: Unidade[] = [
       { ru: 'пе`сня', pt: 'canção', alt: ['música'] },
       { ru: 'статья`', pt: 'artigo' },
       { ru: 'бу`дущее', pt: 'futuro' },
-      { ru: 'ча`сто', pt: 'com frequência', alt: ['frequentemente', 'muito'] },
+      { ru: 'ча`сто', pt: 'com frequência', alt: ['frequentemente'] },
     ],
     frases: [
       { ru: 'О чём ты ду`маешь?', pt: 'Em que você está pensando?', ptAlt: ['No que você está pensando?', 'Você está pensando em quê?', 'Em que você pensa?'] },
@@ -49,7 +49,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u2', nivel: 'A2', titulo: 'Não tenho',
-    dica: 'Para dizer que algo falta, use нет + genitivo: у меня` нет вре`мени. Masculino e neutro ganham -а/-я (ключ → ключа`, молоко` → молока`); feminino troca -а por -ы ou -и (ма`ма → ма`мы, сда`ча → сда`чи). No passado é не` было, com o acento no не: Вчера` не` было све`та. Em ничего` (nada) o г soa "v": "nitchevó".',
+    dica: 'Para dizer que algo falta, use нет + genitivo: у меня` нет вре`мени (вре`мя é irregular). Masculino e neutro ganham -а/-я (ключ → ключа`, молоко` → молока`); feminino troca -а por -ы ou -и (ма`ма → ма`мы, сда`ча → сда`чи). No passado é не` было, com o acento no не: Вчера` не` было све`та. Em ничего` (nada) o г soa "v": "nitchevó".',
     palavras: [
       { ru: 'ключ', pt: 'chave' },
       { ru: 'зо`нтик', pt: 'guarda-chuva' },
@@ -120,7 +120,7 @@ export const a2: Unidade[] = [
       { ru: 'Два стака`на воды`, пожа`луйста.', pt: 'Dois copos de água, por favor.' },
       { ru: 'Две буты`лки со`ка.', pt: 'Duas garrafas de suco.' },
       { ru: 'Ско`лько у тебя` бра`тьев?', pt: 'Quantos irmãos você tem?' },
-      { ru: 'У меня` мно`го друзе`й.', pt: 'Eu tenho muitos amigos.', ptAlt: ['Tenho muitos amigos.', 'Eu tenho muitas amigas.'] },
+      { ru: 'У меня` мно`го друзе`й.', pt: 'Eu tenho muitos amigos.', ptAlt: ['Tenho muitos amigos.'] },
       { ru: 'Здесь ма`ло люде`й.', pt: 'Aqui tem pouca gente.', ptAlt: ['Tem pouca gente aqui.', 'Aqui há poucas pessoas.', 'Aqui tem poucas pessoas.', 'Há pouca gente aqui.'] },
       { ru: 'У меня` ма`ло вре`мени.', pt: 'Eu tenho pouco tempo.', ptAlt: ['Tenho pouco tempo.'] },
       { ru: 'У нас не`сколько вопро`сов.', pt: 'Nós temos algumas perguntas.', ptAlt: ['Temos algumas perguntas.', 'Nós temos umas perguntas.', 'Temos umas perguntas.'] },
@@ -183,7 +183,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u5', nivel: 'A2', titulo: 'Quantos anos',
-    dica: 'A idade vai no dativo: "a mim, 25 anos" — Мне два`дцать пять лет. Depois do número, manda o último algarismo: 1 → год (ему` три`дцать оди`н год), 2 a 4 → го`да (ей со`рок два го`да), 5 em diante → лет. As centenas: две`сти, три`ста, четы`реста, пятьсо`т... e mil é ты`сяча.',
+    dica: 'Quem tem a idade vai no dativo: "a mim, 25 anos", Мне два`дцать пять лет. Depois do número, manda o último algarismo: 1 → год (ему` три`дцать оди`н год), 2 a 4 → го`да (ей со`рок два го`да), o resto → лет, e de 11 a 19 é sempre лет. As centenas: две`сти, три`ста, четы`реста, пятьсо`т... e mil é ты`сяча.',
     palavras: [
       { ru: 'ско`лько лет', pt: 'quantos anos' },
       { ru: 'две`сти', pt: 'duzentos' },
@@ -274,7 +274,7 @@ export const a2: Unidade[] = [
     dica: 'Com рабо`тать (trabalhar como), стать (virar) e быть no passado ou futuro, a profissão vai no instrumental: Я рабо`таю врачо`м, Он хо`чет стать учи`телем, Она` была` студе`нткой. No presente, sem verbo, fica no nominativo: Он инжене`р. Занима`ться também pede instrumental: занима`ться му`зыкой. Para perguntar a profissão: Кем ты рабо`таешь?',
     palavras: [
       { ru: 'кем', pt: 'como quê (profissão)', alt: ['de quê'] },
-      { ru: 'стать', pt: 'tornar-se', alt: ['virar', 'ser'] },
+      { ru: 'стать', pt: 'tornar-se', alt: ['virar'] },
       { ru: 'профе`ссия', pt: 'profissão' },
       { ru: 'учи`тель', pt: 'professor' },
       { ru: 'учи`тельница', pt: 'professora' },
@@ -377,7 +377,7 @@ export const a2: Unidade[] = [
     ],
     frases: [
       { ru: 'Отку`да ты?', pt: 'De onde você é?', ptAlt: ['Você é de onde?'] },
-      { ru: 'Я е`ду на рабо`ту на метро`.', pt: 'Eu vou para o trabalho de metrô.', ptAlt: ['Vou para o trabalho de metrô.', 'Estou indo para o trabalho de metrô.', 'Eu vou trabalhar de metrô.', 'Vou trabalhar de metrô.'] },
+      { ru: 'Я е`ду на рабо`ту на метро`.', pt: 'Estou indo para o trabalho de metrô.', ptAlt: ['Eu estou indo para o trabalho de metrô.', 'Eu vou para o trabalho de metrô.', 'Vou para o trabalho de metrô.', 'Eu vou trabalhar de metrô.', 'Vou trabalhar de metrô.'] },
       { ru: 'Где остано`вка авто`буса?', pt: 'Onde fica o ponto de ônibus?', ptAlt: ['Onde é o ponto de ônibus?', 'Onde está o ponto de ônibus?'] },
       { ru: 'Мы идём пешко`м.', pt: 'Nós vamos a pé.', ptAlt: ['Vamos a pé.', 'Estamos indo a pé.', 'Nós estamos indo a pé.'] },
       { ru: 'Она` е`дет из аэропо`рта.', pt: 'Ela está vindo do aeroporto.', ptAlt: ['Ela vem do aeroporto.', 'Ela está voltando do aeroporto.'] },
@@ -391,7 +391,7 @@ export const a2: Unidade[] = [
       { ru: 'Э`тот самолёт из Ри`о.', pt: 'Este avião vem do Rio.', ptAlt: ['Esse avião vem do Rio.', 'Este avião é do Rio.', 'Esse avião é do Rio.'] },
     ],
     lacunas: [
-      { ru: 'Я е`ду на ___.', pt: 'Eu vou para o trabalho.', op: ['рабо`ту', 'рабо`те', 'рабо`ты'] },
+      { ru: 'Я е`ду на ___.', pt: 'Estou indo para o trabalho.', op: ['рабо`ту', 'рабо`те', 'рабо`ты'] },
       { ru: 'Ма`ма сейча`с на ___.', pt: 'A mamãe está no trabalho agora.', op: ['рабо`те', 'рабо`ту', 'рабо`ты'] },
       { ru: 'Па`па идёт с ___.', pt: 'O papai está voltando do trabalho.', op: ['рабо`ты', 'рабо`ту', 'рабо`те'] },
       { ru: 'Я е`зжу на ___.', pt: 'Eu ando de bicicleta.', op: ['велосипе`де', 'велосипе`д', 'велосипе`да'] },
@@ -435,7 +435,7 @@ export const a2: Unidade[] = [
     ],
     lacunas: [
       { ru: 'Я ___ дома`шнее зада`ние.', pt: 'Eu terminei a lição de casa.', op: ['сде`лал', 'де`лал', 'сде`лаю'] },
-      { ru: 'Вчера` я ___ весь ве`чер.', pt: 'Ontem eu passei a noite lendo.', op: ['чита`л', 'прочита`л', 'чита`ю'] },
+      { ru: 'Вчера` я ___ весь ве`чер.', pt: 'Ontem eu passei a noite lendo.', op: ['чита`л', 'прочита`ю', 'чита`ю'] },
       { ru: 'Наконе`ц она` ___ письмо`.', pt: 'Finalmente ela terminou de escrever a carta.', op: ['написа`ла', 'писа`ла', 'напи`шет'] },
       { ru: 'За`втра я э`то ___.', pt: 'Amanhã eu vou fazer isso.', op: ['сде`лаю', 'сде`лал', 'де`лал'] },
       { ru: 'Ка`ждый ве`чер он ___ газе`ту.', pt: 'Toda noite ele lê o jornal.', op: ['чита`ет', 'прочита`ет', 'прочита`л'] },

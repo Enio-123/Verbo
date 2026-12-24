@@ -7,7 +7,7 @@ export const b2b: Unidade[] = [
     id: 'b2u10', nivel: 'B2', titulo: 'Cultura e arte',
     dica: 'Произведе`ние é "obra" no sentido amplo: livro, quadro, música ou filme. Para dizer quem faz um papel use исполня`ть роль + genitivo: Он исполня`ет роль Га`млета. E para contar o que você achou: Спекта`кль произвёл на меня` си`льное впечатле`ние (a peça me causou uma forte impressão). Repare que впечатле`ние от + genitivo é "impressão de algo".',
     palavras: [
-      { ru: 'выста`вка', pt: 'exposição' },
+      { ru: 'вы`ставка', pt: 'exposição' },
       { ru: 'спекта`кль', pt: 'espetáculo (teatro)', alt: ['peça'] },
       { ru: 'произведе`ние', pt: 'obra (de arte)' },
       { ru: 'режиссёр', pt: 'diretor (cinema, teatro)' },
@@ -24,7 +24,7 @@ export const b2b: Unidade[] = [
       { ru: 'гастро`ли', pt: 'turnê' },
     ],
     frases: [
-      { ru: 'Вчера` мы ходи`ли на выста`вку совреме`нного иску`сства.', pt: 'Ontem fomos a uma exposição de arte moderna.', ptAlt: ['Ontem nós fomos a uma exposição de arte contemporânea.', 'Ontem fomos a uma exposição de arte contemporânea.'] },
+      { ru: 'Вчера` мы ходи`ли на вы`ставку совреме`нного иску`сства.', pt: 'Ontem fomos a uma exposição de arte moderna.', ptAlt: ['Ontem nós fomos a uma exposição de arte contemporânea.', 'Ontem fomos a uma exposição de arte contemporânea.'] },
       { ru: 'Спекта`кль начина`ется в семь часо`в.', pt: 'O espetáculo começa às sete horas.', ptAlt: ['A peça começa às sete.', 'O espetáculo começa às sete.'] },
       { ru: 'Кто режиссёр э`того фи`льма?', pt: 'Quem é o diretor deste filme?', ptAlt: ['Quem dirigiu este filme?', 'Quem é o diretor desse filme?'] },
       { ru: 'Роль А`нны исполня`ет молода`я актри`са.', pt: 'Uma jovem atriz interpreta o papel de Anna.', ptAlt: ['O papel de Anna é interpretado por uma jovem atriz.'] },
@@ -40,7 +40,7 @@ export const b2b: Unidade[] = [
       { ru: 'Теа`тр е`дет на гастро`ли в Брази`лию.', pt: 'O teatro vai fazer uma turnê no Brasil.', ptAlt: ['A companhia de teatro vai sair em turnê pelo Brasil.', 'O teatro vai em turnê ao Brasil.'] },
     ],
     lacunas: [
-      { ru: 'В суббо`ту мы ходи`ли на ___.', pt: 'No sábado fomos a uma exposição.', op: ['выста`вку', 'выста`вка', 'выста`вке'] },
+      { ru: 'В суббо`ту мы ходи`ли на ___.', pt: 'No sábado fomos a uma exposição.', op: ['вы`ставку', 'вы`ставка', 'вы`ставке'] },
       { ru: 'Он ___ роль Га`млета.', pt: 'Ele interpreta o papel de Hamlet.', op: ['исполня`ет', 'исполня`ют', 'исполня`ть'] },
       { ru: 'Фильм произвёл на меня` хоро`шее ___.', pt: 'O filme me causou uma boa impressão.', op: ['впечатле`ние', 'впечатле`ния', 'впечатле`нием'] },
       { ru: 'Кто ___ э`того спекта`кля?', pt: 'Quem é o diretor desta peça?', op: ['режиссёр', 'зри`тель', 'сюже`т'] },
@@ -49,7 +49,7 @@ export const b2b: Unidade[] = [
   },
   {
     id: 'b2u11', nivel: 'B2', titulo: 'Sociedade',
-    dica: 'Пра`во на + acusativo é "direito a": пра`во на образова`ние (direito à educação). Para "votar em alguém" use голосова`ть за + acusativo: За кого` ты голосова`л? Вы`боры só existe no plural, como "eleições" (Вы`боры бу`дут в октябре`). E граждани`н tem plural irregular: гра`ждане.',
+    dica: 'Пра`во на + acusativo é "direito a": пра`во на образова`ние (direito à educação). Para "votar em alguém" use голосова`ть за + acusativo: За кого` ты голосова`л? Вы`боры, no sentido de eleição, só se usa no plural (Вы`боры бу`дут в октябре`); no singular, вы`бор é "escolha". E граждани`н tem plural irregular: гра`ждане.',
     palavras: [
       { ru: 'вы`боры', pt: 'eleições' },
       { ru: 'зако`н', pt: 'lei' },
@@ -121,7 +121,7 @@ export const b2b: Unidade[] = [
       { ru: 'Зара`нее благодарю` за по`мощь.', pt: 'Desde já agradeço pela ajuda.', ptAlt: ['Agradeço desde já pela ajuda.', 'Desde já, obrigado pela ajuda.'] },
       { ru: 'Наде`юсь на скоре`йший отве`т.', pt: 'Aguardo uma resposta o quanto antes.', ptAlt: ['Espero uma resposta rápida.', 'Aguardo uma breve resposta.'] },
       { ru: 'С уваже`нием, Мари`я Петро`ва.', pt: 'Atenciosamente, Maria Petrova.' },
-      { ru: 'Пишу` Вам по по`воду ва`кансии.', pt: 'Escrevo-lhe a respeito da vaga.', ptAlt: ['Escrevo a respeito da vaga.', 'Estou escrevendo sobre a vaga.'] },
+      { ru: 'Пишу` Вам по по`воду вака`нсии.', pt: 'Escrevo-lhe a respeito da vaga.', ptAlt: ['Escrevo a respeito da vaga.', 'Estou escrevendo sobre a vaga.'] },
       { ru: 'Все необходи`мые докуме`нты во вложе`нии.', pt: 'Todos os documentos necessários estão em anexo.', ptAlt: ['Todos os documentos necessários seguem em anexo.'] },
       { ru: 'Прошу` сообщи`ть о реше`нии до конца` ме`сяца.', pt: 'Peço que informe a decisão até o fim do mês.', ptAlt: ['Por favor, informe a decisão até o fim do mês.', 'Peço que me informe a decisão até o fim do mês.'] },
       { ru: 'Уважа`емые колле`ги!', pt: 'Prezados colegas!', ptAlt: ['Caros colegas!'] },
@@ -157,7 +157,7 @@ export const b2b: Unidade[] = [
     ],
     frases: [
       { ru: 'Сме`лость — ва`жное ка`чество.', pt: 'A coragem é uma qualidade importante.', ptAlt: ['Coragem é uma qualidade importante.'] },
-      { ru: 'Я ча`сто вспомина`ю свою` мо`лодость.', pt: 'Eu sempre me lembro da minha juventude.', ptAlt: ['Muitas vezes eu lembro da minha juventude.', 'Eu frequentemente me lembro da minha juventude.'] },
+      { ru: 'Я ча`сто вспомина`ю свою` мо`лодость.', pt: 'Eu me lembro com frequência da minha juventude.', ptAlt: ['Muitas vezes eu lembro da minha juventude.', 'Eu frequentemente me lembro da minha juventude.'] },
       { ru: 'Чте`ние — моё люби`мое заня`тие.', pt: 'A leitura é a minha atividade favorita.', ptAlt: ['Ler é a minha atividade favorita.', 'A leitura é o meu passatempo favorito.'] },
       { ru: 'Мой брат рабо`тает помо`щником дире`ктора.', pt: 'Meu irmão trabalha como assistente do diretor.' },
       { ru: 'Покупа`тель всегда` прав.', pt: 'O cliente tem sempre razão.', ptAlt: ['O cliente sempre tem razão.'] },
@@ -212,7 +212,7 @@ export const b2b: Unidade[] = [
       { ru: 'Че`рез ме`сяц ты набьёшь ру`ку.', pt: 'Em um mês você vai pegar o jeito.', ptAlt: ['Daqui a um mês você pega o jeito.', 'Em um mês você pega o jeito.'] },
       { ru: 'Не выходи` из себя`, всё бу`дет хорошо`.', pt: 'Não perca a cabeça, vai ficar tudo bem.', ptAlt: ['Não perca a paciência, vai dar tudo certo.', 'Calma, vai ficar tudo bem.'] },
       { ru: 'Держи` язы`к за зуба`ми!', pt: 'Fica de boca fechada!', ptAlt: ['Boca fechada!', 'Não conte para ninguém!'] },
-      { ru: 'Э`тот фильм ни ры`ба ни мя`со.', pt: 'Esse filme não fede nem cheira.', ptAlt: ['Esse filme é sem graça.', 'Este filme não fede nem cheira.'] },
+      { ru: 'Э`тот фильм — ни ры`ба ни мя`со.', pt: 'Esse filme não fede nem cheira.', ptAlt: ['Esse filme é sem graça.', 'Este filme não fede nem cheira.'] },
     ],
     lacunas: [
       { ru: 'Не ве`шай мне ___ на у`ши!', pt: 'Não me enrola!', op: ['лапшу`', 'ка`шу', 'ры`бу'] },
@@ -257,12 +257,12 @@ export const b2b: Unidade[] = [
       { ru: 'Э`то о`чень вре`дная привы`чка.', pt: 'Esse é um hábito muito prejudicial.', ptAlt: ['É um hábito muito prejudicial.', 'Isso é um hábito muito ruim.'] },
       { ru: 'Спорт помога`ет спра`виться со стре`ссом.', pt: 'O esporte ajuda a lidar com o estresse.', ptAlt: ['Esporte ajuda a lidar com o estresse.'] },
       { ru: 'Соблюда`й режи`м дня и бо`льше гуля`й.', pt: 'Mantenha uma rotina e caminhe mais.', ptAlt: ['Siga uma rotina e passeie mais.', 'Tenha uma rotina e caminhe mais.'] },
-      { ru: 'Ово`щи и фру`кты поле`зны для здоро`вья.', pt: 'Legumes e frutas fazem bem à saúde.', ptAlt: ['Verduras e frutas fazem bem para a saúde.', 'Legumes e frutas fazem bem para a saúde.'] },
+      { ru: 'О`вощи и фру`кты поле`зны для здоро`вья.', pt: 'Legumes e frutas fazem bem à saúde.', ptAlt: ['Verduras e frutas fazem bem para a saúde.', 'Legumes e frutas fazem bem para a saúde.'] },
     ],
     lacunas: [
       { ru: 'Я рабо`таю по ноча`м и не ___.', pt: 'Eu trabalho à noite e não durmo o suficiente.', op: ['высыпа`юсь', 'вы`спался', 'высыпа`ется'] },
       { ru: 'Он ___ кури`ть в про`шлом году`.', pt: 'Ele parou de fumar no ano passado.', op: ['бро`сил', 'броса`ет', 'бро`сить'] },
-      { ru: 'Кури`ть ___ для здоро`вья.', pt: 'Fumar faz mal à saúde.', op: ['вре`дно', 'поле`зно', 'здоро`во'] },
+      { ru: 'Кури`ть ___ для здоро`вья.', pt: 'Fumar faz mal à saúde.', op: ['вре`дно', 'поле`зно', 'здо`рово'] },
       { ru: 'Пра`вильное ___ — осно`ва здоро`вья.', pt: 'Uma alimentação correta é a base da saúde.', op: ['пита`ние', 'пита`ния', 'пита`ть'] },
       { ru: 'Ка`ждое у`тро я де`лаю ___.', pt: 'Toda manhã eu faço exercícios.', op: ['заря`дку', 'заря`дка', 'заря`дке'] },
     ],
@@ -297,9 +297,9 @@ export const b2b: Unidade[] = [
       { ru: 'Осторо`жно, не урони` ча`шку!', pt: 'Cuidado, não deixe a xícara cair!', ptAlt: ['Cuidado para não derrubar a xícara!', 'Cuidado, não derrube a xícara!'] },
       { ru: 'Не выбра`сывай ста`рые пи`сьма.', pt: 'Não jogue fora as cartas velhas.', ptAlt: ['Não jogue fora as cartas antigas.'] },
       { ru: 'Вчера` я разби`л ва`зу.', pt: 'Ontem eu quebrei o vaso.', ptAlt: ['Quebrei o vaso ontem.', 'Ontem quebrei o vaso.'] },
-      { ru: 'В де`тстве я ча`сто теря`л ключи`.', pt: 'Na infância eu perdia as chaves com frequência.', ptAlt: ['Quando criança, eu perdia muito as chaves.', 'Na infância eu sempre perdia as chaves.'] },
+      { ru: 'В де`тстве я ча`сто теря`л ключи`.', pt: 'Na infância eu perdia as chaves com frequência.', ptAlt: ['Quando criança, eu perdia muito as chaves.', 'Na infância eu perdia as chaves muitas vezes.'] },
       { ru: 'Я потеря`л ключи` и не могу` войти`.', pt: 'Perdi as chaves e não consigo entrar.', ptAlt: ['Eu perdi as chaves e não consigo entrar.'] },
-      { ru: 'Одева`йся тепле`е, а то простуди`шься.', pt: 'Agasalhe-se mais, senão vai se resfriar.', ptAlt: ['Vista uma roupa mais quente, senão você vai se resfriar.', 'Se agasalha mais, senão vai pegar um resfriado.'] },
+      { ru: 'Одева`йся тепле`е, а то просту`дишься.', pt: 'Agasalhe-se mais, senão vai se resfriar.', ptAlt: ['Vista uma roupa mais quente, senão você vai se resfriar.', 'Se agasalha mais, senão vai pegar um resfriado.'] },
       { ru: 'Он всегда` опа`здывает, а сего`дня опозда`л на час.', pt: 'Ele sempre se atrasa, e hoje se atrasou uma hora.', ptAlt: ['Ele sempre se atrasa, e hoje atrasou uma hora.'] },
     ],
     lacunas: [
@@ -343,20 +343,20 @@ export const b2b: Unidade[] = [
       { ru: 'Ра`зве ты не по`мнишь?', pt: 'Por acaso você não se lembra?', ptAlt: ['Você não lembra?', 'Será que você não lembra?'] },
       { ru: 'Неуже`ли уже` по`лночь?', pt: 'Será que já é meia-noite?', ptAlt: ['Já é meia-noite?', 'Não acredito que já é meia-noite!'] },
       { ru: 'Он да`же не поздоро`вался.', pt: 'Ele nem sequer cumprimentou.', ptAlt: ['Ele nem cumprimentou.', 'Ele nem disse oi.'] },
-      { ru: 'Мы живём в том же до`ме.', pt: 'Nós moramos no mesmo prédio.', ptAlt: ['Moramos no mesmo prédio.', 'Nós moramos na mesma casa.'] },
+      { ru: 'Мы живём в том же до`ме.', pt: 'Nós moramos no mesmo prédio de antes.', ptAlt: ['Moramos no mesmo prédio de antes.', 'Nós moramos na mesma casa de antes.', 'Continuamos morando no mesmo prédio.'] },
       { ru: 'Вот э`то да!', pt: 'Uau!', ptAlt: ['Nossa!', 'Que coisa!'] },
     ],
     lacunas: [
       { ru: '___ стучи`т в дверь.', pt: 'Alguém está batendo na porta.', op: ['Кто`-то', 'Кто`-нибудь', 'Никто`'] },
       { ru: 'Ты ___ был в Пари`же?', pt: 'Você já esteve em Paris?', op: ['когда`-нибудь', 'всегда`', 'никогда`'] },
       { ru: 'Я не люблю` ___ ча`я, ни ко`фе.', pt: 'Eu não gosto nem de chá, nem de café.', op: ['ни', 'не', 'и'] },
-      { ru: '___ ты не зна`ешь об э`том?', pt: 'Por acaso você não sabe disso?', op: ['Ра`зве', 'Вот', 'Да`же'] },
+      { ru: '___ ты не зна`ешь об э`том?', pt: 'Por acaso você não sabe disso?', op: ['Ра`зве', 'Вот', 'Что`бы'] },
       { ru: 'Я ___ тебе` говори`л!', pt: 'Eu bem que te avisei!', op: ['же', 'ли', 'ни'] },
     ],
   },
   {
     id: 'b2u18', nivel: 'B2', titulo: 'Internet e redes',
-    dica: 'Muita palavra de internet vem do inglês e ganha sufixo russo: лайк → ла`йкнуть (curtir), блог → бло`гер. Подписа`ться на + acusativo é "seguir, se inscrever": подписа`ться на кана`л. O contrário é отписа`ться от + genitivo. Скача`ть (baixar) e загрузи`ть (subir, carregar) são perfectivos; os imperfectivos são ска`чивать e загружа`ть.',
+    dica: 'Muita palavra de internet vem do inglês e ganha roupa russa: лайк → ла`йкнуть (curtir), blogger → бло`гер. Подписа`ться на + acusativo é "seguir, se inscrever": подписа`ться на кана`л. O contrário é отписа`ться от + genitivo. Скача`ть (baixar) e загрузи`ть (subir, carregar) são perfectivos; os imperfectivos são ска`чивать e загружа`ть.',
     palavras: [
       { ru: 'соцсе`ти', pt: 'redes sociais' },
       { ru: 'подпи`счик', pt: 'seguidor' },

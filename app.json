@@ -2,7 +2,7 @@
   "expo": {
     "name": "Verbo",
     "slug": "verbo",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -18,7 +18,7 @@
     "android": {
       "package": "com.enio.verbo",
       "adaptiveIcon": {
-        "backgroundColor": "#0B0A09",
+        "backgroundColor": "#FFB020",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -26,7 +26,8 @@
       "permissions": [
         "android.permission.RECORD_AUDIO"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -34,6 +35,14 @@
     },
     "plugins": [
       "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0A09",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220
+        }
+      ],
       [
         "expo-speech-recognition",
         {

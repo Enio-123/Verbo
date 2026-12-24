@@ -49,7 +49,7 @@ export const a1b: Unidade[] = [
   },
   {
     id: 'a1u7', nivel: 'A1', titulo: 'Comida e bebida',
-    dica: 'Хоте`ть (querer) é irregular: я хочу`, ты хо`чешь, он хо`чет, мы хоти`м, вы хоти`те, они` хотя`т. Quando uma palavra feminina em -а é o objeto, ela vira -у: вода` → Я хочу` во`ду. Masculinas e neutras não mudam: Я хочу` сыр. Есть (comer): я ем, ты ешь, он ест. Пить (beber): я пью, ты пьёшь, мы пьём.',
+    dica: 'Хоте`ть (querer) é irregular: я хочу`, ты хо`чешь, он хо`чет, мы хоти`м, вы хоти`те, они` хотя`т. Quando uma palavra feminina em -а é o objeto, ela vira -у: вода` → Я хочу` во`ду. Masculinas de coisa e neutras não mudam: Я хочу` сыр. Есть (comer): я ем, ты ешь, он ест. Пить (beber): я пью, ты пьёшь, мы пьём.',
     palavras: [
       { ru: 'вода`', pt: 'água', img: 'agua' },
       { ru: 'хлеб', pt: 'pão', img: 'pao' },
@@ -133,7 +133,7 @@ export const a1b: Unidade[] = [
   },
   {
     id: 'a1u9', nivel: 'A1', titulo: 'Verbos em -ить',
-    dica: 'O segundo grupo de verbos (quase todos em -ить) usa: я -ю/-у, ты -ишь, он -ит, мы -им, вы -ите, они` -ят/-ат. Exemplo: говори`ть → я говорю`, ты говори`шь, они` говоря`т. Em alguns o я ganha um л: люби`ть → я люблю`, mas ты лю`бишь. E ви`деть → я ви`жу, ты ви`дишь. Спать também é deste grupo, apesar do -ать: я сплю`, ты спишь, он спит.',
+    dica: 'O segundo grupo de verbos (quase todos em -ить) usa: я -ю/-у, ты -ишь, он -ит, мы -им, вы -ите, они` -ят/-ат. Exemplo: говори`ть → я говорю`, ты говори`шь, они` говоря`т. Em alguns o я ganha um л: люби`ть → я люблю`, mas ты лю`бишь. E ви`деть → я ви`жу, ты ви`дишь. Спать também é deste grupo, apesar do -ать: я сплю, ты спишь, он спит.',
     palavras: [
       { ru: 'говори`ть', pt: 'falar' },
       { ru: 'люби`ть', pt: 'amar', alt: ['gostar'] },

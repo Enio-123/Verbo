@@ -48,7 +48,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u12', nivel: 'B1', titulo: 'Quando e enquanto',
-    dica: 'Depois de когда` e как то`лько, o russo usa o futuro onde o português usa o subjuntivo: Когда` я прие`ду, я позвоню` (quando eu chegar, eu ligo). Пока` = enquanto (verbo imperfectivo); пока` не = até que (perfectivo): Подожди`, пока` я не верну`сь. Пе`ред тем как e до того` как pedem infinitivo quando o sujeito é o mesmo: Пе`ред тем как вы`йти, вы`ключи свет. По`сле того` как = depois que.',
+    dica: 'Depois de когда` e как то`лько, o russo usa o futuro onde o português usa o subjuntivo: Когда` я прие`ду, я позвоню` (quando eu chegar, eu ligo). Пока` = enquanto (verbo imperfectivo); пока` не = até que (perfectivo): Подожди`, пока` я не верну`сь. Пе`ред тем как e до того` как aceitam infinitivo quando o sujeito é o mesmo: Пе`ред тем как вы`йти, вы`ключи свет. По`сле того` как = depois que.',
     palavras: [
       { ru: 'когда`', pt: 'quando' },
       { ru: 'пока`', pt: 'enquanto' },
@@ -90,7 +90,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u13', nivel: 'B1', titulo: 'Porque e mesmo assim',
-    dica: 'Потому` что dá a causa; поэ`тому dá a consequência (por isso). Não confunda: a diferença é só o э! Так как (já que) costuma abrir a frase. Хотя` = embora, mas em russo o verbo fica normal, sem subjuntivo: Хотя` я уста`л, я зако`нчил рабо`ту. Всё равно` = mesmo assim (e мне всё равно` = tanto faz); зато` = em compensação. Из-за` (+ genitivo) é causa ruim, благодаря` (+ dativo) é causa boa.',
+    dica: 'Потому` что dá a causa; поэ`тому dá a consequência (por isso). Não confunda: depois de потому` что vem o motivo; depois de поэ`тому, com э, vem o resultado. Так как (já que) costuma abrir a frase. Хотя` = embora, mas em russo o verbo fica normal, sem subjuntivo: Хотя` я уста`л, я зако`нчил рабо`ту. Всё равно` = mesmo assim (e мне всё равно` = tanto faz); зато` = em compensação. Из-за` (+ genitivo) é causa ruim, благодаря` (+ dativo) é causa boa.',
     palavras: [
       { ru: 'потому` что', pt: 'porque' },
       { ru: 'поэ`тому', pt: 'por isso' },
@@ -124,7 +124,7 @@ export const b1b: Unidade[] = [
       { ru: 'Не спеши`, ведь у нас мно`го вре`мени.', pt: 'Não tenha pressa, afinal temos muito tempo.', ptAlt: ['Não se apresse, afinal temos muito tempo.', 'Sem pressa, afinal temos muito tempo.', 'Não tenha pressa, pois temos muito tempo.'] },
     ],
     lacunas: [
-      { ru: 'Шёл дождь, ___ мы оста`лись до`ма.', pt: 'Estava chovendo, por isso ficamos em casa.', op: ['поэ`тому', 'потому`', 'почему`'] },
+      { ru: 'Шёл дождь, ___ мы оста`лись до`ма.', pt: 'Estava chovendo, por isso ficamos em casa.', op: ['поэ`тому', 'потому` что', 'почему`'] },
       { ru: 'Я не пришёл, ___ что был бо`лен.', pt: 'Eu não vim porque estava doente.', op: ['потому`', 'поэ`тому', 'почему`'] },
       { ru: '___ я уста`л, я зако`нчил рабо`ту.', pt: 'Embora eu estivesse cansado, terminei o trabalho.', op: ['Хотя`', 'Поэ`тому', 'Зато`'] },
       { ru: 'Благодаря` ___ я сдал экза`мен.', pt: 'Graças a você, eu passei na prova.', op: ['тебе`', 'тебя`', 'тобо`й'] },
@@ -245,7 +245,7 @@ export const b1b: Unidade[] = [
       { ru: 'По телеви`зору сказа`ли, что бу`дет снег.', pt: 'Disseram na TV que vai nevar.', ptAlt: ['Falaram na TV que vai nevar.', 'Disseram na televisão que vai nevar.', 'Na TV disseram que vai nevar.'] },
       { ru: 'Я чита`ю но`вости в интерне`те.', pt: 'Eu leio as notícias na internet.', ptAlt: ['Leio as notícias na internet.', 'Eu leio notícias na internet.', 'Leio notícias na internet.'] },
       { ru: 'Журнали`ст написа`л статью` о вы`борах.', pt: 'O jornalista escreveu um artigo sobre as eleições.', ptAlt: ['O jornalista escreveu uma matéria sobre as eleições.'] },
-      { ru: 'В газе`те сообща`ют о пожа`ре.', pt: 'O jornal informa sobre um incêndio.', ptAlt: ['O jornal fala de um incêndio.', 'No jornal falam de um incêndio.'] },
+      { ru: 'В газе`те сообща`ют о пожа`ре.', pt: 'No jornal informam sobre um incêndio.', ptAlt: ['O jornal informa sobre um incêndio.', 'O jornal fala de um incêndio.', 'No jornal falam de um incêndio.'] },
       { ru: 'Мэр сообщи`л, что метро` откро`ют в ма`е.', pt: 'O prefeito informou que o metrô vai abrir em maio.', ptAlt: ['O prefeito anunciou que o metrô vai abrir em maio.', 'O prefeito disse que o metrô vai abrir em maio.', 'O prefeito informou que o metrô abrirá em maio.'] },
       { ru: 'Э`та переда`ча выхо`дит ка`ждую суббо`ту.', pt: 'Este programa passa todo sábado.', ptAlt: ['Esse programa passa todo sábado.', 'Esse programa passa todos os sábados.', 'Este programa vai ao ar todo sábado.'] },
       { ru: 'Веду`щий взял интервью` у президе`нта.', pt: 'O apresentador entrevistou o presidente.', ptAlt: ['O apresentador fez uma entrevista com o presidente.'] },
@@ -254,19 +254,19 @@ export const b1b: Unidade[] = [
       { ru: 'Она` опубликова`ла фо`то в соцсетя`х.', pt: 'Ela publicou a foto nas redes sociais.', ptAlt: ['Ela postou a foto nas redes sociais.', 'Ela publicou uma foto nas redes sociais.', 'Ela postou uma foto nas redes sociais.'] },
       { ru: 'У него` миллио`н подпи`счиков.', pt: 'Ele tem um milhão de seguidores.', ptAlt: ['Ele tem um milhão de inscritos.'] },
       { ru: 'Я не ве`рю всему`, что пи`шут в интерне`те.', pt: 'Eu não acredito em tudo o que escrevem na internet.', ptAlt: ['Não acredito em tudo o que escrevem na internet.', 'Não acredito em tudo que escrevem na internet.', 'Eu não acredito em tudo que escrevem na internet.'] },
-      { ru: 'Сли`шком мно`го рекла`мы!', pt: 'Propaganda demais!', ptAlt: ['Tem propaganda demais!', 'Muita propaganda!', 'Anúncios demais!'] },
+      { ru: 'Сли`шком мно`го рекла`мы!', pt: 'Propaganda demais!', ptAlt: ['Tem propaganda demais!', 'Propaganda em excesso!', 'Anúncios demais!'] },
     ],
     lacunas: [
       { ru: 'Я смотрю` но`вости по ___.', pt: 'Eu vejo o noticiário na TV.', op: ['телеви`зору', 'телеви`зоре', 'телеви`зор'] },
       { ru: 'Я чита`ю но`вости в ___.', pt: 'Eu leio as notícias na internet.', op: ['интерне`те', 'интерне`т', 'интерне`та'] },
       { ru: 'Журнали`ст написа`л ___ о вы`борах.', pt: 'O jornalista escreveu um artigo sobre as eleições.', op: ['статью`', 'статья`', 'статьи`'] },
-      { ru: 'В газе`те сообща`ют о ___.', pt: 'O jornal informa sobre um incêndio.', op: ['пожа`ре', 'пожа`р', 'пожа`ра'] },
+      { ru: 'В газе`те сообща`ют о ___.', pt: 'No jornal informam sobre um incêndio.', op: ['пожа`ре', 'пожа`р', 'пожа`ра'] },
       { ru: 'У него` миллио`н ___.', pt: 'Ele tem um milhão de seguidores.', op: ['подпи`счиков', 'подпи`счики', 'подпи`счика'] },
     ],
   },
   {
     id: 'b1u17', nivel: 'B1', titulo: 'Natureza',
-    dica: 'Meio ambiente é окружа`ющая среда` (cuidado: среда` aqui tem acento no fim; quarta-feira é в сре`ду). Бере`чь (cuidar, preservar) é irregular: я берегу`, ты бережёшь, они` берегу`т, e no imperativo Береги`те приро`ду! Muitos substantivos de ecologia terminam em -ние e pedem genitivo: загрязне`ние во`здуха (poluição do ar).',
+    dica: 'Meio ambiente é окружа`ющая среда` (cuidado no acusativo: окружа`ющую среду`, mas quarta-feira é в сре`ду). Бере`чь (cuidar, preservar) é irregular: я берегу`, ты бережёшь, они` берегу`т, e no imperativo Береги`те приро`ду! Muitos substantivos de ecologia terminam em -ние e pedem genitivo: загрязне`ние во`здуха (poluição do ar).',
     palavras: [
       { ru: 'окружа`ющая среда`', pt: 'meio ambiente' },
       { ru: 'загрязне`ние', pt: 'poluição' },
@@ -309,7 +309,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u18', nivel: 'B1', titulo: 'Festas',
-    dica: 'Parabenizar é поздравля`ть кого`-то (acusativo) с чем-то (instrumental): Поздравля`ю тебя` с днём рожде`ния! Por isso "Feliz Ano Novo" é С Но`вым го`дом! (o поздравля`ю fica subentendido). Desejar é жела`ть кому` (dativo) + чего` (genitivo): Жела`ю тебе` сча`стья и здоро`вья! Na Rússia o Ano Novo é a festa principal, com ёлка e presentes; o Natal ortodoxo é em 7 de janeiro.',
+    dica: 'Parabenizar é поздравля`ть кого`-то (acusativo) с че`м-то (instrumental): Поздравля`ю тебя` с днём рожде`ния! Por isso "Feliz Ano Novo" é С Но`вым го`дом! (o поздравля`ю fica subentendido). Desejar é жела`ть кому` (dativo) + чего` (genitivo): Жела`ю тебе` сча`стья и здоро`вья! Na Rússia o Ano Novo é a festa principal, com ёлка e presentes; o Natal ortodoxo é em 7 de janeiro.',
     palavras: [
       { ru: 'пра`здник', pt: 'feriado (festa)', alt: ['feriado', 'festa', 'data comemorativa'] },
       { ru: 'Но`вый год', pt: 'Ano Novo' },
@@ -354,7 +354,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u19', nivel: 'B1', titulo: 'Relações',
-    dica: 'Casar tem dois verbos: o homem жени`тся на + preposicional (Он жени`лся на А`нне), a mulher выхо`дит за`муж за + acusativo (Она` вы`шла за`муж за Ива`на). O casal junto: они` пожени`лись. Apaixonar-se é влюби`ться в + acusativo: влюби`ться в неё. Brigar e fazer as pazes pedem с + instrumental: поссо`риться с бра`том, помири`ться с бра`том.',
+    dica: 'Casar tem dois verbos: o homem же`нится на + preposicional (Он жени`лся на А`нне), a mulher выхо`дит за`муж за + acusativo (Она` вы`шла за`муж за Ива`на). O casal junto: они` пожени`лись. Apaixonar-se é влюби`ться в + acusativo: влюби`ться в неё. Brigar e fazer as pazes pedem с + instrumental: поссо`риться с бра`том, помири`ться с бра`том.',
     palavras: [
       { ru: 'знако`миться', pt: 'conhecer-se (imperf.)', alt: ['conhecer', 'se conhecer'] },
       { ru: 'познако`миться', pt: 'conhecer-se (perf.)', alt: ['conhecer', 'se conhecer'] },
@@ -380,7 +380,7 @@ export const b1b: Unidade[] = [
       { ru: 'Ле`на вы`шла за`муж за италья`нца.', pt: 'A Lena se casou com um italiano.', ptAlt: ['Lena se casou com um italiano.', 'A Lena casou com um italiano.', 'Lena casou com um italiano.'] },
       { ru: 'Когда` вы пожени`лись?', pt: 'Quando vocês se casaram?', ptAlt: ['Quando vocês casaram?'] },
       { ru: 'Сва`дьба бу`дет в ию`не.', pt: 'O casamento vai ser em junho.', ptAlt: ['O casamento será em junho.', 'O casamento é em junho.'] },
-      { ru: 'Они` ча`сто ссо`рятся из-за` де`нег.', pt: 'Eles brigam muito por causa de dinheiro.', ptAlt: ['Eles brigam com frequência por causa de dinheiro.', 'Eles sempre brigam por causa de dinheiro.', 'Eles brigam muito por dinheiro.'] },
+      { ru: 'Они` ча`сто ссо`рятся из-за` де`нег.', pt: 'Eles brigam muito por causa de dinheiro.', ptAlt: ['Eles brigam com frequência por causa de dinheiro.', 'Eles brigam frequentemente por causa de dinheiro.', 'Eles brigam muito por dinheiro.'] },
       { ru: 'Я поссо`рился с бра`том, но мы уже` помири`лись.', pt: 'Eu briguei com meu irmão, mas já fizemos as pazes.', ptAlt: ['Briguei com meu irmão, mas já fizemos as pazes.', 'Eu briguei com o meu irmão, mas já fizemos as pazes.', 'Briguei com o meu irmão, mas a gente já fez as pazes.'] },
       { ru: 'Её роди`тели развели`сь давно`.', pt: 'Os pais dela se divorciaram há muito tempo.', ptAlt: ['Os pais dela se separaram há muito tempo.', 'Os pais dela se divorciaram faz tempo.'] },
       { ru: 'У тебя` есть па`рень?', pt: 'Você tem namorado?', ptAlt: ['Você tem um namorado?', 'Você está namorando?'] },

@@ -90,10 +90,10 @@ export const c1b: Unidade[] = [
   },
   {
     id: 'c1u11', nivel: 'C1', titulo: 'Argumentar',
-    dica: 'Para organizar um argumento: во-пе`рвых, во-вторы`х (em primeiro, em segundo lugar), с одно`й стороны`... с друго`й стороны`... e no fim сле`довательно (portanto) ou в ито`ге (no fim das contas). Тем не ме`нее é um "no entanto" mais forte que но: Э`то до`рого, тем не ме`нее я куплю`. Дово`д e аргуме`нт são sinônimos; дово`д soa um pouco mais livresco.',
+    dica: 'Para organizar um argumento: во-пе`рвых, во-вторы`х (em primeiro, em segundo lugar), с одно`й стороны`... с друго`й стороны`... e no fim сле`довательно (portanto) ou в ито`ге (no fim das contas). Тем не ме`нее é um "no entanto" mais forte que но: Э`то до`рого, тем не ме`нее я куплю`. До`вод e аргуме`нт são sinônimos; до`вод soa um pouco mais livresco.',
     palavras: [
       { ru: 'аргуме`нт', pt: 'argumento' },
-      { ru: 'дово`д', pt: 'argumento (razão)', alt: ['argumento', 'razão'] },
+      { ru: 'до`вод', pt: 'argumento (razão)', alt: ['argumento', 'razão'] },
       { ru: 'дока`зывать', pt: 'provar (argumentar)', alt: ['provar', 'demonstrar'] },
       { ru: 'доказа`тельство', pt: 'prova' },
       { ru: 'опроверга`ть', pt: 'refutar' },
@@ -130,7 +130,7 @@ export const c1b: Unidade[] = [
       { ru: 'Э`то риско`ванно, тем не ___ я попро`бую.', pt: 'É arriscado, no entanto vou tentar.', op: ['ме`нее', 'бо`лее', 'ме`ньше'] },
       { ru: 'Ва`ши до`воды меня` не ___.', pt: 'Seus argumentos não me convenceram.', op: ['убеди`ли', 'доказа`ли', 'опрове`ргли'] },
       { ru: 'Позво`льте ___.', pt: 'Permita-me discordar.', op: ['возрази`ть', 'возраже`ние', 'опроверга`ть'] },
-      { ru: 'С друго`й ___, э`то о`чень до`рого.', pt: 'Por outro lado, é muito caro.', op: ['стороны`', 'сто`роны', 'сто`рону'] },
+      { ru: 'С друго`й ___, э`то о`чень до`рого.', pt: 'Por outro lado, é muito caro.', op: ['стороны`', 'сто`рону', 'стороне`'] },
     ],
   },
   {
@@ -216,7 +216,7 @@ export const c1b: Unidade[] = [
       { ru: 'По ___ поли`ции, никто` не пострада`л.', pt: 'Segundo a polícia, ninguém se feriu.', op: ['да`нным', 'да`нных', 'слова`х'] },
       { ru: '___, что це`ны вы`растут.', pt: 'Espera-se que os preços subam.', op: ['Ожида`ется', 'Ожида`ются', 'Ожида`ет'] },
       { ru: 'Компа`ния объяви`ла о ___.', pt: 'A empresa anunciou cortes.', op: ['сокраще`ниях', 'сокраще`ния', 'сокраща`ть'] },
-      { ru: 'Вла`сти на`чали ___.', pt: 'As autoridades abriram uma investigação.', op: ['рассле`дование', 'рассле`дования', 'рассле`дованием'] },
+      { ru: 'Вла`сти на`чали ___.', pt: 'As autoridades abriram uma investigação.', op: ['рассле`дование', 'рассле`довании', 'рассле`дованием'] },
     ],
   },
   {
@@ -278,7 +278,7 @@ export const c1b: Unidade[] = [
       { ru: 'переборщи`ть', pt: 'exagerar', alt: ['passar da conta'] },
       { ru: 'пересоли`ть', pt: 'salgar demais' },
       { ru: 'недосмотре`ть', pt: 'deixar passar (descuidar)', alt: ['deixar passar', 'descuidar'] },
-      { ru: 'недоспа`ть', pt: 'dormir pouco', alt: ['dormir mal'] },
+      { ru: 'недоспа`ть', pt: 'dormir pouco' },
       { ru: 'недооцени`ть', pt: 'subestimar' },
       { ru: 'засиде`ться', pt: 'ficar até tarde (demorar)', alt: ['ficar até tarde', 'demorar'] },
     ],
@@ -343,7 +343,7 @@ export const c1b: Unidade[] = [
     lacunas: [
       { ru: 'Я опя`ть ___ в телефо`не.', pt: 'Fiquei vidrado no celular de novo.', op: ['зали`п', 'залипа`ть', 'зали`пли'] },
       { ru: 'Пойдём ___ в суббо`ту?', pt: 'Bora sair no sábado?', op: ['туси`ть', 'тусо`вка', 'тусу`юсь'] },
-      { ru: 'Меня` э`то так ___!', pt: 'Isso me dá muita raiva!', op: ['бе`сит', 'бе`шусь', 'беси`ть'] },
+      { ru: 'Меня` э`то так ___!', pt: 'Isso me dá muita raiva!', op: ['бе`сит', 'бешу`сь', 'беси`ть'] },
       { ru: 'Не ___, э`то и`зи.', pt: 'Relaxa, isso é moleza.', op: ['па`рься', 'па`рить', 'па`рюсь'] },
       { ru: 'Как прошла` ___? Бы`ло кру`то!', pt: 'Como foi a festa? Foi massa!', op: ['тусо`вка', 'туси`ть', 'тусо`вку'] },
     ],
