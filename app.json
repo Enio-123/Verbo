@@ -23,7 +23,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -32,10 +34,19 @@
     },
     "plugins": [
       "expo-font",
-      ["expo-speech-recognition", {
-        "microphonePermission": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
-        "speechRecognitionPermission": "O Verbo transforma sua fala em texto para corrigir a pronúncia."
-      }]
-    ]
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
+          "speechRecognitionPermission": "O Verbo transforma sua fala em texto para corrigir a pronúncia."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "79da80d9-edfe-4375-9565-1d0f9eb267ee"
+      }
+    },
+    "owner": "enio2311"
   }
 }
