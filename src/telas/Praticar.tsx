@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { AudioLines, BookOpen, Camera, ChevronRight, Crown, Ear, GraduationCap, Hand, Headphones, Hourglass, Map as Mapa, MessageCircle, PenLine, Phone, Puzzle, Radio, Store, Swords, Users } from 'lucide-react-native';
 import { blocosAspecto } from '../conteudo/aspecto';
@@ -18,6 +18,7 @@ import { useNav, type Tela } from '../nav';
 import { useEstado, type Estado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 
@@ -89,7 +90,7 @@ export function Praticar({ topo, baixo }: { topo: number; baixo: number }) {
               return (
                 <Pressable key={i.rot} accessibilityRole="button" accessibilityLabel={`${i.rot}. ${ok ? i.sub : ondeAbre(i.desde!)}`} disabled={!ok} onPress={() => { Haptics.selectionAsync().catch(() => {}); ir(i.tela); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 72, borderTopWidth: k ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent', opacity: ok ? 1 : 0.42 })}>
                   <i.I size={24} color={cor.ambar} strokeWidth={2} />
-                  <View style={{ flex: 1, gap: 2 }}><T style={{ fontFamily: fonte.s, fontSize: 17 }}>{i.rot}</T><T v="mini">{ok ? i.sub : ondeAbre(i.desde!)}</T></View>
+                  <View style={{ flex: 1, gap: 2 }}><T style={{ fontFamily: fonte.s, fontSize: 17 }}>{i.rot}</T><T tela v="mini">{ok ? i.sub : ondeAbre(i.desde!)}</T></View>
                   <ChevronRight size={20} color={cor.fraco} />
                 </Pressable>
               );

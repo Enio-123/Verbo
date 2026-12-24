@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Snail, Users, Volume2 } from 'lucide-react-native';
 import { familias } from '../conteudo/pecas';
 import { temGenteDeVerdade } from '../audio/indice';
@@ -13,6 +13,7 @@ import { falar } from '../voz';
 import { COR_PAPEL } from './cores';
 import { caixa, Folha } from './Folha';
 import { T } from './Texto';
+import { Pressable } from './Toque';
 
 type Alvo = { texto: string; k: number } | null;
 const Ctx = createContext<(texto: string, k?: number) => void>(() => {});
@@ -74,7 +75,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
         {temGenteDeVerdade(w) ? <BotaoVoz I={Users} rot="Ouvir uma pessoa de verdade" onPress={() => falar(w, { quem: 'real' })} /> : null}
       </View>
       <View style={{ gap: 4 }}>
-        <T style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25 }}>{pt}</T>
+        <T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25 }}>{pt}</T>
         <T v="mini">{simples(dic) !== simples(w) ? `vem de ${comAcento(dic)}` : 'é a forma de dicionário'}{l ? `, ${resumoClasse(l)}` : ''}</T>
       </View>
       {porque ? (
@@ -96,7 +97,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
       </View>
       {peca ? (
         <View style={{ ...caixa, gap: 10 }}>
-          <T v="rotulo">Peças de {comAcento(peca.palavra)}</T>
+          <T tela v="rotulo">Peças de {comAcento(peca.palavra)}</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {peca.p.map((p, i) => (
               <View key={i} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: raio.p, backgroundColor: cor.materialForte }}>

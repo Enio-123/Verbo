@@ -1,6 +1,6 @@
 // Ligar pra Gota: um minuto só na voz. Só acontece quando a pessoa liga.
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Phone, PhoneOff, Captions, CaptionsOff, Lightbulb } from 'lucide-react-native';
 import { comGenero, conversas, type Turno } from '../conteudo/conversas';
@@ -17,6 +17,7 @@ import { Gota } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { pararFala } from '../voz';
 import { Ajuda, analisarResposta, FimDaConversa, type Erro } from './Conversa';
 import { esperar, falarAteOFim } from './papo';
@@ -125,7 +126,7 @@ export function TelaLigacao() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22 }}>
         <Gota tam={196} humor={fase === 'gota' ? 'fala' : 'normal'} />
         {falando ? <T style={{ fontFamily: fonte.s, color: fase === 'eu' ? cor.ambar : cor.mudo, textAlign: 'center' }}>{fase === 'gota' ? 'Ela está falando' : ouv.ouvindo ? ouv.parcial || 'Sua vez, pode falar' : ouv.erro || 'Sua vez'}</T> : null}
-        {ver && texto && falando ? <View style={{ gap: 4, alignItems: 'center' }}><Ru texto={texto.ru} tam={22} ativa={ativa} centro /><T v="mini" style={{ textAlign: 'center' }}>{texto.pt}</T></View> : null}
+        {ver && texto && falando ? <View style={{ gap: 4, alignItems: 'center' }}><Ru texto={texto.ru} tam={22} ativa={ativa} centro /><T tela={false} v="mini" style={{ textAlign: 'center' }}>{texto.pt}</T></View> : null}
         {ajuda && turno && fase === 'eu' ? <Ajuda ramos={turno.ramos.slice(0, 2)} fem={fem} /> : null}
         {fase === 'antes' ? <T style={{ color: cor.mudo, textAlign: 'center', maxWidth: 320 }}>{mic ? 'Ela atende, pergunta e espera você responder falando. Não precisa tocar em nada durante a ligação.' : 'Este aparelho não tem reconhecimento de voz, então a ligação não funciona aqui. As conversas por escrito funcionam.'}</T> : null}
       </View>

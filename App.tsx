@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
@@ -14,7 +14,9 @@ import { cor, fonte, raio } from './src/theme';
 import { Fundo } from './src/ui/Fundo';
 import { AlvoDesfoque, Vidro } from './src/ui/Vidro';
 import { ProvedorRaioX } from './src/ui/RaioX';
+import { ProvedorTela } from './src/ui/ProvedorTela';
 import { T } from './src/ui/Texto';
+import { Pressable } from './src/ui/Toque';
 import { ProvedorEstado, ofensivaAtual, ofensivaAoConcluir, useEstado } from './src/store';
 import { Trilha } from './src/telas/Trilha';
 import { Praticar } from './src/telas/Praticar';
@@ -71,7 +73,7 @@ function Raiz() {
     const l = aberta;
     conteudo = (
       <Licao
-        key={`${pilha.length}-${l.id ?? l.titulo}`} titulo={l.titulo} exercicios={l.ex} ouvido={l.ouvido} ofensiva={ofensivaAoConcluir(estado)}
+        key={`${pilha.length}-${l.id ?? l.titulo}`} id={l.id} titulo={l.titulo} exercicios={l.ex} ouvido={l.ouvido} ofensiva={ofensivaAoConcluir(estado)}
         onSair={notas => { registrar(notas); nav.voltar(); }}
         onFim={notas => {
           registrar(notas); concluirLicao(l.id); if (l.atividade) fazer(l.atividade);
@@ -129,7 +131,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <ProvedorEstado>{ok ? <Raiz /> : <View style={{ flex: 1, backgroundColor: cor.fundo }} />}</ProvedorEstado>
+      <ProvedorEstado><ProvedorTela>{ok ? <Raiz /> : <View style={{ flex: 1, backgroundColor: cor.fundo }} />}</ProvedorTela></ProvedorEstado>
     </SafeAreaProvider>
   );
 }

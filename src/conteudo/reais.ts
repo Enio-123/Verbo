@@ -20,7 +20,7 @@ const frases = `
 До ско'рого | Até logo | ana | f1 | e4a54a3ee1bcbb06 | ca97ebcf86a5d1b7
 До свида'ния | Até logo (respeitoso) | ana | f1 | fab3a4d7aef36d3f | 4cb4eac8da29d110
 До за'втра | Até amanhã | ana | f1 | 7a1bb9543bad7cea | cdd43370b16879c4
-@Como vai?
+@Perguntar como vai
 Как дела'? | Como vai? | ana | f1 | daab498fceca549c | 253520af6cd596e8
 Хорошо' | Bem | ana | f1 | b202d18e2f804ad3 | bd8ea8699d420960
 Пло'хо | Mal | ana | f1 | 429e9fb4f493358c | c5ddc165e37aa936

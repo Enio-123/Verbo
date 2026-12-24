@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Pause, Play, RotateCcw, RotateCw } from 'lucide-react-native';
 import { relogio, type Som } from '../audio/som';
 import { cor } from '../theme';
 import { T } from './Texto';
+import { Pressable } from './Toque';
 
 /** Barra de tempo e os botões de tocar, voltar e avançar dez segundos. */
 export function Tocador({ som, compacto }: { som: Som; compacto?: boolean }) {

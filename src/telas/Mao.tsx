@@ -1,6 +1,6 @@
 // Letra de mão: ler e escrever com o dedo. Primeiro por cima do modelo, depois só com o ponto de partida, depois sem nada.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Eraser, Play } from 'lucide-react-native';
 import { armadilhas, bilhetes, palavrasMao, type Escrito } from '../conteudo/letras';
@@ -17,6 +17,7 @@ import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { Lista } from './Lista';
@@ -77,7 +78,7 @@ function Treino({ s, sair, aoFim }: { s: Sessao; sair: () => void; aoFim: () => 
   return (
     <Quadro
       sair={sair} fechar progresso={i / s.passos.length} chaveTopo={i} tomRodape={res ? (res.ok ? TOM.certo : TOM.errado) : undefined}
-      rodape={<View style={{ gap: 10 }}>{res ? <View><T v="sub" style={{ color: res.ok ? cor.certo : cor.errado }}>{res.txt}</T>{res.sub ? <T>{res.sub}</T> : null}</View> : null}<Botao titulo="Continuar" desativado={!res} tipo={res ? (res.ok ? 'certo' : 'errado') : 'principal'} onPress={seguir} /></View>}
+      rodape={<View style={{ gap: 10 }}>{res ? <View><T tela v="sub" style={{ color: res.ok ? cor.certo : cor.errado }}>{res.txt}</T>{res.sub ? <T>{res.sub}</T> : null}</View> : null}<Botao titulo="Continuar" desativado={!res} tipo={res ? (res.ok ? 'certo' : 'errado') : 'principal'} onPress={seguir} /></View>}
     >
       {p.t === 'le' ? <Ler key={i} p={p} aoResponder={responder} /> : <Papel key={i} b={p.b} aoResponder={responder} />}
     </Quadro>
@@ -112,7 +113,7 @@ function Escrever({ p, progresso, sair, seguir }: { p: Extract<Passo, { t: 'escr
       sair={sair} fechar progresso={progresso} chaveTopo={p.alvo + p.modo} rola={false} tomRodape={res ? (res.ok ? TOM.certo : TOM.quase) : undefined}
       rodape={
         <View style={{ gap: 10 }}>
-          {res ? <View><T v="sub" style={{ color: res.ok ? cor.certo : '#FFD166' }}>{res.txt}</T>{res.sub ? <T>{res.sub}</T> : null}</View> : null}
+          {res ? <View><T tela v="sub" style={{ color: res.ok ? cor.certo : '#FFD166' }}>{res.txt}</T>{res.sub ? <T>{res.sub}</T> : null}</View> : null}
           {res && !res.ok ? <View style={{ flexDirection: 'row', gap: 10 }}>{tentou.current > 1 ? <Botao tipo="secundario" titulo="Seguir" style={{ flex: 1 }} onPress={seguir} /> : null}<Botao titulo="Tentar de novo" style={{ flex: 2 }} onPress={apagar} /></View> : <Botao titulo={res ? 'Continuar' : 'Conferir'} tipo={res ? 'certo' : 'principal'} desativado={!res && !tem} onPress={res ? seguir : conferir} />}
         </View>
       }

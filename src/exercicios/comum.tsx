@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { Volume2, Snail } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, type Fala } from '../voz';
 import type { Papel } from '../metodo/tipos';
 import { Veredito } from '../motor/texto';
@@ -60,8 +61,9 @@ export function BotaoSom({ texto, tam = 64, lento, quem }: { texto: string; tam?
   );
 }
 
-export function Enunciado({ children }: { children: React.ReactNode }) {
-  return <T v="sub" style={{ marginBottom: 20, fontFamily: fonte.b, fontSize: 22 }}>{children}</T>;
+/** conteudo: o enunciado é a própria frase a traduzir, então fica em português. */
+export function Enunciado({ children, conteudo }: { children: React.ReactNode; conteudo?: boolean }) {
+  return <T tela={!conteudo} v="sub" style={{ marginBottom: 20, fontFamily: fonte.b, fontSize: 22 }}>{children}</T>;
 }
 
 export const Linha = ({ children, style }: { children: React.ReactNode; style?: ViewStyle }) => (

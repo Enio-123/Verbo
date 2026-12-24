@@ -21,8 +21,8 @@ export async function baixarRusso(): Promise<boolean> {
 const MOTIVO: Record<string, string> = {
   'not-allowed': 'Libere o microfone nas configurações do celular pra usar isto.',
   'service-not-allowed': 'O reconhecimento de voz do celular está desligado.',
-  network: 'Sem internet o celular não entendeu a fala. No Perfil dá pra baixar o russo e usar sem internet.',
-  'language-not-supported': 'O celular ainda não tem o russo. Baixe no Perfil.',
+  network: 'Sem internet o celular não entendeu a fala. Em «Perfil» dá pra baixar o russo e usar sem internet.',
+  'language-not-supported': 'O celular ainda não tem o russo. Baixe em «Perfil».',
   'no-speech': 'Não ouvi nada. Fale um pouco mais perto.',
   'speech-timeout': 'Não ouvi nada. Fale um pouco mais perto.',
   busy: 'O microfone estava ocupado. Tente de novo.',

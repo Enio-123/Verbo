@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
 import { ChevronRight, Flame } from 'lucide-react-native';
 import { historias } from '../conteudo/historias';
 import { leituraDasHistorias, palavrasSabidas } from '../motor/progresso';
@@ -8,7 +8,9 @@ import { useNav } from '../nav';
 import { baixarRusso, podeOuvir, russoNoAparelho } from '../ouvinte';
 import { ofensivaAtual, useEstado, hojeLocal } from '../store';
 import { cor, fonte, raio } from '../theme';
+import { contaTela } from '../ui/ProvedorTela';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Botao } from '../ui/Botao';
 import { ordemLicoes } from './Trilha';
 
@@ -35,7 +37,7 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
   const { firmes, entrando } = useMemo(() => palavrasSabidas(estado), [estado.cartoes]);
   const lidas = useMemo(() => leituraDasHistorias(i => firmes.has(i) || entrando.has(i)), [firmes, entrando]);
   const daPraLer = lidas.filter(l => l.taxa >= 0.9).length, melhor = [...lidas].filter(l => l.taxa < 0.9).sort((a, b) => b.taxa - a.taxa)[0];
-  const proxima = melhor && historias().find(h => h.id === melhor.id), tot = totalLemas();
+  const proxima = melhor && historias().find(h => h.id === melhor.id), tot = totalLemas(), tela = useMemo(() => contaTela(estado), [estado.feitas]);
 
   return (
     <ScrollView contentContainerStyle={{ paddingTop: topo + 16, paddingBottom: baixo + 24, paddingHorizontal: 20, gap: 14 }}>
@@ -66,7 +68,8 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
           <View style={{ width: `${(entrando.size / tot) * 100}%`, backgroundColor: 'rgba(255,176,32,0.38)' }} />
         </View>
         <T v="mini">Firme é a palavra que você acertou em dias diferentes. O Verbo tem {tot.toLocaleString('pt-BR')}.</T>
-        <T>{daPraLer ? `Com elas você lê ${daPraLer} das ${lidas.length} histórias da Gota.` : 'Ainda faltam palavras pra ler a primeira história da Gota.'}{proxima ? ` A próxima, "${proxima.pt}", você já entende em ${Math.round(melhor.taxa * 100)}%.` : ''}</T>
+        <T>{daPraLer ? `Com elas você lê ${daPraLer} das ${lidas.length} histórias da Gota.` : 'Ainda faltam palavras pra ler a primeira história da Gota.'}</T>
+        {proxima ? <T tela>{`A próxima, "${proxima.pt}", você já entende em ${Math.round(melhor.taxa * 100)}%.`}</T> : null}
       </View>
       <View style={{ ...caixa }}>
         <T v="rotulo" style={{ marginBottom: 12 }}>Últimas 4 semanas</T>
@@ -97,7 +100,7 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
           {!baixado ? <Botao tipo="secundario" titulo={baixando ? 'Pedido feito ao celular' : 'Baixar o russo'} desativado={baixando} onPress={async () => { setBaixando(true); const ok = await baixarRusso(); if (!ok) setBaixando(false); russoNoAparelho().then(setBaixado); }} style={{ marginTop: 6 }} /> : null}
         </View>
       ) : null}
-      <Alternar rot="O app vai virando russo" sub="Cada palavra da tela troca de idioma quando você aprende." valor={!estado.ajustes.semRusso} mudar={v => mudar(e => ({ ...e, ajustes: { ...e.ajustes, semRusso: !v } }))} />
+      <Alternar rot="O app vai virando russo" sub={estado.ajustes.semRusso ? 'Desligado: a tela inteira fica em português.' : tela.ja ? `${tela.ja} de ${tela.total} textos da tela já estão em russo. Segure um deles pra ver em português.` : 'Cada texto da tela troca de idioma quando você aprende as palavras dele.'} valor={!estado.ajustes.semRusso} mudar={v => mudar(e => ({ ...e, ajustes: { ...e.ajustes, semRusso: !v } }))} />
       <Alternar rot="Liberar todas as lições" sub="Pule para qualquer unidade sem seguir a ordem." valor={estado.liberarTudo} mudar={setLiberarTudo} />
       <View style={{ ...caixa, gap: 8 }}>
         <T v="rotulo">Conta</T>

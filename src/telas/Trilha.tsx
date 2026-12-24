@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Check, GraduationCap, Lightbulb, Lock, Star } from 'lucide-react-native';
 import { curso } from '../curso';
@@ -17,6 +17,7 @@ import { useEstado, type Estado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { falar } from '../voz';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Botao } from '../ui/Botao';
 import { Folha } from '../ui/Folha';
 
@@ -93,10 +94,10 @@ const Parada = React.memo(function Parada({ u, estado, proxima, abrir, verRegra 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Estação ${comAcento(p.nome)}. Ouvir`} hitSlop={8} onPress={() => falar(p.nome)} style={{ alignSelf: 'flex-start' }}>
-            <T v="mini" style={{ color: chegou ? cor.ambar : cor.mudo, fontFamily: fonte.s }}>{comAcento(p.nome)}{p.km !== undefined ? `, km ${p.km.toLocaleString('pt-BR')}` : ''}</T>
+            <T tela v="mini" style={{ color: chegou ? cor.ambar : cor.mudo, fontFamily: fonte.s }}>{comAcento(p.nome)}{p.km !== undefined ? `, km ${p.km.toLocaleString('pt-BR')}` : ''}</T>
           </Pressable>
           <T v="sub">{u.titulo}</T>
-          <T v="mini">{feitas} de {total} lições{u.letras ? `, ${u.letras.map(l => l.l).join(' ')}` : ''}</T>
+          <T tela v="mini">{feitas} de {total} lições{u.letras ? `, ${u.letras.map(l => l.l).join(' ')}` : ''}</T>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={`Regra da unidade ${u.titulo}, ${luz ? 'acesa' : `${r.certas.length} de ${META_REGRA}`}`} onPress={() => verRegra(u)} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: luz ? cor.ambar : cor.materialForte }}>
           <Lightbulb size={22} color={luz ? cor.ambarTexto : cor.ambar} fill={luz ? cor.ambarTexto : 'transparent'} />

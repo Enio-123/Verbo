@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { Keyboard, Languages, Lightbulb, Mic, Send, Volume2 } from 'lucide-react-native';
 import type { Quem } from '../audio/indice';
 import type { Avaliacao } from '../motor/fala';
@@ -9,7 +9,9 @@ import { falar } from '../voz';
 import { FalaCorrigida } from './Microfone';
 import { Gota, type Humor } from './Gota';
 import { Ru } from './Ru';
+import { useTela } from './telaCtx';
 import { T } from './Texto';
+import { Pressable } from './Toque';
 
 export type Mensagem = { id: number; de: 'gota' | 'eu' | 'nota'; ru: string; pt?: string; a?: Avaliacao; porque?: string };
 
@@ -24,7 +26,7 @@ export function BalaoGota({ m, ativa, humor = 'normal', nome, avatar, quem = 'go
       <View style={{ flexShrink: 1, borderRadius: raio.m, borderBottomLeftRadius: 6, backgroundColor: cor.materialForte, borderWidth: 1, borderColor: cor.linha, paddingHorizontal: 14, paddingVertical: 10, gap: 6 }}>
         {nome ? <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>{nome}</T> : null}
         <Ru texto={m.ru} tam={19} ativa={ativa} />
-        {pt && trad ? <T v="mini">{trad}</T> : null}
+        {pt && trad ? <T tela={trad === 'Traduzindo' ? undefined : false} v="mini">{trad}</T> : null}
         <View style={{ flexDirection: 'row', gap: 6 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Ouvir de novo" hitSlop={8} onPress={() => falar(m.ru, { quem })} style={{ width: 36, height: 30, justifyContent: 'center' }}><Volume2 size={19} color={cor.mudo} /></Pressable>
           {m.pt || traduzir ? <Pressable accessibilityRole="button" accessibilityLabel={pt ? 'Esconder tradução' : 'Ver tradução'} hitSlop={8} onPress={ver} style={{ width: 36, height: 30, justifyContent: 'center' }}><Languages size={19} color={pt ? cor.ambar : cor.mudo} /></Pressable> : null}
@@ -45,7 +47,7 @@ export function BalaoMeu({ m }: { m: Mensagem }) {
 
 /** Linha de baixo da conversa: ajuda, microfone e teclado. */
 export function Entrada({ ouvindo, parcial, erro, pedido, semMic, aoMic, aoEscrever, aoAjuda, ajuda }: { ouvindo: boolean; parcial: string; erro: string; pedido?: string; semMic?: boolean; aoMic: () => void; aoEscrever: (t: string) => void; aoAjuda?: () => void; ajuda?: boolean }) {
-  const [escreve, setEscreve] = useState(!!semMic);
+  const [escreve, setEscreve] = useState(!!semMic), vira = useTela();
   const [txt, setTxt] = useState('');
   const mandar = () => { const t = txt.trim(); if (!t) return; setTxt(''); aoEscrever(t); };
   const redondo = (on?: boolean) => ({ width: 52, height: 52, borderRadius: 26, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: on ? 'rgba(255,176,32,0.16)' : cor.materialForte });
@@ -56,7 +58,7 @@ export function Entrada({ ouvindo, parcial, erro, pedido, semMic, aoMic, aoEscre
         {aoAjuda ? <Pressable accessibilityRole="button" accessibilityLabel="Ver respostas possíveis" accessibilityState={{ expanded: !!ajuda }} onPress={aoAjuda} style={redondo(ajuda)}><Lightbulb size={23} color={cor.ambar} /></Pressable> : null}
         {escreve ? (
           <>
-            <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={mandar} placeholder="Escreva em russo" placeholderTextColor={cor.fraco} autoCapitalize="none" returnKeyType="send" style={{ flex: 1, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: cor.materialForte, color: cor.texto, fontFamily: fonte.m, fontSize: 17 }} />
+            <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={mandar} placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} autoCapitalize="none" returnKeyType="send" style={{ flex: 1, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: cor.materialForte, color: cor.texto, fontFamily: fonte.m, fontSize: 17 }} />
             <Pressable accessibilityRole="button" accessibilityLabel="Enviar" onPress={mandar} style={{ ...redondo(), backgroundColor: txt.trim() ? cor.ambar : cor.materialForte }}><Send size={21} color={txt.trim() ? cor.ambarTexto : cor.fraco} /></Pressable>
             {!semMic ? <Pressable accessibilityRole="button" accessibilityLabel="Usar o microfone" onPress={() => setEscreve(false)} style={redondo()}><Mic size={22} color={cor.texto} /></Pressable> : null}
           </>

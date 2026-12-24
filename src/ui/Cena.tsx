@@ -1,6 +1,6 @@
 import React from 'react';
 import Svg, { Circle, G, Path, Rect, Text as TextoSvg } from 'react-native-svg';
-import { cor } from '../theme';
+import { cor, fonte } from '../theme';
 
 // Desenhos das perguntas em que o final decide. Cena = "o que acontece:onde".
 const CHAO = '#26211C', PAREDE = '#4A4036', TELHADO = '#5C5044', A = cor.ambar;
@@ -100,8 +100,8 @@ export function FundoMapa({ rua = 'у́лица', casa = 'дом' }: { rua?: str
       <Path d="M-20 134h360v56h-360z" fill="#2C2722" /><Path d="M8 162h32M112 162h204" stroke="#6E6255" strokeWidth={3} strokeDasharray="14 12" />
       <Path d="M52 138h48v6H52zM52 151h48v6H52zM52 164h48v6H52zM52 177h48v6H52z" fill="#B3ACA1" />
       <Path d="M138 30h124v62h-46V76h-32v16h-46z" fill={PAREDE} /><Path d="M130 32L200 6l70 26z" fill="#6A5B4C" />
-      <TextoSvg x={150} y={62} fontSize={15} fill={cor.texto} fontWeight="600">{casa}</TextoSvg>
-      <TextoSvg x={282} y={183} textAnchor="middle" fontSize={13} fill={cor.mudo}>{rua}</TextoSvg>
+      <TextoSvg x={150} y={62} fontSize={15} fill={cor.texto} fontFamily={fonte.s}>{casa}</TextoSvg>
+      <TextoSvg x={282} y={183} textAnchor="middle" fontSize={13} fill={cor.mudo} fontFamily={fonte.m}>{rua}</TextoSvg>
     </G>
   );
 }

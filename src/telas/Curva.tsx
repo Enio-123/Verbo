@@ -1,6 +1,6 @@
 // Desenho da voz: as mesmas palavras viram pergunta ou afirmação só pela melodia. O app desenha a voz da pessoa em cima da certa.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Volume2 } from 'lucide-react-native';
 import { useGravador } from '../audio/microfone';
@@ -18,6 +18,7 @@ import { Melodia } from '../ui/Melodia';
 import { Quadro, TOM } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { Cartao } from '../exercicios/comum';
 import { Lista } from './Lista';
@@ -38,14 +39,14 @@ export function TelaCurva() {
   const todos = useMemo(() => [...treinos.pares, ...treinos.palavra, ...treinos.foco], []);
   if (t === 'ouvido') return <SoDeOuvido sair={() => setT(null)} aoFim={() => { fazer('curva:ouvido'); setT(null); }} />;
   if (t) { const livres = todos.filter(x => aberta(estado, x.desde)), i = livres.findIndex(x => x.id === t.id); return <Dizer key={t.id} t={t} sair={() => setT(null)} aoAcertar={() => fazer(`curva:${t.id}`)} proxima={livres[i + 1] ? () => setT(livres[i + 1]) : undefined} />; }
-  const item = (x: Treino) => ({ id: x.id, desde: x.desde, titulo: x.titulo, sub: x.jeitos[0].pt, feito: !!estado.feito[`curva:${x.id}`], abrir: () => setT(x) });
+  const item = (x: Treino) => ({ id: x.id, desde: x.desde, titulo: x.titulo, sub: x.jeitos[0].pt, traducao: true, feito: !!estado.feito[`curva:${x.id}`], abrir: () => setT(x) });
   return (
     <Quadro titulo="Desenho da voz" sair={voltar}>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Em russo, a pergunta e a afirmação têm as mesmas palavras. Só a melodia muda. O app desenha a sua voz em cima da certa.</T>
       <Lista titulo="Só de ouvido" itens={[{ id: 'ouvido', desde: 'a1u1', titulo: 'Afirmou ou perguntou?', sub: 'Dez falas, sem ler nada', feito: !!estado.feito['curva:ouvido'], abrir: () => setT('ouvido') }]} />
       <Lista titulo="Afirmar e perguntar" itens={treinos.pares.map(item)} />
       <Lista titulo="Com palavra de pergunta" itens={treinos.palavra.map(item)} />
-      <Lista titulo="A mesma pergunta, três sentidos" itens={treinos.foco.map(x => ({ ...item(x), sub: 'A voz sobe na palavra que você quer saber' }))} />
+      <Lista titulo="A mesma pergunta, três sentidos" itens={treinos.foco.map(x => ({ ...item(x), sub: 'A voz sobe na palavra que você quer saber', traducao: false }))} />
     </Quadro>
   );
 }
@@ -95,7 +96,7 @@ function Dizer({ t, sair, aoAcertar, proxima }: { t: Treino; sair: () => void; a
       <View style={{ gap: 16 }}>
         <View style={{ gap: 4 }}>
           <Ru texto={g.ru} tam={27} peso="b" />
-          <T style={{ color: cor.mudo }}>{g.pt}</T>
+          <T tela={false} style={{ color: cor.mudo }}>{g.pt}</T>
         </View>
         {t.jeitos.length > 1 ? (
           <View style={{ gap: 8 }}>
@@ -112,7 +113,7 @@ function Dizer({ t, sair, aoAcertar, proxima }: { t: Treino; sair: () => void; a
         <Melodia curva={curva} linha={grav.gravando ? undefined : v?.linha} vivo={grav.gravando ? vivo : undefined} ms={ms} largura={largura} tinta={v?.ok ? cor.certo : cor.ambar} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Ouvir a certa" onPress={() => tocar()} style={({ pressed }) => ({ width: 52, height: 52, borderRadius: 18, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={24} color={cor.ambarTexto} strokeWidth={2.3} /></Pressable>
-          <T style={{ flex: 1 }}>{grav.erro || nota || (grav.gravando ? 'Pode falar. Eu paro sozinha quando você terminar.' : comAcento(g.dica))}</T>
+          <T tela style={{ flex: 1 }}>{grav.erro || nota || (grav.gravando ? 'Pode falar. Eu paro sozinha quando você terminar.' : comAcento(g.dica))}</T>
         </View>
       </View>
     </Quadro>
@@ -138,11 +139,11 @@ function SoDeOuvido({ sair, aoFim }: { sair: () => void; aoFim: () => void }) {
   const ok = sel === c.certa, responder = (o: string) => { setSel(o); if (o === c.certa) setCertas(n => n + 1); Haptics.notificationAsync(o === c.certa ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {}); if (c.resposta) falar(c.resposta); };
   return (
     <Quadro sair={sair} fechar progresso={i / lista.length} chaveTopo={i} tomRodape={sel ? (ok ? TOM.certo : TOM.errado) : undefined}
-      rodape={<View style={{ gap: 10 }}>{sel ? <View><T v="sub" style={{ color: ok ? cor.certo : cor.errado }}>{ok ? 'Isso' : c.certa}</T><T>{c.resposta ? `Por isso a resposta é ${comAcento(c.resposta)}` : `A voz ${c.certa === 'Perguntou' ? 'sobe' : 'desce'} no ${alvo(c.k)}.`}</T></View> : null}<Botao titulo="Continuar" desativado={!sel} tipo={sel ? (ok ? 'certo' : 'errado') : 'principal'} onPress={() => { setSel(null); setMs(-1); setI(n => n + 1); }} /></View>}
+      rodape={<View style={{ gap: 10 }}>{sel ? <View><T v="sub" style={{ color: ok ? cor.certo : cor.errado }}>{ok ? 'Isso' : c.certa}</T><T tela>{c.resposta ? `Por isso a resposta é ${comAcento(c.resposta)}` : `A voz ${c.certa === 'Perguntou' ? 'sobe' : 'desce'} no ${alvo(c.k)}.`}</T></View> : null}<Botao titulo="Continuar" desativado={!sel} tipo={sel ? (ok ? 'certo' : 'errado') : 'principal'} onPress={() => { setSel(null); setMs(-1); setI(n => n + 1); }} /></View>}
     >
       <View style={{ gap: 18 }}>
         <T v="sub">{c.pergunta}</T>
-        {sel ? <><View style={{ gap: 2 }}><Ru texto={c.ru} tam={23} peso="b" /><T style={{ color: cor.mudo }}>{c.pt}</T></View><Melodia curva={curvaDe(c.k)} ms={ms} largura={largura} altura={170} tinta={cor.certo} /><Pressable accessibilityRole="button" accessibilityLabel="Ouvir de novo" onPress={tocar} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', paddingVertical: 6 }}><Volume2 size={20} color={cor.ambar} /><T style={{ color: cor.ambar, fontFamily: fonte.s }}>Ouvir de novo</T></Pressable></>
+        {sel ? <><View style={{ gap: 2 }}><Ru texto={c.ru} tam={23} peso="b" /><T tela={false} style={{ color: cor.mudo }}>{c.pt}</T></View><Melodia curva={curvaDe(c.k)} ms={ms} largura={largura} altura={170} tinta={cor.certo} /><Pressable accessibilityRole="button" accessibilityLabel="Ouvir de novo" onPress={tocar} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', paddingVertical: 6 }}><Volume2 size={20} color={cor.ambar} /><T style={{ color: cor.ambar, fontFamily: fonte.s }}>Ouvir de novo</T></Pressable></>
           : <Pressable accessibilityRole="button" accessibilityLabel="Ouvir" onPress={tocar} style={({ pressed }) => ({ alignSelf: 'center', width: 132, height: 132, borderRadius: 66, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', marginVertical: 22, opacity: pressed ? 0.85 : 1 })}><Volume2 size={52} color={cor.ambarTexto} strokeWidth={2.2} /></Pressable>}
         <View style={{ gap: 10 }}>{c.ops.map(o => <Cartao key={o} rotulo={o} estado={sel ? (o === c.certa ? 'certo' : o === sel ? 'errado' : undefined) : undefined} onPress={sel ? undefined : () => responder(o)}><T style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 26 }}>{o}</T></Cartao>)}</View>
       </View>

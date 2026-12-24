@@ -1,6 +1,6 @@
 // Provas de nível: as cinco partes da prova oficial russa (ТРКИ), feitas uma de cada vez. Nada é corrigido no meio.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Pressable, TextInput, View } from 'react-native';
+import { BackHandler, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BookOpen, Check, Eye, Headphones, Keyboard, Mic, PenLine, Puzzle, Volume2, X } from 'lucide-react-native';
@@ -27,7 +27,9 @@ import { FalaCorrigida } from '../ui/Microfone';
 import { Barra, Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { TecladoRu } from '../ui/TecladoRu';
+import { useTela } from '../ui/telaCtx';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { Lista } from './Lista';
 import { esperar, falarAteOFim } from './papo';
@@ -120,7 +122,7 @@ export function TelaProva({ nivel }: { nivel: string }) {
         <View style={{ alignItems: 'center', gap: 10, paddingTop: 8, marginBottom: 26 }}>
           <Gota tam={112} humor={ok ? 'feliz' : 'pensa'} />
           <T v="titulo" style={{ textAlign: 'center' }}>{ok ? `Você passou no ${nivel}` : `Falta pouco pro ${nivel}`}</T>
-          <T style={{ color: cor.mudo, textAlign: 'center' }}>{ok ? `Média de ${estado.provas[nivel].nota}% nas cinco partes.` : pendentes.length === 1 ? `Você passou nas outras. Refaça só esta: ${PARTES[pendentes[0]].nome}.` : 'Refaça só as partes que faltaram. As outras já valem.'}</T>
+          <T tela style={{ color: cor.mudo, textAlign: 'center' }}>{ok ? `Média de ${estado.provas[nivel].nota}% nas cinco partes.` : pendentes.length === 1 ? `Você passou nas outras. Refaça só esta: ${PARTES[pendentes[0]].nome}.` : 'Refaça só as partes que faltaram. As outras já valem.'}</T>
         </View>
       ) : (
         <View style={{ gap: 6, marginBottom: 20 }}>
@@ -161,7 +163,7 @@ function Gramatica({ nivel, sair, acabar }: PropsParte) {
   return (
     <Quadro sair={sair} fechar progresso={i / qs.length} chaveTopo={i} direita={<T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{i + 1} de {qs.length}</T>} rodape={<Botao titulo={i + 1 < qs.length ? 'Continuar' : 'Entregar'} desativado={sel === null} onPress={seguir} />}>
       <FraseComBuraco ru={q.ru} sel={sel} />
-      <T v="mini" style={{ marginTop: 8, marginBottom: 26 }}>{q.pt}</T>
+      <T tela={false} v="mini" style={{ marginTop: 8, marginBottom: 26 }}>{q.pt}</T>
       <View style={{ gap: 10 }}>{q.op.map(o => <Cartao key={o} rotulo={comAcento(o)} selecionado={sel === o} onPress={() => setSel(o)}><T style={{ fontFamily: fonte.m, fontSize: 19 }}>{comAcento(o)}</T></Cartao>)}</View>
     </Quadro>
   );
@@ -180,7 +182,7 @@ function ErrosGramatica({ erros, total }: { erros: { q: Questao; dada: string }[
             <View key={q.uid + q.item} style={{ ...caixa, flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <View style={{ flex: 1, gap: 4 }}>
                 <FraseComBuraco ru={q.ru} sel={q.certa} tam={19} />
-                <T v="mini">{q.pt}</T>
+                <T tela={false} v="mini">{q.pt}</T>
                 <T><T style={{ color: cor.errado, textDecorationLine: 'line-through' }}>{comAcento(dada)}</T>{q.porque[dada] ? ` ${comAcento(q.porque[dada])}` : ''}</T>
               </View>
               <BotaoSom texto={cheia} tam={44} />
@@ -233,7 +235,7 @@ function RevisaoTexto({ t, r, audio }: { t: TextoProva; r: Respostas; audio?: bo
         {t.linhas.map((l, k) => (
           <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
             <BotaoSom texto={l.ru} tam={40} quem={audio ? VOZ_DO_AUDIO[l.q ?? 'F'] : undefined} />
-            <View style={{ flex: 1, gap: 2 }}><Ru texto={l.ru} tam={19} /><T v="mini">{l.pt}</T></View>
+            <View style={{ flex: 1, gap: 2 }}><Ru texto={l.ru} tam={19} /><T tela={false} v="mini">{l.pt}</T></View>
           </View>
         ))}
       </View>
@@ -290,7 +292,7 @@ function Escrita(p: PropsParte) {
   return guardado === null ? null : <Redacao {...p} chave={chave} guardado={guardado} />;
 }
 function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave: string; guardado: string }) {
-  const { estado, mudar } = useEstado(), falo = estado.ajustes.falo, p = prova(nivel)!.escrever;
+  const { estado, mudar } = useEstado(), vira = useTela(), falo = estado.ajustes.falo, p = prova(nivel)!.escrever;
   const [txt, setTxt] = useState(guardado), [proprio, setProprio] = useState(true), [sel, setSel] = useState({ start: guardado.length, end: guardado.length });
   // texto e cursor de agora, mesmo com duas teclas no mesmo instante
   const agora = useRef({ txt, sel }), caixaTxt = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -315,7 +317,7 @@ function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave:
       <TextInput
         ref={caixaTxt} value={txt} multiline autoFocus showSoftInputOnFocus={!proprio} autoCorrect={false} spellCheck={false} selection={proprio ? sel : undefined}
         onChangeText={por} onSelectionChange={e => andar(e.nativeEvent.selection)}
-        placeholder="Escreva em russo" placeholderTextColor={cor.fraco} accessibilityLabel="Seu texto em russo" textAlignVertical="top"
+        placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} accessibilityLabel="Seu texto em russo" textAlignVertical="top"
         style={{ minHeight: 190, borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, backgroundColor: cor.material, color: cor.texto, fontFamily: fonte.m, fontSize: 19, lineHeight: 28, padding: 16 }}
       />
       <Pressable accessibilityRole="button" onPress={() => { caixaTxt.current?.blur(); setProprio(x => !x); setTimeout(() => caixaTxt.current?.focus(), 120); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14 }}><Keyboard size={19} color={cor.mudo} /><T v="mini">{proprio ? 'Usar o teclado do celular' : 'Usar o teclado russo do app'}</T></Pressable>
@@ -333,7 +335,7 @@ function RevisaoEscrita({ e, txt }: { e: ReturnType<typeof avaliarEscrita>; txt:
         </View>
       </View>
       {e.erros.length ? <ListaConsertos itens={e.erros} titulo={e.erros.length === 1 ? 'Uma frase pra consertar' : `${e.erros.length} frases pra consertar`} comum={causaComum(e.erros)} /> : <T>O app não achou erro de final nem de verbo.</T>}
-      {e.estranhas.length ? <T>Estas palavras não estão no dicionário do app, então confira a escrita: <T style={{ fontFamily: fonte.s }}>{e.estranhas.join(', ')}</T>.</T> : null}
+      {e.estranhas.length ? <T tela>Estas palavras não estão no dicionário do app, então confira a escrita: {e.estranhas.join(', ')}.</T> : null}
       <View style={{ gap: 8 }}><T v="rotulo">Seu texto</T><T style={{ fontFamily: fonte.m, fontSize: 18, lineHeight: 27 }}>{txt.trim()}</T></View>
       <T v="mini">O app confere os assuntos, o tamanho e os erros que ele sabe achar. Estilo e clareza só um professor avalia.</T>
     </View>
@@ -391,14 +393,14 @@ function RevisaoFala({ rs }: { rs: ReturnType<typeof avaliarFalaProva>[] }) {
     <View style={{ gap: 12 }}>
       {rs.map((r, k) => (
         <View key={k} style={{ ...caixa, gap: 8 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1, gap: 2 }}><Ru texto={r.ru} tam={18} /><T v="mini">{r.pt}</T></View><T style={{ fontFamily: fonte.b, fontSize: 17, color: tomDaNota(r.nota) }}>{r.nota}%</T></View>
+          <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1, gap: 2 }}><Ru texto={r.ru} tam={18} /><T tela={false} v="mini">{r.pt}</T></View><T style={{ fontFamily: fonte.b, fontSize: 17, color: tomDaNota(r.nota) }}>{r.nota}%</T></View>
           {r.a ? <FalaCorrigida a={r.a} tam={18} /> : null}
           {!r.assunto ? <T>O app não achou a resposta pra esta pergunta no que ouviu.</T> : null}
           {r.erros.map((e, n) => <T key={n} v="mini" style={{ color: cor.texto }}>{comAcento(e.porque)}</T>)}
         </View>
       ))}
       {causaComum(erros) ? <T>{causaComum(erros)}</T> : null}
-      <T v="mini">Metade da nota é responder ao que foi perguntado. O resto é o tamanho da resposta e os erros que o app sabe achar.{erros.length ? ' Amanhã os erros viram uma lição curta na aba Praticar.' : ''}</T>
+      <T v="mini">Metade da nota é responder ao que foi perguntado. O resto é o tamanho da resposta e os erros que o app sabe achar.{erros.length ? ' Amanhã os erros viram uma lição curta na aba «Praticar».' : ''}</T>
     </View>
   );
 }

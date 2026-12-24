@@ -1,6 +1,6 @@
 // Peças, Mapa do movimento e Pedra e areia.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { blocosAspecto, type ItemAspecto, type Quando } from '../conteudo/aspecto';
@@ -12,6 +12,7 @@ import { comAcento, embaralhar } from '../motor/texto';
 import { cor, fonte, raio } from '../theme';
 import { FundoMapa } from '../ui/Cena';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Ru } from '../ui/Ru';
 import { falar } from '../voz';
 import { BotaoSom, Cartao, Enunciado, Linha, PropsEx } from './comum';
@@ -62,7 +63,7 @@ export function Peca({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'peca' 
         <View style={{ gap: 10 }}>
           {ops.map((o, i) => (
             <Cartao key={i} rotulo={o.pt} selecionado={sel === i} estado={travado ? (o === item ? 'certo' : i === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => setSel(i)}>
-              <T style={{ fontFamily: fonte.m, fontSize: 18 }}>{o.pt}</T>
+              <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18 }}>{o.pt}</T>
             </Cartao>
           ))}
         </View>
@@ -132,7 +133,7 @@ export function Mapa({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mapa' 
   useEffect(() => { if (travado) falar(it.frase); }, [travado]);
   return (
     <View>
-      <Enunciado>{it.meio === 'carro' ? 'O que o carro fez?' : 'O que ele fez?'}</Enunciado>
+      <Enunciado>{`O que ${it.meio === 'carro' ? 'o carro' : 'ele'} ${it.verbo.endsWith('т') ? 'faz' : 'fez'}?`}</Enunciado>
       <MapaAnimado c={it.c} vez={vez} carro={it.meio === 'carro'} />
       <Pressable accessibilityRole="button" onPress={() => setVez(v => v + 1)} style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><T v="rotulo" style={{ color: cor.ambar }}>Ver o caminho de novo</T></Pressable>
       <View style={{ gap: 10, marginTop: 4 }}>
@@ -146,7 +147,7 @@ export function Mapa({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mapa' 
   );
 }
 
-const ZONAS: { q: Quando; rot: string; x: number }[] = [{ q: 'antes', rot: 'antes', x: 60 }, { q: 'agora', rot: 'agora', x: 160 }, { q: 'depois', rot: 'depois', x: 260 }];
+const ZONAS: { q: Quando; rot: string; x: number }[] = [{ q: 'antes', rot: 'Antes', x: 60 }, { q: 'agora', rot: 'Agora', x: 160 }, { q: 'depois', rot: 'Depois', x: 260 }];
 // grãos sempre no mesmo lugar, para a areia não pular a cada toque
 const GRAOS = Array.from({ length: 34 }, (_, i) => { const a = (i * 137.5 * Math.PI) / 180, r = Math.sqrt(i / 34); return [Math.cos(a) * r * 40, -Math.abs(Math.sin(a)) * r * 26 - 3] as const; });
 export function LinhaDoTempo({ p, q, tocar }: { p: 'pedra' | 'areia' | null; q: Quando | null; tocar?: (q: Quando) => void }) {
@@ -162,7 +163,7 @@ export function LinhaDoTempo({ p, q, tocar }: { p: 'pedra' | 'areia' | null; q: 
       </Svg>
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row' }}>
         {ZONAS.map(z => (
-          <Pressable key={z.q} accessibilityRole="button" accessibilityLabel={`Colocar em ${z.rot}`} accessibilityState={{ selected: q === z.q }} disabled={!tocar} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar?.(z.q); }} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 8, backgroundColor: q === z.q ? 'rgba(255,176,32,0.07)' : 'transparent' }}>
+          <Pressable key={z.q} accessibilityRole="button" accessibilityLabel={`Colocar em «${z.rot}»`} accessibilityState={{ selected: q === z.q }} disabled={!tocar} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar?.(z.q); }} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 8, backgroundColor: q === z.q ? 'rgba(255,176,32,0.07)' : 'transparent' }}>
             <T v="mini" style={{ color: q === z.q ? cor.ambar : cor.mudo, fontFamily: fonte.s }}>{z.rot}</T>
           </Pressable>
         ))}

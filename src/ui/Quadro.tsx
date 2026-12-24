@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
 import { cor, fonte, raio } from '../theme';
 import { T } from './Texto';
+import { Pressable } from './Toque';
 import { Vidro } from './Vidro';
 
 export function Barra({ valor }: { valor: number }) {
@@ -44,7 +45,7 @@ export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRo
         <Pressable accessibilityRole="button" accessibilityLabel={fechar ? 'Sair' : 'Voltar'} onPress={sair} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Voltar size={25} color={cor.mudo} />
         </Pressable>
-        {progresso === undefined ? <T numberOfLines={1} style={{ flex: 1, fontFamily: fonte.s, fontSize: 17 }}>{titulo}</T> : <Barra valor={progresso} />}
+        {progresso === undefined ? <T tela numberOfLines={1} style={{ flex: 1, fontFamily: fonte.s, fontSize: 17 }}>{titulo}</T> : <Barra valor={progresso} />}
         {direita}
       </Vidro>
       {rodape ? (

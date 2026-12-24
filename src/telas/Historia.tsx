@@ -1,6 +1,6 @@
 // Histórias da Gota: textos curtos com palavras já estudadas e uma ou duas novas.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Languages, Pause, Play } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { curso } from '../curso';
@@ -16,6 +16,7 @@ import { Gota } from '../ui/Gota';
 import { Quadro, type Rolagem } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { pararFala } from '../voz';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { Lista } from './Lista';
@@ -30,7 +31,7 @@ export function TelaHistorias() {
     <Quadro titulo="Histórias da Gota" sair={voltar}>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Cada uma usa palavras que você já estudou e traz uma ou duas novas, marcadas em âmbar.</T>
       {NIVEIS.map(n => (
-        <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />
+        <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, traducao: (taxas.get(h.id) ?? 0) <= 0.05, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />
       ))}
     </Quadro>
   );
@@ -48,10 +49,10 @@ export function Pergunta({ q, op, aoResponder }: { q: string; op: string[]; aoRe
   const ordem = useMemo(() => embaralhar(op.map((_, i) => i)), [q]);
   return (
     <View style={{ gap: 12 }}>
-      <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22, marginBottom: 8 }}>{q}</T>
+      <T tela={false} v="sub" style={{ fontFamily: fonte.b, fontSize: 22, marginBottom: 8 }}>{q}</T>
       {ordem.map(i => (
         <Cartao key={i} rotulo={op[i]} estado={sel === null ? undefined : i === 0 ? 'certo' : i === sel ? 'errado' : undefined} onPress={sel === null ? () => { setSel(i); Haptics.notificationAsync(i === 0 ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {}); aoResponder(i === 0); } : undefined}>
-          <T style={{ fontFamily: fonte.m, fontSize: 18 }}>{op[i]}</T>
+          <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18 }}>{op[i]}</T>
         </Cartao>
       ))}
     </View>
@@ -128,7 +129,7 @@ export function TelaHistoria({ id }: { id: string }) {
               <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir a partir da frase ${k + 1}`} onPress={() => { pausar(); tocar(k); }} hitSlop={6} style={{ width: 30, paddingTop: 8, alignItems: 'center' }}><Play size={13} color={on ? cor.ambar : cor.fraco} fill={on ? cor.ambar : cor.fraco} /></Pressable>
               <View style={{ flex: 1, gap: 2 }}>
                 <Ru texto={l.ru} tam={21} ativa={on && ativa!.i >= 0 ? ativa!.i : undefined} destaque={destaques[k]} />
-                {trad ? <T v="mini">{l.pt}</T> : null}
+                {trad ? <T tela={false} v="mini">{l.pt}</T> : null}
               </View>
             </View>
           );
@@ -144,7 +145,7 @@ export function Novas({ novas }: { novas: { ru: string; pt: string }[] }) {
       {novas.map(n => (
         <View key={n.ru} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, paddingRight: 14, borderRadius: raio.m, backgroundColor: 'rgba(255,176,32,0.10)' }}>
           <BotaoSom texto={n.ru} tam={42} />
-          <View style={{ flex: 1 }}><Ru texto={n.ru} tam={19} peso="s" cor={cor.ambar} /><T v="mini" style={{ color: cor.texto }}>{n.pt}</T></View>
+          <View style={{ flex: 1 }}><Ru texto={n.ru} tam={19} peso="s" cor={cor.ambar} /><T tela={false} v="mini" style={{ color: cor.texto }}>{n.pt}</T></View>
         </View>
       ))}
     </View>

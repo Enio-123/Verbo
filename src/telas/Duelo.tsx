@@ -1,7 +1,7 @@
 // Duelo de um minuto, ao vivo: as mesmas perguntas nos dois celulares e um cabo de guerra no meio.
 // Sem ponto e sem ranking: no fim, o que um acertou e o outro errou vira explicação de um pro outro.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
+import { ActivityIndicator, Animated, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Swords, Volume2, X } from 'lucide-react-native';
@@ -20,6 +20,7 @@ import { Gota, type Humor } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { esperar } from './papo';
 
@@ -66,14 +67,14 @@ export function TelaDuelo() {
     <Quadro titulo="Duelo de um minuto" sair={voltar} rodape={<View style={{ gap: 10 }}><Botao titulo="Abrir uma sala" desativado={ocupado || !ini} onPress={() => abrir(() => nuvem.dueloCriar(token, ate, versaoDuelo()))} /><Botao tipo="secundario" titulo="Entrar numa sala" desativado={ocupado || !ini} onPress={() => setDizer(true)} /></View>}>
       <View style={{ alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 26 }}><Par /><T style={{ color: cor.mudo, textAlign: 'center' }}>Os dois respondem as mesmas perguntas ao mesmo tempo, só com o que os dois já estudaram.</T></View>
       {conv ? (
-        <View style={{ borderRadius: raio.g, backgroundColor: cor.ambarEscuro, padding: 18, gap: 12, marginBottom: 18 }}><T v="sub">{primeiro(conv.nome)} está chamando</T><Botao titulo="Aceitar" desativado={ocupado} onPress={() => chamar(conv)} /></View>
+        <View style={{ borderRadius: raio.g, backgroundColor: cor.ambarEscuro, padding: 18, gap: 12, marginBottom: 18 }}><T tela v="sub">{primeiro(conv.nome)} está chamando</T><Botao titulo="Aceitar" desativado={ocupado} onPress={() => chamar(conv)} /></View>
       ) : null}
       {ini?.parceiros.length ? (
         <View style={{ gap: 10, marginBottom: 18 }}>
           <T v="rotulo" style={{ color: cor.mudo, marginLeft: 4 }}>Quem já jogou com você</T>
           {ini.parceiros.map(p => (
             <View key={p.usuario} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-              <View style={{ flex: 1 }}><T style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T><Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${p.nome} da lista`} hitSlop={8} onPress={() => { setIni(x => x && { ...x, parceiros: x.parceiros.filter(y => y.usuario !== p.usuario) }); nuvem.dueloEsquecer(token, p.usuario).catch(() => {}); }}><T v="mini">@{p.usuario}. Tirar da lista</T></Pressable></View>
+              <View style={{ flex: 1 }}><T tela={false} style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T><Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${p.nome} da lista`} hitSlop={8} onPress={() => { setIni(x => x && { ...x, parceiros: x.parceiros.filter(y => y.usuario !== p.usuario) }); nuvem.dueloEsquecer(token, p.usuario).catch(() => {}); }}><T tela v="mini">@{p.usuario}. Tirar da lista</T></Pressable></View>
               <Botao titulo="Chamar" desativado={ocupado} onPress={() => chamar(p)} style={{ minHeight: 46 }} />
             </View>
           ))}
@@ -202,17 +203,17 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
       <Quadro titulo={ps ? 'Sala aberta' : `Chamando ${nome}`} sair={sair} fechar>
         {ps ? (
           <View style={{ gap: 22 }}>
-            <View style={{ gap: 6 }}><T v="sub">Diga estas três palavras em voz alta</T><T style={{ color: cor.mudo }}>No outro celular: Praticar, Duelo, Entrar numa sala. Quem entra toca nas palavras que ouvir, na ordem.</T></View>
+            <View style={{ gap: 6 }}><T v="sub">Diga estas três palavras em voz alta</T><T style={{ color: cor.mudo }}>No outro celular, abra o duelo e entre numa sala. Lá é só tocar nas palavras que ouvir, na ordem.</T></View>
             {ps.map((p, k) => (
               <View key={k} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
                 <T style={{ fontFamily: fonte.b, fontSize: 17, color: cor.ambar, width: 14 }}>{k + 1}</T>
-                <View style={{ flex: 1 }}><Ru texto={p.ru} tam={30} peso="s" /><T v="mini">{p.pt}</T></View>
+                <View style={{ flex: 1 }}><Ru texto={p.ru} tam={30} peso="s" /><T tela={false} v="mini">{p.pt}</T></View>
                 <BotaoSom texto={p.ru} tam={52} />
               </View>
             ))}
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={cor.ambar} /><T style={{ color: cor.mudo }}>Esperando</T></View>
           </View>
-        ) : <View style={{ alignItems: 'center', gap: 16, paddingTop: 50 }}><Gota tam={120} gelo humor="dorme" /><T v="sub" style={{ textAlign: 'center' }}>Esperando {nome} abrir o Duelo</T><T style={{ color: cor.mudo, textAlign: 'center' }}>O convite aparece na tela do Duelo, no outro celular.</T><ActivityIndicator color={cor.ambar} /></View>}
+        ) : <View style={{ alignItems: 'center', gap: 16, paddingTop: 50 }}><Gota tam={120} gelo humor="dorme" /><T tela v="sub" style={{ textAlign: 'center' }}>Esperando {nome} abrir o Duelo</T><T style={{ color: cor.mudo, textAlign: 'center' }}>O convite aparece na tela do Duelo, no outro celular.</T><ActivityIndicator color={cor.ambar} /></View>}
         {!rede ? <T style={{ color: cor.errado, textAlign: 'center', marginTop: 16 }}>Sem internet. Tentando de novo.</T> : null}
       </Quadro>
     );
@@ -229,7 +230,7 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
   return (
     <Quadro sair={sair} fechar rola={false} progresso={Math.max(0, falta! / DURACAO)} direita={<T style={{ fontFamily: fonte.b, fontSize: 17, minWidth: 26, textAlign: 'right', fontVariant: ['tabular-nums'], color: seg <= 10 ? cor.ambar : cor.texto }}>{seg}</T>}>
       <Cabo d={soma(minhas.current) - soma(s.dele)} nome={nome} eu={humor} outro={caiu ? 'dorme' : dele} />
-      {caiu || !rede ? <T v="mini" style={{ textAlign: 'center', marginBottom: 12 }}>{!rede ? 'Sem internet agora. Suas respostas vão quando ela voltar.' : `${nome} saiu ou ficou sem internet. Dá pra terminar o minuto assim mesmo.`}</T> : null}
+      {caiu || !rede ? <T tela v="mini" style={{ textAlign: 'center', marginBottom: 12 }}>{!rede ? 'Sem internet agora. Suas respostas vão quando ela voltar.' : `${nome} saiu ou ficou sem internet. Dá pra terminar o minuto assim mesmo.`}</T> : null}
       {!valendo ? <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}><T v="titulo">Tempo</T><ActivityIndicator color={cor.ambar} /></View> : <Rodada q={q} sel={sel} responder={responder} />}
     </Quadro>
   );
@@ -239,12 +240,12 @@ const Rodada = React.memo(function Rodada({ q, sel, responder }: { q: Pergunta; 
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, justifyContent: 'center', paddingBottom: 16 }}>
-        {q.tipo === 'lacuna' ? <><FraseComBuraco ru={q.frente} sel={sel === null ? null : q.certa} tam={24} /><T v="mini" style={{ marginTop: 6 }}>{q.sub}</T></> : (
-          <><T style={{ fontFamily: fonte.b, fontSize: q.tipo === 'letra' ? 64 : 34, lineHeight: q.tipo === 'letra' ? 76 : 44, textAlign: 'center' }}>{comAcento(q.frente)}</T><T v="mini" style={{ textAlign: 'center' }}>{q.tipo === 'pt' ? 'O que quer dizer?' : q.tipo === 'letra' ? 'Que som tem?' : 'Como é em russo?'}</T></>
+        {q.tipo === 'lacuna' ? <><FraseComBuraco ru={q.frente} sel={sel === null ? null : q.certa} tam={24} /><T tela={false} v="mini" style={{ marginTop: 6 }}>{q.sub}</T></> : (
+          <><T tela={false} style={{ fontFamily: fonte.b, fontSize: q.tipo === 'letra' ? 64 : 34, lineHeight: q.tipo === 'letra' ? 76 : 44, textAlign: 'center' }}>{comAcento(q.frente)}</T><T v="mini" style={{ textAlign: 'center' }}>{q.tipo === 'pt' ? 'O que quer dizer?' : q.tipo === 'letra' ? 'Que som tem?' : 'Como é em russo?'}</T></>
         )}
       </View>
       <View style={{ gap: 10 }}>
-        {q.op.map(o => <Cartao key={o} rotulo={comAcento(o)} estado={sel === null ? undefined : o === q.certa ? 'certo' : o === sel ? 'errado' : 'apagado'} onPress={() => responder(o)} style={{ minHeight: 60 }}><T style={{ fontFamily: fonte.m, fontSize: 19, textAlign: 'center' }}>{comAcento(o)}</T></Cartao>)}
+        {q.op.map(o => <Cartao key={o} rotulo={comAcento(o)} estado={sel === null ? undefined : o === q.certa ? 'certo' : o === sel ? 'errado' : 'apagado'} onPress={() => responder(o)} style={{ minHeight: 60 }}><T tela={false} style={{ fontFamily: fonte.m, fontSize: 19, textAlign: 'center' }}>{comAcento(o)}</T></Cartao>)}
       </View>
     </View>
   );
@@ -263,18 +264,18 @@ function Fim({ qs, minhas, dele, outro, token, sair, fechar, deNovo }: { qs: Per
   }, []);
   const Lote = ({ titulo, sub, is }: { titulo: string; sub?: string; is: number[] }) => (!is.length ? null : (
     <View style={{ gap: 10, marginBottom: 24 }}>
-      <View style={{ gap: 2 }}><T v="sub">{titulo}</T>{sub ? <T v="mini">{sub}</T> : null}</View>
-      {is.slice(0, 5).map(i => <View key={i} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><BotaoSom texto={qs[i].ru} tam={42} /><View style={{ flex: 1 }}><Ru texto={qs[i].ru} tam={19} /><T v="mini">{comAcento(qs[i].pt)}</T></View></View>)}
+      <View style={{ gap: 2 }}><T tela v="sub">{titulo}</T>{sub ? <T tela v="mini">{sub}</T> : null}</View>
+      {is.slice(0, 5).map(i => <View key={i} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><BotaoSom texto={qs[i].ru} tam={42} /><View style={{ flex: 1 }}><Ru texto={qs[i].ru} tam={19} /><T tela={false} v="mini">{comAcento(qs[i].pt)}</T></View></View>)}
     </View>
   ));
   return (
     <Quadro
       titulo="Duelo" sair={sair} fechar chaveTopo="fim"
-      rodape={<View style={{ gap: 10 }}>{chamou ? <T style={{ textAlign: 'center', fontFamily: fonte.m }}>{nome} quer jogar de novo</T> : erro ? <T style={{ textAlign: 'center', color: cor.errado }}>{erro}</T> : null}<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Terminar" style={{ flex: 1 }} onPress={fechar} /><Botao titulo={chamou ? 'Aceitar' : 'Jogar de novo'} desativado={vai} style={{ flex: 1.3 }} onPress={async () => { setVai(true); setErro(''); if (!(await deNovo(outro))) { setVai(false); setErro('Não consegui chamar agora. Tente de novo.'); } }} /></View></View>}
+      rodape={<View style={{ gap: 10 }}>{chamou ? <T tela style={{ textAlign: 'center', fontFamily: fonte.m }}>{nome} quer jogar de novo</T> : erro ? <T style={{ textAlign: 'center', color: cor.errado }}>{erro}</T> : null}<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Terminar" style={{ flex: 1 }} onPress={fechar} /><Botao titulo={chamou ? 'Aceitar' : 'Jogar de novo'} desativado={vai} style={{ flex: 1.3 }} onPress={async () => { setVai(true); setErro(''); if (!(await deNovo(outro))) { setVai(false); setErro('Não consegui chamar agora. Tente de novo.'); } }} /></View></View>}
     >
       <View style={{ alignItems: 'center', gap: 8, marginBottom: 26 }}>
         <View style={{ flexDirection: 'row', gap: 18 }}><Gota tam={92} humor={d >= 0 ? 'feliz' : 'normal'} /><Gota tam={92} gelo humor={d <= 0 ? 'feliz' : 'normal'} /></View>
-        <T v="titulo" style={{ textAlign: 'center' }}>{!dele.length ? `${nome} não chegou a responder` : d > 0 ? 'Você puxou mais' : d < 0 ? `${nome} puxou mais` : 'Deu empate'}</T>
+        <T tela v="titulo" style={{ textAlign: 'center' }}>{!dele.length ? `${nome} não chegou a responder` : d > 0 ? 'Você puxou mais' : d < 0 ? `${nome} puxou mais` : 'Deu empate'}</T>
         <T style={{ color: cor.mudo, textAlign: 'center' }}>{!dele.length ? `Você acertou ${soma(minhas)} de ${minhas.length}.` : juntos === 1 ? 'Juntos vocês acertaram uma em um minuto.' : `Juntos vocês acertaram ${juntos} em um minuto.`}</T>
       </View>
       <Lote titulo={`Explique pra ${nome}`} sub={`Você acertou, ${nome} errou`} is={eu} />

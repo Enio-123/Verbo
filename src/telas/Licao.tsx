@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Flame, Lightbulb } from 'lucide-react-native';
+import { Flame, Languages, Lightbulb } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { metodoDe } from '../metodo';
 import { Ex, outraDaMesmaRegra } from '../motor/gerador';
-import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel } from '../motor/progresso';
+import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel, terminaParada } from '../motor/progresso';
+import { novosNaTela } from '../motor/tela';
 import { comAcento } from '../motor/texto';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
@@ -25,7 +27,7 @@ import { Falar } from '../exercicios/Falar';
 import { Lacuna } from '../exercicios/Lacuna';
 import { Acento, Decifrar, Inedita, Sentido } from '../exercicios/Metodo';
 import { Aspecto, Mapa, Peca } from '../exercicios/Pecas';
-import { pararFala } from '../voz';
+import { falar, pararFala } from '../voz';
 import { temOuvido, TreinoOuvido } from './Ouvido';
 
 const ELOGIOS = ['Muito bem', 'Isso', 'Perfeito', 'Mandou bem', 'Certo'];
@@ -34,9 +36,28 @@ const RUSSO = /[А-Яа-яЁё]/;
 
 export type Notas = { id: string; nota: number }[];
 type Conserto = { ru: string; dito: string; porque: string };
-type Props = { titulo: string; exercicios: Ex[]; ofensiva: number; ouvido?: boolean; onFim: (notas: Notas) => void; onSair: (notas: Notas) => void };
+type Props = { /** só as lições da trilha têm */ id?: string; titulo: string; exercicios: Ex[]; ofensiva: number; ouvido?: boolean; onFim: (notas: Notas) => void; onSair: (notas: Notas) => void };
 
-export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: Props) {
+/** O app vira russo aos poucos: o que muda de idioma na tela com a parada que terminou. */
+function Viraram({ itens }: { itens: { pt: string; ru: string }[] }) {
+  const mostra = itens.slice(0, 5), resto = itens.length - mostra.length;
+  return (
+    <View style={{ alignSelf: 'stretch', padding: 16, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Languages size={21} color={cor.ambar} /><T v="rotulo" style={{ flex: 1 }}>Na sua tela, agora em russo</T></View>
+      <View style={{ gap: 8 }}>
+        {mostra.map(i => (
+          <Pressable key={i.pt} accessibilityRole="button" accessibilityLabel={`Ouvir ${comAcento(i.ru)}, ${i.pt}`} onPress={() => falar(i.ru, { quem: 'gota' })} style={{ flexDirection: 'row', gap: 12 }}>
+            <T tela={false} style={{ flex: 1, fontFamily: fonte.s }}>{comAcento(i.ru)}</T>
+            <T tela={false} style={{ flex: 1, color: cor.mudo }}>{i.pt}</T>
+          </Pressable>
+        ))}
+      </View>
+      <T v="mini">{resto > 0 ? `E mais ${resto}. ` : ''}Segure qualquer texto em russo pra ver em português.</T>
+    </View>
+  );
+}
+
+export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair }: Props) {
   const ins = useSafeAreaInsets();
   const { estado, mudar } = useEstado();
   const [aquecendo, setAquecendo] = useState(() => !!ouvido && temOuvido(estado));
@@ -104,6 +125,8 @@ export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: P
   const sobe = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (!res) return; sobe.setValue(24); Animated.timing(sobe, { toValue: 0, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [res]);
   const acendeu = useMemo(() => (fim ? Object.keys(estado.regras).filter(u => acesa(estado, u) && !regraAntes.has(u)) : []), [fim]);
+  // terminou a parada: estes textos do app passam a aparecer em russo. Os curtos primeiro, na ordem das telas principais
+  const viraram = useMemo(() => { const u = fim && !estado.ajustes.semRusso ? terminaParada(estado, id) : null; return u === null ? [] : novosNaTela(u).sort((a, b) => +(a.pt.length > 34) - +(b.pt.length > 34)); }, [fim]);
 
   if (aquecendo) return <TreinoOuvido dentroDaLicao sair={() => onSair([])} onFim={() => { pararFala(); setAquecendo(false); }} />;
 
@@ -117,7 +140,7 @@ export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: P
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingVertical: 24 }}>
           <Gota tam={132} humor="feliz" />
           <T v="titulo" style={{ textAlign: 'center' }}>Lição concluída</T>
-          <T style={{ color: cor.mudo, textAlign: 'center' }}>{titulo}</T>
+          <T tela style={{ color: cor.mudo, textAlign: 'center' }}>{titulo}</T>
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 10, alignSelf: 'stretch' }}>
             {quadradinho('Acertos', <T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{pct}%</T>)}
             {quadradinho('Ofensiva', <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Flame size={24} color={cor.ambar} fill={cor.ambar} /><T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{ofensiva}</T></View>)}
@@ -128,6 +151,7 @@ export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: P
               <View style={{ flex: 1, gap: 2 }}><T v="rotulo" style={{ color: cor.ambar }}>Uma regra acendeu</T><T>{comAcento(metodoDe(u)?.regra ?? '')}</T></View>
             </View>
           ))}
+          {viraram.length ? <Viraram itens={viraram} /> : null}
           {consertos.length ? <ListaConsertos itens={consertos} /> : null}
         </ScrollView>
         <Botao titulo="Continuar" onPress={() => onFim(lista())} />

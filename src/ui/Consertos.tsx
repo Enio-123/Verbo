@@ -45,7 +45,7 @@ export function ListaConsertos({ itens, titulo, comum }: { itens: ItemConserto[]
         );
       })}
       {comum ? <T>{comum}</T> : null}
-      <T v="mini">Amanhã isso vira uma lição curta na aba Praticar.</T>
+      <T v="mini">Amanhã isso vira uma lição curta na aba «Praticar».</T>
     </View>
   );
 }

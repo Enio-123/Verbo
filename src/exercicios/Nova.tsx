@@ -27,7 +27,7 @@ export function Nova({ ex, onPronto }: PropsEx<Extract<Ex, { t: 'nova' }>>) {
         <BotaoSom texto={l.ex} tam={52} />
         <View>
           <Ru texto={l.ex} />
-          <T v="mini">{l.exPt}</T>
+          <T tela={false} v="mini">{l.exPt}</T>
         </View>
       </Linha>
     </View>

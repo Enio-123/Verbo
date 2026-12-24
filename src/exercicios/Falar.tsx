@@ -35,7 +35,7 @@ export function Falar({ ex, travado, onPronto, onPular }: PropsEx<Extract<Ex, { 
         <BotaoSom texto={ex.ru} tam={52} quem={quem} />
         <View style={{ flex: 1, gap: 2 }}>
           <Ru texto={ex.ru} marcas={a && !mic.ouvindo ? a.marcas : undefined} />
-          <T v="mini">{ex.pt}</T>
+          <T tela={false} v="mini">{ex.pt}</T>
         </View>
       </Linha>
       {a && !mic.ouvindo ? (

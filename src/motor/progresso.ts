@@ -48,6 +48,11 @@ export function marcarPapel(e: Estado, p: Papel, certo: boolean): Estado {
 const posicao = new Map(curso.map((u, i) => [u.id, i]));
 export const indiceUnidade = (uid: string) => posicao.get(uid) ?? 0;
 export const unidadeFeita = (e: Estado, u: Unidade) => { const t = licoesDaUnidade(u); for (let n = 0; n < t; n++) if (!e.feitas[`${u.id}#${n}`]) return false; return true; };
+/** A parada que esta lição termina, se só faltava ela. */
+export function terminaParada(e: Estado, id?: string): number | null {
+  const i = id === undefined || e.feitas[id] ? undefined : posicao.get(id.split('#')[0]);
+  return i !== undefined && unidadeFeita({ ...e, feitas: { ...e.feitas, [id!]: 1 } }, curso[i]) ? i : null;
+}
 /** Até onde a pessoa chegou: a unidade mais avançada com alguma lição feita. */
 export function unidadeAtual(e: Estado): number {
   let m = 0;

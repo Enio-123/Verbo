@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { Mic, Square } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { avaliarFala, type Avaliacao, type Trecho } from '../motor/fala';
 import { comAcento } from '../motor/texto';
 import { cor, fonte } from '../theme';
 import { T } from './Texto';
+import { Pressable } from './Toque';
 
 /** Botão do microfone. O anel cresce com a altura da voz, para a pessoa saber que está sendo ouvida. */
 export function Microfone({ ouvindo, volume = 0, onPress, tam = 104, desativado }: { ouvindo: boolean; volume?: number; onPress: () => void; tam?: number; desativado?: boolean }) {

@@ -1,6 +1,6 @@
 // Ela manda, você faz. Na sala, o objeto vai parar onde a pessoa entendeu. Com o corpo, os sensores do celular conferem.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -17,6 +17,7 @@ import { Quadro, TOM } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { ObjetoSolto, Sala } from '../ui/Sala';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { Cartao } from '../exercicios/comum';
 import { Lista } from './Lista';
@@ -87,7 +88,7 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
           </View>
         ) : (
           <View style={{ gap: 8 }}>
-            <T v="mini" style={{ textAlign: 'center', color: aviso ? cor.ambar : cor.mudo }}>{aviso || (mao ? `Agora toque onde vai ${objeto(mao).pt}` : faltam.length < o.passos.length ? 'Falta mais uma coisa' : 'Toque na coisa e depois no lugar')}</T>
+            <T tela v="mini" style={{ textAlign: 'center', color: aviso ? cor.ambar : cor.mudo }}>{aviso || (mao ? `Agora toque onde vai ${objeto(mao).pt}` : faltam.length < o.passos.length ? 'Falta mais uma coisa' : 'Toque na coisa e depois no lugar')}</T>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
               {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={{ flex: 1, height: 62, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', backgroundColor: mao === b ? cor.ambarEscuro : cor.material, borderWidth: 1.5, borderColor: mao === b ? cor.ambar : 'transparent' }}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
             </View>
@@ -98,7 +99,7 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
       <View style={{ paddingHorizontal: 16, gap: 14, alignItems: 'center' }}>
         <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 }}>
           <Som ru={o.ru} />
-          <View style={{ flex: 1 }}>{ver ? <><Ru texto={o.ru} tam={20} />{res ? <T v="mini">{o.pt}</T> : null}</> : <Pressable accessibilityRole="button" accessibilityLabel="Ver a frase escrita" onPress={() => setVer(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }}><Eye size={19} color={cor.mudo} /><T style={{ color: cor.mudo }}>Ver a frase escrita</T></Pressable>}</View>
+          <View style={{ flex: 1 }}>{ver ? <><Ru texto={o.ru} tam={20} />{res ? <T tela={false} v="mini">{o.pt}</T> : null}</> : <Pressable accessibilityRole="button" accessibilityLabel="Ver a frase escrita" onPress={() => setVer(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }}><Eye size={19} color={cor.mudo} /><T style={{ color: cor.mudo }}>Ver a frase escrita</T></Pressable>}</View>
         </View>
         <Sala pos={pos} largura={largura} aoTocar={colocar} acesos={acesos} dentro={o.passos.map(p => p[1])} />
       </View>

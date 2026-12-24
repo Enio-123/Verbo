@@ -42,14 +42,14 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
         <View style={{ flex: 1, gap: 10 }}>
           {esq.map(x => (
             <Cartao key={x.i} rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ minHeight: 60 }}>
-              <T style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{comAcento(x.txt)}</T>
+              <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{comAcento(x.txt)}</T>
             </Cartao>
           ))}
         </View>
         <View style={{ flex: 1, gap: 10 }}>
           {dir.map(x => (
             <Cartao key={x.i} rotulo={x.txt} selecionado={b === x.i} estado={estado(x.i, 'b')} onPress={() => { setB(x.i); tentar(a, x.i); }} style={{ minHeight: 60 }}>
-              <T style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{x.txt}</T>
+              <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{x.txt}</T>
             </Cartao>
           ))}
         </View>

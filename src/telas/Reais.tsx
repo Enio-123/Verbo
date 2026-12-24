@@ -17,7 +17,7 @@ export function TelaReais() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
     <Quadro titulo="Gente de verdade" sair={voltar}>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>Frases na voz da {PESSOAS.ana} e do {PESSOAS.dmi}, tiradas de vídeos deles. Ouça no ritmo normal, depois devagar.</T>
+      <T tela style={{ color: cor.mudo, marginBottom: 18 }}>Frases na voz da {PESSOAS.ana} e do {PESSOAS.dmi}, tiradas de vídeos deles. Ouça no ritmo normal, depois devagar.</T>
       <Lista itens={gruposReais.map(g => {
         const treinadas = g.itens.filter((_, i) => estado.cartoes[`re:${g.id}.${i}`]).length;
         return { id: g.id, titulo: g.titulo, sub: `${g.itens.length} frases${treinadas ? `, ${treinadas} já treinadas` : ''}`, feito: !!estado.feito[`real:${g.id}`], sempre: true, abrir: () => ir({ k: 'real', id: g.id }) };
@@ -38,13 +38,13 @@ export function TelaReal({ id }: { id: string }) {
             <BotaoSom texto={p.ru} tam={46} quem={p.v === 'dmi' ? 'm' : p.normal ? 'r' : undefined} />
             <View style={{ flex: 1, gap: 2 }}>
               <Ru texto={p.ru} tam={19} voz={{ quem: p.normal ? 'real' : undefined }} />
-              <T v="mini">{p.pt}</T>
+              <T tela={false} v="mini">{p.pt}</T>
             </View>
             {p.lento || !p.normal ? <BotaoSom texto={p.ru} tam={42} lento quem={p.normal ? 'real' : undefined} /> : null}
           </View>
         ))}
       </View>
-      {videos.length ? <T v="mini" style={{ marginTop: 18 }}>Do vídeo {videos.map(v => `"${v}"`).join(' e ')}.</T> : <T v="mini" style={{ marginTop: 18 }}>Estas frases aparecem nos vídeos só por escrito ou com outra pessoa falando junto, então quem fala aqui é a voz do app.</T>}
+      {videos.length ? <T tela v="mini" style={{ marginTop: 18 }}>Do vídeo {videos.map(v => `"${v}"`).join(' e ')}.</T> : <T v="mini" style={{ marginTop: 18 }}>Estas frases aparecem nos vídeos só por escrito ou com outra pessoa falando junto, então quem fala aqui é a voz do app.</T>}
     </Quadro>
   );
 }

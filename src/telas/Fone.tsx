@@ -1,6 +1,6 @@
 // Aula no fone: pergunta em português, tempo pra responder em voz alta e a resposta em russo. Toca com a tela apagada.
 import React, { useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Check, X } from 'lucide-react-native';
 import { montarFaixa, type Faixa } from '../audio/faixa';
@@ -14,6 +14,7 @@ import { Gota } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Tocador } from '../ui/Tocador';
 
 export function TelaFone() {
@@ -58,7 +59,7 @@ export function TelaFone() {
         <View style={{ gap: 8 }}>
           {aula.itens.map((x, i) => { const e = esqueci.has(i); return (
             <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: !e }} accessibilityLabel={`${x.pt}. ${e ? 'Não lembrei' : 'Lembrei'}`} onPress={() => { Haptics.selectionAsync().catch(() => {}); setEsqueci(s => { const n = new Set(s); if (e) n.delete(i); else n.add(i); return n; }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, borderWidth: 1, borderColor: e ? cor.errado : cor.linha, backgroundColor: e ? cor.erradoFundo : cor.material }}>
-              <View style={{ flex: 1 }}><Ru texto={x.ru} tam={18} semToque cores="nao" /><T v="mini">{x.pt}</T></View>
+              <View style={{ flex: 1 }}><Ru texto={x.ru} tam={18} semToque cores="nao" /><T tela={false} v="mini">{x.pt}</T></View>
               {e ? <X size={20} color={cor.errado} /> : <Check size={20} color={cor.certo} />}
             </Pressable>
           ); })}
@@ -70,11 +71,11 @@ export function TelaFone() {
   return (
     <Quadro titulo="Aula no fone" sair={voltar} fechar rola={false} rodape={<Tocador som={som} compacto />}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22, paddingHorizontal: 6 }}>
-        {!p ? <><Gota tam={130} fone /><T v="sub" style={{ textAlign: 'center' }}>Ponha o fone e toque em começar</T></>
+        {!p ? <><Gota tam={130} fone /><T v="sub" style={{ textAlign: 'center' }}>Ponha o fone e toque no botão de tocar</T></>
           : p.t === 'aviso' ? <><Gota tam={130} humor="fala" fone /><T v="sub" style={{ textAlign: 'center', fontSize: 22, lineHeight: 30 }}>{p.texto}</T></>
           : p.t === 'espera' ? <><View style={{ width: 150, height: 150, borderRadius: 75, borderWidth: 3, borderColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', width: 140 * (1 - passo!.f), height: 140 * (1 - passo!.f), borderRadius: 80, backgroundColor: cor.ambarEscuro }} /><T v="sub" style={{ textAlign: 'center', color: cor.ambar, width: 120 }}>{p.texto}</T></View><T style={{ color: cor.mudo, textAlign: 'center', fontSize: 18 }}>{p.texto === 'Sua vez' ? x?.pt : ''}</T></>
-          : p.t === 'ru' || p.t === 'entende' ? <><Ru texto={x!.ru} tam={34} peso="b" centro ativa={p.t === 'ru' ? passo!.w : undefined} semToque cores="nao" /><T style={{ color: cor.mudo, textAlign: 'center', fontSize: 18 }}>{p.t === 'ru' ? x!.pt : ''}</T></>
-          : <T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38, textAlign: 'center' }}>{x!.pt}</T>}
+          : p.t === 'ru' || p.t === 'entende' ? <><Ru texto={x!.ru} tam={34} peso="b" centro ativa={p.t === 'ru' ? passo!.w : undefined} semToque cores="nao" /><T tela={false} style={{ color: cor.mudo, textAlign: 'center', fontSize: 18 }}>{p.t === 'ru' ? x!.pt : ''}</T></>
+          : <T tela={false} style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38, textAlign: 'center' }}>{x!.pt}</T>}
       </View>
     </Quadro>
   );

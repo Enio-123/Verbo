@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleProp, ViewStyle } from 'react-native';
+import { StyleProp, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { cor, fonte, raio } from '../theme';
 import { T } from './Texto';
+import { Pressable } from './Toque';
 
 type Props = { titulo: string; onPress: () => void; tipo?: 'principal' | 'secundario' | 'certo' | 'errado' | 'fantasma'; desativado?: boolean; style?: StyleProp<ViewStyle> };
 
@@ -17,7 +18,7 @@ export function Botao({ titulo, onPress, tipo = 'principal', desativado, style }
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }}
       style={({ pressed }) => [{ minHeight: 54, borderRadius: raio.total, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, backgroundColor: fundo, opacity: pressed ? 0.85 : 1, borderWidth: tipo === 'secundario' ? 1 : 0, borderColor: cor.linha }, style]}
     >
-      <T style={{ fontFamily: fonte.b, fontSize: 16, color: texto }}>{titulo}</T>
+      <T tela style={{ fontFamily: fonte.b, fontSize: 16, color: texto }}>{titulo}</T>
     </Pressable>
   );
 }

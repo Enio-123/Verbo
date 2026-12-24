@@ -1,6 +1,6 @@
 // Os exercícios do método: Decifrar, O final decide, Frase inédita e Vogal forte.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Lightbulb } from 'lucide-react-native';
 import { Ex } from '../motor/gerador';
@@ -15,6 +15,7 @@ import { cor, fonte, raio } from '../theme';
 import { Cena, descreveCena } from '../ui/Cena';
 import { COR_PAPEL } from '../ui/cores';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Ru } from '../ui/Ru';
 import { falar } from '../voz';
 import { FraseComBuraco } from './Lacuna';
@@ -57,14 +58,14 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
   return (
     <View>
       <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s, marginBottom: 8 }}>Descubra antes de alguém explicar</T>
-      <Enunciado>{comAcento(m.pergunta)}</Enunciado>
+      <Enunciado conteudo>{comAcento(m.pergunta)}</Enunciado>
       <View style={{ gap: 8, marginBottom: 20 }}>
         {m.pares.map((p, i) => (
           <View key={i} style={{ flexDirection: 'row', borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
             {([[p.a, p.aPt], [p.b, p.bPt]] as [Pedaco[], string][]).map(([ps, pt], k) => (
               <Pressable key={k} accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(textoLiso(ps))}`} onPress={() => falar(textoLiso(ps))} style={({ pressed }) => ({ flex: 1, padding: 12, gap: 3, borderLeftWidth: k ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.06)' : 'transparent' })}>
                 <Pedacos ps={ps} tam={18} />
-                <T v="mini">{comAcento(pt)}</T>
+                <T tela={false} v="mini">{comAcento(pt)}</T>
               </Pressable>
             ))}
           </View>
@@ -73,7 +74,7 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
       <View style={{ gap: 10 }}>
         {ops.map((o, i) => (
           <Cartao key={i} rotulo={comAcento(o.op)} selecionado={sel === i} estado={travado ? (o.op === m.certa ? 'certo' : i === sel ? 'errado' : 'apagado') : erro === i ? 'apagado' : undefined} onPress={travado || erro === i ? undefined : () => setSel(i)}>
-            <T style={{ fontFamily: fonte.m, fontSize: 17, lineHeight: 23 }}>{comAcento(o.op)}</T>
+            <T tela={false} style={{ fontFamily: fonte.m, fontSize: 17, lineHeight: 23 }}>{comAcento(o.op)}</T>
           </Cartao>
         ))}
       </View>
@@ -97,7 +98,7 @@ export function Sentido({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'sen
   }, [sel]);
   return (
     <View>
-      <Enunciado>{comAcento(s.q)}</Enunciado>
+      <Enunciado conteudo>{comAcento(s.q)}</Enunciado>
       <Linha style={{ marginBottom: 20 }}>
         <BotaoSom texto={ru} tam={52} />
         <View style={{ flex: 1 }}>{travado ? <Pedacos ps={s.ru} tam={24} /> : <Ru texto={ru} cores="nao" />}</View>
@@ -108,7 +109,7 @@ export function Sentido({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'sen
           return (
             <Cartao key={k} rotulo={cena ? descreveCena(cena) : comAcento(txt)} selecionado={sel === k} estado={travado ? (k === 0 ? 'certo' : sel === k ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => setSel(k)} style={cena ? { padding: 10 } : undefined}>
               {cena ? <Cena cena={cena} /> : null}
-              {!cena || travado ? <T style={{ fontFamily: fonte.m, fontSize: 17, lineHeight: 23, textAlign: cena ? 'center' : 'left', marginTop: cena ? 6 : 0 }}>{comAcento(txt)}</T> : null}
+              {!cena || travado ? <T tela={false} style={{ fontFamily: fonte.m, fontSize: 17, lineHeight: 23, textAlign: cena ? 'center' : 'left', marginTop: cena ? 6 : 0 }}>{comAcento(txt)}</T> : null}
             </Cartao>
           );
         })}
@@ -141,14 +142,14 @@ export function Inedita({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ine
         <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>{ler ? 'Leia sem ouvir' : ex.nova ? 'Você nunca viu esta frase' : 'Prove de novo'}</T>
         <Pontos uid={ex.unidade} />
       </View>
-      <Enunciado>{ler ? 'O que está escrito?' : x.pt}</Enunciado>
+      <Enunciado conteudo={!ler}>{ler ? 'O que está escrito?' : x.pt}</Enunciado>
       <View style={{ marginBottom: 24 }}>
         {ler ? <T style={{ fontFamily: fonte.s, fontSize: 40, lineHeight: 52 }}>{comAcento(x.ru)}</T> : <FraseComBuraco ru={x.ru} sel={sel === null ? null : ops[sel].op} />}
       </View>
       <View style={{ gap: 10 }}>
         {ops.map((o, i) => (
           <Cartao key={i} rotulo={comAcento(o.op)} raiox={travado && !ler ? o.op : undefined} selecionado={sel === i} estado={travado ? (o.op === x.certa ? 'certo' : i === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => setSel(i)}>
-            <T style={{ fontFamily: fonte.m, fontSize: ler ? 18 : 20 }}>{comAcento(o.op)}</T>
+            <T tela={false} style={{ fontFamily: fonte.m, fontSize: ler ? 18 : 20 }}>{comAcento(o.op)}</T>
           </Cartao>
         ))}
       </View>

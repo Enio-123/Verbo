@@ -1,6 +1,6 @@
 // Conversar com a Gota. A guiada funciona em qualquer celular; a livre usa a IA que já vem no aparelho.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { Phone, Sparkles } from 'lucide-react-native';
 import { conversas, comGenero, type Ramo, type Turno } from '../conteudo/conversas';
 import { curso } from '../curso';
@@ -24,6 +24,7 @@ import { Gota } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { BotaoSom } from '../exercicios/comum';
 import { Lista } from './Lista';
 import { usePapo } from './papo';
@@ -50,7 +51,7 @@ export function Ajuda({ ramos, fem }: { ramos: Ramo[]; fem: boolean }) {
         return (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <BotaoSom texto={ru} tam={44} lento />
-            <View style={{ flex: 1 }}><Ru texto={ru} tam={18} /><T v="mini">{comGenero(r.pt, fem)}</T></View>
+            <View style={{ flex: 1 }}><Ru texto={ru} tam={18} /><T tela={false} v="mini">{comGenero(r.pt, fem)}</T></View>
           </View>
         );
       })}

@@ -5,11 +5,12 @@ import { porqueOuvir } from '../motor/porque';
 import { conferirDigitado } from '../motor/texto';
 import { cor, fonte, raio } from '../theme';
 import { TecladoRu } from '../ui/TecladoRu';
+import { useTela } from '../ui/telaCtx';
 import { falar, type Fala } from '../voz';
 import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
 
 export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir' }>>) {
-  const [txt, setTxt] = useState('');
+  const [txt, setTxt] = useState(''), vira = useTela();
   const quem = ex.voz as Fala['quem'];
   useEffect(() => { const t = setTimeout(() => falar(ex.ru, { quem }), 300); return () => clearTimeout(t); }, [ex]);
   useEffect(() => {
@@ -30,7 +31,7 @@ export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir
         onChangeText={setTxt}
         editable={!travado}
         showSoftInputOnFocus={false}
-        placeholder="Digite em russo"
+        placeholder={vira('Digite em russo')}
         placeholderTextColor={cor.fraco}
         autoCorrect={false}
         autoCapitalize="none"

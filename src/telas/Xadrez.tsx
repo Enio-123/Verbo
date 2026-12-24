@@ -1,6 +1,6 @@
 // Xadrez em russo: 12 lições, 8 partidas ditadas e o jogo contra a Gota.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Captions, Lightbulb, Mic, Volume2 } from 'lucide-react-native';
 import { casaRu, lanceRu, licoesXadrez, notacaoRu, partidas, PECA, PECA_PT, type PassoX } from '../conteudo/xadrez';
@@ -15,6 +15,7 @@ import { Gota } from '../ui/Gota';
 import { Quadro, TOM, type Rolagem } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { casa, escolherLance, Jogo, nomeCasa, type Lance, type Nivel } from '../xadrez/motor';
 import { PecaX, Tabuleiro, type Realce } from '../xadrez/Tabuleiro';
@@ -37,7 +38,7 @@ export function TelaXadrez() {
         <View style={{ width: 60, height: 60, borderRadius: 14, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center' }}><PecaX tipo="N" preta tam={54} /></View>
         <View style={{ flex: 1, gap: 2 }}><T v="sub">Jogar com a Gota</T><T v="mini" style={{ color: cor.texto }}>{pode ? 'Ela diz o lance em russo e você move a peça dela' : 'Abre depois da unidade dos números'}</T></View>
       </Pressable>
-      <Lista titulo="Lições" itens={ls.map(l => ({ id: l.id, desde: l.desde, titulo: `${l.n}. ${l.titulo}`, sub: l.pt, feito: !!estado.feito[`xadrez:${l.id}`], abrir: () => ir({ k: 'licaox', id: l.id }) }))} />
+      <Lista titulo="Lições" itens={ls.map(l => ({ id: l.id, desde: l.desde, titulo: `${l.n}. ${l.titulo}`, sub: l.pt, traducao: true, feito: !!estado.feito[`xadrez:${l.id}`], abrir: () => ir({ k: 'licaox', id: l.id }) }))} />
       <Lista titulo="Partidas ditadas" itens={partidas.map(p => ({ id: p.id, desde: p.desde, titulo: p.titulo, sub: `${p.pt}. ${p.quem}, ${Math.ceil(p.lances.split(' ').length / 2)} lances`, feito: !!estado.feito[`xadrez:${p.id}`], abrir: () => ir({ k: 'partida', id: p.id }) }))} />
     </Quadro>
   );
@@ -98,7 +99,7 @@ function Ler({ itens, titulo, pt }: { itens: Leitura[]; titulo?: string; pt: str
         return (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha }}>
             {pc ? <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center' }}><PecaX tipo={pc} tam={46} /></View> : null}
-            <View style={{ flex: 1 }}><Ru texto={x.ru} tam={20} peso="s" /><T v="mini">{x.pt}</T></View>
+            <View style={{ flex: 1 }}><Ru texto={x.ru} tam={20} peso="s" /><T tela={false} v="mini">{x.pt}</T></View>
             <BotaoSom texto={x.ru} tam={46} />
           </View>
         );
@@ -212,7 +213,7 @@ export function TelaPartida({ id }: { id: string }) {
       direita={<Pressable accessibilityRole="button" accessibilityLabel={ver ? 'Esconder o texto dos lances' : 'Mostrar o texto dos lances'} hitSlop={10} onPress={() => setVer(v => !v)}><Captions size={24} color={ver ? cor.ambar : cor.mudo} /></Pressable>}
       rodape={!san ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="De novo" style={{ flex: 1 }} onPress={recomecar} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : undefined}
     >
-      {san ? <Dito san={san} ver={ver || erros > 0} ativa={ativa} repetir={dizer} /> : <View style={{ marginBottom: 14, gap: 2 }}><T v="titulo">{comAcento(g.titulo)}</T><T style={{ color: cor.mudo }}>{g.quem}. {total === 0 ? 'Você moveu tudo só de ouvido.' : `${total} ${total === 1 ? 'erro' : 'erros'} pelo caminho.`}</T></View>}
+      {san ? <Dito san={san} ver={ver || erros > 0} ativa={ativa} repetir={dizer} /> : <View style={{ marginBottom: 14, gap: 2 }}><T v="titulo">{comAcento(g.titulo)}</T><T tela style={{ color: cor.mudo }}>{g.quem}. {total === 0 ? 'Você moveu tudo só de ouvido.' : `${total} ${total === 1 ? 'erro' : 'erros'} pelo caminho.`}</T></View>}
       <Tabuleiro jogo={jogo} versao={n * 100 + erros} realce={realce} livres={san ? legais : undefined} aoMover={mover} />
       <Folha sans={sans.slice(0, n)} altura={110} />
     </Quadro>
@@ -300,7 +301,7 @@ export function TelaJogo() {
     >
       {fim ? <T style={{ marginBottom: 14 }}>{fim.s}</T> : dela ? (
         <View><Dito san={dela.san} ver={ver || erros > 0} ativa={ativa} repetir={() => dizerLance(dela.san)} />{!ver && !erros ? <Pressable accessibilityRole="button" onPress={() => setVer(true)} hitSlop={8} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginTop: -6, marginBottom: 10 }}><Lightbulb size={16} color={cor.mudo} /><T v="mini">Ver por escrito</T></Pressable> : null}</View>
-      ) : <View style={{ minHeight: 58, marginBottom: 12, justifyContent: 'center' }}><T style={{ color: aviso || ouv.erro ? '#FFD166' : cor.mudo }}>{aviso || ouv.erro || (pensa ? 'Думаю...' : sans.length ? `${comAcento(lanceRu(sans[sans.length - 1]))}` : 'Toque numa peça pra ver aonde ela vai')}</T></View>}
+      ) : <View style={{ minHeight: 58, marginBottom: 12, justifyContent: 'center' }}><T tela style={{ color: aviso || ouv.erro ? '#FFD166' : cor.mudo }}>{aviso || ouv.erro || (pensa ? 'Думаю...' : sans.length ? `${comAcento(lanceRu(sans[sans.length - 1]))}` : 'Toque numa peça pra ver aonde ela vai')}</T></View>}
       <Tabuleiro jogo={jogo} versao={v * 100 + erros} virado={eu < 0} realce={realce} livres={livres} aoMover={dela ? moverDela : meu} />
       <Folha sans={sans} altura={96} />
     </Quadro>

@@ -35,7 +35,7 @@ export function Lacuna({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'lacu
     <View>
       <Enunciado>Complete a frase</Enunciado>
       <FraseComBuraco ru={ex.ru} sel={sel} />
-      <T v="mini" style={{ marginTop: 8, marginBottom: 26 }}>{ex.pt}</T>
+      <T tela={false} v="mini" style={{ marginTop: 8, marginBottom: 26 }}>{ex.pt}</T>
       <View style={{ gap: 10 }}>
         {ex.opcoes.map(({ texto: o }) => (
           <Cartao key={o} rotulo={comAcento(o)} selecionado={sel === o} raiox={travado ? o : undefined} estado={travado ? (o === ex.certa ? 'certo' : o === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => { setSel(o); falar(o); }}>

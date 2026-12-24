@@ -53,7 +53,7 @@ export function Escolha({ ex, travado, onPronto }: PropsEx<E>) {
               style={imagem ? { width: '47%', flexGrow: 1, alignItems: 'center', paddingVertical: 22, gap: 14 } : { width: '100%' }}
             >
               {imagem ? <Ilustracao nome={o.img} tam={60} /> : null}
-              <T style={{ fontFamily: fonte.m, fontSize: ru && o.texto.length <= 2 ? 32 : ru ? 20 : 18, textAlign: imagem ? 'center' : 'left' }}>{comAcento(o.texto)}</T>
+              <T tela={false} style={{ fontFamily: fonte.m, fontSize: ru && o.texto.length <= 2 ? 32 : ru ? 20 : 18, textAlign: imagem ? 'center' : 'left' }}>{comAcento(o.texto)}</T>
             </Cartao>
           );
         })}

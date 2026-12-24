@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Ex } from '../motor/gerador';
 import { analisar } from '../motor/lexico';
@@ -8,6 +8,7 @@ import { comAcento, normalizar, normalizarPt } from '../motor/texto';
 import type { Papel } from '../metodo/tipos';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
+import { Pressable } from '../ui/Toque';
 import { Ru } from '../ui/Ru';
 import { falar, type Fala } from '../voz';
 import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
@@ -21,7 +22,7 @@ function Ficha({ texto, onPress, vazia }: { texto: string; onPress?: () => void;
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }}
       style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center', borderRadius: raio.p, borderWidth: 1, borderColor: vazia ? 'transparent' : cor.linha, backgroundColor: vazia ? 'rgba(255,255,255,0.04)' : cor.materialForte, opacity: pressed ? 0.8 : 1 })}
     >
-      <T style={{ fontFamily: fonte.m, fontSize: 18, color: vazia ? 'transparent' : cor.texto }}>{comAcento(texto)}</T>
+      <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, color: vazia ? 'transparent' : cor.texto }}>{comAcento(texto)}</T>
     </Pressable>
   );
 }
@@ -57,7 +58,7 @@ export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mont
       <Enunciado>{ex.para === 'ru' ? 'Monte a frase em russo' : 'Monte a frase em português'}</Enunciado>
       <Linha style={{ marginBottom: 18, alignItems: 'flex-start' }}>
         {ex.audio ? <BotaoSom texto={ex.audio} tam={52} quem={quem} /> : null}
-        {ex.para === 'pt' ? <Ru texto={ex.mostrar} style={{ flex: 1 }} /> : <T v="sub" style={{ flex: 1, fontFamily: fonte.m }}>{ex.mostrar}</T>}
+        {ex.para === 'pt' ? <Ru texto={ex.mostrar} style={{ flex: 1 }} /> : <T tela={false} v="sub" style={{ flex: 1, fontFamily: fonte.m }}>{ex.mostrar}</T>}
       </Linha>
       <View style={{ minHeight: 120, borderTopWidth: 1, borderBottomWidth: 1, borderColor: cor.linha, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignContent: 'flex-start' }}>
         {usadas.map((i, k) => (

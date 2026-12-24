@@ -22,7 +22,7 @@ export function ComoFala({ aoEscolher }: { aoEscolher?: () => void }) {
     <View style={{ gap: 16, paddingTop: 16 }}>
       <View style={{ alignItems: 'center' }}><Gota tam={104} humor="pensa" /></View>
       <T v="sub" style={{ textAlign: 'center' }}>Como você fala de você?</T>
-      <T style={{ color: cor.mudo, textAlign: 'center' }}>Em russo, o final muda conforme quem fala. Dá pra trocar depois no Perfil.</T>
+      <T style={{ color: cor.mudo, textAlign: 'center' }}>Em russo, o final muda conforme quem fala. Dá pra trocar depois em «Perfil».</T>
       {op('m', 'Я рад.', 'Estou contente, no masculino')}
       {op('f', 'Я ра`да.', 'Estou contente, no feminino')}
     </View>
