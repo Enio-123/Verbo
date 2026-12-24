@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.enio.verbo.ia'
+version = '1.0.0'
+
+android {
+  namespace "com.enio.verbo.ia"
+  defaultConfig {
+    // Exigência da API de texto do ML Kit. O app inteiro usa 26 (Android 8), ver app.json.
+    minSdkVersion 26
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Conversa com a IA que já vem no celular (Gemini Nano). Não leva modelo nenhum dentro do app.
+  implementation "com.google.mlkit:genai-prompt:1.0.0-beta2"
+}

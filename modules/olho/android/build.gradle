@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.enio.verbo.olho'
+version = '1.0.0'
+
+android {
+  namespace "com.enio.verbo.olho"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles "consumer-rules.pro"
+  }
+}
+
+dependencies {
+  // Motor que roda o modelo de imagem dentro do aparelho, sem internet.
+  implementation "com.microsoft.onnxruntime:onnxruntime-android:1.32.0"
+}
