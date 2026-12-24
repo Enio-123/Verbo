@@ -12,6 +12,12 @@ const MSG: Record<string, string> = {
   senha_curta: 'A senha precisa de pelo menos 6 caracteres.',
   muitas_contas: 'Muitas contas criadas agora. Tente mais tarde.',
   sessao_invalida: 'Sua sessão expirou. Entre de novo.',
+  codigo_errado: 'Não achei essa sala. Confira as três palavras, na ordem.',
+  versao_diferente: 'Os dois celulares precisam da mesma versão do Verbo.',
+  muitas_tentativas: 'Muitas tentativas seguidas. Espere uma hora.',
+  sem_dupla: 'Joguem uma vez pelas três palavras. Depois dá pra chamar direto.',
+  sala_fechou: 'A sala fechou.',
+  PGRST202: 'O duelo ainda não está ligado no servidor.',
 };
 
 async function rpc<T>(nome: string, corpo: object): Promise<T> {
@@ -24,7 +30,7 @@ async function rpc<T>(nome: string, corpo: object): Promise<T> {
   const txt = await r.text();
   const dado = txt ? JSON.parse(txt) : null;
   if (!r.ok) {
-    const cod = String(dado?.message ?? '');
+    const cod = dado?.code === 'PGRST202' ? dado.code : String(dado?.message ?? '');
     const e = new ErroNuvem(MSG[cod] ?? 'Não deu para falar com o servidor.');
     (e as any).codigo = cod;
     throw e;
@@ -40,3 +46,15 @@ export const sair = (token: string) => rpc<null>('vb_sair', { p_token: token }).
 export const carregar = (token: string) => rpc<{ estado: any; versao: number; nome: string; usuario: string }>('vb_carregar', { p_token: token });
 export const salvar = (token: string, estado: object, versao: number) => rpc<{ ok: boolean; versao: number; estado?: any }>('vb_salvar', { p_token: token, p_estado: estado, p_versao: versao });
 export const trocarSenha = (token: string, atual: string, nova: string) => rpc<null>('vb_trocar_senha', { p_token: token, p_atual: atual, p_nova: nova });
+
+// ---- duelo ao vivo
+export type Pessoa = { nome: string; usuario: string };
+/** A sala como o servidor vê agora: respostas dos dois (1 certa, 0 errada) e o relógio dele, em ms. */
+export type Sala = { id: string; codigo: string | null; semente: number; ate: number; agora: number; comeca: number | null; meu: number[]; dele: number[]; sumiu: number | null; outro: Pessoa | null };
+export const dueloInicio = (token: string) => rpc<{ parceiros: Pessoa[]; convite: Pessoa | null }>('vb_duelo_inicio', { p_token: token });
+export const dueloCriar = (token: string, ate: number, versao: string) => rpc<Sala>('vb_duelo_criar', { p_token: token, p_ate: ate, p_versao: versao });
+export const dueloEntrar = (token: string, codigo: string, ate: number, versao: string) => rpc<Sala>('vb_duelo_entrar', { p_token: token, p_codigo: codigo, p_ate: ate, p_versao: versao });
+export const dueloChamar = (token: string, usuario: string, ate: number, versao: string) => rpc<Sala>('vb_duelo_chamar', { p_token: token, p_usuario: usuario, p_ate: ate, p_versao: versao });
+export const dueloPasso = (token: string, id: string, jogo: number[]) => rpc<Sala>('vb_duelo_passo', { p_token: token, p_id: id, p_jogo: jogo });
+export const dueloSair = (token: string, id: string) => rpc<null>('vb_duelo_sair', { p_token: token, p_id: id }).catch(() => null);
+export const dueloEsquecer = (token: string, usuario: string) => rpc<null>('vb_duelo_esquecer', { p_token: token, p_usuario: usuario });

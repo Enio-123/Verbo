@@ -16,7 +16,7 @@ const BOCA: Record<Humor, string> = {
 };
 
 /** A Gota, o vidro vivo: respira devagar, estica quando fica feliz e balança quando fala. */
-export function Gota({ tam = 96, humor = 'normal', parada, fone }: { tam?: number; humor?: Humor; parada?: boolean; /** com fone de ouvido */ fone?: boolean }) {
+export function Gota({ tam = 96, humor = 'normal', parada, fone, gelo }: { tam?: number; humor?: Humor; parada?: boolean; /** com fone de ouvido */ fone?: boolean; /** vidro claro: a Gota da outra pessoa no duelo */ gelo?: boolean }) {
   const id = useId().replace(/:/g, '');
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -39,7 +39,7 @@ export function Gota({ tam = 96, humor = 'normal', parada, fone }: { tam?: numbe
       <Svg viewBox="0 0 160 160" width={tam} height={tam}>
         <Defs>
           <RadialGradient id={id} cx="40%" cy="35%" r="70%">
-            <Stop offset="0" stopColor="#FFD37A" /><Stop offset="0.6" stopColor={AMBAR} /><Stop offset="1" stopColor="#C77800" />
+            <Stop offset="0" stopColor={gelo ? '#FFFFFF' : '#FFD37A'} /><Stop offset="0.6" stopColor={gelo ? '#CDD3D8' : AMBAR} /><Stop offset="1" stopColor={gelo ? '#7F8990' : '#C77800'} />
           </RadialGradient>
         </Defs>
         <Path d={feliz ? 'M80 14 C110 54 132 84 132 104 C132 132 108 148 80 148 C52 148 28 132 28 104 C28 84 50 54 80 14Z' : 'M80 20 C104 60 132 84 132 104 C132 132 108 148 80 148 C52 148 28 132 28 104 C28 84 56 60 80 20Z'} fill={`url(#${id})`} />
@@ -47,7 +47,7 @@ export function Gota({ tam = 96, humor = 'normal', parada, fone }: { tam?: numbe
         <G><Olho x={66} humor={humor} /><Olho x={96} humor={humor} /></G>
         <Path d={BOCA[humor]} stroke={TINTA} strokeWidth={feliz ? 4 : 3.5} fill={humor === 'fala' ? TINTA : 'none'} strokeLinecap="round" strokeLinejoin="round" />
         {fone ? <><Path d="M27 100C27 66 50 50 80 50S133 66 133 100" stroke={CLARO} strokeWidth={7} fill="none" strokeLinecap="round" /><Path d="M22 88h10a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H27a10 10 0 0 1-10-10V93a5 5 0 0 1 5-5zM138 88h-10a5 5 0 0 0-5 5v26a5 5 0 0 0 5 5h5a10 10 0 0 0 10-10V93a5 5 0 0 0-5-5z" fill={CLARO} /></> : null}
-        {feliz ? <Path d="M20 70 l-10 -6 M140 70 l10 -6" stroke={AMBAR} strokeWidth={4} strokeLinecap="round" /> : null}
+        {feliz ? <Path d="M20 70 l-10 -6 M140 70 l10 -6" stroke={gelo ? '#CDD3D8' : AMBAR} strokeWidth={4} strokeLinecap="round" /> : null}
       </Svg>
     </Animated.View>
   );

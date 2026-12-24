@@ -16,6 +16,7 @@ import { TelaMetodo } from './MetodoTela';
 import { TelaOrdens } from './Ordens';
 import { TelaCamera } from './Camera';
 import { TelaProva, TelaProvas } from './Provas';
+import { TelaDuelo } from './Duelo';
 
 export const TELAS: Record<Exclude<Tela['k'], 'licao'>, React.ComponentType<any>> = {
   conversas: TelaConversas, conversa: TelaConversa, livre: Livre, ligacao: TelaLigacao,
@@ -23,5 +24,5 @@ export const TELAS: Record<Exclude<Tela['k'], 'licao'>, React.ComponentType<any>
   historias: TelaHistorias, historia: TelaHistoria, reais: TelaReais, real: TelaReal,
   camera: TelaCamera, ordens: TelaOrdens, metodo: TelaMetodo, curva: TelaCurva, mao: TelaMao, fone: TelaFone, radio: TelaRadio, episodio: TelaEpisodio, cancao: TelaCancao,
   xadrez: TelaXadrez, licaox: TelaLicaoX, partida: TelaPartida, jogo: TelaJogo,
-  ouvido: TelaOuvido, provas: TelaProvas, prova: TelaProva,
+  ouvido: TelaOuvido, provas: TelaProvas, prova: TelaProva, duelo: TelaDuelo,
 } as any;
