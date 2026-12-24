@@ -25,7 +25,7 @@ import { Lista } from './Lista';
 import { usePapo } from './papo';
 
 export const quemAtende = (m: Missao): Quem => (m.id === 'medico2' ? 'medico2' : (m.lugar as Quem));
-const VOZ: Record<Quem, Voz> = { mercado: 'k', cafe: 'e', farmacia: 'x', medico: 'a', medico2: 'k' };
+const VOZ: Partial<Record<Quem, Voz>> = { mercado: 'k', cafe: 'e', farmacia: 'x', medico: 'a', medico2: 'k' };
 const HOMEM = new Set<Quem>(['cafe', 'medico']);
 type Efeito = { txt: string; torto?: boolean };
 

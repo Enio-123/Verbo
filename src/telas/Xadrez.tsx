@@ -12,7 +12,7 @@ import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
-import { Quadro, type Rolagem } from '../ui/Quadro';
+import { Quadro, TOM, type Rolagem } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
 import { falar, pararFala } from '../voz';
@@ -76,7 +76,7 @@ export function TelaLicaoX({ id }: { id: string }) {
   const seguir = () => { setRes(null); setI(n => n + 1); };
   return (
     <Quadro
-      sair={voltar} fechar progresso={i / ps.length} chaveTopo={i} tomRodape={res ? (res.ok ? cor.certo : cor.errado) : undefined}
+      sair={voltar} fechar progresso={i / ps.length} chaveTopo={i} tomRodape={res ? (res.ok ? TOM.certo : TOM.errado) : undefined}
       rodape={
         <View style={{ gap: 10 }}>
           {res ? <><T v="sub" style={{ color: res.ok ? cor.certo : cor.errado }}>{res.ok ? 'Isso' : 'Era outra coisa'}</T>{res.porque ? <T>{comAcento(res.porque)}</T> : null}</> : null}

@@ -12,7 +12,7 @@ import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
-import { Quadro } from '../ui/Quadro';
+import { Quadro, TOM } from '../ui/Quadro';
 import { ListaConsertos } from '../ui/Consertos';
 import { Ru } from '../ui/Ru';
 import { Resultado } from '../exercicios/comum';
@@ -151,7 +151,7 @@ export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: P
     <Botao titulo={ex.t === 'nova' ? 'Continuar' : 'Verificar'} desativado={!pronto} onPress={() => { if (ex.t === 'nova') { avancar(); return; } const r = verificar.current?.(); if (r) aplicar(r); }} />
   );
   return (
-    <Quadro fechar sair={() => { pararFala(); onSair(lista()); }} progresso={Math.min(1, pos / Math.max(1, fila.length))} chaveTopo={chave} rodape={rodape} tomRodape={!res ? undefined : errado ? 'rgba(88,34,28,0.72)' : res.v === 'quase' ? 'rgba(84,66,20,0.72)' : 'rgba(20,66,45,0.72)'}>
+    <Quadro fechar sair={() => { pararFala(); onSair(lista()); }} progresso={Math.min(1, pos / Math.max(1, fila.length))} chaveTopo={chave} rodape={rodape} tomRodape={!res ? undefined : errado ? TOM.errado : res.v === 'quase' ? TOM.quase : TOM.certo}>
       <Comp key={chave} {...props} />
     </Quadro>
   );

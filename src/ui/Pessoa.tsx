@@ -4,7 +4,7 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-nativ
 import { cor } from '../theme';
 
 // Gente das missões, desenhada com poucas formas e a mesma paleta do app.
-export type Quem = 'mercado' | 'cafe' | 'farmacia' | 'medico' | 'medico2';
+export type Quem = 'mercado' | 'cafe' | 'farmacia' | 'medico' | 'medico2' | 'nina' | 'pavel';
 const PELE = '#F0BE90', SOMBRA = '#D99E6C', TINTA = '#1A1203', CREME = '#F5F1EA', AMBAR = cor.ambar, VERDE = cor.certo;
 
 function Cabeca({ fala, triste, bochecha }: { fala?: boolean; triste?: boolean; bochecha?: boolean }) {
@@ -78,6 +78,29 @@ export function Figura({ quem, fala, triste }: { quem: Quem; fala?: boolean; tri
       </G>
     );
   }
+  if (quem === 'nina') {
+    return (
+      <G>
+        <Path d="M-31 74c-5 18-5 32 0 40 7 3 13 2 17-3zM31 74c5 18 5 32 0 40-7 3-13 2-17-3z" fill="#3A2A20" />
+        <Path d="M-52 186c0-44 14-62 52-66 38 4 52 22 52 66z" fill="#8F5E22" />
+        <Path d="M-20 122L0 160l20-38-20 8z" fill="#6B4418" /><Path d="M-13 108h26v18q-13 9-26 0z" fill={CREME} />
+        <Cabeca fala={fala} triste={triste} bochecha />
+        <Path d="M-31 90c-6-34 7-50 31-50s37 16 31 50c-3-12-6-19-11-25-10 3-30 3-40 0-5 6-8 13-11 25z" fill="#3A2A20" />
+        <Path d="M-33 56c0-15 16-24 35-23 19 1 33 11 31 22-18-7-46-8-66 1z" fill={AMBAR} /><Path d="M4 34q0-6 5-7" stroke={AMBAR} strokeWidth={4} strokeLinecap="round" fill="none" />
+      </G>
+    );
+  }
+  if (quem === 'pavel') {
+    return (
+      <G>
+        <Path d="M-52 186c0-44 14-62 52-66 38 4 52 22 52 66z" fill="#3E4A3A" />
+        <Path d="M-38 126L30 186" stroke={CREME} strokeWidth={8} /><Path d="M-32 131l4 4M-18 143l4 4M-4 156l4 4M10 168l4 4" stroke={AMBAR} strokeWidth={4} strokeLinecap="round" />
+        <Path d="M-20 116q20 16 40 0l3 12q-23 15-46 0z" fill="#C98A3A" />
+        <Cabeca fala={fala} triste={triste} />
+        <Path d="M-28 80c-6-27 8-42 28-42s34 15 28 42c-2-8-4-13-8-17l-6 5-6-7-7 6-7-6-6 7-7-5c-4 4-7 9-9 17z" fill="#B5773A" />
+      </G>
+    );
+  }
   return (
     <G>
       <Path d="M-31 74c-3 18-6 30-2 42 8 3 14 1 16-4zM31 74c3 18 6 30 2 42-8 3-14 1-16-4z" fill="#C98A3A" />
@@ -87,11 +110,11 @@ export function Figura({ quem, fala, triste }: { quem: Quem; fala?: boolean; tri
     </G>
   );
 }
-/** Só o rosto, para listas. */
-export function Rosto({ quem, tam = 52 }: { quem: Quem; tam?: number }) {
+/** Só o rosto, para listas e para a rádio. */
+export function Rosto({ quem, tam = 52, fala }: { quem: Quem; tam?: number; fala?: boolean }) {
   return (
     <View style={{ width: tam, height: tam, borderRadius: tam / 2, overflow: 'hidden', backgroundColor: '#2A231C' }}>
-      <Svg viewBox="-42 34 84 84" width={tam} height={tam}><Figura quem={quem} /></Svg>
+      <Svg viewBox="-42 34 84 84" width={tam} height={tam}><Figura quem={quem} fala={fala} /></Svg>
     </View>
   );
 }
@@ -145,7 +168,7 @@ function Fundo({ quem }: { quem: Quem }) {
 /** O lugar da missão com o personagem atrás do balcão. */
 export function Lugar({ quem, fala, triste, altura = 170 }: { quem: Quem; fala?: boolean; triste?: boolean; altura?: number }) {
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={{ mercado: 'Vendedora no mercado', cafe: 'Garçom no café', farmacia: 'Farmacêutica', medico: 'Médico', medico2: 'Recepcionista da clínica' }[quem]} style={{ height: altura, borderRadius: 24, overflow: 'hidden', backgroundColor: '#1D1813', borderWidth: 1, borderColor: cor.linha }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={{ mercado: 'Vendedora no mercado', cafe: 'Garçom no café', farmacia: 'Farmacêutica', medico: 'Médico', medico2: 'Recepcionista da clínica', nina: 'Nina', pavel: 'Pavel' }[quem]} style={{ height: altura, borderRadius: 24, overflow: 'hidden', backgroundColor: '#1D1813', borderWidth: 1, borderColor: cor.linha }}>
       <Svg viewBox="0 0 320 170" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <Defs><ClipPath id="balcao"><Rect x={0} y={0} width={320} height={146} /></ClipPath></Defs>
         <Fundo quem={quem} />

@@ -38,6 +38,28 @@ export async function arquivoDe(c: Clipe): Promise<string> {
   return f.uri;
 }
 
+/** Os bytes de uma fala, para montar uma faixa longa. */
+export async function bytesDe(c: Clipe): Promise<Uint8Array> {
+  prepararVozes();
+  const p = await abertos[c.arq]!;
+  p.offset = c.ini;
+  return p.readBytesSync(c.tam);
+}
+/** Guarda uma faixa montada na hora. Só a última de cada nome fica no aparelho. */
+export async function guardarFaixa(nome: string, b: Uint8Array): Promise<string> {
+  const d = new Directory(Paths.cache, 'faixas');
+  if (!d.exists) d.create({ intermediates: true, idempotent: true });
+  const f = new File(d, `${nome}.opus`);
+  if (f.exists) f.delete();
+  f.create(); f.writeSync(b);
+  return f.uri;
+}
+/** Aula do fone e rádio continuam com a tela apagada; o resto do app abaixa a música de quem está ouvindo e para ao sair. */
+export async function modoDeAudio(fundo: boolean) {
+  modo = !fundo;
+  await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: fundo ? 'doNotMix' : 'duckOthers', allowsRecording: false, shouldPlayInBackground: fundo }).catch(() => {});
+}
+
 let tocador: AudioPlayer | null = null;
 let modo = false;
 let vez = 0;
@@ -49,7 +71,7 @@ export async function tocar(c: Clipe, op: { velocidade?: number; aoTempo?: (ms: 
   limpar();
   const uri = await arquivoDe(c);
   if (eu !== vez) return;
-  if (!modo) { modo = true; await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers', allowsRecording: false, shouldPlayInBackground: false }).catch(() => {}); }
+  if (!modo) await modoDeAudio(false);
   if (eu !== vez) return;
   if (!tocador) tocador = createAudioPlayer({ uri }, { updateInterval: 100 }); else tocador.replace({ uri });
   tocador.setPlaybackRate(op.velocidade ?? 1, 'high');

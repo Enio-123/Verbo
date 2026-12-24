@@ -8,11 +8,14 @@ import { TelaMissao, TelaMissoes } from './Missao';
 import { TelaOuvido } from './Ouvido';
 import { TelaReais, TelaReal } from './Reais';
 import { TelaJogo, TelaLicaoX, TelaPartida, TelaXadrez } from './Xadrez';
+import { TelaCancao, TelaEpisodio, TelaRadio } from './Radio';
+import { TelaFone } from './Fone';
 
 export const TELAS: Record<Exclude<Tela['k'], 'licao'>, React.ComponentType<any>> = {
   conversas: TelaConversas, conversa: TelaConversa, livre: Livre, ligacao: TelaLigacao,
   missoes: TelaMissoes, missao: TelaMissao,
   historias: TelaHistorias, historia: TelaHistoria, reais: TelaReais, real: TelaReal,
+  fone: TelaFone, radio: TelaRadio, episodio: TelaEpisodio, cancao: TelaCancao,
   xadrez: TelaXadrez, licaox: TelaLicaoX, partida: TelaPartida, jogo: TelaJogo,
   ouvido: TelaOuvido,
 } as any;

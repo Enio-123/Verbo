@@ -56,7 +56,7 @@ export function Tabuleiro({ jogo, versao, virado, tam, realce = {}, semCoordenad
               {r || sel === s ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: FUNDO[r ?? 'para'] }} /> : null}
               {!semCoordenadas && i % 8 === 0 ? <T style={{ position: 'absolute', left: 3, top: 1, fontSize: 10, lineHeight: 13, fontFamily: fonte.b, color: escura ? CLARA : ESCURA }}>{(s >> 4) + 1}</T> : null}
               {!semCoordenadas && i >= 56 ? <T style={{ position: 'absolute', right: 3, bottom: 1, fontSize: 10, lineHeight: 13, fontFamily: fonte.b, color: escura ? CLARA : ESCURA }}>{nomeCasa(s)[0]}</T> : null}
-              {p ? <PecaX tipo={LETRA[Math.abs(p)]} preta={p < 0} tam={lado * 0.94} /> : null}
+              {p ? <View pointerEvents="none"><PecaX tipo={LETRA[Math.abs(p)]} preta={p < 0} tam={lado * 0.94} /></View> : null}
               {alvo ? <View pointerEvents="none" style={p ? { position: 'absolute', left: 2, right: 2, top: 2, bottom: 2, borderRadius: lado / 2, borderWidth: 3.5, borderColor: 'rgba(26,18,3,0.55)' } : { position: 'absolute', width: lado * 0.3, height: lado * 0.3, borderRadius: lado, backgroundColor: 'rgba(26,18,3,0.5)' }} /> : null}
             </Pressable>
           );

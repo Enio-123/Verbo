@@ -26,6 +26,9 @@ type Props = {
   segueFim?: boolean;
 };
 /** Moldura das atividades: barra de vidro em cima, conteúdo rolando e botões de vidro embaixo. */
+/** Fundo do rodapé depois de responder. */
+export const TOM = { certo: 'rgba(20,66,45,0.72)', quase: 'rgba(84,66,20,0.72)', errado: 'rgba(88,34,28,0.72)' };
+
 export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem, segueFim }: Props) {
   const ins = useSafeAreaInsets(), [alt, setAlt] = useState(0), dentro = useRef<Rolagem>(null), sv = rolagem ?? dentro;
   useEffect(() => { sv.current?.scrollTo({ y: 0, animated: false }); }, [chaveTopo]);

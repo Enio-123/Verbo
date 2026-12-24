@@ -7,22 +7,30 @@ const inteiros: (Promise<ArrayBuffer> | undefined)[] = [];
 const cortes = new Map<string, string>();
 export function prepararVozes() {}
 
+export async function bytesDe(c: Clipe): Promise<Uint8Array> {
+  const corta = async (b: Promise<ArrayBuffer>) => new Uint8Array((await b).slice(c.ini, c.ini + c.tam));
+  if (inteiros[c.arq]) return corta(inteiros[c.arq]!);
+  const r = await fetch(Asset.fromModule(ARQUIVOS_VOZES[c.arq]).uri, { headers: { Range: `bytes=${c.ini}-${c.ini + c.tam - 1}` } });
+  if (!r.ok) throw new Error('sem pacote de vozes');
+  if (r.status === 206) return new Uint8Array(await r.arrayBuffer());
+  return corta(inteiros[c.arq] = r.arrayBuffer());
+}
 export async function arquivoDe(c: Clipe): Promise<string> {
   const pronto = cortes.get(c.id);
   if (pronto) return pronto;
-  const uri = Asset.fromModule(ARQUIVOS_VOZES[c.arq]).uri;
-  let b: ArrayBuffer;
-  if (inteiros[c.arq]) b = (await inteiros[c.arq]!).slice(c.ini, c.ini + c.tam);
-  else {
-    const r = await fetch(uri, { headers: { Range: `bytes=${c.ini}-${c.ini + c.tam - 1}` } });
-    if (!r.ok) throw new Error('sem pacote de vozes');
-    if (r.status === 206) b = await r.arrayBuffer();
-    else { inteiros[c.arq] = r.arrayBuffer(); b = (await inteiros[c.arq]!).slice(c.ini, c.ini + c.tam); }
-  }
-  const url = URL.createObjectURL(new Blob([b], { type: 'audio/ogg' }));
+  const url = URL.createObjectURL(new Blob([(await bytesDe(c)) as BlobPart], { type: 'audio/ogg' }));
   cortes.set(c.id, url);
   return url;
 }
+const faixas = new Map<string, string>();
+export async function guardarFaixa(nome: string, b: Uint8Array): Promise<string> {
+  const velha = faixas.get(nome);
+  if (velha) URL.revokeObjectURL(velha);
+  const url = URL.createObjectURL(new Blob([b as BlobPart], { type: 'audio/ogg' }));
+  faixas.set(nome, url);
+  return url;
+}
+export async function modoDeAudio(_fundo: boolean) {}
 
 let audio: HTMLAudioElement | null = null;
 let vez = 0;
