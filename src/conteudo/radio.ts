@@ -369,10 +369,16 @@ export function episodios(): Episodio[] {
   return lidos;
 }
 
-// Canções russas antigas, de domínio público (autores mortos há mais de 100 anos ou canção popular).
-// O texto vai em linhas; o tempo de cada linha vem com a gravação.
+// Canções russas antigas, de domínio público: popular ou de autor morto há mais de cem anos.
+// As melodias foram conferidas em partituras publicadas; o tempo de cada palavra vem com a gravação (vozes/extra/cancoes.py).
 export type Cancao = { id: string; desde: string; titulo: string; pt: string; origem: string; linhas: [string, string][] };
 const musicas = `
+@chizhik a1u15 | Чи'жик-пы'жик | Tchijik-pijik, a primeira que toda criança russa aprende | наро'дная
+Чи'жик-пы'жик, где ты был? | Tchijik-pijik, onde você estava?
+На Фонта'нке во'ду пил. | Bebendo água lá na Fontanka.
+Чи'жик-пы'жик, где ты был? | Tchijik-pijik, onde você estava?
+На Фонта'нке во'ду пил. | Bebendo água lá na Fontanka.
+
 @kalinka a2u1 | Кали'нка | Kalinka | Ива'н Ларио'нов, 1860
 Кали'нка, кали'нка, кали'нка моя'! | Kalinka, kalinka, kalinka minha!
 В саду' я'года мали'нка, мали'нка моя'! | No jardim, a framboesa, framboesa minha!
@@ -384,10 +390,25 @@ const musicas = `
 Не шуми' же надо мной! | não faça barulho em cima de mim!
 Ах, краса'вица, душа'-де'вица, | Ah, bela moça, moça da minha alma,
 Полюби' же ты меня'! | apaixone-se por mim!
+Кали'нка, кали'нка, кали'нка моя'! | Kalinka, kalinka, kalinka minha!
+В саду' я'года мали'нка, мали'нка моя'! | No jardim, a framboesa, framboesa minha!
+
+@ukhnem a2u15 | Эй, у'хнем! | Ei, força! A canção de quem puxava barcos no Volga | наро'дная
+Эй, у'хнем! Эй, у'хнем! | Ei, força! Ei, força!
+Ещё ра'зик, ещё раз! | Mais uma vezinha, mais uma vez!
+Эй, у'хнем! Эй, у'хнем! | Ei, força! Ei, força!
+Ещё ра'зик, ещё раз! | Mais uma vezinha, mais uma vez!
+Разовьём мы берёзу, | Vamos desenrolar a bétula,
+Разовьём мы кудря'ву! | vamos desenrolar a cacheada!
+Ай-да, да ай-да, ай-да, да ай-да, | Ai-da, da ai-da, ai-da, da ai-da,
+Разовьём мы кудря'ву! | vamos desenrolar a cacheada!
+Эй, у'хнем! Эй, у'хнем! | Ei, força! Ei, força!
 
 @ochi b1u19 | О'чи чёрные | Olhos negros | Евге'ний Гребёнка, 1843
 О'чи чёрные, о'чи стра'стные, | Olhos negros, olhos apaixonados,
 О'чи жгу'чие и прекра'сные! | olhos ardentes e lindos!
+Как люблю' я вас, как бою'сь я вас! | Como eu os amo, como eu os temo!
+Знать, уви'дел вас я в недо'брый час! | Decerto os vi numa hora ruim!
 Как люблю' я вас, как бою'сь я вас! | Como eu os amo, como eu os temo!
 Знать, уви'дел вас я в недо'брый час! | Decerto os vi numa hora ruim!
 
@@ -400,30 +421,6 @@ const musicas = `
 Там до но'чки погожу', | lá eu espero até a noite,
 А зави'жу черноо'кую — | e quando avistar a de olhos negros,
 Все това'ры разложу'. | espalho toda a mercadoria.
-
-@mesyats a2u15 | Све'тит ме'сяц | Brilha a lua | наро'дная
-Све'тит ме'сяц, све'тит я'сный, | Brilha a lua, brilha clara,
-Све'тит бе'лая заря'; | brilha a aurora branca;
-Освети'ла путь-доро'жку | iluminou o caminho
-Мне до ми'лого двора'. | pra mim, até a casa do meu amor.
-
-@zvon c1u8 | Вече'рний звон | O sino da tarde | Ива'н Козло'в, 1828
-Вече'рний звон, вече'рний звон! | Sino da tarde, sino da tarde!
-Как мно'го дум наво'дит он | Quantos pensamentos ele traz
-О ю'ных днях в краю' родно'м, | dos dias jovens na terra natal,
-Где я люби'л, где о'тчий дом. | onde eu amei, onde é a casa do pai.
-И как я, с ним наве'к простя'сь, | E como, ao me despedir dela pra sempre,
-Там слу'шал звон в после'дний раз! | ouvi lá o sino pela última vez!
-
-@step b1u8 | Степь да степь круго'м | Estepe e mais estepe em volta | Ива'н Су'риков, 1869
-Степь да степь круго'м, | Estepe e mais estepe em volta,
-Путь далёк лежи'т. | longo é o caminho.
-В той степи' глухо'й | Naquela estepe deserta
-Замерза'л ямщи'к. | um cocheiro morria de frio.
-И, набра'вшись сил, | E, juntando forças,
-Чу'я сме'ртный час, | sentindo chegar a hora da morte,
-Он това'рищу | ao companheiro
-Отдава'л нака'з. | ele deu um último pedido.
 `;
 let lidas: Cancao[] | null = null;
 export function cancoes(): Cancao[] {

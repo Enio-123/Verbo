@@ -30,7 +30,7 @@ export function TelaRadio() {
         <View style={{ flexDirection: 'row' }}><Rosto quem="nina" tam={58} /><View style={{ marginLeft: -14 }}><Rosto quem="pavel" tam={58} /></View></View>
         <T style={{ flex: 1, color: cor.mudo }}>Nina e Pavel se conhecem no trem de Moscou a Vladivostok. Ouça primeiro, sem texto, e depois responda.</T>
       </View>
-      <Lista titulo="Episódios" itens={episodios().map(e => ({ id: e.id, desde: e.desde, titulo: `${e.n}. ${e.titulo}`, sub: `${e.pt}. ${comAcento(e.cidade)}`, feito: !!estado.feito[`radio:${e.id}`], abrir: () => ir({ k: 'episodio', id: e.id }) }))} />
+      <Lista titulo="Episódios" itens={episodios().map(e => ({ id: e.id, desde: e.desde, titulo: `${e.n}. ${e.titulo}`, sub: `${e.pt}${/[.?!…]$/.test(e.pt) ? '' : '.'} ${comAcento(e.cidade)}`, feito: !!estado.feito[`radio:${e.id}`], abrir: () => ir({ k: 'episodio', id: e.id }) }))} />
       <Lista titulo="Canções antigas" itens={cancoes().map(c => ({ id: c.id, desde: c.desde, titulo: c.titulo, sub: `${c.pt}. ${/^наро/.test(c.origem) ? 'Canção popular' : comAcento(c.origem)}`, feito: !!estado.feito[`radio:${c.id}`], esquerda: <Music size={22} color={cor.ambar} />, abrir: () => ir({ k: 'cancao', id: c.id }) }))} />
     </Quadro>
   );

@@ -2,7 +2,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Check, Headphones, X } from 'lucide-react-native';
+import { Check, X } from 'lucide-react-native';
 import { montarFaixa, type Faixa } from '../audio/faixa';
 import { useSom } from '../audio/som';
 import { itensDoFone, montarAula, type Aula, type Passo } from '../motor/fone';
@@ -43,7 +43,7 @@ export function TelaFone() {
   if (!aula) {
     return (
       <Quadro titulo="Aula no fone" sair={voltar} rodape={<Botao titulo={montando ? 'Montando a aula' : 'Montar a aula de hoje'} desativado={montando || itens.length < 4} onPress={comecar} />}>
-        <View style={{ alignItems: 'center', marginVertical: 22 }}><View><Gota tam={120} /><View style={{ position: 'absolute', left: -14, right: -14, top: 40, alignItems: 'center' }}><Headphones size={148} color={cor.texto} strokeWidth={1.3} /></View></View></View>
+        <View style={{ alignItems: 'center', marginVertical: 22 }}><Gota tam={150} fone /></View>
         <T v="titulo" style={{ marginBottom: 8 }}>Dez minutos, sem olhar pra tela</T>
         <T style={{ fontSize: 17, lineHeight: 25, color: cor.mudo, marginBottom: 20 }}>Eu pergunto em português. Você responde em russo, em voz alta, antes de ouvir a resposta. Dá pra fazer andando ou lavando louça, até com a tela apagada.</T>
         {itens.length < 4 ? <T style={{ color: '#FFD166' }}>Faça a primeira lição da trilha. A aula usa as frases que você já viu.</T> : <T v="mini">{itens.length} frases da sua trilha, {itens.filter(x => !x.nova).length ? `${itens.filter(x => !x.nova).length} de revisão` : 'todas novas no ouvido'}</T>}
@@ -70,8 +70,8 @@ export function TelaFone() {
   return (
     <Quadro titulo="Aula no fone" sair={voltar} fechar rola={false} rodape={<Tocador som={som} compacto />}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22, paddingHorizontal: 6 }}>
-        {!p ? <><Gota tam={110} /><T v="sub" style={{ textAlign: 'center' }}>Ponha o fone e toque em começar</T></>
-          : p.t === 'aviso' ? <><Gota tam={110} humor="fala" /><T v="sub" style={{ textAlign: 'center', fontSize: 22, lineHeight: 30 }}>{p.texto}</T></>
+        {!p ? <><Gota tam={130} fone /><T v="sub" style={{ textAlign: 'center' }}>Ponha o fone e toque em começar</T></>
+          : p.t === 'aviso' ? <><Gota tam={130} humor="fala" fone /><T v="sub" style={{ textAlign: 'center', fontSize: 22, lineHeight: 30 }}>{p.texto}</T></>
           : p.t === 'espera' ? <><View style={{ width: 150, height: 150, borderRadius: 75, borderWidth: 3, borderColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', width: 140 * (1 - passo!.f), height: 140 * (1 - passo!.f), borderRadius: 80, backgroundColor: cor.ambarEscuro }} /><T v="sub" style={{ textAlign: 'center', color: cor.ambar, width: 120 }}>{p.texto}</T></View><T style={{ color: cor.mudo, textAlign: 'center', fontSize: 18 }}>{p.texto === 'Sua vez' ? x?.pt : ''}</T></>
           : p.t === 'ru' || p.t === 'entende' ? <><Ru texto={x!.ru} tam={34} peso="b" centro ativa={p.t === 'ru' ? passo!.w : undefined} semToque cores="nao" /><T style={{ color: cor.mudo, textAlign: 'center', fontSize: 18 }}>{p.t === 'ru' ? x!.pt : ''}</T></>
           : <T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38, textAlign: 'center' }}>{x!.pt}</T>}

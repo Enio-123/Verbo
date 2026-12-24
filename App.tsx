@@ -3,6 +3,7 @@ import { BackHandler, Pressable, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
+import { MarckScript_400Regular } from '@expo-google-fonts/marck-script';
 import { useFonts, InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold } from '@expo-google-fonts/inter-tight';
 import { Dumbbell, Flame, Route, RotateCcw, User } from 'lucide-react-native';
 import { prepararVozes } from './src/audio/tocar';
@@ -124,7 +125,7 @@ function Raiz() {
 }
 
 export default function App() {
-  const [ok] = useFonts({ InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold });
+  const [ok] = useFonts({ InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold, MarckScript_400Regular });
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />

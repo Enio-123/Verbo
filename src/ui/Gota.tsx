@@ -16,7 +16,7 @@ const BOCA: Record<Humor, string> = {
 };
 
 /** A Gota, o vidro vivo: respira devagar, estica quando fica feliz e balança quando fala. */
-export function Gota({ tam = 96, humor = 'normal', parada }: { tam?: number; humor?: Humor; parada?: boolean }) {
+export function Gota({ tam = 96, humor = 'normal', parada, fone }: { tam?: number; humor?: Humor; parada?: boolean; /** com fone de ouvido */ fone?: boolean }) {
   const id = useId().replace(/:/g, '');
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -46,6 +46,7 @@ export function Gota({ tam = 96, humor = 'normal', parada }: { tam?: number; hum
         <Path d="M52 92 Q54 74 68 66" stroke="rgba(255,255,255,0.7)" strokeWidth={7} fill="none" strokeLinecap="round" />
         <G><Olho x={66} humor={humor} /><Olho x={96} humor={humor} /></G>
         <Path d={BOCA[humor]} stroke={TINTA} strokeWidth={feliz ? 4 : 3.5} fill={humor === 'fala' ? TINTA : 'none'} strokeLinecap="round" strokeLinejoin="round" />
+        {fone ? <><Path d="M27 100C27 66 50 50 80 50S133 66 133 100" stroke={CLARO} strokeWidth={7} fill="none" strokeLinecap="round" /><Path d="M22 88h10a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H27a10 10 0 0 1-10-10V93a5 5 0 0 1 5-5zM138 88h-10a5 5 0 0 0-5 5v26a5 5 0 0 0 5 5h5a10 10 0 0 0 10-10V93a5 5 0 0 0-5-5z" fill={CLARO} /></> : null}
         {feliz ? <Path d="M20 70 l-10 -6 M140 70 l10 -6" stroke={AMBAR} strokeWidth={4} strokeLinecap="round" /> : null}
       </Svg>
     </Animated.View>

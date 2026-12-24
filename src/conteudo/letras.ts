@@ -92,14 +92,19 @@ export const armadilhas: { c: string; parece: string; dica: string }[] = [
 // Uma palavra por linha, na ordem: das que têm só letras fáceis pras que mais enganam.
 export const palavrasMao: { desde: string; ru: string; pt: string }[] = `alf1 мама mamãe|alf1 так assim|alf2 он ele|alf2 кот gato|alf3 вода água|alf3 дом casa|alf4 чай chá|alf5 июнь junho|a1u1 привет oi|a1u1 спасибо obrigado|a1u2 это isto|a1u3 папа papai|a1u3 брат irmão|a1u4 город cidade|a1u5 читать ler|a1u7 хлеб pão|a1u7 рыба peixe|a1u8 школа escola|a1u10 новый novo|a1u11 время tempo|a1u12 вторник terça-feira|a1u13 цветы flores|a1u15 вчера ontem|a1u16 поезд trem|a1u18 счёт conta|a1u20 танцы dança|a1u21 живот barriga|a2u1 погода tempo, clima|a2u3 деньги dinheiro|a2u6 друзья amigos|a2u7 учитель professor|a2u9 билет passagem|a2u15 улица rua|a2u17 этаж andar|a2u20 паспорт passaporte|b1u5 чтобы para que|b1u8 письмо carta|b1u12 пока enquanto|b1u17 природа natureza|b2u7 мнение opinião|b2u13 учительница professora|c1u3 тишина silêncio`
   .split('|').map(l => { const [desde, ru, ...pt] = l.split(' '); return { desde, ru, pt: pt.join(' ') }; });
-// Bilhetes pra ler na letra de mão.
-export const bilhetes: { desde: string; ru: string; pt: string; erradas: string[] }[] = [
-  { desde: 'a1u7', ru: 'Купи хлеб и молоко. Мама', pt: 'Compra pão e leite. Mamãe', erradas: ['Compra pão e água. Mamãe', 'Come o pão com leite. Mamãe'] },
-  { desde: 'a1u8', ru: 'Я в школе. Ключ на столе.', pt: 'Estou na escola. A chave está na mesa.', erradas: ['Estou em casa. A chave está na escola.', 'Estou na escola. A mesa está em casa.'] },
-  { desde: 'a1u12', ru: 'Позвони мне в пять часов.', pt: 'Me liga às cinco horas.', erradas: ['Me espera por cinco horas.', 'Me liga às nove horas.'] },
-  { desde: 'a1u16', ru: 'Я иду в магазин. Приду в шесть.', pt: 'Vou à loja. Chego às seis.', erradas: ['Vou à loja. Chego às sete.', 'Estou no trabalho. Chego às seis.'] },
-  { desde: 'a2u6', ru: 'Ушёл с другом в парк. Суп в холодильнике.', pt: 'Saí com um amigo pro parque. A sopa está na geladeira.', erradas: ['Saí com um amigo pro teatro. A sopa está no fogão.', 'Saí sem o cachorro pro parque. A sopa está na geladeira.'] },
-  { desde: 'a2u11', ru: 'Завтра буду дома. Приходите пить чай!', pt: 'Amanhã vou estar em casa. Venham tomar chá!', erradas: ['Ontem eu estava em casa. Obrigado pelo chá!', 'Amanhã não vou estar em casa. Tomem chá!'] },
-  { desde: 'b1u9', ru: 'Не забудь полить цветы и закрыть окно!', pt: 'Não esquece de regar as flores e fechar a janela!', erradas: ['Não esquece de comprar flores e abrir a janela!', 'Não esquece de regar as flores e abrir a porta!'] },
-  { desde: 'b1u12', ru: 'Пока ты спал, звонила твоя сестра.', pt: 'Enquanto você dormia, sua irmã ligou.', erradas: ['Enquanto você ligava, sua irmã dormia.', 'Quando você acordar, liga pra sua irmã.'] },
-];
+// Bilhetes, quadros e receitas pra ler na letra de mão. No papel aparecem sem a marca da força, como na vida real.
+export type Escrito = { id: string; desde: string; onde: 'bilhete' | 'quadro' | 'receita'; ru: string; pt: string; erradas: string[] };
+export const bilhetes: Escrito[] = (([
+  ['a1u7', 'bilhete', "Купи' хлеб и молоко'. Ма'ма", 'Compra pão e leite. Mamãe', 'Compra pão e água. Mamãe', 'Come o pão com leite. Mamãe'],
+  ['a1u8', 'bilhete', "Я в шко'ле. Ключ на столе'.", 'Estou na escola. A chave está na mesa.', 'Estou em casa. A chave está na escola.', 'Estou na escola. A mesa está em casa.'],
+  ['a1u12', 'bilhete', "Позвони' мне в пять часо'в.", 'Me liga às cinco horas.', 'Me espera por cinco horas.', 'Me liga às nove horas.'],
+  ['a1u16', 'bilhete', "Я иду' в магази'н. Приду' в шесть.", 'Vou à loja. Chego às seis.', 'Vou à loja. Chego às sete.', 'Estou no trabalho. Chego às seis.'],
+  ['a1u18', 'quadro', "Сего'дня: борщ, блины' с мёдом, чай с лимо'ном.", 'Hoje: borsch, blinis com mel, chá com limão.', 'Hoje: borsch, pão com mel, chá com leite.', 'Amanhã: sopa, blinis com carne, chá com limão.'],
+  ['a2u4', 'quadro', "Обе'д с двена'дцати до трёх. В суббо'ту кафе' не рабо'тает.", 'Almoço das doze às três. No sábado o café não abre.', 'Almoço das duas às três. No sábado o café abre cedo.', 'Almoço das doze às três. No domingo o café não abre.'],
+  ['a2u6', 'bilhete', "Ушёл с дру'гом в парк. Суп в холоди'льнике.", 'Saí com um amigo pro parque. A sopa está na geladeira.', 'Saí com um amigo pro teatro. A sopa está no fogão.', 'Saí sem o cachorro pro parque. A sopa está na geladeira.'],
+  ['a2u8', 'receita', "Блины': два яйца', стака'н молока', стака'н муки'. Жа'рить на ма'сле.", 'Blinis: dois ovos, um copo de leite, um copo de farinha. Fritar na manteiga.', 'Blinis: dois ovos, um copo de água, um copo de açúcar. Fritar na manteiga.', 'Pão: três ovos, um copo de leite, um copo de farinha. Assar no forno.'],
+  ['a2u11', 'bilhete', "За'втра бу'ду до'ма. Приходи'те пить чай!", 'Amanhã vou estar em casa. Venham tomar chá!', 'Ontem eu estava em casa. Obrigado pelo chá!', 'Amanhã não vou estar em casa. Tomem chá!'],
+  ['b1u3', 'receita', "Сала'т: огурцы', помидо'ры, лук, смета'на. Соль не забы'ть!", 'Salada: pepinos, tomates, cebola, smetana. Não esquecer o sal!', 'Salada: batatas, tomates, cebola, smetana. Sem sal!', 'Sopa: pepinos, cenoura, cebola, leite. Não esquecer o sal!'],
+  ['b1u9', 'bilhete', "Не забу'дь поли'ть цветы' и закры'ть окно'!", 'Não esquece de regar as flores e fechar a janela!', 'Não esquece de comprar flores e abrir a janela!', 'Não esquece de regar as flores e abrir a porta!'],
+  ['b1u12', 'bilhete', "Пока' ты спал, звони'ла твоя' сестра'.", 'Enquanto você dormia, sua irmã ligou.', 'Enquanto você ligava, sua irmã dormia.', 'Quando você acordar, liga pra sua irmã.'],
+] as const).map(([desde, onde, ru, pt, ...erradas], i) => ({ id: `b${i + 1}`, desde, onde, ru: ru.replace(/'/g, '`'), pt, erradas })));
