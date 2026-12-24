@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Switch, View } from 'react-native';
 import { ChevronRight, Flame } from 'lucide-react-native';
+import { apagarAlbum } from '../album';
 import { historias } from '../conteudo/historias';
 import { leituraDasHistorias, palavrasSabidas } from '../motor/progresso';
 import { totalLemas } from '../motor/lexico';
@@ -118,7 +119,7 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
         )}
       </View>
       <Pressable accessibilityRole="button" onPress={() => ir({ k: 'creditos' })} style={{ ...caixa, flexDirection: 'row', alignItems: 'center' }}><T v="rotulo" style={{ flex: 1 }}>Créditos</T><ChevronRight size={20} color={cor.fraco} /></Pressable>
-      <Botao tipo={confirmar ? 'errado' : 'secundario'} titulo={confirmar ? 'Toque de novo para apagar tudo' : 'Apagar progresso deste aparelho'} onPress={() => { if (confirmar) { zerar(); setConfirmar(false); } else setConfirmar(true); }} />
+      <Botao tipo={confirmar ? 'errado' : 'secundario'} titulo={confirmar ? 'Toque de novo para apagar tudo' : 'Apagar progresso deste aparelho'} onPress={() => { if (confirmar) { zerar(); apagarAlbum(); setConfirmar(false); } else setConfirmar(true); }} />
     </ScrollView>
   );
 }

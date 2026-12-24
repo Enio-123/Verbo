@@ -12,11 +12,12 @@ export type ItemConserto = { ru: string; dito: string; porque: string };
 const QUANTAS = ['', 'Uma coisa', 'Duas coisas', 'Três coisas', 'Quatro coisas', 'Cinco coisas'];
 export const quantas = (n: number) => QUANTAS[n] ?? `${n} coisas`;
 
-/** A palavra certa com o pedaço que mudou em âmbar. */
+/** A palavra certa em âmbar: só o final, se a palavra é a mesma, ou ela inteira, se era outra. */
 function Mudou({ dito = '', certo }: { dito?: string; certo: string }) {
   const a = simples(dito), n = certo.replace(/`/g, '');
   let k = 0;
   while (k < a.length && k < n.length && simples(n[k]) === a[k]) k++;
+  if (k < 2 || k * 2 < n.length) k = 0;
   // corta na mesma letra, sem separar a marca da força da vogal dela
   let i = 0, c = 0;
   while (i < certo.length && c < k) { if (certo[i] !== '`') c++; i++; }

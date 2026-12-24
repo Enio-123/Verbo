@@ -53,8 +53,10 @@ function Linha({ us, feitas, atual }: { us: Unidade[]; feitas: number; atual: nu
       {feitas > 0 ? <Path d={d(0, Math.min(n - 1, feitas))} stroke={cor.ambar} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
       {us.map((u, i) => { const [x, y] = pt(i), ok = i < feitas; return <Circle key={u.id} cx={x} cy={y} r={i === 0 || i === n - 1 ? 6 : 4} fill={ok ? cor.ambar : cor.fundo2} stroke={ok ? cor.ambar : 'rgba(255,255,255,0.42)'} strokeWidth={2} />; })}
       {dentro ? (
-        <G transform={`translate(${tx - 17} ${ty - 30})`}>
-          <Path d="M3 3h20c5 0 9 6 9 12v3H3z" fill={cor.ambar} stroke={cor.fundo} strokeWidth={2} /><Rect x={7} y={7} width={6} height={5} rx={1} fill={cor.ambarTexto} /><Rect x={16} y={7} width={6} height={5} rx={1} fill={cor.ambarTexto} /><Circle cx={10} cy={20} r={3} fill={cor.texto} /><Circle cx={24} cy={20} r={3} fill={cor.texto} />
+        <G transform={`translate(${tx - 20} ${ty - 34})`}>
+          <Path d="M1 2h15v3.5h-1.5V10H25l-1-7h7l-1 7h1.5a4 4 0 0 1 4 4v4.5l4.5 4.5H2.5V5.5H1z" fill={cor.ambar} stroke={cor.fundo} strokeWidth={2} strokeLinejoin="round" />
+          <Rect x={5.5} y={8} width={6} height={5.5} rx={1} fill={cor.ambarTexto} />
+          {[[9, 24, 4.5], [20.5, 25, 3.5], [30, 25, 3.5]].map(([x, y, r]) => <Circle key={x} cx={x} cy={y} r={r} fill={cor.texto} stroke={cor.fundo} strokeWidth={1.5} />)}
         </G>
       ) : null}
     </Svg>
