@@ -1,27 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Ex } from '../motor/gerador';
+import { porqueOuvir } from '../motor/porque';
 import { conferirDigitado } from '../motor/texto';
 import { cor, fonte, raio } from '../theme';
 import { TecladoRu } from '../ui/TecladoRu';
-import { falar } from '../voz';
+import { falar, type Fala } from '../voz';
 import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
 
 export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir' }>>) {
   const [txt, setTxt] = useState('');
-  useEffect(() => { setTimeout(() => falar(ex.ru), 300); }, [ex]);
+  const quem = ex.voz as Fala['quem'];
+  useEffect(() => { const t = setTimeout(() => falar(ex.ru, { quem }), 300); return () => clearTimeout(t); }, [ex]);
   useEffect(() => {
     onPronto(txt.trim() === '' ? null : () => {
       const v = conferirDigitado(txt, ex.aceitas);
-      return { v, certa: ex.aceitas[0], notas: [{ id: ex.id, nota: v === 'certo' ? 4 : v === 'quase' ? 3 : 1 }], aviso: v === 'quase' ? 'Atenção, erro de digitação.' : undefined };
+      return { v, certa: ex.aceitas[0], notas: [{ id: ex.id, nota: v === 'certo' ? 4 : v === 'quase' ? 3 : 1 }], porque: v === 'certo' ? undefined : porqueOuvir(txt, ex.ru), aviso: v === 'errado' ? undefined : ex.pt };
     });
   }, [txt]);
   return (
     <View>
-      <Enunciado>Escute e escreva</Enunciado>
+      <Enunciado>{quem === 'real' ? 'Escute uma pessoa de verdade e escreva' : 'Escute e escreva'}</Enunciado>
       <Linha style={{ justifyContent: 'center', marginBottom: 22 }}>
-        <BotaoSom texto={ex.ru} tam={72} />
-        <BotaoSom texto={ex.ru} tam={52} lento />
+        <BotaoSom texto={ex.ru} tam={72} quem={quem} />
+        <BotaoSom texto={ex.ru} tam={52} lento quem={quem} />
       </Linha>
       <TextInput
         value={txt}

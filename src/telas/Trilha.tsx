@@ -1,103 +1,187 @@
-import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
-import { Check, Lock, Star, Lightbulb } from 'lucide-react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import { Check, GraduationCap, Lightbulb, Lock, Star } from 'lucide-react-native';
 import { curso } from '../curso';
 import { Unidade } from '../curso/tipos';
-import { licoesDaUnidade } from '../motor/gerador';
-import { comAcento } from '../motor/texto';
-import { useEstado } from '../store';
+import { KM_TOTAL, kmAte, paradaDe } from '../conteudo/transiberiana';
+import { metodoDe } from '../metodo';
+import { licoesDaUnidade, regraId, type Ex } from '../motor/gerador';
+import { acesa, ineditasLivres, META_REGRA, regraDe, unidadeAtual, unidadeFeita } from '../motor/progresso';
+import { comAcento, embaralhar } from '../motor/texto';
+import { Pontos } from '../exercicios/Metodo';
+import { useNav } from '../nav';
+import { useEstado, type Estado } from '../store';
 import { cor, fonte, raio } from '../theme';
+import { falar } from '../voz';
 import { T } from '../ui/Texto';
 import { Botao } from '../ui/Botao';
-import { Vidro } from '../ui/Vidro';
+import { Folha } from '../ui/Folha';
 
 export type Abrir = (u: Unidade, n: number) => void;
-
-const NIVEL_TXT: Record<string, string> = { Alfabeto: 'Alfabeto cirílico', A1: 'Nível A1 · iniciante', A2: 'Nível A2 · básico', B1: 'Nível B1 · intermediário', B2: 'Nível B2 · avançado', C1: 'Nível C1 · fluente' };
+const NIVEIS = ['Alfabeto', 'A1', 'A2', 'B1', 'B2', 'C1'] as const;
+const NIVEL_TXT: Record<string, string> = { Alfabeto: 'Alfabeto cirílico', A1: 'Nível A1, iniciante', A2: 'Nível A2, básico', B1: 'Nível B1, intermediário', B2: 'Nível B2, avançado', C1: 'Nível C1, fluente' };
 
 // Lista linear de todas as lições na ordem do curso.
-export function ordemLicoes() {
-  return curso.flatMap(u => Array.from({ length: licoesDaUnidade(u) }, (_, n) => `${u.id}#${n}`));
+let ordem: string[] | null = null;
+export const ordemLicoes = () => (ordem ??= curso.flatMap(u => Array.from({ length: licoesDaUnidade(u) }, (_, n) => `${u.id}#${n}`)));
+
+/** Treino só da regra: sentido, lacunas e até três frases inéditas. */
+export function treinoDaRegra(e: Estado, u: Unidade): Ex[] {
+  const m = metodoDe(u.id);
+  if (!m) return [];
+  const livres = ineditasLivres(e, u.id), id = regraId(u.id);
+  return [
+    ...embaralhar(m.sentidos.map((_, i): Ex => ({ t: 'sentido', id, unidade: u.id, i }))).slice(0, 3),
+    ...embaralhar(u.lacunas ?? []).slice(0, 4).map((l): Ex => { const i = u.lacunas!.indexOf(l), pq = m.porques[i] ?? []; return { t: 'lacuna', id: `${u.id}:d${i}`, ru: l.ru, pt: l.pt, opcoes: embaralhar(l.op.map((o, k) => ({ texto: o, porque: k ? pq[k - 1] : undefined }))), certa: l.op[0] }; }),
+    ...embaralhar(livres.itens).slice(0, 3).map((item): Ex => ({ t: 'inedita', id, unidade: u.id, item, nova: livres.novas })),
+  ];
 }
 
+/** O trecho da linha de trem deste nível: o que já rodou fica âmbar, o trem para na estação de agora. */
+function Linha({ us, feitas, atual }: { us: Unidade[]; feitas: number; atual: number }) {
+  const L = 340, A = 96, n = us.length, passo = (L - 40) / Math.max(1, n - 1);
+  const pt = (i: number): [number, number] => [20 + i * passo, 52 + Math.sin(i * (Math.PI * 2 / Math.max(6, n / 2.2))) * 16];
+  const d = (a: number, b: number) => { let s = ''; for (let k = a; k <= b + 1e-6; k += 0.25) { const [x, y] = pt(k); s += `${s ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; } return s; };
+  const aqui = Math.max(0, Math.min(n - 1, atual)), [tx, ty] = pt(aqui), dentro = atual >= 0 && atual < n;
+  return (
+    <Svg viewBox={`0 0 ${L} ${A}`} width="100%" height={A} accessibilityLabel="Trecho da Transiberiana deste nível">
+      <Path d={d(0, n - 1)} stroke="rgba(255,255,255,0.18)" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {feitas > 0 ? <Path d={d(0, Math.min(n - 1, feitas))} stroke={cor.ambar} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
+      {us.map((u, i) => { const [x, y] = pt(i), ok = i < feitas; return <Circle key={u.id} cx={x} cy={y} r={i === 0 || i === n - 1 ? 6 : 4} fill={ok ? cor.ambar : cor.fundo2} stroke={ok ? cor.ambar : 'rgba(255,255,255,0.42)'} strokeWidth={2} />; })}
+      {dentro ? (
+        <G transform={`translate(${tx - 17} ${ty - 30})`}>
+          <Path d="M3 3h20c5 0 9 6 9 12v3H3z" fill={cor.ambar} stroke={cor.fundo} strokeWidth={2} /><Rect x={7} y={7} width={6} height={5} rx={1} fill={cor.ambarTexto} /><Rect x={16} y={7} width={6} height={5} rx={1} fill={cor.ambarTexto} /><Circle cx={10} cy={20} r={3} fill={cor.texto} /><Circle cx={24} cy={20} r={3} fill={cor.texto} />
+        </G>
+      ) : null}
+    </Svg>
+  );
+}
+
+function Licoes({ u, estado, proxima, abrir }: { u: Unidade; estado: Estado; proxima?: string; abrir: Abrir }) {
+  const total = licoesDaUnidade(u);
+  return (
+    <View style={{ marginTop: 18, gap: 14 }}>
+      {Array.from({ length: total }, (_, n) => {
+        const id = `${u.id}#${n}`, feita = !!estado.feitas[id], atual = id === proxima, livre = feita || atual || estado.liberarTudo, final = n === total - 1;
+        return (
+          <View key={id} style={{ alignItems: 'center', transform: [{ translateX: [0, 48, 72, 48, 0, -48, -72, -48][n % 8] }] }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${final ? 'Revisão da unidade' : `Lição ${n + 1}`}${feita ? ', concluída' : livre ? '' : ', bloqueada'}`}
+              disabled={!livre}
+              onPress={() => abrir(u, n)}
+              style={({ pressed }) => ({ width: atual ? 76 : 64, height: atual ? 76 : 64, borderRadius: atual ? 38 : 32, alignItems: 'center', justifyContent: 'center', backgroundColor: feita ? cor.ambar : atual ? cor.ambarEscuro : 'rgba(255,255,255,0.06)', borderWidth: atual ? 3 : 1, borderColor: atual ? cor.ambar : cor.linha, opacity: pressed ? 0.8 : 1 })}
+            >
+              {feita ? <Check size={28} color={cor.ambarTexto} strokeWidth={2.6} /> : !livre ? <Lock size={22} color={cor.mudo} /> : final ? <Star size={28} color={cor.ambar} /> : <T style={{ fontFamily: fonte.b, fontSize: 22, color: cor.ambar }}>{n + 1}</T>}
+            </Pressable>
+            {atual ? <T v="mini" style={{ color: cor.ambar, marginTop: 6, fontFamily: fonte.s }}>Começar</T> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const Parada = React.memo(function Parada({ u, estado, proxima, abrir, verRegra }: { u: Unidade; estado: Estado; proxima?: string; abrir: Abrir; verRegra: (u: Unidade) => void }) {
+  const total = licoesDaUnidade(u), feitas = Array.from({ length: total }, (_, n) => +!!estado.feitas[`${u.id}#${n}`]).reduce((a, b) => a + b, 0);
+  const p = paradaDe(u.id), r = regraDe(estado, u.id), luz = !!r.acesa, chegou = feitas === total;
+  return (
+    <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, padding: 18, marginBottom: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Estação ${comAcento(p.nome)}. Ouvir`} hitSlop={8} onPress={() => falar(p.nome)} style={{ alignSelf: 'flex-start' }}>
+            <T v="mini" style={{ color: chegou ? cor.ambar : cor.mudo, fontFamily: fonte.s }}>{comAcento(p.nome)}{p.km !== undefined ? `, km ${p.km.toLocaleString('pt-BR')}` : ''}</T>
+          </Pressable>
+          <T v="sub">{u.titulo}</T>
+          <T v="mini">{feitas} de {total} lições{u.letras ? `, ${u.letras.map(l => l.l).join(' ')}` : ''}</T>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Regra da unidade ${u.titulo}, ${luz ? 'acesa' : `${r.certas.length} de ${META_REGRA}`}`} onPress={() => verRegra(u)} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: luz ? cor.ambar : cor.materialForte }}>
+          <Lightbulb size={22} color={luz ? cor.ambarTexto : cor.ambar} fill={luz ? cor.ambarTexto : 'transparent'} />
+        </Pressable>
+      </View>
+      {chegou && p.fato ? <T v="mini" style={{ marginTop: 10 }}>{comAcento(p.fato)}</T> : null}
+      <Licoes u={u} estado={estado} proxima={proxima} abrir={abrir} />
+    </View>
+  );
+});
+
 export function Trilha({ abrir, topo, baixo }: { abrir: Abrir; topo: number; baixo: number }) {
-  const { estado } = useEstado();
-  const [dica, setDica] = useState<Unidade | null>(null);
-  const ordem = ordemLicoes();
-  const proxima = ordem.find(id => !estado.feitas[id]);
-  let nivelAnterior = '';
+  const { estado } = useEstado(), { ir } = useNav();
+  const proxima = ordemLicoes().find(id => !estado.feitas[id]);
+  const aqui = unidadeAtual(estado), uProx = proxima ? curso.findIndex(u => u.id === proxima.split('#')[0]) : curso.length - 1;
+  const [nivel, setNivel] = useState<string>(() => curso[uProx].nivel);
+  const [regra, setRegra] = useState<Unidade | null>(null);
+  const [mostrar, setMostrar] = useState(false);
+  const lista = useRef<FlatList<Unidade>>(null);
+  const us = useMemo(() => curso.filter(u => u.nivel === nivel), [nivel]);
+  const primeira = curso.indexOf(us[0]), feitasNivel = us.filter(u => unidadeFeita(estado, u)).length, parada = paradaDe(curso[aqui].id), km = kmAte(aqui);
+  const m = regra ? metodoDe(regra.id) : undefined, r = regra ? regraDe(estado, regra.id) : undefined, sabe = !!(r && (r.dec || r.acesa)) || mostrar;
+  const p = estado.provas[nivel];
+
+  const cabeca = (
+    <View style={{ gap: 14, marginBottom: 16 }}>
+      <View>
+        <T v="mini">Transiberiana, de Moscou a Vladivostok</T>
+        <T v="sub" style={{ fontFamily: fonte.b, fontSize: 24, lineHeight: 32 }}>{comAcento(parada.nome)}</T>
+        <T v="mini">{km ? `${km.toLocaleString('pt-BR')} de ${KM_TOTAL.toLocaleString('pt-BR')} km` : `${KM_TOTAL.toLocaleString('pt-BR')} km pela frente`}</T>
+      </View>
+      <Linha us={us} feitas={feitasNivel} atual={uProx - primeira} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+        {NIVEIS.map(n => {
+          const on = n === nivel, tudo = curso.filter(u => u.nivel === n).every(u => unidadeFeita(estado, u));
+          return (
+            <Pressable key={n} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={NIVEL_TXT[n]} onPress={() => { setNivel(n); lista.current?.scrollToOffset({ offset: 0, animated: false }); }} style={{ height: 44, paddingHorizontal: 18, borderRadius: raio.total, justifyContent: 'center', borderWidth: 1, borderColor: on ? cor.ambar : cor.linha, backgroundColor: on ? 'rgba(255,176,32,0.14)' : cor.material }}>
+              <T style={{ fontFamily: fonte.s, fontSize: 15, color: on ? cor.ambar : tudo ? cor.texto : cor.mudo }}>{n}</T>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <T v="mini">{NIVEL_TXT[nivel]}: {feitasNivel} de {us.length} paradas</T>
+    </View>
+  );
+  const pe = nivel === 'Alfabeto' ? null : (() => {
+    const pode = feitasNivel === us.length || estado.liberarTudo;
+    return (
+      <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: p?.ok ? cor.ambar : cor.linha, padding: 18, gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <GraduationCap size={26} color={cor.ambar} />
+          <T v="sub" style={{ flex: 1 }}>Prova do {nivel}</T>
+          {p ? <T style={{ fontFamily: fonte.b, fontSize: 20, color: p.ok ? cor.certo : cor.mudo }}>{Math.round(p.nota)}%</T> : null}
+        </View>
+        <T style={{ color: cor.mudo }}>{pode ? 'Cinco partes, no formato da prova oficial russa (ТРКИ). Passa com 66% em cada uma.' : 'Abre quando você passar por todas as paradas deste nível.'}</T>
+        <Botao titulo={p ? 'Fazer de novo' : 'Fazer a prova'} desativado={!pode} onPress={() => ir({ k: 'prova', nivel })} style={{ marginTop: 6 }} />
+      </View>
+    );
+  })();
 
   return (
     <>
-      <ScrollView contentContainerStyle={{ paddingTop: topo + 16, paddingBottom: baixo + 24, paddingHorizontal: 20 }}>
-        {curso.map((u, ui) => {
-          const cab = u.nivel !== nivelAnterior ? (nivelAnterior = u.nivel, true) : false;
-          const total = licoesDaUnidade(u);
-          const feitas = Array.from({ length: total }, (_, n) => !!estado.feitas[`${u.id}#${n}`]).filter(Boolean).length;
-          return (
-            <View key={u.id}>
-              {cab ? <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s, marginTop: ui === 0 ? 0 : 18, marginBottom: 10 }}>{NIVEL_TXT[u.nivel]}</T> : null}
-              <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, padding: 18, marginBottom: 14 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <T v="sub">{u.titulo}</T>
-                    <T v="mini">{feitas} de {total} lições{u.letras ? ` · ${u.letras.map(l => l.l).join(' ')}` : ''}</T>
-                  </View>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Dica da unidade ${u.titulo}`} onPress={() => setDica(u)} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cor.materialForte }}>
-                    <Lightbulb size={20} color={cor.ambar} />
-                  </Pressable>
-                </View>
-                <View style={{ marginTop: 18, gap: 14 }}>
-                  {Array.from({ length: total }, (_, n) => {
-                    const id = `${u.id}#${n}`;
-                    const feita = !!estado.feitas[id];
-                    const atual = id === proxima;
-                    const livre = feita || atual || estado.liberarTudo;
-                    const final = n === total - 1;
-                    const desloc = [0, 48, 72, 48, 0, -48, -72, -48][n % 8];
-                    return (
-                      <View key={id} style={{ alignItems: 'center', transform: [{ translateX: desloc }] }}>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`${final ? 'Revisão da unidade' : `Lição ${n + 1}`}${feita ? ', concluída' : livre ? '' : ', bloqueada'}`}
-                          disabled={!livre}
-                          onPress={() => abrir(u, n)}
-                          style={({ pressed }) => ({ width: atual ? 76 : 64, height: atual ? 76 : 64, borderRadius: atual ? 38 : 32, alignItems: 'center', justifyContent: 'center', backgroundColor: feita ? cor.ambar : atual ? cor.ambarEscuro : 'rgba(255,255,255,0.06)', borderWidth: atual ? 3 : 1, borderColor: atual ? cor.ambar : cor.linha, opacity: pressed ? 0.8 : 1 })}
-                        >
-                          {feita ? <Check size={28} color={cor.ambarTexto} strokeWidth={2.6} /> : !livre ? <Lock size={22} color={cor.mudo} /> : final ? <Star size={28} color={cor.ambar} /> : <T style={{ fontFamily: fonte.b, fontSize: 22, color: cor.ambar }}>{n + 1}</T>}
-                        </Pressable>
-                        {atual ? <T v="mini" style={{ color: cor.ambar, marginTop: 6, fontFamily: fonte.s }}>Começar</T> : null}
-                      </View>
-                    );
-                  })}
-                </View>
-              </View>
+      <FlatList
+        ref={lista} data={us} keyExtractor={u => u.id} extraData={estado}
+        renderItem={({ item }) => <Parada u={item} estado={estado} proxima={proxima} abrir={abrir} verRegra={u => { setMostrar(false); setRegra(u); }} />}
+        ListHeaderComponent={cabeca} ListFooterComponent={pe ?? undefined}
+        initialNumToRender={4} maxToRenderPerBatch={4} windowSize={7}
+        contentContainerStyle={{ paddingTop: topo + 16, paddingBottom: baixo + 24, paddingHorizontal: 20 }}
+      />
+      <Folha aberta={!!regra} fechar={() => setRegra(null)}>
+        {regra ? <>
+          <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>{regra.titulo}</T>
+          {m && sabe ? <>
+            <T style={{ fontFamily: fonte.m, fontSize: 18, lineHeight: 26 }}>{comAcento(m.regra)}</T>
+            <View style={{ gap: 2 }}><T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>Você já faz isso em português</T><T>{comAcento(m.ponte)}</T></View>
+          </> : m ? <T style={{ color: cor.mudo }}>Esta regra você descobre por conta própria, no primeiro exercício da parada.</T> : null}
+          {m ? <View style={{ gap: 6 }}><Pontos uid={regra.id} /><T v="mini">{r?.acesa ? 'Regra acesa: você acertou três frases que nunca tinha visto.' : 'Acende depois de três acertos em frases que você nunca viu.'}</T></View> : null}
+          {sabe || !m ? <T style={{ color: cor.mudo }}>{comAcento(regra.dica)}</T> : null}
+          {regra.letras ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {regra.letras.map(l => <Pressable key={l.l} accessibilityRole="button" accessibilityLabel={`Ouvir ${l.l}`} onPress={() => falar(l.ex)} style={{ paddingHorizontal: 12, height: 40, borderRadius: raio.p, backgroundColor: cor.materialForte, justifyContent: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 15 }}>{l.l} = {l.som}</T></Pressable>)}
             </View>
-          );
-        })}
-        <T v="mini" style={{ textAlign: 'center', marginTop: 10 }}>Mais unidades chegam nas próximas versões.</T>
-      </ScrollView>
-
-      <Modal visible={!!dica} transparent animationType="fade" onRequestClose={() => setDica(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end', padding: 16 }} onPress={() => setDica(null)}>
-          <Pressable onPress={() => {}}>
-            <Vidro raio={raio.g} style={{ padding: 22, gap: 12 }}>
-              <T v="sub">{dica?.titulo}</T>
-              <T style={{ color: cor.texto }}>{dica ? comAcento(dica.dica) : ''}</T>
-              {dica?.letras ? (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {dica.letras.map(l => (
-                    <View key={l.l} style={{ paddingHorizontal: 10, height: 32, borderRadius: raio.p, backgroundColor: cor.materialForte, justifyContent: 'center' }}>
-                      <T style={{ fontFamily: fonte.s, fontSize: 15 }}>{l.l} = {l.som}</T>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-              <Botao titulo="Entendi" onPress={() => setDica(null)} style={{ marginTop: 8 }} />
-            </Vidro>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          ) : null}
+          {m && sabe ? <Botao titulo="Treinar a regra" onPress={() => { const u = regra; setRegra(null); ir({ k: 'licao', titulo: u.titulo, ex: treinoDaRegra(estado, u), atividade: 'regra' }); }} />
+            : m ? <Botao tipo="secundario" titulo="Mostrar agora" onPress={() => setMostrar(true)} /> : null}
+        </> : null}
+      </Folha>
     </>
   );
 }

@@ -3,8 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import { Cartao, novoCartao, revisar } from './motor/srs';
 import { mesclar } from './motor/mesclar';
+import type { Papel } from './metodo/tipos';
 import * as nuvem from './nuvem';
 
+/** Regra de uma unidade: acende depois de 3 acertos em frases que a pessoa nunca tinha visto. */
+export type Regra = { vistas: string[]; certas: string[]; dec?: number; acesa?: number };
+/** Erro de fala guardado para virar lição no dia seguinte. */
+export type FalaErrada = { ru: string; pt: string; dito: string; porque: string; em: number; feito?: number };
+export type Ajustes = { falo?: 'm' | 'f'; ouvidoPulado?: string; semRusso?: boolean; viuCor?: boolean };
 export type Estado = {
   feitas: Record<string, number>; // id da lição -> vezes concluída
   cartoes: Record<string, Cartao>;
@@ -12,8 +18,15 @@ export type Estado = {
   liberarTudo: boolean;
   diasFeitos: string[];
   zeradoEm?: number; // quando o progresso foi apagado (vence a mesclagem com aparelhos antigos)
+  regras: Record<string, Regra>;
+  provas: Record<string, { nota: number; em: number; ok: boolean }>;
+  falas: FalaErrada[];
+  feito: Record<string, number>; // atividade -> vezes concluída
+  ouvido: Record<string, { ok: number; n: number }>; // par de sons -> acertos e tentativas
+  papeis: Partial<Record<Papel, { ok: number; n: number }>>; // a cor de cada final some conforme a pessoa acerta
+  ajustes: Ajustes;
 };
-const VAZIO: Estado = { feitas: {}, cartoes: {}, ofensiva: { dias: 0, ultimo: null, recorde: 0 }, liberarTudo: false, diasFeitos: [] };
+export const VAZIO: Estado = { feitas: {}, cartoes: {}, ofensiva: { dias: 0, ultimo: null, recorde: 0 }, liberarTudo: false, diasFeitos: [], regras: {}, provas: {}, falas: [], feito: {}, ouvido: {}, papeis: {}, ajustes: {} };
 const CHAVE_SESSAO = 'verbo.sessao';
 // Cada conta tem seu próprio progresso no aparelho, para você e sua irmã não se misturarem.
 const chaveEstado = (usuario?: string) => (usuario ? `verbo.estado.v1.${usuario}` : 'verbo.estado.v1');
@@ -41,6 +54,8 @@ type Api = {
   avisoSessao: string;
   registrar: (resultados: { id: string; nota: number }[]) => void;
   concluirLicao: (id?: string) => void;
+  mudar: (f: (e: Estado) => Estado) => void;
+  fazer: (atividade: string) => void;
   setLiberarTudo: (v: boolean) => void;
   zerar: () => void;
   comecarConta: (s: nuvem.Sessao, levarDoAparelho?: boolean) => Promise<void>;
@@ -243,10 +258,16 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const mudar = useCallback((f: (e: Estado) => Estado) => setEstado(f), []);
+  const fazer = useCallback((atividade: string) => {
+    setEstado(e => ({ ...e, feito: { ...e.feito, [atividade]: (e.feito[atividade] ?? 0) + 1 } }));
+    concluirLicao();
+  }, [concluirLicao]);
+
   const setLiberarTudo = useCallback((v: boolean) => setEstado(e => ({ ...e, liberarTudo: v })), []);
   const zerar = useCallback(() => setEstado(e => ({ ...VAZIO, liberarTudo: e.liberarTudo, zeradoEm: Date.now() })), []);
 
-  return <Ctx.Provider value={{ estado, carregado, modo, sinc, avisoSessao, registrar, concluirLicao, setLiberarTudo, zerar, comecarConta, usarSemConta, sairConta }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ estado, carregado, modo, sinc, avisoSessao, registrar, concluirLicao, mudar, fazer, setLiberarTudo, zerar, comecarConta, usarSemConta, sairConta }}>{children}</Ctx.Provider>;
 }
 
 export function useEstado() {

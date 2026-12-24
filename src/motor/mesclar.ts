@@ -1,4 +1,4 @@
-import type { Estado } from '../store';
+import type { Estado, Regra } from '../store';
 
 const DIA = 86400000;
 const revisadoEm = (c: { vence: number; int: number }) => c.vence - c.int * DIA;
@@ -23,7 +23,30 @@ export function mesclar(a: Estado, b: Estado): Estado {
   const seq = sequenciaAte(maisRecente.ultimo, new Set(diasFeitos));
   const dias = Math.max(maisRecente.dias ?? 0, seq);
   const ofensiva = { dias, ultimo: maisRecente.ultimo, recorde: Math.max(oa.recorde ?? 0, ob.recorde ?? 0, dias) };
-  return { ...a, feitas, cartoes, ofensiva, diasFeitos };
+  return { ...a, feitas, cartoes, ofensiva, diasFeitos, ...mesclarMetodo(a, b) };
+}
+
+const uniao = (x: string[] = [], y: string[] = []) => [...new Set([...x, ...y])];
+const menor = (x?: number, y?: number) => (x && y ? Math.min(x, y) : x ?? y);
+function porChave<V>(a: Record<string, V> = {}, b: Record<string, V> = {}, junta: (x: V, y: V) => V) {
+  const r: Record<string, V> = { ...a };
+  for (const [k, v] of Object.entries(b)) r[k] = r[k] === undefined ? v : junta(r[k], v);
+  return r;
+}
+// Regras, provas, erros de fala, atividades, ouvido e cores: fica o que estiver mais avançado em cada um.
+function mesclarMetodo(a: Estado, b: Estado) {
+  const maisVisto = (x: { ok: number; n: number }, y: { ok: number; n: number }) => (y.n > x.n ? y : x);
+  const falas = new Map((a.falas ?? []).map(f => [`${f.em}|${f.ru}`, f]));
+  for (const f of b.falas ?? []) { const k = `${f.em}|${f.ru}`, x = falas.get(k); falas.set(k, x ? { ...x, feito: x.feito ?? f.feito } : f); }
+  return {
+    regras: porChave<Regra>(a.regras, b.regras, (x, y) => ({ vistas: uniao(x.vistas, y.vistas), certas: uniao(x.certas, y.certas), dec: menor(x.dec, y.dec), acesa: menor(x.acesa, y.acesa) })),
+    provas: porChave(a.provas, b.provas, (x, y) => (y.nota > x.nota ? y : x)),
+    falas: [...falas.values()].sort((x, y) => y.em - x.em).slice(0, 60),
+    feito: porChave(a.feito, b.feito, (x, y) => Math.max(x, y)),
+    ouvido: porChave(a.ouvido, b.ouvido, maisVisto),
+    papeis: porChave(a.papeis as Record<string, { ok: number; n: number }>, b.papeis as Record<string, { ok: number; n: number }>, maisVisto) as Estado['papeis'],
+    ajustes: { ...b.ajustes, ...a.ajustes },
+  };
 }
 
 function sequenciaAte(ultimo: string | null, feitos: Set<string>) {

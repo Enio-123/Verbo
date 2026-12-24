@@ -1,79 +1,56 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import { Mic } from 'lucide-react-native';
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { Platform, View } from 'react-native';
+import { avaliarFala, type Avaliacao } from '../motor/fala';
 import { Ex } from '../motor/gerador';
-import { normalizar, palavrasDe } from '../motor/texto';
-import { cor, fonte } from '../theme';
-import { T } from '../ui/Texto';
+import { nucleo } from '../motor/lexico';
+import { podeOuvir, useOuvinte } from '../ouvinte';
+import { cor } from '../theme';
 import { Botao } from '../ui/Botao';
+import { FalaCorrigida, Microfone } from '../ui/Microfone';
+import { Ru } from '../ui/Ru';
+import { T } from '../ui/Texto';
+import type { Fala } from '../voz';
+import { papeisDe } from './Montar';
 import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
 
-function disponivel() {
-  try { return ExpoSpeechRecognitionModule.isRecognitionAvailable(); } catch { return false; }
-}
-
-// Compara palavra por palavra; 80% das palavras certas já conta como acerto.
-function comparar(ouvido: string, alvo: string) {
-  const a = palavrasDe(alvo).map(normalizar);
-  const o = new Set(palavrasDe(ouvido).map(normalizar));
-  const ok = a.filter(w => o.has(w)).length;
-  return { taxa: a.length ? ok / a.length : 0, faltando: palavrasDe(alvo).filter(w => !o.has(normalizar(w))) };
-}
-
 export function Falar({ ex, travado, onPronto, onPular }: PropsEx<Extract<Ex, { t: 'falar' }>>) {
-  const [ouvindo, setOuvindo] = useState(false);
-  const [ouvido, setOuvido] = useState('');
-  const [erro, setErro] = useState('');
-  const pode = disponivel();
-
-  useSpeechRecognitionEvent('result', e => setOuvido(e.results[0]?.transcript ?? ''));
-  useSpeechRecognitionEvent('end', () => setOuvindo(false));
-  useSpeechRecognitionEvent('error', e => { setOuvindo(false); setErro(e.error === 'not-allowed' ? 'Permita o microfone para usar este exercício.' : 'Não entendi. Tente de novo.'); });
-
+  const [a, setA] = useState<Avaliacao | null>(null);
+  const [tentativas, setTentativas] = useState(0);
+  const pode = podeOuvir(), quem = ex.voz as Fala['quem'];
+  const mic = useOuvinte(alts => { if (alts.length) { setA(avaliarFala(alts, ex.ru)); setTentativas(n => n + 1); } });
   useEffect(() => {
-    onPronto(!ouvido ? null : () => {
-      const c = comparar(ouvido, ex.ru);
-      const ok = c.taxa >= 0.8;
-      return { v: ok ? 'certo' : 'errado', certa: ex.ru, notas: [{ id: ex.id, nota: ok ? 4 : 2 }], aviso: ok ? undefined : c.faltando.length ? `Faltou: ${c.faltando.join(', ')}` : undefined };
+    onPronto(!a || mic.ouvindo ? null : () => {
+      const n = a.ok ? (a.limpa ? (tentativas === 1 ? 5 : 4) : 3) : 1;
+      return {
+        v: a.ok ? (a.limpa ? 'certo' : 'quase') : 'errado', certa: ex.ru, esconderCerta: true, titulo: a.ok ? (a.limpa ? 'Deu pra entender tudo' : 'Quase tudo') : 'Um russo ouviria outra coisa',
+        porque: a.porque || undefined, notas: ex.id.includes(':') ? [{ id: ex.id, nota: n }] : [], marcas: a.marcas, papeis: a.limpa ? papeisDe(ex.ru).slice(0, 2) : undefined,
+        fala: a.limpa ? undefined : { ru: ex.ru, pt: ex.pt, dito: a.dito, porque: a.porque },
+      };
     });
-  }, [ouvido]);
-
-  async function gravar() {
-    setErro(''); setOuvido('');
-    const p = await ExpoSpeechRecognitionModule.requestPermissionsAsync().catch(() => ({ granted: false }));
-    if (!p.granted) { setErro('Permita o microfone para usar este exercício.'); return; }
-    setOuvindo(true);
-    ExpoSpeechRecognitionModule.start({ lang: 'ru-RU', interimResults: true, continuous: false });
-  }
-
+  }, [a, mic.ouvindo]);
   return (
     <View>
       <Enunciado>Fale esta frase</Enunciado>
-      <Linha style={{ marginBottom: 6, alignItems: 'flex-start' }}>
-        <BotaoSom texto={ex.ru} tam={52} />
-        <View style={{ flex: 1 }}>
-          <T v="ru">{ex.ru}</T>
+      <Linha style={{ alignItems: 'flex-start' }}>
+        <BotaoSom texto={ex.ru} tam={52} quem={quem} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Ru texto={ex.ru} marcas={a && !mic.ouvindo ? a.marcas : undefined} />
           <T v="mini">{ex.pt}</T>
         </View>
       </Linha>
-      <View style={{ alignItems: 'center', marginTop: 36, gap: 18 }}>
+      {a && !mic.ouvindo ? (
+        <View style={{ marginTop: 22, gap: 4 }}>
+          <T v="mini">{a.limpa ? 'O que eu ouvi' : 'O que eu ouvi, com o conserto em cima'}</T>
+          <FalaCorrigida a={a} />
+        </View>
+      ) : null}
+      <View style={{ alignItems: 'center', marginTop: 24, gap: 10 }}>
         {pode ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={ouvindo ? 'Parar' : 'Falar'}
-            disabled={travado}
-            onPress={() => (ouvindo ? ExpoSpeechRecognitionModule.stop() : gravar())}
-            style={({ pressed }) => ({ width: 112, height: 112, borderRadius: 56, backgroundColor: ouvindo ? cor.errado : cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
-          >
-            <Mic size={46} color={cor.ambarTexto} strokeWidth={2.2} />
-          </Pressable>
+          <Microfone ouvindo={mic.ouvindo} volume={mic.volume} desativado={travado} onPress={() => { if (mic.ouvindo) mic.parar(); else { setA(null); mic.ouvir(ex.ru.split(/\s+/).map(nucleo).filter(Boolean)); } }} />
         ) : (
-          <T style={{ color: cor.mudo, textAlign: 'center' }}>
-            {Platform.OS === 'web' ? 'O reconhecimento de voz não funciona nesta prévia. No app instalado ele usa o microfone do celular.' : 'Este aparelho não tem reconhecimento de voz em russo ativo.'}
-          </T>
+          <T style={{ color: cor.mudo, textAlign: 'center' }}>{Platform.OS === 'web' ? 'O microfone não funciona nesta prévia. No app instalado ele usa o do celular.' : 'Este aparelho não tem reconhecimento de voz em russo ativo.'}</T>
         )}
-        <T v="mini">{ouvindo ? 'Ouvindo...' : ouvido ? `Ouvi: ${ouvido}` : erro || (pode ? 'Toque e fale' : '')}</T>
+        <T v="mini" style={{ textAlign: 'center' }}>{mic.ouvindo ? mic.parcial || 'Pode falar' : a && !travado ? 'Toque de novo pra tentar outra vez' : mic.erro || (pode && !travado ? 'Toque e fale' : '')}</T>
         {!travado ? <Botao tipo="fantasma" titulo="Não posso falar agora" onPress={onPular} /> : null}
       </View>
     </View>

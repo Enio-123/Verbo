@@ -1,0 +1,52 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChevronLeft, X } from 'lucide-react-native';
+import { cor, fonte, raio } from '../theme';
+import { T } from './Texto';
+import { Vidro } from './Vidro';
+
+export function Barra({ valor }: { valor: number }) {
+  const v = useRef(new Animated.Value(valor)).current;
+  useEffect(() => { Animated.timing(v, { toValue: valor, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: false }).start(); }, [valor]);
+  return (
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(valor * 100) }} style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+      <Animated.View style={{ width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), height: '100%', backgroundColor: cor.ambar, borderRadius: 5 }} />
+    </View>
+  );
+}
+
+export type Rolagem = React.ComponentRef<typeof ScrollView>;
+type Props = {
+  titulo?: string; sair: () => void; fechar?: boolean; progresso?: number; direita?: React.ReactNode;
+  rodape?: React.ReactNode; tomRodape?: string; children: React.ReactNode;
+  /** false: o conteúdo ocupa a tela toda, sem rolar (câmera, tabuleiro, escrever com o dedo). */
+  rola?: boolean; rolagem?: React.RefObject<Rolagem | null>; chaveTopo?: string | number; semMargem?: boolean;
+};
+/** Moldura das atividades: barra de vidro em cima, conteúdo rolando e botões de vidro embaixo. */
+export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem }: Props) {
+  const ins = useSafeAreaInsets(), [alt, setAlt] = useState(0), dentro = useRef<Rolagem>(null), sv = rolagem ?? dentro;
+  useEffect(() => { sv.current?.scrollTo({ y: 0, animated: false }); }, [chaveTopo]);
+  const topo = ins.top + 84, baixo = (rodape ? alt : 0) + ins.bottom + 28, Voltar = fechar ? X : ChevronLeft, lado = semMargem ? 0 : 20;
+  return (
+    <View style={{ flex: 1 }}>
+      {rola ? (
+        <ScrollView ref={sv} contentContainerStyle={{ paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      ) : (
+        <View style={{ flex: 1, paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
+      )}
+      <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 6, paddingRight: 18, gap: 8 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={fechar ? 'Sair' : 'Voltar'} onPress={sair} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Voltar size={25} color={cor.mudo} />
+        </Pressable>
+        {progresso === undefined ? <T numberOfLines={1} style={{ flex: 1, fontFamily: fonte.s, fontSize: 17 }}>{titulo}</T> : <Barra valor={progresso} />}
+        {direita}
+      </Vidro>
+      {rodape ? (
+        <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 16, right: 16, bottom: ins.bottom + 12 }}>
+          <Vidro raio={raio.g} tom={tomRodape} style={{ padding: 12 }}>{rodape}</Vidro>
+        </View>
+      ) : null}
+    </View>
+  );
+}

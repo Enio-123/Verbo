@@ -1,13 +1,19 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, Check, Flame } from 'lucide-react-native';
+import { Flame, Lightbulb } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { Ex } from '../motor/gerador';
+import { metodoDe } from '../metodo';
+import { Ex, outraDaMesmaRegra } from '../motor/gerador';
+import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel } from '../motor/progresso';
+import { comAcento } from '../motor/texto';
+import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
 import { Botao } from '../ui/Botao';
-import { Vidro } from '../ui/Vidro';
+import { Gota } from '../ui/Gota';
+import { Quadro } from '../ui/Quadro';
+import { Ru } from '../ui/Ru';
 import { Resultado } from '../exercicios/comum';
 import { Escolha } from '../exercicios/Escolha';
 import { Nova } from '../exercicios/Nova';
@@ -16,123 +22,153 @@ import { Pares } from '../exercicios/Pares';
 import { Ouvir } from '../exercicios/Ouvir';
 import { Falar } from '../exercicios/Falar';
 import { Lacuna } from '../exercicios/Lacuna';
+import { Acento, Decifrar, Inedita, Sentido } from '../exercicios/Metodo';
+import { Aspecto, Mapa, Peca } from '../exercicios/Pecas';
 import { pararFala } from '../voz';
+import { temOuvido, TreinoOuvido } from './Ouvido';
 
-const ELOGIOS = ['Muito bem!', 'Isso!', 'Perfeito!', 'Mandou bem!', 'Certo!'];
+const ELOGIOS = ['Muito bem', 'Isso', 'Perfeito', 'Mandou bem', 'Certo'];
+const EXERCICIO: Record<Ex['t'], React.ComponentType<any>> = { nova: Nova, decifrar: Decifrar, escolha: Escolha, imagem: Escolha, pares: Pares, montar: Montar, ouvir: Ouvir, falar: Falar, lacuna: Lacuna, sentido: Sentido, inedita: Inedita, acento: Acento, peca: Peca, mapa: Mapa, aspecto: Aspecto };
+const RUSSO = /[А-Яа-яЁё]/;
 
-type Props = { titulo: string; exercicios: Ex[]; ofensiva: number; onFim: (notas: { id: string; nota: number }[]) => void; onSair: () => void; topo?: React.ReactNode };
+export type Notas = { id: string; nota: number }[];
+type Conserto = { ru: string; dito: string; porque: string };
+type Props = { titulo: string; exercicios: Ex[]; ofensiva: number; ouvido?: boolean; onFim: (notas: Notas) => void; onSair: (notas: Notas) => void };
 
-export function Licao({ titulo, exercicios, ofensiva, onFim, onSair }: Props) {
+/** A fala errada riscada e a certa embaixo, com o motivo. */
+export function ListaConsertos({ itens }: { itens: Conserto[] }) {
+  return (
+    <View style={{ alignSelf: 'stretch', gap: 10 }}>
+      <T v="rotulo">{itens.length === 1 ? 'Uma coisa pra consertar na fala' : `${itens.length} coisas pra consertar na fala`}</T>
+      {itens.map((f, i) => (
+        <View key={i} style={{ padding: 16, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, gap: 4 }}>
+          {f.dito ? <T style={{ color: cor.fraco, textDecorationLine: 'line-through', fontFamily: fonte.m }}>{f.dito}</T> : null}
+          <Ru texto={f.ru} tam={19} peso="s" />
+          {f.porque ? <T v="mini">{comAcento(f.porque)}</T> : null}
+        </View>
+      ))}
+      <T v="mini">Amanhã elas viram uma lição curta na aba Praticar.</T>
+    </View>
+  );
+}
+
+export function Licao({ titulo, exercicios, ofensiva, ouvido, onFim, onSair }: Props) {
   const ins = useSafeAreaInsets();
+  const { estado, mudar } = useEstado();
+  const [aquecendo, setAquecendo] = useState(() => !!ouvido && temOuvido(estado));
   const [fila, setFila] = useState<Ex[]>(exercicios);
   const [pos, setPos] = useState(0);
   const [pronto, setPronto] = useState(false);
   const [res, setRes] = useState<Resultado | null>(null);
   const [fim, setFim] = useState(false);
-  const verificar = useRef<(() => Resultado) | null>(null);
+  const verificar = useRef<(() => Resultado | null) | null>(null);
   const notas = useRef(new Map<string, number>());
-  const repetidos = useRef(new Set<number>());
-  const acertos = useRef(0);
-  const pulados = useRef(0);
-  const total = exercicios.length;
-  const ex = fila[pos];
-  const chave = `${pos}-${ex?.id}`;
+  const extras = useRef(new Set<Ex>()); // repetidos e "outra frase": não geram mais repetição
+  const acertos = useRef(0), avaliados = useRef(0), pontes = useRef(new Set<string>());
+  const [consertos, setConsertos] = useState<Conserto[]>([]);
+  const [regraAntes] = useState(() => new Set(Object.keys(estado.regras).filter(u => acesa(estado, u))));
+  const [prova, setProva] = useState(false); // a próxima é outra frase da mesma regra
+  const ex = fila[pos], chave = `${pos}-${ex?.id}`;
+  const lista = (): Notas => [...notas.current].map(([id, nota]) => ({ id, nota }));
 
   function aplicar(r: Resultado) {
-    setRes(r);
-    for (const n of r.notas) if (!notas.current.has(n.id)) notas.current.set(n.id, n.nota);
-    if (r.v === 'errado') {
+    const extra = extras.current.has(ex), certo = r.v !== 'errado', novas: Ex[] = [];
+    // "Você já faz isso em português" aparece uma vez por regra em cada lição
+    const uid = r.regra?.unidade ?? ex.id.split(':')[0], ponte = r.ponte ?? (!certo && !pontes.current.has(uid) && ['lacuna', 'sentido', 'inedita'].includes(ex.t) ? metodoDe(uid)?.ponte : undefined);
+    if (ponte) pontes.current.add(uid);
+    // na primeira frase com cor, uma linha explica o que a cor quer dizer
+    const cor1 = !estado.ajustes.viuCor && ex.t === 'montar' && !!r.papeis?.length;
+    setRes({ ...r, ponte, aviso: cor1 ? 'A cor do final mostra o papel da palavra na frase. Segure uma palavra pra ver qual é.' : r.aviso });
+    if (!extra) for (const n of r.notas) if (n.id.includes(':')) notas.current.set(n.id, Math.min(notas.current.get(n.id) ?? 9, n.nota));
+    if (ex.t !== 'nova' && !extra) { avaliados.current += 1; if (certo) acertos.current += 1; }
+    mudar(e => {
+      let s = e;
+      for (const p of r.papeis ?? []) s = marcarPapel(s, p, certo);
+      if (r.regra?.tipo === 'decifrar') s = marcarDecifrada(s, r.regra.unidade);
+      if (r.regra?.tipo === 'inedita' && r.regra.item && !extra) s = marcarInedita(s, r.regra.unidade, r.regra.item, certo);
+      if (cor1) s = { ...s, ajustes: { ...s.ajustes, viuCor: true } };
+      if (r.fala) s = guardarFala(s, { ...r.fala, em: Date.now() });
+      return s;
+    });
+    if (r.fala) setConsertos(c => (c.some(x => x.ru === r.fala!.ru) ? c : [...c, r.fala!]));
+    let outra: Ex | null = null;
+    if (!certo) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      if (!repetidos.current.has(pos) && ex.t !== 'nova') { repetidos.current.add(fila.length); setFila(f => [...f, ex]); }
-    } else {
-      if (ex.t !== 'nova') acertos.current += 1;
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    }
+      if (!extra && ex.t !== 'nova' && ex.t !== 'decifrar') {
+        if ([...extras.current].filter(x => fila.includes(x)).length < 8) outra = outraDaMesmaRegra(ex, fila);
+        let volta: Ex = ex;
+        if (ex.t === 'inedita') { const l = ineditasLivres(estado, ex.unidade), it = l.novas && fila.filter(f => f.t === 'inedita').length < exercicios.filter(f => f.t === 'inedita').length + 2 ? l.itens.find(i => i !== ex.item && !fila.some(f => f.t === 'inedita' && f.item === i)) : undefined; volta = it ? { ...ex, item: it, nova: true } : { ...ex, nova: false }; if (!it) extras.current.add(volta); }
+        else { volta = { ...ex }; extras.current.add(volta); }
+        novas.push(volta);
+      }
+    } else Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (outra) extras.current.add(outra);
+    if (outra || novas.length) setFila(f => [...f.slice(0, pos + 1), ...(outra ? [outra] : []), ...f.slice(pos + 1), ...novas]);
+    setProva(!!outra);
   }
-
   function avancar() {
     pararFala();
-    setRes(null); setPronto(false); verificar.current = null;
+    setRes(null); setPronto(false); setProva(false); verificar.current = null;
     if (pos + 1 >= fila.length) setFim(true); else setPos(p => p + 1);
   }
-
   const props = {
-    ex: ex as any,
-    travado: !!res,
-    onPronto: (f: (() => Resultado) | null) => { verificar.current = f; setPronto(!!f); },
+    ex, travado: !!res,
+    onPronto: (f: (() => Resultado | null) | null) => { verificar.current = f; setPronto(!!f); },
     onAuto: (r: Resultado) => aplicar(r),
-    onPular: () => { pulados.current += 1 + fila.filter((x, i) => i > pos && x.t === 'falar').length; setFila(f => f.filter((x, i) => i <= pos || x.t !== 'falar')); avancar(); },
+    onPular: () => { setFila(f => f.filter((x, i) => i <= pos || x.t !== 'falar')); pararFala(); setRes(null); setPronto(false); verificar.current = null; if (!fila.some((x, i) => i > pos && x.t !== 'falar')) setFim(true); else setPos(p => p + 1); },
   };
+  const sobe = useRef(new Animated.Value(0)).current;
+  useEffect(() => { if (!res) return; sobe.setValue(24); Animated.timing(sobe, { toValue: 0, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [res]);
+  const acendeu = useMemo(() => (fim ? Object.keys(estado.regras).filter(u => acesa(estado, u) && !regraAntes.has(u)) : []), [fim]);
 
-  const progresso = fim ? 1 : Math.min(1, pos / Math.max(1, fila.length));
-  const avaliados = useMemo(() => exercicios.filter(e => e.t !== 'nova').length, [exercicios]);
+  if (aquecendo) return <TreinoOuvido dentroDaLicao sair={() => onSair([])} onFim={() => { pararFala(); setAquecendo(false); }} />;
 
   if (fim) {
-    const pct = Math.round((acertos.current / Math.max(1, avaliados + repetidos.current.size - pulados.current)) * 100);
+    const pct = Math.round((acertos.current / Math.max(1, avaliados.current)) * 100);
+    const quadradinho = (rot: string, valor: React.ReactNode) => (
+      <View style={{ flex: 1, padding: 18, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, alignItems: 'center' }}><T v="mini">{rot}</T>{valor}</View>
+    );
     return (
-      <View style={{ flex: 1, paddingTop: ins.top + 40, paddingHorizontal: 24, paddingBottom: ins.bottom + 24 }}>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 }}>
-          <View style={{ width: 96, height: 96, borderRadius: 34, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}>
-            <Check size={52} color={cor.ambarTexto} strokeWidth={2.6} />
-          </View>
+      <View style={{ flex: 1, paddingTop: ins.top + 12, paddingBottom: ins.bottom + 16, paddingHorizontal: 24 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingVertical: 24 }}>
+          <Gota tam={132} humor="feliz" />
           <T v="titulo" style={{ textAlign: 'center' }}>Lição concluída</T>
           <T style={{ color: cor.mudo, textAlign: 'center' }}>{titulo}</T>
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 20 }}>
-            <View style={{ flex: 1, padding: 18, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, alignItems: 'center' }}>
-              <T v="mini">Acertos</T>
-              <T style={{ fontFamily: fonte.b, fontSize: 30, color: cor.texto }}>{pct}%</T>
-            </View>
-            <View style={{ flex: 1, padding: 18, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, alignItems: 'center' }}>
-              <T v="mini">Ofensiva</T>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Flame size={24} color={cor.ambar} fill={cor.ambar} />
-                <T style={{ fontFamily: fonte.b, fontSize: 30 }}>{ofensiva}</T>
-              </View>
-            </View>
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 10, alignSelf: 'stretch' }}>
+            {quadradinho('Acertos', <T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{pct}%</T>)}
+            {quadradinho('Ofensiva', <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Flame size={24} color={cor.ambar} fill={cor.ambar} /><T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{ofensiva}</T></View>)}
           </View>
-        </View>
-        <Botao titulo="Continuar" onPress={() => onFim([...notas.current].map(([id, nota]) => ({ id, nota })))} />
+          {acendeu.map(u => (
+            <View key={u} style={{ alignSelf: 'stretch', padding: 16, borderRadius: raio.m, backgroundColor: cor.ambarEscuro, flexDirection: 'row', gap: 12 }}>
+              <Lightbulb size={24} color={cor.ambar} fill={cor.ambar} />
+              <View style={{ flex: 1, gap: 2 }}><T v="rotulo" style={{ color: cor.ambar }}>Uma regra acendeu</T><T>{comAcento(metodoDe(u)?.regra ?? '')}</T></View>
+            </View>
+          ))}
+          {consertos.length ? <ListaConsertos itens={consertos} /> : null}
+        </ScrollView>
+        <Botao titulo="Continuar" onPress={() => onFim(lista())} />
       </View>
     );
   }
 
-  return (
-    <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingTop: ins.top + 84, paddingHorizontal: 20, paddingBottom: 220 }} keyboardShouldPersistTaps="handled">
-        {ex.t === 'nova' ? <Nova key={chave} {...props} /> : null}
-        {ex.t === 'escolha' || ex.t === 'imagem' ? <Escolha key={chave} {...props} /> : null}
-        {ex.t === 'montar' ? <Montar key={chave} {...props} /> : null}
-        {ex.t === 'pares' ? <Pares key={chave} {...props} /> : null}
-        {ex.t === 'ouvir' ? <Ouvir key={chave} {...props} /> : null}
-        {ex.t === 'falar' ? <Falar key={chave} {...props} /> : null}
-        {ex.t === 'lacuna' ? <Lacuna key={chave} {...props} /> : null}
+  const Comp = EXERCICIO[ex.t], errado = res?.v === 'errado', mostraCerta = res && !res.esconderCerta && res.certa && (res.v !== 'certo' || ['montar', 'ouvir', 'inedita', 'mapa', 'peca', 'acento'].includes(ex.t));
+  const rodape = res ? (
+    <Animated.View style={{ transform: [{ translateY: sobe }] }}>
+      <ScrollView style={{ maxHeight: 300 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 8, paddingTop: 8 }}>
+        <T accessibilityLiveRegion="polite" v="sub" style={{ color: errado ? cor.errado : res.v === 'quase' ? '#FFD166' : cor.certo, fontFamily: fonte.b }}>{res.titulo ?? (errado ? 'Por que não é essa' : res.v === 'quase' ? 'Quase' : ELOGIOS[pos % ELOGIOS.length])}</T>
+        {mostraCerta ? (RUSSO.test(res.certa) ? <Ru texto={res.certa} tam={20} cores="cheia" /> : <T style={{ fontFamily: fonte.m, fontSize: 19, lineHeight: 26 }}>{res.certa}</T>) : null}
+        {res.aviso ? <T v="mini">{comAcento(res.aviso)}</T> : null}
+        {res.porque ? <T>{comAcento(res.porque)}</T> : null}
+        {res.ponte ? <View style={{ marginTop: 6, gap: 2 }}><T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>Você já faz isso em português</T><T>{comAcento(res.ponte)}</T></View> : null}
       </ScrollView>
-
-      <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Sair da lição" onPress={() => { pararFala(); onSair(); }} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-          <X size={24} color={cor.mudo} />
-        </Pressable>
-        <View style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginRight: 14 }}>
-          <View style={{ width: `${progresso * 100}%`, height: '100%', backgroundColor: cor.ambar, borderRadius: 5 }} />
-        </View>
-      </Vidro>
-
-      <View style={{ position: 'absolute', left: 16, right: 16, bottom: ins.bottom + 12 }}>
-        {res ? (
-          <Vidro raio={raio.g} tom={res.v === 'errado' ? 'rgba(255,107,94,0.20)' : 'rgba(61,214,140,0.18)'} style={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 12, gap: 6 }}>
-            <T v="sub" style={{ color: res.v === 'errado' ? cor.errado : cor.certo, fontFamily: fonte.b, paddingHorizontal: 8 }}>
-              {res.v === 'errado' ? 'Resposta correta:' : res.v === 'quase' ? 'Quase!' : ELOGIOS[pos % ELOGIOS.length]}
-            </T>
-            {res.certa && (res.v !== 'certo' || ex.t === 'montar' || ex.t === 'ouvir') ? <T v="ru" style={{ fontSize: 20, lineHeight: 28, paddingHorizontal: 8 }}>{res.certa}</T> : null}
-            {res.aviso ? <T v="mini" style={{ color: cor.texto, paddingHorizontal: 8 }}>{res.aviso}</T> : null}
-            <Botao titulo="Continuar" tipo={res.v === 'errado' ? 'errado' : 'certo'} onPress={avancar} style={{ marginTop: 12 }} />
-          </Vidro>
-        ) : ex.t === 'pares' ? null : (
-          <Vidro raio={raio.g} style={{ padding: 12 }}>
-            <Botao titulo={ex.t === 'nova' ? 'Continuar' : 'Verificar'} desativado={!pronto} onPress={() => { if (ex.t === 'nova') { avancar(); return; } const f = verificar.current; if (f) aplicar(f()); }} />
-          </Vidro>
-        )}
-      </View>
-    </View>
+      <Botao titulo={errado && prova ? 'Provar em outra frase' : 'Continuar'} tipo={errado ? 'errado' : 'certo'} onPress={avancar} style={{ marginTop: 14 }} />
+    </Animated.View>
+  ) : ex.t === 'pares' ? undefined : (
+    <Botao titulo={ex.t === 'nova' ? 'Continuar' : 'Verificar'} desativado={!pronto} onPress={() => { if (ex.t === 'nova') { avancar(); return; } const r = verificar.current?.(); if (r) aplicar(r); }} />
+  );
+  return (
+    <Quadro fechar sair={() => { pararFala(); onSair(lista()); }} progresso={Math.min(1, pos / Math.max(1, fila.length))} chaveTopo={chave} rodape={rodape} tomRodape={!res ? undefined : errado ? 'rgba(88,34,28,0.72)' : res.v === 'quase' ? 'rgba(84,66,20,0.72)' : 'rgba(20,66,45,0.72)'}>
+      <Comp key={chave} {...props} />
+    </Quadro>
   );
 }

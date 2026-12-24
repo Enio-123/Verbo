@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Ex } from '../motor/gerador';
-import { embaralhar } from '../motor/texto';
+import { comAcento, embaralhar } from '../motor/texto';
 import { fonte } from '../theme';
 import { T } from '../ui/Texto';
 import { falar } from '../voz';
@@ -41,8 +41,8 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1, gap: 10 }}>
           {esq.map(x => (
-            <Cartao key={x.i} rotulo={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ minHeight: 60 }}>
-              <T style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{x.txt}</T>
+            <Cartao key={x.i} rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ minHeight: 60 }}>
+              <T style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{comAcento(x.txt)}</T>
             </Cartao>
           ))}
         </View>

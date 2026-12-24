@@ -1,26 +1,53 @@
+// Fala um texto em russo. Quase tudo já vem gravado dentro do app; o que é montado na hora usa a voz do celular.
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
+import { acharClipe, type Quem } from './audio/indice';
+import { parar, tocar } from './audio/tocar';
 import { semAcento } from './motor/texto';
+
+export type Fala = { lento?: boolean; quem?: Quem; velocidade?: number; aoPalavra?: (i: number) => void; aoFim?: () => void };
 
 let vozRu: string | undefined;
 let procurou = false;
-export let temVozRussa: boolean | null = null;
-
 async function acharVoz() {
   if (procurou) return;
   procurou = true;
   try {
-    const vs = await Speech.getAvailableVoicesAsync();
-    const ru = vs.filter(v => v.language?.toLowerCase().startsWith('ru'));
-    temVozRussa = ru.length > 0 || Platform.OS === 'web' ? ru.length > 0 : false;
-    const melhor = ru.find(v => v.quality === Speech.VoiceQuality.Enhanced) ?? ru[0];
-    vozRu = melhor?.identifier;
-  } catch { temVozRussa = null; }
+    const ru = (await Speech.getAvailableVoicesAsync()).filter(v => v.language?.toLowerCase().startsWith('ru'));
+    vozRu = (ru.find(v => v.quality === Speech.VoiceQuality.Enhanced) ?? ru[0])?.identifier;
+  } catch {}
 }
-acharVoz();
+if (Platform.OS === 'web') acharVoz();
 
-export function falar(texto: string, lento = false) {
+let vez = 0;
+function vozDoCelular(texto: string, f: Fala, lingua = 'ru-RU') {
+  acharVoz();
   Speech.stop();
-  Speech.speak(semAcento(texto), { language: 'ru-RU', voice: vozRu, rate: lento ? 0.6 : 0.92 });
+  Speech.speak(semAcento(texto), { language: lingua, voice: lingua === 'ru-RU' ? vozRu : undefined, rate: f.lento ? 0.6 : 0.92, onDone: f.aoFim, onError: f.aoFim });
 }
-export const pararFala = () => Speech.stop();
+
+export function falar(texto: string, op: boolean | Fala = {}) {
+  const f: Fala = typeof op === 'boolean' ? { lento: op } : op, eu = ++vez;
+  Speech.stop();
+  const c = acharClipe(texto, f.quem, f.lento);
+  if (!c) { parar(); vozDoCelular(texto, f); return; }
+  const jaLento = c.voz === 'R' || c.voz === 'M';
+  let ultima = -1;
+  tocar(c, {
+    velocidade: f.velocidade ?? (f.lento && !jaLento ? 0.68 : 1),
+    aoFim: () => { f.aoPalavra?.(-1); f.aoFim?.(); },
+    aoTempo: f.aoPalavra && c.palavras.length ? ms => {
+      let k = -1;
+      for (let i = 0; i < c.palavras.length && c.palavras[i][0] <= ms + 30; i++) k = i;
+      if (k !== ultima) { ultima = k; f.aoPalavra!(k); }
+    } : undefined,
+  }).catch(() => { if (eu === vez) vozDoCelular(texto, f); });
+}
+/** Português, para a aula no fone e para quem não quer olhar a tela. */
+export function falarPt(texto: string, f: Fala = {}) {
+  const c = acharClipe(`pt ${texto}`, 'p');
+  Speech.stop();
+  if (c?.voz === 'p') { tocar(c, { aoFim: f.aoFim }).catch(() => vozDoCelular(texto, f, 'pt-BR')); return; }
+  parar(); vozDoCelular(texto, f, 'pt-BR');
+}
+export const pararFala = () => { vez++; Speech.stop(); parar(); };

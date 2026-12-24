@@ -2,35 +2,53 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Ex } from '../motor/gerador';
-import { normalizar, normalizarPt } from '../motor/texto';
+import { analisar } from '../motor/lexico';
+import { ordemVale, palavraPorPalavra, porqueMontar } from '../motor/porque';
+import { comAcento, normalizar, normalizarPt } from '../motor/texto';
+import type { Papel } from '../metodo/tipos';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
-import { falar } from '../voz';
+import { Ru } from '../ui/Ru';
+import { falar, type Fala } from '../voz';
 import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
 
 function Ficha({ texto, onPress, vazia }: { texto: string; onPress?: () => void; vazia?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={texto}
+      accessibilityLabel={comAcento(texto)}
       disabled={vazia || !onPress}
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }}
       style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center', borderRadius: raio.p, borderWidth: 1, borderColor: vazia ? 'transparent' : cor.linha, backgroundColor: vazia ? 'rgba(255,255,255,0.04)' : cor.materialForte, opacity: pressed ? 0.8 : 1 })}
     >
-      <T style={{ fontFamily: fonte.m, fontSize: 18, color: vazia ? 'transparent' : cor.texto }}>{texto}</T>
+      <T style={{ fontFamily: fonte.m, fontSize: 18, color: vazia ? 'transparent' : cor.texto }}>{comAcento(texto)}</T>
     </Pressable>
   );
 }
+/** Finais que esta frase treina, sem repetir. */
+export const papeisDe = (ru: string) => [...new Set(analisar(ru).filter(t => t.papel && t.fim > 0).map(t => t.papel!))] as Papel[];
 
 export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'montar' }>>) {
   const [usadas, setUsadas] = useState<number[]>([]);
-  useEffect(() => { if (ex.audio) setTimeout(() => falar(ex.audio!), 250); }, [ex]);
+  const quem = ex.voz as Fala['quem'];
   useEffect(() => {
-    const resp = usadas.map(i => ex.fichas[i]).join(' ');
+    if (!ex.audio) return;
+    const t = setTimeout(() => falar(ex.audio!, { quem }), 250);
+    return () => clearTimeout(t);
+  }, [ex]);
+  useEffect(() => {
     onPronto(usadas.length === 0 ? null : () => {
-      const n = ex.para === 'ru' ? normalizar : normalizarPt;
-      const ok = ex.aceitas.some(a => n(a) === n(resp));
-      return { v: ok ? 'certo' : 'errado', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: ok ? 4 : 1 }] };
+      const fichas = usadas.map(i => ex.fichas[i]), resp = fichas.join(' '), n = ex.para === 'ru' ? normalizar : normalizarPt;
+      const ok = ex.aceitas.some(a => n(a) === n(resp)), papeis = ex.para === 'ru' ? papeisDe(ex.ru) : undefined;
+      if (ok) return { v: 'certo', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 4 }], papeis };
+      if (ex.para === 'ru') {
+        if (ex.aceitas.some(a => ordemVale(fichas, a))) return { v: 'quase', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 4 }], titulo: 'Certo, em outra ordem', aviso: 'Em russo a ordem é mais livre, porque é o final que diz o papel de cada palavra. O jeito mais comum é este.', papeis };
+        // explica pela frase aceita que mais se parece com a resposta
+        const r = new Set(normalizar(resp).split(' ')), perto = [...ex.aceitas].sort((a, b) => normalizar(b).split(' ').filter(w => r.has(w)).length - normalizar(a).split(' ').filter(w => r.has(w)).length)[0];
+        const p = porqueMontar(fichas, perto);
+        return { v: 'errado', certa: perto, notas: [{ id: ex.id, nota: 1 }], porque: p.texto, papeis: p.papel ? [p.papel] : undefined };
+      }
+      return { v: 'errado', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 1 }], porque: palavraPorPalavra(ex.ru) };
     });
   }, [usadas]);
 
@@ -38,8 +56,8 @@ export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mont
     <View>
       <Enunciado>{ex.para === 'ru' ? 'Monte a frase em russo' : 'Monte a frase em português'}</Enunciado>
       <Linha style={{ marginBottom: 18, alignItems: 'flex-start' }}>
-        {ex.audio ? <BotaoSom texto={ex.audio} tam={52} /> : null}
-        <T v={ex.para === 'pt' ? 'ru' : 'sub'} style={{ flex: 1, fontFamily: fonte.m }}>{ex.mostrar}</T>
+        {ex.audio ? <BotaoSom texto={ex.audio} tam={52} quem={quem} /> : null}
+        {ex.para === 'pt' ? <Ru texto={ex.mostrar} style={{ flex: 1 }} /> : <T v="sub" style={{ flex: 1, fontFamily: fonte.m }}>{ex.mostrar}</T>}
       </Linha>
       <View style={{ minHeight: 120, borderTopWidth: 1, borderBottomWidth: 1, borderColor: cor.linha, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignContent: 'flex-start' }}>
         {usadas.map((i, k) => (
