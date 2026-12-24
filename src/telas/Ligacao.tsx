@@ -74,9 +74,10 @@ export function TelaLigacao() {
   async function escutar(n: number) {
     if (!naLinha(n)) return;
     setFase('eu');
+    const g = atual.current?.gota;
+    if (g) setTexto({ ru: comGenero(g.ru, fem), pt: comGenero(g.pt, fem) });
     const ctx = (atual.current?.ramos ?? []).flatMap(r => comGenero(r.ru, fem).replace(/[`.!?,—]/g, '').split(/\s+/)).filter(Boolean);
-    const ok = await ouv.ouvir(ctx);
-    if (!ok && naLinha(n)) setFase('eu');
+    await ouv.ouvir(ctx);
   }
   async function aoOuvir(alts: string[]) {
     const n = ligada.current, t = atual.current;

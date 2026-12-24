@@ -22,16 +22,18 @@ type Props = {
   rodape?: React.ReactNode; tomRodape?: string; children: React.ReactNode;
   /** false: o conteúdo ocupa a tela toda, sem rolar (câmera, tabuleiro, escrever com o dedo). */
   rola?: boolean; rolagem?: React.RefObject<Rolagem | null>; chaveTopo?: string | number; semMargem?: boolean;
+  /** Conversa: a tela acompanha a última fala. */
+  segueFim?: boolean;
 };
 /** Moldura das atividades: barra de vidro em cima, conteúdo rolando e botões de vidro embaixo. */
-export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem }: Props) {
+export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem, segueFim }: Props) {
   const ins = useSafeAreaInsets(), [alt, setAlt] = useState(0), dentro = useRef<Rolagem>(null), sv = rolagem ?? dentro;
   useEffect(() => { sv.current?.scrollTo({ y: 0, animated: false }); }, [chaveTopo]);
   const topo = ins.top + 84, baixo = (rodape ? alt : 0) + ins.bottom + 28, Voltar = fechar ? X : ChevronLeft, lado = semMargem ? 0 : 20;
   return (
     <View style={{ flex: 1 }}>
       {rola ? (
-        <ScrollView ref={sv} contentContainerStyle={{ paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        <ScrollView ref={sv} onContentSizeChange={segueFim ? () => sv.current?.scrollToEnd({ animated: true }) : undefined} contentContainerStyle={{ paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       ) : (
         <View style={{ flex: 1, paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
       )}

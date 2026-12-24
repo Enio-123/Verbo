@@ -54,3 +54,29 @@ export function avaliarLivre(alternativas: string[], fem: boolean, texto = alter
   const certas = ws.map((d, i) => { const c = cs.find(x => x.i === i); return c ? c.para : nomes.has(d.w) ? nome.get(d.w)! : acentuar(d.w); }).filter(Boolean);
   return { marcas, trechos, consertos: cs, certa: certas.length ? `${maiuscula(certas.join(' '))}.` : '', taxa: ws.length ? marcas.filter(m => m !== 'errado').length / ws.length : 0, ok: !cs.length, limpa: marcas.every(m => m === 'certo'), porque: cs[0]?.porque ?? '', dito: ws.map(d => d.w).join(' ') };
 }
+
+/**
+ * Numa missão há poucas falas possíveis, e o que importa é a palavra que separa uma da outra (pão ou arroz).
+ * Devolve qual delas a pessoa disse, ou -1 quando não dá pra saber.
+ */
+export function qualFala(alternativas: string[], opcoes: string[]): { k: number; texto: string } {
+  const ops = opcoes.map(o => ditas(o).map(d => d.w)), em = (w: string) => ops.filter(o => o.includes(w)).length;
+  const peso = (w: string) => (ops.length > 1 && em(w) === ops.length ? 0.25 : em(w) > 1 ? 0.6 : 1);
+  let melhor = { k: -1, texto: alternativas[0] ?? '', nota: 0 };
+  alternativas.forEach((texto, ordem) => {
+    const ws = ditas(texto), lemas = ws.map(w => procurar(w.w).map(x => x.lema.i));
+    ops.forEach((o, k) => {
+      let tem = 0, total = 0;
+      for (const w of o) {
+        const p = peso(w); total += p;
+        if (ws.some(x => x.w === w)) tem += p;
+        else { const l = procurar(w).map(x => x.lema.i); if (l.length && lemas.some(y => y.some(i => l.includes(i)))) tem += p * 0.7; }
+      }
+      // palavra que só existe em outra opção pesa contra
+      const contra = ws.filter(x => !o.includes(x.w) && em(x.w) > 0 && em(x.w) < ops.length).length;
+      const nota = tem / (total || 1) - contra * 0.2 - ordem * 0.02;
+      if (nota > melhor.nota + 1e-9) melhor = { k, texto, nota };
+    });
+  });
+  return melhor.nota >= 0.5 ? melhor : { k: -1, texto: alternativas[0] ?? '' };
+}

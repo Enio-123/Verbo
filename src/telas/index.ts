@@ -2,10 +2,17 @@
 import type React from 'react';
 import type { Tela } from '../nav';
 import { Livre, TelaConversa, TelaConversas } from './Conversa';
+import { TelaHistoria, TelaHistorias } from './Historia';
 import { TelaLigacao } from './Ligacao';
+import { TelaMissao, TelaMissoes } from './Missao';
 import { TelaOuvido } from './Ouvido';
+import { TelaReais, TelaReal } from './Reais';
+import { TelaJogo, TelaLicaoX, TelaPartida, TelaXadrez } from './Xadrez';
 
 export const TELAS: Record<Exclude<Tela['k'], 'licao'>, React.ComponentType<any>> = {
   conversas: TelaConversas, conversa: TelaConversa, livre: Livre, ligacao: TelaLigacao,
+  missoes: TelaMissoes, missao: TelaMissao,
+  historias: TelaHistorias, historia: TelaHistoria, reais: TelaReais, real: TelaReal,
+  xadrez: TelaXadrez, licaox: TelaLicaoX, partida: TelaPartida, jogo: TelaJogo,
   ouvido: TelaOuvido,
 } as any;

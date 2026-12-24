@@ -35,7 +35,10 @@ export function Escolha({ ex, travado, onPronto }: PropsEx<E>) {
             ? <T style={{ fontFamily: fonte.s, fontSize: 72, lineHeight: 84, color: cor.texto }}>{ex.grande}</T>
             : <Ru texto={ex.grande} tam={34} peso="s" style={{ flex: 1 }} voz={{ quem }} />}
         </Linha>
+      ) : ex.t === 'escolha' && ex.audio ? (
+        <Linha style={{ justifyContent: 'center', marginBottom: 26 }}><BotaoSom texto={ex.audio} tam={84} quem={quem} /><BotaoSom texto={ex.audio} tam={56} lento quem={quem} /></Linha>
       ) : null}
+      {ex.t === 'escolha' && !ex.grande && ex.audio && travado ? <Ru texto={ex.audio} centro style={{ marginBottom: 18 }} voz={{ quem }} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {ex.opcoes.map((o, i) => {
           const ru = RUSSA.test(o.texto);

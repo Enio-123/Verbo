@@ -26,11 +26,11 @@ type Props = {
   texto: string; tam?: number; peso?: keyof typeof fonte; cor?: string; centro?: boolean; style?: StyleProp<ViewStyle>;
   /** auto: a cor some conforme a pessoa acerta. cheia: sempre pintada. nao: sem cor. */
   cores?: 'auto' | 'cheia' | 'nao';
-  ativa?: number; marcas?: (Marca | undefined)[]; semToque?: boolean; voz?: Fala; aoTocar?: (i: number, t: Token) => void;
+  ativa?: number; marcas?: (Marca | undefined)[]; /** palavras novas, com fundo âmbar */ destaque?: Set<number>; semToque?: boolean; voz?: Fala; aoTocar?: (i: number, t: Token) => void;
 };
 
 /** Frase em russo. Toque numa palavra para ouvir, segure para abrir o raio-x dela. */
-export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: base = cor.texto, centro, style, cores = 'auto', ativa, marcas, semToque, voz, aoTocar }: Props) {
+export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: base = cor.texto, centro, style, cores = 'auto', ativa, marcas, destaque, semToque, voz, aoTocar }: Props) {
   const { estado } = useEstado();
   const raiox = useRaioX();
   const ts = useMemo(() => analisar(texto), [texto]);
@@ -61,7 +61,7 @@ export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: bas
             delayLongPress={320}
             onPress={() => (aoTocar ? aoTocar(i, t) : falar(nucleo(w).toLowerCase(), voz))}
             onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); raiox(texto, i); }}
-            style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? 'rgba(255,255,255,0.12)' : 'transparent' })}
+            style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? 'rgba(255,255,255,0.12)' : destaque?.has(i) ? 'rgba(255,176,32,0.2)' : 'transparent' })}
           >
             {txt}
           </Pressable>

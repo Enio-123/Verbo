@@ -290,6 +290,25 @@ export function outraDaMesmaRegra(ex: Ex, fila: Ex[]): Ex | null {
   return embaralhar(ops)[0] ?? null;
 }
 
+/** Treino das frases dos vídeos: ouvir a pessoa e entender, repetir com ela e escrever o que ouviu. */
+export function licaoReal(gid: string, visto: (id: string) => boolean): Ex[] {
+  const g = gruposReais.find(x => x.id === gid);
+  if (!g) return [];
+  const todas = g.itens.map((p, i) => ({ p, id: `re:${gid}.${i}`, voz: p.normal ? 'real' : undefined }));
+  // a mesma frase pode ter sido dita pelos dois: no treino ela entra uma vez só
+  const unicas = todas.filter((x, k) => todas.findIndex(y => normalizar(y.p.ru) === normalizar(x.p.ru)) === k);
+  const leva = [...unicas.filter(x => !visto(x.id)), ...embaralhar(unicas.filter(x => visto(x.id)))].slice(0, 6);
+  const entender = (x: (typeof leva)[number]): Ex => {
+    const outros = embaralhar(gruposReais.flatMap(o => o.itens).filter(o => o.pt !== x.p.pt && normalizar(o.ru) !== normalizar(x.p.ru) && /\s/.test(o.ru) === /\s/.test(x.p.ru)));
+    const dis = outros.filter((o, k) => outros.findIndex(y => y.pt === o.pt) === k).slice(0, 3), ops = embaralhar([x.p, ...dis]);
+    return { t: 'escolha', id: x.id, enunciado: 'O que você ouviu?', audio: x.p.ru, voz: x.voz, opcoes: ops.map(o => ({ texto: o.pt, porque: o === x.p ? undefined : `"${o.pt}" é ${o.ru}. Aqui foi ${x.p.ru}.` })), certa: ops.indexOf(x.p) };
+  };
+  const falar = (x: (typeof leva)[number]): Ex => ({ t: 'falar', id: x.id, ru: x.p.ru, pt: x.p.pt, voz: x.voz });
+  const escrever = (x: (typeof leva)[number]): Ex => ({ t: 'ouvir', id: x.id, ru: x.p.ru, pt: x.p.pt, aceitas: [x.p.ru], voz: x.voz });
+  const a = leva.slice(0, 3), b = leva.slice(3);
+  return [...a.map(entender), ...a.map(falar), ...b.map(entender), ...b.map(falar), ...embaralhar(leva).slice(0, 3).map(escrever)];
+}
+
 let porTexto: Map<string, string> | null = null;
 /** Item do curso que tem exatamente este texto, para um erro de fala virar cartão de revisão. */
 export function itemDoTexto(ru: string): string | undefined {
@@ -300,7 +319,8 @@ export function itemDoTexto(ru: string): string | undefined {
 export function licaoDasFalas(fs: { ru: string; pt: string }[]): Ex[] {
   const f5 = fs.slice(0, 5).map(f => ({ ...f, id: itemDoTexto(f.ru) ?? 'fala' }));
   return [
-    ...f5.map((f): Ex => (/\s/.test(f.ru) ? exMontar(f.id, f, 'ru', 20) : exOuvirPalavra(f.id, f))),
+    // sem tradução (veio da conversa livre), só dá pra falar de novo
+    ...f5.filter(f => f.pt).map((f): Ex => (/\s/.test(f.ru) ? exMontar(f.id, f, 'ru', 20) : exOuvirPalavra(f.id, f))),
     ...f5.map((f): Ex => ({ t: 'falar', id: f.id, ru: f.ru, pt: f.pt })),
   ];
 }

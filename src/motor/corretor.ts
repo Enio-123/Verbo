@@ -39,7 +39,6 @@ const plural = (l: Leitura) => l.forma >= 6;
 const serve = (p: Palavra, casos: number[]) => p.nome.some(l => casos.includes(caso(l)) || (l.lema.genero === 'm' && /[ую]$/.test(p.w) && (casos.includes(LOC) || casos.includes(GEN)) && caso(l) === DAT));
 /** A palavra só pode ser substantivo (não é também verbo, advérbio ou palavra pequena). */
 const soNome = (p: Palavra) => p.nome.length > 0 && p.ls.every(l => l.lema.cl === 'n');
-const minuscula = (s: string) => s.toLowerCase();
 
 /** O adjetivo combina com o substantivo nesta leitura? */
 function combina(a: Leitura, n: Leitura): boolean {
@@ -56,7 +55,8 @@ export function corrigir(frase: string[], fem?: boolean): Conserto[] {
   const ps = frase.map(ler), r: Conserto[] = [];
   const poe = (i: number, para: string | undefined, porque: string, papel?: Papel) => {
     if (!para || simples(para) === ps[i].w || r.some(x => x.i === i)) return;
-    r.push({ i, de: frase[i], para: minuscula(para), porque: comAcento(porque), papel });
+    const m = comAcento(porque);
+    r.push({ i, de: frase[i], para, porque: m.charAt(0).toUpperCase() + m.slice(1), papel });
   };
   const forma = (l: Leitura, c: number) => l.lema.formas[(plural(l) ? 6 : 0) + c];
 

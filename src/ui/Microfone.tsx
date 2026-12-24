@@ -30,7 +30,7 @@ const COR: Record<Trecho['marca'], string> = { certo: cor.certo, quase: '#FFD166
 /** A fala da pessoa com a correção escrita em cima de cada palavra que saiu diferente. */
 export function FalaCorrigida({ a, tam = 20 }: { a: Avaliacao; tam?: number }) {
   return (
-    <View accessible accessibilityLabel={`Você disse: ${a.dito || 'nada'}`} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 4, alignItems: 'flex-end' }}>
+    <View accessible accessibilityLabel={`Você disse: ${a.dito || 'nada'}`} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Math.round(tam * 0.28), rowGap: 4, alignItems: 'flex-end' }}>
       {a.trechos.map((t, i) => (
         <View key={i} style={{ alignItems: 'center' }}>
           {t.certo ? <T style={{ fontFamily: fonte.b, fontSize: tam * 0.86, lineHeight: tam * 1.2, color: cor.ambar }}>{comAcento(t.certo)}</T> : null}

@@ -21,7 +21,7 @@ import { BalaoGota, BalaoMeu, Entrada } from '../ui/Chat';
 import { ComoFala } from '../ui/ComoFala';
 import { ListaConsertos, quantas, type ItemConserto } from '../ui/Consertos';
 import { Gota } from '../ui/Gota';
-import { Quadro, type Rolagem } from '../ui/Quadro';
+import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
 import { BotaoSom } from '../exercicios/comum';
@@ -75,7 +75,7 @@ export function TelaConversa({ id }: { id: string }) {
   const c = conversas().find(x => x.id === id)!;
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
   const falo = estado.ajustes.falo, fem = falo === 'f';
-  const papo = usePapo(), rolar = useRef<Rolagem>(null);
+  const papo = usePapo();
   const [fim, setFim] = useState(false);
   const [turno, setTurno] = useState<Turno | null>(null);
   const [ajuda, setAjuda] = useState(false);
@@ -126,7 +126,7 @@ export function TelaConversa({ id }: { id: string }) {
   }
   return (
     <Quadro
-      sair={voltar} fechar progresso={passo / c.turnos.length} rolagem={rolar}
+      sair={voltar} fechar progresso={passo / c.turnos.length} segueFim
       rodape={turno ? (
         <View style={{ gap: 10 }}>
           <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={turno.pedido} semMic={semMic} ajuda={ajuda} aoAjuda={() => setAjuda(x => !x)} aoMic={() => (ouv.ouvindo ? ouv.parar() : ouv.ouvir(contexto()))} aoEscrever={t => responder([t])} />
@@ -134,8 +134,8 @@ export function TelaConversa({ id }: { id: string }) {
         </View>
       ) : undefined}
     >
-      <View onLayout={() => rolar.current?.scrollToEnd({ animated: true })}>
-        {papo.ms.map((m, i) => (m.de === 'gota' ? <BalaoGota key={m.id} m={m} ativa={papo.ativa?.id === m.id ? papo.ativa.i : undefined} humor={papo.ativa?.id === m.id ? 'fala' : i === papo.ms.length - 1 ? 'normal' : 'normal'} /> : <BalaoMeu key={m.id} m={m} />))}
+      <View>
+        {papo.ms.map(m => (m.de === 'gota' ? <BalaoGota key={m.id} m={m} ativa={papo.ativa?.id === m.id ? papo.ativa.i : undefined} humor={papo.ativa?.id === m.id ? 'fala' : 'normal'} /> : <BalaoMeu key={m.id} m={m} />))}
         {ajuda && turno ? <Ajuda ramos={turno.ramos} fem={fem} /> : null}
       </View>
     </Quadro>
@@ -153,7 +153,7 @@ const TEMAS: { rot: string; ru: string; abre: string; pt: string }[] = [
 export function Livre() {
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
   const falo = estado.ajustes.falo, fem = falo === 'f';
-  const papo = usePapo(), rolar = useRef<Rolagem>(null);
+  const papo = usePapo();
   const [tema, setTema] = useState<(typeof TEMAS)[number] | null>(null);
   const [vez, setVez] = useState(false);
   const [pensa, setPensa] = useState(false);
@@ -197,11 +197,11 @@ export function Livre() {
   }
   return (
     <Quadro
-      titulo={tema.rot} sair={voltar} fechar rolagem={rolar}
+      titulo={tema.rot} sair={voltar} fechar segueFim
       direita={hist.current.length > 2 ? <Pressable accessibilityRole="button" onPress={() => { ouv.cancelar(); fazer('conversa:livre'); setFim(true); }} hitSlop={10}><T style={{ fontFamily: fonte.s, color: cor.ambar }}>Encerrar</T></Pressable> : null}
       rodape={vez ? <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro || aviso} pedido="Responda do seu jeito" semMic={!podeOuvir()} aoMic={() => (ouv.ouvindo ? ouv.parar() : ouv.ouvir(sabe.current))} aoEscrever={t => responder([t])} /> : undefined}
     >
-      <View onLayout={() => rolar.current?.scrollToEnd({ animated: true })}>
+      <View>
         {papo.ms.map(m => (m.de === 'gota' ? <BalaoGota key={m.id} m={m} ativa={papo.ativa?.id === m.id ? papo.ativa.i : undefined} humor={papo.ativa?.id === m.id ? 'fala' : 'normal'} traduzir={traduzirIA} /> : <BalaoMeu key={m.id} m={m} />))}
         {pensa ? <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Gota tam={44} humor="pensa" /><ActivityIndicator color={cor.ambar} /></View> : null}
       </View>
