@@ -120,9 +120,9 @@ def toca(rx, espera=6.0, rola=0, pausa=0.8):
     for k in range(rola + 1):
         n = acha(rx, espera if k == 0 else 0)
         # escondido atrás da barra de baixo ou do topo não conta; e a lista pode ainda estar correndo
-        for _ in range(4):
-            m = acha(rx) if n and k else n
-            if not m or abs(m.y - n.y) < 6: break
+        for _ in range(5 if n and rola else 0):
+            m = acha(rx)
+            if not m or abs(m.y - n.y) < 6: n = m or n; break
             n = m
         if n and (not rola or ALT * 0.12 < n.y < ALT * 0.86):
             bate(n, pausa); return n
@@ -490,7 +490,13 @@ def parte_fala():
         time.sleep(0.6); toca(r'^1|frase|pergunta', rola=1); time.sleep(1); foto('25-curva'); x = nos(); conta(bool(x) and not busca(x, 'travou'), 'abre um treino do desenho da voz', tudo(x)[:200])
     # ordens com o corpo: o sensor do aparelho responde
     if entrar('Ela manda, você faz') and toca(r'^Celular na mão', rola=2):
-        toca(r'^Começar$'); time.sleep(4); foto('26-ordens'); conta(bool(acha(r'O celular sente o movimento', 6)), 'o sensor de movimento responde', tudo()[:200])
+        # as ordens vêm sorteadas, e metade é só pro corpo (senta, levanta): passa por elas até vir uma que o celular mede
+        toca(r'^Começar$'); feitas = 0
+        while feitas < 7 and not acha(r'O celular sente o movimento', 3):
+            feitas += 1; toca(r'^Já fiz$'); ops = [n for n in nos() if n.toca and n.ligado and not re.search(r'^(Sair|Ouvir|Ver a|Já fiz|Continuar)', n.texto)]
+            if ops: bate(ops[-1])
+            toca(r'^Continuar$')
+        foto('26-ordens'); conta(bool(acha(r'O celular sente o movimento', 3)), 'o sensor de movimento responde', f'depois de {feitas} ordens sem sensor. ' + tudo()[:200])
 
 
 def parte_som():
@@ -543,7 +549,8 @@ def parte_atualiza():
     x = acha(TRILHA, 60); conta(bool(x) and not acha(r'Continuar sem conta|^Inglês, 100'), 'abre direto na trilha do russo, sem pedir pra entrar de novo nem perguntar a língua', tudo()[:200]); foto('72-novo-trilha')
     toca(TRILHA); time.sleep(1); foto('73-novo-niveis'); conta(bool(acha(r'^Alfabeto cirílico, 5 de 5 paradas', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
     toca(r'^Inglês, '); time.sleep(1.5); foto('74-novo-ingles'); toca(r'^Nada, vou do zero', 8); conta(bool(acha(r'^Idiomas e níveis\. Você está no inglês', 10)), 'a bandeira leva pro inglês', tudo()[:200]); foto('75-novo-trilha-ingles')
-    toca(r'^Idiomas e níveis'); toca(r'^Russo, '); conta(bool(acha(TRILHA, 10)), 'e volta pro russo com o progresso', tudo()[:200]); volta()
+    toca(r'^Idiomas e níveis'); toca(r'^Russo, '); conta(bool(acha(TRILHA, 10)), 'e volta pro russo com o progresso', tudo()[:200])
+    if acha(r'^Fechar$'): volta()
     aba('Perfil'); time.sleep(1); foto('76-novo-perfil'); x = nos(); conta(bool(busca(x, r'^27$')) and bool(busca(x, r'^3$')), 'as 27 lições e a ofensiva de 3 dias continuam', tudo(x)[:300])
 
 
