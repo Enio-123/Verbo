@@ -11,7 +11,7 @@ on:
         required: false
         type: string
       antes:
-        description: Endereço do APK que já está no celular, pra parte atualiza
+        description: APK que já está no celular, pra parte atualiza (endereço, ou o número da montagem de teste)
         required: false
         type: string
       montagem:
@@ -63,7 +63,12 @@ jobs:
           PRONTO: ${{ inputs.apk }}
           ANTES: ${{ inputs.antes }}
         run: |
-          mkdir -p antes; if [ -n "$ANTES" ]; then curl -fsSL --retry 4 -o antes/antes.apk "$ANTES"; fi
+          mkdir -p antes
+          case "$ANTES" in
+            '') ;;
+            *[!0-9]*) curl -fsSL --retry 4 -o antes/antes.apk "$ANTES" ;;
+            *) gh run download "$ANTES" -R "${{ github.repository }}" -n apk-teste -D antes; mv antes/*.apk antes/antes.apk ;;
+          esac
           if [ -n "$PRONTO" ]; then mkdir -p apk; curl -fsSL --retry 4 -o apk/pronto.apk "$PRONTO"; ls -la apk; exit 0; fi
           RUN=${{ inputs.montagem || github.run_id }}
           if ! gh run download "$RUN" -R "${{ github.repository }}" -n apk-teste -D apk; then
