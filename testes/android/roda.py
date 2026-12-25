@@ -296,6 +296,8 @@ def jogar(nome, minutos=7):
             return f'saiu do app depois de {passos} exercícios'
         if 'Lição concluída' in t:
             foto(f'{nome}-fim'); return f'fim com {passos} exercícios, tipos: {", ".join(sorted(vistos))}'
+        if any(re.match('^Fechar$', n.texto) and n.caixa[3] - n.caixa[1] > ALT * 0.9 for n in ns if n.toca):  # um toque ao acaso abriu o raio-x de uma palavra
+            volta(); time.sleep(0.5); continue
         ty = next((k for k, rx in TIPOS if re.search(rx, t)), 'outro')
         if ty not in vistos:
             vistos.add(ty); foto(f'{nome}-{ty}')
@@ -432,6 +434,7 @@ def parte_folhas():
     folha(r'^Erro no toque$', r'^Deu um erro aqui$', [r'^Continuar$', 'voltar', 'fora'], 24)
     folha(r'^Regra da unidade', r'^Fechar$', ['voltar', 'fora'], 12)
     conta(cortadas == 0, 'nenhuma folha abre cortada', f'{cortadas} de {total}')
+    adb('logcat', '-b', 'all', '-c')  # os erros daqui foram provocados pelos botões
 
 
 def explora(nome, seg, r):
