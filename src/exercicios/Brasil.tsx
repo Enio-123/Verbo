@@ -151,7 +151,7 @@ export function Conserto({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'co
   );
   const vao = (i: number) => (
     <Pressable key={`v${i}`} accessibilityRole="button" accessibilityLabel={`Pôr a próxima palavra na posição ${i + 1}`} disabled={travado} onPress={() => { toque(); setCursor(i); }} hitSlop={{ top: 4, bottom: 4, left: 5, right: 5 }} style={{ width: 13, minHeight: 50, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 5, height: 34, borderRadius: 3, backgroundColor: !travado && cursor === i ? cor.marca : 'transparent' }} />
+      <View collapsable={false} style={{ width: 5, height: 34, borderRadius: 3, backgroundColor: !travado && cursor === i ? cor.marca : 'transparent' }} />
     </Pressable>
   );
   return (

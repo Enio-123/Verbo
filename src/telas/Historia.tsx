@@ -137,7 +137,7 @@ export function TelaHistoria({ id }: { id: string }) {
         {h.linhas.map((l, k) => {
           const on = ativa?.l === k;
           return (
-            <View key={k} onLayout={e => { ys.current[k] = e.nativeEvent.layout.y; }} style={{ flexDirection: 'row', gap: 6, paddingVertical: 8, paddingRight: 8, borderRadius: raio.p, backgroundColor: on ? cor.cartao2 : 'transparent' }}>
+            <View key={k} collapsable={false} onLayout={e => { ys.current[k] = e.nativeEvent.layout.y; }} style={{ flexDirection: 'row', gap: 6, paddingVertical: 8, paddingRight: 8, borderRadius: raio.p, backgroundColor: on ? cor.cartao2 : 'transparent' }}>
               <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir a partir da frase ${k + 1}`} onPress={() => { pausar(); tocar(k); }} hitSlop={6} style={{ width: 30, paddingTop: 8, alignItems: 'center' }}><Play size={13} color={on ? cor.marca : cor.fraco} fill={on ? cor.marca : cor.fraco} /></Pressable>
               <View style={{ flex: 1, gap: 2 }}>
                 <Ru texto={l.ru} tam={21} ativa={on && ativa!.i >= 0 ? ativa!.i : undefined} destaque={destaques[k]} />

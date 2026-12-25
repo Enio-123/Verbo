@@ -119,7 +119,11 @@ def bate(n, pausa=0.8):
 def toca(rx, espera=6.0, rola=0, pausa=0.8):
     for k in range(rola + 1):
         n = acha(rx, espera if k == 0 else 0)
-        # escondido atrás da barra de baixo ou do topo não conta
+        # escondido atrás da barra de baixo ou do topo não conta; e a lista pode ainda estar correndo
+        for _ in range(4):
+            m = acha(rx) if n and k else n
+            if not m or abs(m.y - n.y) < 6: break
+            n = m
         if n and (not rola or ALT * 0.12 < n.y < ALT * 0.86):
             bate(n, pausa); return n
         if k < rola:
@@ -249,11 +253,17 @@ def praticar():
 
 
 def entrar(rot):
-    praticar(); r = '^' + re.escape(rot) + r'\.'
-    if not acha(r):
-        for _ in range(5): sh(f'input swipe 500 {int(ALT * .3)} 500 {int(ALT * .8)} 150')
-        time.sleep(0.6)
-    return toca(r, rola=6)
+    """Abre um cartão do Praticar. Um gesto rápido às vezes vira toque em outro cartão: aí volta e tenta de novo."""
+    r = '^' + re.escape(rot) + r'\.'
+    for _ in range(3):
+        praticar()
+        if not acha(r):
+            for _ in range(4): sh(f'input swipe {LARG // 2} {int(ALT * .35)} {LARG // 2} {int(ALT * .78)} 260')
+            time.sleep(0.9)
+        n = toca(r, rola=6)
+        if n:
+            return n
+    return None
 
 
 # ------------------------------------------------------------------ jogar uma lição do começo ao fim, respondendo ao acaso
@@ -487,9 +497,8 @@ def parte_som():
     com_estado(); aba('Praticar')
     if EN:
         for rot, nome in (('Histórias', 'historia'), ('Inglês emendado', 'emendado')):
-            entrar(rot); time.sleep(0.6)
-            if nome == 'historia': toca(r'lida|nova|^[A-Z]', rola=1)
-            time.sleep(0.8); foto(f'20-{nome}'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), f'toca a voz em inglês em {rot}')
+            entrar(rot); time.sleep(0.8); toca(r'^Coffee\? No' if nome == 'historia' else r'^gonna, wanna', rola=2)
+            time.sleep(1.2); foto(f'20-{nome}'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), f'toca a voz em inglês em {rot}')
     else:
         entrar('Gente de verdade'); time.sleep(0.6)
         toca(r'frases|Cumprimentos|Conversa|Oi'); time.sleep(0.8); foto('20-reais'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), 'toca a voz de gente de verdade')

@@ -124,7 +124,8 @@ function Raiz({ ocupado }: { ocupado: (sim: boolean) => void }) {
         const on = aba === k;
         return (
           <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={k === 'revisao' && vencidos ? `${rot}, ${vencidos} pra revisar` : rot} onPress={() => setAba(k)} style={{ flex: 1, alignItems: 'center' }}>
-            <View style={{ width: 64, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? mistura(cor.marca, cor.fundo, 0.18) : 'transparent', ...(on ? anel(cor.marca, 2.5) : null) }}>
+            {/* collapsable: no Android, a peça que nasce invisível e depois ganha cor perde o canto redondo se for juntada com a de fora */}
+            <View collapsable={false} style={{ width: 64, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? mistura(cor.marca, cor.fundo, 0.18) : 'transparent', ...(on ? anel(cor.marca, 2.5) : null) }}>
               {nome ? <Simbolo nome={nome} tam={36} /> : <Gota tam={40} parada chapeu={null} />}
               {k === 'revisao' && vencidos ? <View style={{ position: 'absolute', right: 9, top: 6, width: 13, height: 13, borderRadius: 7, backgroundColor: cor.errado, borderWidth: 2, borderColor: cor.fundo }} /> : null}
             </View>
