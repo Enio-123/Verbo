@@ -44,8 +44,9 @@ jobs:
       - name: Montar o APK (só pro Android virtual)
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          ARQ=$(sed -n 's/^processador: //p' testes/android/montar.txt)
           cd android
-          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain > ../montagem.log 2>&1 || { grep -n -E "^e: |error:|FAILED|What went wrong|Caused by|> " ../montagem.log | head -80; tail -60 ../montagem.log; exit 1; }
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures="${ARQ:-x86_64}" --console=plain > ../montagem.log 2>&1 || { grep -n -E "^e: |error:|FAILED|What went wrong|Caused by|> " ../montagem.log | head -80; tail -60 ../montagem.log; exit 1; }
           tail -5 ../montagem.log
           ls -la app/build/outputs/apk/release
       - name: O que ocupa espaço no APK

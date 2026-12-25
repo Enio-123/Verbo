@@ -1,0 +1,23 @@
+# Confere se o servidor tem todas as funções que o app chama.
+name: Servidor
+
+on:
+  push:
+    branches: ['claude/project-thread-2cm1ee']
+    paths: ['supabase/**', 'src/nuvem.ts', 'testes/servidor.py', '.github/workflows/servidor.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            testes
+      - run: python3 testes/servidor.py

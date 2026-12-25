@@ -1,7 +1,8 @@
 """Usa o Verbo num Android virtual e conta o que funcionou.
 
-Uso: roda.py app.apk parte   (com um Android virtual já ligado; precisa ser imagem google_apis, por causa do adb root)
-Partes: licoes, telas, fala, som, macaco. Cada uma roda sozinha, no seu próprio Android. Só a fala tem internet.
+Uso: roda.py app.apk parte [antes.apk]   (com um Android virtual já ligado; precisa ser imagem google_apis, por causa do adb root)
+Partes: licoes, telas, fala, som, macaco, atualiza. Cada uma roda sozinha, no seu próprio Android. Só a fala tem internet.
+atualiza instala antes.apk, põe progresso nele e instala o app.apk por cima: os dois precisam da mesma chave.
 As imagens das telas vão para telas/ e, pequenas, para o registro (linhas "IMG nome parte dados"). Cada linha do
 resultado começa com PASSOU ou FALHOU.
 """
@@ -167,10 +168,8 @@ def na_frente():
     return APP in ''.join(l for l in sh('dumpsys activity activities').splitlines() if 'ResumedActivity' in l)
 
 
-def por_estado(estado, **mais):
-    """Troca o progresso guardado, mexendo no banco do app com ele fechado."""
-    js, dia = sh("date '+%a %b %d %Y|%Y-%m-%d'").strip().split('|')
-    estado['ajustes']['ouvidoPulado'] = js; estado['ofensiva']['ultimo'] = dia; estado['diasFeitos'] = [dia]  # sem o minuto de ouvido no começo: o relógio dele não deixa ler a tela
+def grava(**chaves):
+    """Troca o que o app guarda no aparelho, mexendo no banco dele com ele fechado."""
     if not vivo.get('raiz'):
         adb('root'); time.sleep(3); adb('wait-for-device'); vivo['raiz'] = True
     fecha()
@@ -180,11 +179,17 @@ def por_estado(estado, **mais):
         return False
     adb('pull', db, 'banco.db')
     c = sqlite3.connect('banco.db')
-    for k, v in {'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': estado, 'versao': 0}, **mais}.items():
+    for k, v in chaves.items():
         c.execute('insert or replace into catalystLocalStorage values(?,?)', (k, json.dumps(v)))
     c.commit(); c.close()
     sh(f'rm -f {db}-journal {db}-wal {db}-shm'); adb('push', 'banco.db', db); sh(f'chown {dono} {db}; restorecon {db}')
     return True
+
+
+def por_estado(estado, **mais):
+    js, dia = sh("date '+%a %b %d %Y|%Y-%m-%d'").strip().split('|')
+    estado['ajustes']['ouvidoPulado'] = js; estado['ofensiva']['ultimo'] = dia; estado['diasFeitos'] = [dia]  # sem o minuto de ouvido no começo: o relógio dele não deixa ler a tela
+    return grava(**{'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': estado, 'versao': 0}, **mais})
 
 
 def aba(nome):
@@ -437,16 +442,37 @@ def parte_som():
     sh('input keyevent 3'); time.sleep(2); abrir(); conta(bool(nos()), 'volta do segundo plano')
 
 
+def versao():
+    return ' '.join(re.findall(r'version(?:Code|Name)=\S+', sh(f'dumpsys package {APP}'))[:2])
+
+
+def parte_atualiza():
+    """O app novo entra por cima do que já está no celular e o progresso continua lá."""
+    antes = versao(); toca(r'^Lição 1$'); time.sleep(5)
+    print('  o app antigo, ao abrir uma lição:', 'continua aberto' if sh(f'pidof {APP}').strip() == vivo['pid'] and na_frente() else 'fecha sozinho', flush=True); foto('70-antigo-licao')
+    dia = sh('date +%Y-%m-%d').strip(); feitas = {f'alf{u}#{i}': 1 for u in range(1, 6) for i in range(4)} | {'a1u1#0': 2, 'a1u1#1': 1}
+    cartoes = {f'alf1:l{i}': {'id': f'alf1:l{i}', 'n': 2, 'ef': 2.5, 'int': 3, 'vence': 0, 'erros': i % 2} for i in range(6)}
+    conta(grava(**{'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': {'feitas': feitas, 'cartoes': cartoes, 'ofensiva': {'dias': 3, 'ultimo': dia, 'recorde': 5}, 'liberarTudo': False, 'diasFeitos': [dia]}, 'versao': 0}}), 'põe progresso no app antigo')
+    abrir(); acha(r'Alfabeto', 20); foto('71-antigo-trilha'); fecha()
+    r = adb('install', '-r', '-g', apk, t=300); conta('Success' in r, 'instala o novo por cima do antigo', r.strip()[-300:])
+    print('  de', antes, 'para', versao(), flush=True)
+    conta(versao() != antes, 'a versão mudou'); print('abriu em', abrir(), 'ms', flush=True)
+    x = acha(r'^Alfabeto', 60); conta(bool(x) and not acha(r'Continuar sem conta'), 'abre direto na trilha, sem pedir pra entrar de novo', tudo()[:200]); foto('72-novo-trilha')
+    toca(r'^Alfabeto$'); time.sleep(1); foto('73-novo-alfabeto'); conta(bool(acha(r'5 de 5 paradas', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
+    aba('Perfil'); time.sleep(1); foto('74-novo-perfil'); conta(bool(acha(r'^3$|3 dias', 5)), 'a ofensiva de 3 dias continua', tudo()[:300])
+
+
 # ------------------------------------------------------------------ começo, igual em todas as partes
 apk, parte = sys.argv[1], sys.argv[2]
+primeiro = sys.argv[3] if parte == 'atualiza' else apk
 # a Gota respira o tempo todo, e o uiautomator só lê tela parada: liga o "remover animações" do Android, que o app respeita
 for k in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
     sh(f'settings put global {k} 0')
-print('Android', sh('getprop ro.build.version.release').strip(), '| tamanho do APK de teste:', round(os.path.getsize(apk) / 1e6), 'MB', flush=True)
+print('Android', sh('getprop ro.build.version.release').strip(), '| processadores que aceita:', sh('getprop ro.product.cpu.abilist').strip(), '| tamanho do APK:', round(os.path.getsize(apk) / 1e6), 'MB', flush=True)
 m = re.search(r'(\d+)x(\d+)', sh('wm size'))
 if m:
     LARG, ALT = int(m.group(1)), int(m.group(2))
-t = time.time(); r = adb('install', '-r', '-g', apk, t=300)
+t = time.time(); r = adb('install', '-r', '-g', primeiro, t=300)
 conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r.strip()[-120:]}')
 if parte != 'fala':  # o app inteiro tem de funcionar sem internet
     sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)

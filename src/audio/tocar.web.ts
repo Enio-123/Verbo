@@ -7,7 +7,24 @@ const inteiros: (Promise<ArrayBuffer> | undefined)[] = [];
 const cortes = new Map<string, string>();
 export function prepararVozes() {}
 
+// A página da prévia não serve um pedaço de arquivo grande: lá o pacote vem cortado em blocos (v/<começo do hash>.<número>.bin) e a página diz o tamanho deles.
+const BLOCO = Number((globalThis as any).__BLOCO_VOZES) || 0, blocos = new Map<string, Promise<Uint8Array>>();
+function bloco(arq: number, k: number): Promise<Uint8Array> {
+  const u = `./v/${Asset.fromModule(ARQUIVOS_VOZES[arq]).uri.match(/\.([0-9a-f]{4})[0-9a-f]*\.bin/)![1]}.${k}.bin`, ja = blocos.get(u);
+  if (ja) return ja;
+  const novo = fetch(u).then(async r => { if (!r.ok) throw new Error('sem pacote de vozes'); return new Uint8Array(await r.arrayBuffer()); });
+  novo.catch(() => blocos.delete(u));
+  blocos.set(u, novo); if (blocos.size > 24) blocos.delete(blocos.keys().next().value!);
+  return novo;
+}
+async function dosBlocos(c: Clipe): Promise<Uint8Array> {
+  const de = Math.floor(c.ini / BLOCO), ate = Math.floor((c.ini + c.tam - 1) / BLOCO), r = new Uint8Array(c.tam);
+  for (let k = de; k <= ate; k++) { const i = k * BLOCO; r.set((await bloco(c.arq, k)).subarray(Math.max(0, c.ini - i), c.ini + c.tam - i), Math.max(0, i - c.ini)); }
+  return r;
+}
+
 export async function bytesDe(c: Clipe): Promise<Uint8Array> {
+  if (BLOCO) return dosBlocos(c);
   const corta = async (b: Promise<ArrayBuffer>) => new Uint8Array((await b).slice(c.ini, c.ini + c.tam));
   if (inteiros[c.arq]) return corta(inteiros[c.arq]!);
   const r = await fetch(Asset.fromModule(ARQUIVOS_VOZES[c.arq]).uri, { headers: { Range: `bytes=${c.ini}-${c.ini + c.tam - 1}` } });
