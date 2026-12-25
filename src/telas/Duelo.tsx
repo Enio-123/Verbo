@@ -1,10 +1,10 @@
 // Duelo de um minuto, ao vivo: as mesmas perguntas nos dois celulares e um cabo de guerra no meio.
 // Sem ponto e sem ranking: no fim, o que um acertou e o outro errou vira explicação de um pro outro.
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Swords, Volume2, X } from 'lucide-react-native';
+import { Swords } from 'lucide-react-native';
 import { DURACAO, GRADE, ateOnde, perguntasDuelo, versaoDuelo, type Pergunta } from '../motor/duelo';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
@@ -262,7 +262,7 @@ function Fim({ qs, minhas, dele, outro, token, sair, fechar, deNovo }: { qs: Per
     (async () => { for (let n = 0; v && n < 40; n++) { await esperar(2500); if (!v) return; try { const r = await nuvem.dueloInicio(token); if (v) setChamou(r.convite?.usuario === outro.usuario); } catch {} } })();
     return () => { v = false; };
   }, []);
-  const Lote = ({ titulo, sub, is }: { titulo: string; sub?: string; is: number[] }) => (!is.length ? null : (
+  const lote = (titulo: string, is: number[], sub?: string) => (!is.length ? null : (
     <View style={{ gap: 10, marginBottom: 24 }}>
       <View style={{ gap: 2 }}><T tela v="sub">{titulo}</T>{sub ? <T tela v="mini">{sub}</T> : null}</View>
       {is.slice(0, 5).map(i => <View key={i} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><BotaoSom texto={qs[i].ru} tam={42} /><View style={{ flex: 1 }}><Ru texto={qs[i].ru} tam={19} /><T tela={false} v="mini">{comAcento(qs[i].pt)}</T></View></View>)}
@@ -278,10 +278,10 @@ function Fim({ qs, minhas, dele, outro, token, sair, fechar, deNovo }: { qs: Per
         <T tela v="titulo" style={{ textAlign: 'center' }}>{!dele.length ? `${nome} não chegou a responder` : d > 0 ? 'Você puxou mais' : d < 0 ? `${nome} puxou mais` : 'Deu empate'}</T>
         <T style={{ color: cor.mudo, textAlign: 'center' }}>{!dele.length ? `Você acertou ${soma(minhas)} de ${minhas.length}.` : juntos === 1 ? 'Juntos vocês acertaram uma em um minuto.' : `Juntos vocês acertaram ${juntos} em um minuto.`}</T>
       </View>
-      <Lote titulo={`Explique pra ${nome}`} sub={`Você acertou, ${nome} errou`} is={eu} />
-      <Lote titulo={`Peça pra ${nome} explicar`} sub={`${nome} acertou, você errou`} is={ela} />
-      <Lote titulo="Escapou dos dois" is={ninguem} />
-      <Lote titulo={dele.length ? `Você errou, e ${nome} não chegou nestas` : 'O que você errou'} is={resto} />
+      {lote(`Explique pra ${nome}`, eu, `Você acertou, ${nome} errou`)}
+      {lote(`Peça pra ${nome} explicar`, ela, `${nome} acertou, você errou`)}
+      {lote('Escapou dos dois', ninguem)}
+      {lote(dele.length ? `Você errou, e ${nome} não chegou nestas` : 'O que você errou', resto)}
       {!eu.length && !ela.length && !ninguem.length && !resto.length && minhas.length ? <T style={{ textAlign: 'center' }}>Nenhum erro pra explicar.</T> : null}
     </Quadro>
   );

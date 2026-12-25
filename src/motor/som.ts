@@ -130,7 +130,10 @@ export function explicaForca(palavra: string): string {
   const fracaO = ls.some((l, i) => l.c === 'о' && i !== forte);
   const fracaE = ls.some((l, i) => l.c === 'е' && i !== forte && i > 0 && !ehVogal(ls[i - 1].c) && i < ls.length - 1);
   if (ls.some(l => l.c === 'ё')) return `${som} O Ё é sempre a vogal forte.`;
-  if (fracaO) return `${som} O О sem força vira quase um "a".`;
-  if (fracaE) return `${som} O Е sem força fica curto, quase um "i".`;
+  const vogais = ls.filter(l => ehVogal(l.c)).length;
+  if (!vogais) return `${som} Não tem vogal: diga grudado na palavra seguinte.`;
+  if (fracaO) return `${som} Sem força, o О vira quase um "a".`;
+  if (fracaE) return `${som} Sem força, o Е fica curto, quase um "i".`;
+  if (vogais === 1) return `${som} Só tem uma vogal, e ela é a forte.`;
   return `${som} Só essa vogal é longa, as outras passam rápido.`;
 }

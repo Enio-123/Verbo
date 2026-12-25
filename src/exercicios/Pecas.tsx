@@ -184,7 +184,7 @@ export function Aspecto({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'asp
       return { v: ok ? 'certo' : 'errado', certa: ru, esconderCerta: true, titulo: ok ? undefined : p !== it.p ? oque : `${oque}, só que ${onde}`, porque: it.porque, aviso: it.pt, notas: [{ id: ex.id, nota: ok ? 4 : 1 }] };
     });
   }, [p, q]);
-  const Escolha = ({ k, nome, d }: { k: 'pedra' | 'areia'; nome: string; d: string }) => (
+  const escolha = (k: 'pedra' | 'areia', nome: string, d: string) => (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: p === k }} accessibilityLabel={`${nome}, ${d}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setP(k); }} style={{ flex: 1, borderRadius: raio.m, borderWidth: p === k ? 1.5 : 1, borderColor: p === k ? cor.ambar : cor.linha, backgroundColor: p === k ? 'rgba(255,176,32,0.12)' : cor.materialForte, padding: 14, alignItems: 'center', gap: 4 }}>
       <Svg viewBox="0 0 80 44" width={80} height={44}>{k === 'pedra' ? <Path d="M16 42l6-26 16-10 18 4 10 16-4 16z" fill={cor.ambar} /> : <>{GRAOS.map(([a, b], i) => <Circle key={i} cx={40 + a * 0.8} cy={40 + b} r={2.3} fill={AREIA} />)}</>}</Svg>
       <T v="rotulo">{nome}</T>
@@ -201,8 +201,8 @@ export function Aspecto({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'asp
       </Linha>
       <T v="mini" style={{ marginBottom: 16 }}>Pegue a pedra ou a areia e toque no lugar da linha do tempo.</T>
       <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
-        <Escolha k="pedra" nome="Pedra" d="acabou, uma vez só" />
-        <Escolha k="areia" nome="Areia" d="corre ou se repete" />
+        {escolha('pedra', 'Pedra', 'acabou, uma vez só')}
+        {escolha('areia', 'Areia', 'corre ou se repete')}
       </View>
       <LinhaDoTempo p={vp} q={vq} tocar={travado ? undefined : setQ} />
     </View>

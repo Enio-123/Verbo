@@ -13,7 +13,7 @@ export function Tocador({ som, compacto }: { som: Som; compacto?: boolean }) {
   const [arrasta, setArrasta] = useState<number | null>(null);
   const x0 = useRef(0), g = compacto ? 58 : 76;
   const f = arrasta ?? (som.ms ? Math.min(1, som.pos / som.ms) : 0);
-  const Pulo = ({ s }: { s: number }) => (
+  const pulo = (s: number) => (
     <Pressable accessibilityRole="button" accessibilityLabel={s < 0 ? 'Voltar 10 segundos' : 'Avançar 10 segundos'} hitSlop={10} onPress={() => { Haptics.selectionAsync().catch(() => {}); som.ir(som.pos + s * 1000); }} style={({ pressed }) => ({ width: 52, height: 52, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
       {s < 0 ? <RotateCcw size={28} color={cor.texto} /> : <RotateCw size={28} color={cor.texto} />}
       <T style={{ position: 'absolute', fontSize: 9, lineHeight: 11, color: cor.texto }}>10</T>
@@ -36,11 +36,11 @@ export function Tocador({ som, compacto }: { som: Som; compacto?: boolean }) {
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: compacto ? -8 : -10 }}><T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{relogio(arrasta === null ? som.pos : arrasta * som.ms)}</T><T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{relogio(som.ms)}</T></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 26, marginTop: compacto ? -20 : 0 }}>
-        <Pulo s={-10} />
+        {pulo(-10)}
         <Pressable accessibilityRole="button" accessibilityLabel={som.tocando ? 'Pausar' : 'Tocar'} disabled={!som.pronto} onPress={() => { Haptics.selectionAsync().catch(() => {}); if (som.tocando) som.pausar(); else som.tocar(); }} style={({ pressed }) => ({ width: g, height: g, borderRadius: g / 2, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
           {!som.pronto ? <ActivityIndicator color={cor.ambarTexto} /> : som.tocando ? <Pause size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} /> : <Play size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} style={{ marginLeft: 4 }} />}
         </Pressable>
-        <Pulo s={10} />
+        {pulo(10)}
       </View>
     </View>
   );

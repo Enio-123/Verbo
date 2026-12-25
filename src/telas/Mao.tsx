@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { Eraser, Play } from 'lucide-react-native';
 import { armadilhas, bilhetes, palavrasMao, type Escrito } from '../conteudo/letras';
 import { curso } from '../curso';
-import { conferirLivre, conferirNoGuia, modeloDe, pedacos, type Desenho } from '../motor/mao';
+import { conferirLivre, conferirNoGuia, outraPorCima, modeloDe, pedacos, type Desenho } from '../motor/mao';
 import { comAcento, embaralhar, semAcento } from '../motor/texto';
 import { palavraMao } from '../conteudo/letras';
 import { useNav } from '../nav';
@@ -100,8 +100,8 @@ function Escrever({ p, progresso, sair, seguir }: { p: Extract<Passo, { t: 'escr
       const n = conferirLivre(desenho.current, modelo, p.letra ? p.alvo : undefined), a = n.parece ? armadilhas.find(x => x.c === p.alvo) : undefined;
       r = n.ok && (p.letra || n.d < 9.5) ? { ok: true, txt: 'Dá pra ler certinho' } : { ok: false, txt: n.parece ? `Saiu parecido com «${n.parece}»` : 'Ainda não dá pra ler', sub: a?.dica ?? 'Compare com o modelo em azul e tente de novo.' };
     } else {
-      const n = conferirNoGuia(desenho.current, modelo);
-      r = n.contrario ? { ok: false, txt: 'O caminho está ao contrário', sub: 'Comece no ponto cheio e siga até o fim da linha.' } : n.nota >= (p.modo === 'guia' ? 0.8 : 0.72) ? { ok: true, txt: 'Isso' } : n.cobre < n.dentro ? { ok: false, txt: 'Faltou um pedaço', sub: 'Os pontos vermelhos mostram onde.', faltou: n.faltou } : { ok: false, txt: 'Saiu da linha', sub: 'Vá mais devagar, por cima do modelo.' };
+      const n = conferirNoGuia(desenho.current, modelo), segue = n.nota >= (p.modo === 'guia' ? 0.8 : 0.72), outra = segue ? outraPorCima(desenho.current, modelo, p.alvo, !!p.letra, p.modo === 'guia') : null;
+      r = n.contrario ? { ok: false, txt: 'O caminho está ao contrário', sub: 'Comece no ponto cheio e siga até o fim da linha.' } : segue ? (outra === null ? { ok: true, txt: 'Isso' } : { ok: false, txt: outra ? `Saiu parecido com «${outra}»` : 'Ainda não dá pra ler', sub: (outra && armadilhas.find(x => x.c === p.alvo)?.dica) || 'Compare com o modelo em azul e tente de novo.' }) : n.cobre < n.dentro ? { ok: false, txt: 'Faltou um pedaço', sub: 'Os pontos vermelhos mostram onde.', faltou: n.faltou } : { ok: false, txt: 'Saiu da linha', sub: 'Vá mais devagar, por cima do modelo.' };
     }
     Haptics.notificationAsync(r.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => {});
     if (r.ok && p.modo !== 'guia') falar(p.ru);

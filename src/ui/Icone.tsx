@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Cat, Flower, Atom, CupSoda, TrainFront, Hand, Ear, Bridge, Cake, Bug, Utensils, House, Banana, Lamp, Newspaper,
+  Cat, Flower, Atom, CupSoda, TrainFront, Hand, Ear, Bridge, Cake, Bug, Utensils, House, Banana, Newspaper,
   CarTaxiFront, Camera, Soup, Guitar, Umbrella, Bus, Milk, Book, School, Leaf, Coffee, Tent, Stethoscope, Car, Key,
   Landmark, Fish, Cheese, Users, Apple, TreePine, Moon, Sun, GraduationCap, Mail, Pencil, Pen, Smartphone, BookOpen,
   Briefcase, Headphones, Music, Droplet, Croissant, Beef, Egg, Salad, Trees, Store, Hospital, Library, Film, Tv,

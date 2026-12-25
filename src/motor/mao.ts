@@ -88,6 +88,13 @@ export function conferirLivre(desenho: Desenho, modelo: Desenho, letra?: string)
   if (letra) { const r = comQueParece(desenho)[0]; if (r.c !== letra && r.d < d - 2.5) return { ok: false, d, parece: r.c, faltou: n.faltou }; }
   return { ok: d <= LIMITE_LIVRE && n.cobre > 0.7, d, faltou: n.faltou };
 }
+/** Seguir o caminho não basta: outra letra desenhada por cima do modelo também cobre boa parte dele. Diz com o que parece, ou '' se só não dá pra ler. */
+export function outraPorCima(desenho: Desenho, modelo: Desenho, alvo: string, letra: boolean, guia: boolean): string | null {
+  if (!letra) return distanciaDeForma(desenho, modelo).d < (guia ? 11 : 9.5) ? null : '';
+  const p = comQueParece(desenho), eu = p.find(x => x.c === alvo);
+  return !eu || p[0].c === alvo || eu.d - p[0].d < (guia ? 4.5 : 1.5) ? null : p[0].c;
+}
+
 export const modeloDe = (p: string): Desenho => palavraMao(p).letras.flatMap(l => l.tracos);
 /** Palavra comprida vira pedaços de até seis letras, para o dedo caber. */
 export function pedacos(p: string): string[] {

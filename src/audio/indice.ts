@@ -1,5 +1,5 @@
 // Acha a gravação de um texto dentro do pacote de vozes.
-import { VOZES } from '../dados/vozes';
+import { FORMAS, VOZES } from '../dados/vozes';
 import { hash } from '../motor/chave';
 
 // Vozes neurais: x xenia, e eugene, b baya (a Gota), k kseniya, a aidar. Gente de verdade: r Anastasía, m Dmitri (R e M: gravação devagar). p: português.
@@ -7,13 +7,18 @@ export type Voz = 'x' | 'e' | 'b' | 'k' | 'a' | 'r' | 'm' | 'R' | 'M' | 'p' | 'l
 export type Clipe = { id: string; voz: Voz; arq: number; ini: number; tam: number; ms: number; palavras: [number, number][] };
 
 const n36 = (s: string) => parseInt(s, 36);
-export function clipes(texto: string): Clipe[] {
-  const h = hash(texto), r: Clipe[] = [];
-  for (let i = VOZES.indexOf(`\n${h} `); i >= 0; i = VOZES.indexOf(`\n${h} `, i + 1)) {
-    const [, voz, arq, ini, tam, ms, w] = VOZES.slice(i + 1, VOZES.indexOf('\n', i + 1)).split(' ');
+function procura(indice: string, h: string): Clipe[] {
+  const r: Clipe[] = [];
+  for (let i = indice.indexOf(`\n${h} `); i >= 0; i = indice.indexOf(`\n${h} `, i + 1)) {
+    const [, voz, arq, ini, tam, ms, w] = indice.slice(i + 1, indice.indexOf('\n', i + 1)).split(' ');
     r.push({ id: `${h}${voz}`, voz: voz as Voz, arq: +arq, ini: n36(ini), tam: n36(tam), ms: n36(ms), palavras: w ? w.split(',').map(p => p.split('.').map(n36) as [number, number]) : [] });
   }
   return r;
+}
+/** As falas do app primeiro; as formas soltas das tabelas do raio-x só quando não achou. */
+export function clipes(texto: string): Clipe[] {
+  const h = hash(texto), r = procura(VOZES, h);
+  return r.length ? r : procura(FORMAS, h);
 }
 export type Quem = 'padrao' | 'gota' | 'real' | Voz;
 /** Escolhe a gravação: a voz pedida, senão a primeira neural, senão qualquer uma. */

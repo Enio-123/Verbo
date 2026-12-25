@@ -2,7 +2,7 @@
   "expo": {
     "name": "Verbo",
     "slug": "verbo",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -27,7 +27,7 @@
         "android.permission.RECORD_AUDIO"
       ],
       "predictiveBackGestureEnabled": false,
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -48,6 +48,40 @@
         {
           "microphonePermission": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
           "speechRecognitionPermission": "O Verbo transforma sua fala em texto para corrigir a pronúncia."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
+          "enableBackgroundPlayback": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O Verbo usa a câmera para dizer em russo o nome do que você aponta. A foto não sai do celular.",
+          "microphonePermission": "O Verbo usa o microfone para ouvir sua pronúncia em russo.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "O Verbo usa o movimento do celular para conferir as ordens em russo, como pular e girar."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "buildArchs": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ]
+          }
         }
       ]
     ],

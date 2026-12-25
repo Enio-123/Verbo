@@ -1,7 +1,7 @@
 // A sala das ordens: 14 lugares e 12 objetos desenhados. O objeto fica onde a pessoa colocou, mesmo que seja o lugar errado.
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { lugares, objetos } from '../conteudo/ordens';
 import { cor } from '../theme';
 

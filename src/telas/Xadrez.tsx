@@ -117,7 +117,7 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
   const falaJa = p.t !== 'c' && !(p.t === 'peca' && !p.ouvir);
   useEffect(() => { if (!falaJa) return; const t = setTimeout(() => falar(dito), 350); return () => clearTimeout(t); }, [p]);
   const ops = useMemo(() => (p.t === 'c' ? embaralhar([p.certa, ...p.erradas.map(e => e.op)]) : []), [p]);
-  const Pergunta = ({ ru, pt }: { ru: string; pt?: string }) => (
+  const pergunta = (ru: string, pt?: string) => (
     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 18 }}>
       {/[А-Яа-я]/.test(ru) ? <BotaoSom texto={dito || ru} tam={50} /> : null}
       <View style={{ flex: 1 }}>{/[А-Яа-я]/.test(ru) ? <Ru texto={ru} tam={22} peso="s" cores="nao" /> : <T v="sub">{ru}</T>}{pt ? <T v="mini">{pt}</T> : null}</View>
@@ -126,7 +126,7 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
   if (p.t === 'peca') {
     const fecha = (k: string) => { if (sel) return; setSel(k); aoFim(k === p.certa, k === p.certa ? undefined : `${PECA[k]} é ${PECA_PT[k]}. ${PECA[p.certa]} é ${PECA_PT[p.certa]}.`); };
     return p.ouvir ? (
-      <View><Pergunta ru={dito} pt="Toque na peça" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{p.ops.map(k => <Cartao key={k} rotulo={PECA_PT[k]} estado={sel ? (k === p.certa ? 'certo' : k === sel ? 'errado' : undefined) : undefined} onPress={() => fecha(k)} style={{ width: '47%', flexGrow: 1, alignItems: 'center', backgroundColor: sel ? undefined : '#C79A63' }}><PecaX tipo={k} tam={76} /></Cartao>)}</View></View>
+      <View>{pergunta(dito, 'Toque na peça')}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{p.ops.map(k => <Cartao key={k} rotulo={PECA_PT[k]} estado={sel ? (k === p.certa ? 'certo' : k === sel ? 'errado' : undefined) : undefined} onPress={() => fecha(k)} style={{ width: '47%', flexGrow: 1, alignItems: 'center', backgroundColor: sel ? undefined : '#C79A63' }}><PecaX tipo={k} tam={76} /></Cartao>)}</View></View>
     ) : (
       <View><T v="sub" style={{ marginBottom: 16 }}>Como se chama esta peça?</T><View style={{ alignSelf: 'center', width: 130, height: 130, borderRadius: 26, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><PecaX tipo={p.certa} preta tam={112} /></View><View style={{ gap: 10 }}>{p.ops.map(k => <Cartao key={k} rotulo={comAcento(PECA[k])} estado={sel ? (k === p.certa ? 'certo' : k === sel ? 'errado' : undefined) : undefined} onPress={() => { falar(PECA[k]); fecha(k); }}><T style={{ fontFamily: fonte.m, fontSize: 20 }}>{comAcento(PECA[k])}</T></Cartao>)}</View></View>
     );
@@ -134,7 +134,7 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
   if (p.t === 'c') {
     return (
       <View>
-        <Pergunta ru={p.q} pt={p.pt} />
+        {pergunta(p.q, p.pt)}
         {p.fen ? <View style={{ marginBottom: 18 }}><Tabuleiro jogo={jogo} tam={300} /></View> : null}
         <View style={{ gap: 10 }}>{ops.map(o => <Cartao key={o} rotulo={comAcento(o)} estado={sel ? (o === p.certa ? 'certo' : o === sel ? 'errado' : undefined) : undefined} onPress={sel ? undefined : () => { setSel(o); if (/[А-Яа-я]/.test(o)) falar(o); aoFim(o === p.certa, p.erradas.find(e => e.op === o)?.porque); }}><T style={{ fontFamily: fonte.m, fontSize: 19 }}>{comAcento(o)}</T></Cartao>)}</View>
       </View>
@@ -148,7 +148,7 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
       setErrou(n => n + 1); setRealce({ [l.para]: 'errado' }); vibra(false);
       if (errou >= 1) { const c = legais.find(aceita)!; setRealce({ [c.de]: 'dica', [c.para]: 'dica' }); setSel('mostrou'); aoFim(false, p.porque ?? `${p.ru} ${p.pt}`); } else falar(p.ru);
     };
-    return <View><Pergunta ru={p.ru} pt={errou || sel ? p.pt : 'Faça o lance'} /><Tabuleiro jogo={jogo} versao={v} virado={jogo.vez < 0 && !sel} realce={realce} livres={sel ? undefined : legais} aoMover={mover} /></View>;
+    return <View>{pergunta(p.ru, errou || sel ? p.pt : 'Faça o lance')}<Tabuleiro jogo={jogo} versao={v} virado={jogo.vez < 0 && !sel} realce={realce} livres={sel ? undefined : legais} aoMover={mover} /></View>;
   }
   // p: onde está a peça; casa: qual é a casa dita
   const tocar = (s: number) => {
@@ -158,7 +158,7 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
     setErrou(n => n + 1); vibra(false);
     if (errou >= 1) { setSel('mostrou'); setRealce({ [s]: 'errado', [alvo]: 'dica' }); aoFim(false, p.t === 'casa' ? `${casaRu(p.certa)} é ${p.certa}. Você tocou em ${nomeCasa(s)}, ${casaRu(nomeCasa(s))}.` : p.pt); } else { setRealce({ [s]: 'errado' }); falar(dito); }
   };
-  return <View>{p.t === 'casa' ? (errou || sel ? <Pergunta ru={dito} pt="Toque nesta casa" /> : <View style={{ alignItems: 'center', gap: 10, marginBottom: 18 }}><BotaoSom texto={dito} tam={72} /><T v="mini">Toque na casa que você ouviu</T></View>) : <Pergunta ru={p.ru} pt={errou || sel ? p.pt : undefined} />}<Tabuleiro jogo={jogo} realce={realce} aoTocar={sel ? undefined : tocar} /></View>;
+  return <View>{p.t === 'casa' ? (errou || sel ? pergunta(dito, 'Toque nesta casa') : <View style={{ alignItems: 'center', gap: 10, marginBottom: 18 }}><BotaoSom texto={dito} tam={72} /><T v="mini">Toque na casa que você ouviu</T></View>) : pergunta(p.ru, errou || sel ? p.pt : undefined)}<Tabuleiro jogo={jogo} realce={realce} aoTocar={sel ? undefined : tocar} /></View>;
 }
 
 // ---- folha de lances

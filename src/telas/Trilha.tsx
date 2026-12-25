@@ -9,7 +9,7 @@ import { metodoDe } from '../metodo';
 import { licoesDaUnidade, regraId, type Ex } from '../motor/gerador';
 import { partesFeitas, PASSA } from '../motor/notas';
 import { provaAberta } from '../motor/prova';
-import { acesa, ineditasLivres, META_REGRA, regraDe, unidadeAtual, unidadeFeita } from '../motor/progresso';
+import { ineditasLivres, META_REGRA, regraDe, unidadeAtual, unidadeFeita } from '../motor/progresso';
 import { comAcento, embaralhar } from '../motor/texto';
 import { Pontos } from '../exercicios/Metodo';
 import { useNav } from '../nav';
