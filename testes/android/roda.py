@@ -127,7 +127,7 @@ def toca(rx, espera=6.0, rola=0, pausa=0.8):
         if n and (not rola or ALT * 0.12 < n.y < ALT * 0.86):
             bate(n, pausa); return n
         if k < rola:
-            sh(f'input swipe 500 {int(ALT * .7)} 500 {int(ALT * .36)} 350'); time.sleep(0.7)
+            sh(f'input swipe 500 {int(ALT * .7)} 500 {int(ALT * .36)} 600'); time.sleep(0.7)
     return None
 
 
@@ -238,11 +238,16 @@ def aba(nome):
     bate(n[0], 1); return True
 
 
+def na_lista(x):
+    """Está na aba Praticar: tem a barra de baixo e um cartão dela. O cartão sozinho não basta, porque a lista de conversas também mostra o Ligar pra Gota."""
+    return any(n.texto.split(',')[0] == 'Praticar' and n.y > ALT * 0.8 for n in x) and bool(busca(x, r'^(Conversar com a Gota|Ligar pra Gota|Letra de mão|Provas de nível)\.'))
+
+
 def praticar():
     """Volta até a lista do Praticar, de onde estiver."""
     for _ in range(4):
         x = nos()
-        if busca(x, r'^(Conversar com a Gota|Ligar pra Gota|Letra de mão|Provas de nível)\.'):
+        if na_lista(x):
             return True
         if not x:
             caiu('voltando pra lista'); abrir(); acha(r'^Praticar$', 15)
@@ -253,16 +258,25 @@ def praticar():
 
 
 def entrar(rot):
-    """Abre um cartão do Praticar. Um gesto rápido às vezes vira toque em outro cartão: aí volta e tenta de novo."""
-    r = '^' + re.escape(rot) + r'\.'
-    for _ in range(3):
+    """Abre um cartão do Praticar e confere que a tela que abriu é a dele.
+
+    O 'input swipe' espera o app responder a cada passo. Se o app demora mais que o gesto, o Android manda só o dedo descendo e
+    subindo, e o gesto vira um toque no cartão que estava embaixo. Com dedo de verdade isso não acontece.
+    """
+    r = '^' + re.escape(rot)
+    for _ in range(4):
         praticar()
-        if not acha(r):
-            for _ in range(4): sh(f'input swipe {LARG // 2} {int(ALT * .35)} {LARG // 2} {int(ALT * .78)} 260')
+        if not acha(r + r'\.'):
+            for _ in range(4): sh(f'input swipe {LARG // 2} {int(ALT * .35)} {LARG // 2} {int(ALT * .78)} 600')
             time.sleep(0.9)
-        n = toca(r, rola=6)
+        n = toca(r + r'\.', rola=6) if na_lista(nos()) else None
         if n:
-            return n
+            for _ in range(8):
+                x = nos()
+                if x and not na_lista(x): break
+                time.sleep(0.5)
+            if busca(x, r): return n
+        print(f'  (não abriu {rot}, tenta de novo: {tudo()[:110]})', flush=True)
     return None
 
 
@@ -343,8 +357,8 @@ TELAS = DOS_DOIS + ([('Sons trocados', 'sons'), ('Falsos amigos', 'falsos'), ('F
 
 def parte_telas():
     com_estado()
-    for a in ['Revisão', 'Perfil', 'Praticar']:
-        aba(a); time.sleep(0.8); foto(f'06-{a}'); x = nos(); conta(bool(x) and not busca(x, 'travou'), f'aba {a}')
+    for a, quer in (('Revisão', r'^Revisão do dia'), ('Perfil', r'^Palavras que você já entende'), ('Praticar', r'^Conversar com a Gota\.')):
+        aba(a); abriu = acha(quer, 8); foto(f'06-{a}'); conta(bool(abriu), f'aba {a}', '' if abriu else tudo()[:300])
     for rot, nome in TELAS:
         ok = toca('^' + re.escape(rot) + r'\.', rola=5); time.sleep(0.8)
         if nome == 'ouvido':  # o relógio não para e o leitor de tela só lê tela quieta: aqui vale o app vivo na frente, e a imagem
@@ -568,7 +582,7 @@ m = re.search(r'(\d+)x(\d+)', sh('wm size'))
 if m:
     LARG, ALT = int(m.group(1)), int(m.group(2))
 t = time.time(); r = instala(primeiro)
-conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r[-120:]}')
+conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r[-160:]}')
 sem_rede = lambda: bool(re.search(r'Active default network: none', sh('dumpsys connectivity')))
 if parte != 'fala':  # o app inteiro tem de funcionar sem internet
     sh('svc wifi disable'); sh('svc data disable')
@@ -581,6 +595,7 @@ if not conta(bool(acha(r'Continuar sem conta', 60)), 'abre na tela de entrar'):
     foto('01-entrar'); print('--- o que o Android anotou da queda'); print('\n'.join(l[:260] for l in adb('logcat', '-b', 'crash', '-d', '-v', 'brief', t=60).splitlines()[-90:]))
     print('--- o resto'); print('\n'.join([l[:260] for l in adb('logcat', '-d', '-v', 'brief', t=60).splitlines() if re.search(r'AndroidRuntime|DEBUG|libc |linker|nativeloader|ndk_translation|UnsatisfiedLink|com\.enio|ReactNative|SoLoader|FATAL|am_crash|Zygote|has died', l)][-120:])); sys.exit(1)
 foto('01-entrar')
+for l in re.findall(r'CONTA [^\n]*', adb('logcat', '-d', '-s', 'ReactNativeJS:I')): print('  a conta deste processador:', l[6:], flush=True)
 if parte == 'fala': servidor()
 toca(r'Continuar sem conta')
 if parte == 'atualiza':

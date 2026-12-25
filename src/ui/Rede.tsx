@@ -16,7 +16,7 @@ if (!__DEV__ && erros?.setGlobalHandler) {
   erros.setGlobalHandler((e: any, fatal?: boolean) => {
     const rede = redes[redes.length - 1];
     if (!fatal || !rede) { antes(e, fatal); return; }
-    console.error(e);
+    console.error(e, e?.stack);
     rede.setState({ erro: String(e?.message ?? e) });
   });
 }

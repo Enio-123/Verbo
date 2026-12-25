@@ -1,12 +1,11 @@
 [
-  { "parte": "licoes", "api": 29 },
+  { "parte": "licoes", "api": 29, "sem_tradutor": true },
+  { "parte": "licoes", "lingua": "en", "api": 29, "sem_tradutor": true },
+  { "parte": "telas", "api": 29, "sem_tradutor": true },
+  { "parte": "telas", "lingua": "en", "api": 29, "sem_tradutor": true },
+  { "parte": "som", "api": 29, "sem_tradutor": true },
+  { "parte": "licoes", "api": 34, "sem_tradutor": true },
+  { "parte": "licoes", "lingua": "en", "api": 34, "sem_tradutor": true },
   { "parte": "licoes", "lingua": "en", "api": 34 },
-  { "parte": "telas", "api": 36 },
-  { "parte": "telas", "lingua": "en", "api": 29 },
-  { "parte": "som", "api": 36 },
-  { "parte": "som", "lingua": "en", "api": 36 },
-  { "parte": "fala", "api": 36 },
-  { "parte": "fala", "lingua": "en", "api": 34 },
-  { "parte": "macaco", "api": 36 },
-  { "parte": "macaco", "lingua": "en", "api": 36 }
+  { "parte": "fala", "api": 36 }
 ]

@@ -44,7 +44,7 @@ jobs:
 
   abrir:
     needs: escolher
-    name: ${{ matrix.parte }} ${{ matrix.lingua || 'ru' }} no Android API ${{ matrix.api }}${{ matrix.letra && format(' com letra {0}', matrix.letra) || '' }}
+    name: ${{ matrix.parte }} ${{ matrix.lingua || 'ru' }} no Android API ${{ matrix.api }}${{ matrix.letra && format(' com letra {0}', matrix.letra) || '' }}${{ matrix.sem_tradutor && ' sem tradutor' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -62,18 +62,19 @@ jobs:
         env:
           PRONTO: ${{ inputs.apk }}
           ANTES: ${{ inputs.antes }}
+          NOME: apk-teste${{ matrix.sem_tradutor && '-x86_64' || '' }}
         run: |
           mkdir -p antes
           case "$ANTES" in
             '') ;;
             *[!0-9]*) curl -fsSL --retry 4 -o antes/antes.apk "$ANTES" ;;
-            *) gh run download "$ANTES" -R "${{ github.repository }}" -n apk-teste -D antes; mv antes/*.apk antes/antes.apk ;;
+            *) gh run download "$ANTES" -R "${{ github.repository }}" -n "$NOME" -D antes; mv antes/*.apk antes/antes.apk ;;
           esac
           if [ -n "$PRONTO" ]; then mkdir -p apk; curl -fsSL --retry 4 -o apk/pronto.apk "$PRONTO"; ls -la apk; exit 0; fi
           RUN=${{ inputs.montagem || github.run_id }}
-          if ! gh run download "$RUN" -R "${{ github.repository }}" -n apk-teste -D apk; then
-            RUN=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=apk-teste&per_page=1" --jq '.artifacts[0].workflow_run.id')
-            gh run download "$RUN" -R "${{ github.repository }}" -n apk-teste -D apk
+          if ! gh run download "$RUN" -R "${{ github.repository }}" -n "$NOME" -D apk; then
+            RUN=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=$NOME&per_page=1" --jq '.artifacts[0].workflow_run.id')
+            gh run download "$RUN" -R "${{ github.repository }}" -n "$NOME" -D apk
           fi
           ls -la apk
       - name: Ligar o Android virtual
@@ -99,7 +100,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: telas-${{ matrix.parte }}-${{ matrix.lingua || 'ru' }}-${{ matrix.api }}-${{ matrix.letra || '1' }}
+          name: telas-${{ matrix.parte }}-${{ matrix.lingua || 'ru' }}-${{ matrix.api }}-${{ matrix.letra || '1' }}${{ matrix.sem_tradutor && '-x86_64' || '' }}
           path: |
             telas
             emulador.log
