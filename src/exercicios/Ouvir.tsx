@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Ex } from '../motor/gerador';
 import { porqueOuvir } from '../motor/porque';
+import { tenta } from '../motor/tenta';
 import { conferirDigitado } from '../motor/texto';
 import { cor, fonte, raio } from '../theme';
 import { TecladoRu } from '../ui/TecladoRu';
@@ -16,7 +17,7 @@ export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir
   useEffect(() => {
     onPronto(txt.trim() === '' ? null : () => {
       const v = conferirDigitado(txt, ex.aceitas);
-      return { v, certa: ex.aceitas[0], notas: [{ id: ex.id, nota: v === 'certo' ? 4 : v === 'quase' ? 3 : 1 }], porque: v === 'certo' ? undefined : porqueOuvir(txt, ex.ru), aviso: v === 'errado' ? undefined : ex.pt };
+      return { v, certa: ex.aceitas[0], notas: [{ id: ex.id, nota: v === 'certo' ? 4 : v === 'quase' ? 3 : 1 }], porque: v === 'certo' ? undefined : tenta(() => porqueOuvir(txt, ex.ru)), aviso: v === 'errado' ? undefined : ex.pt };
     });
   }, [txt]);
   return (

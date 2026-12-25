@@ -258,6 +258,7 @@ export function palavraPorPalavra(ru: string, max = 6): string {
 const PAR_VOZ: Record<string, string> = { б: 'п', в: 'ф', г: 'к', д: 'т', ж: 'ш', з: 'с' };
 /** Escreveu diferente do que ouviu: explica o som que enganou. */
 export function porqueOuvir(dito: string, certo: string): string {
+  if (/[a-z]/i.test(dito) && !/[а-яё]/i.test(dito)) return 'Escreva com as letras russas, no teclado que aparece aqui embaixo.';
   const c = analisar(certo).map(baixa).filter(Boolean), d = dito.trim().split(/\s+/).map(w => w.replace(/[^а-яёА-ЯЁ-]/g, ''));
   if (d.length < c.length) { const i = c.findIndex((w, k) => normalizar(d[k] ?? '') !== normalizar(w)); return `Faltou uma palavra perto de ${A(c[i < 0 ? c.length - 1 : i])}. Escute devagar.`; }
   const i = c.findIndex((w, k) => normalizar(d[k] ?? '') !== normalizar(w));
@@ -271,6 +272,7 @@ export function porqueOuvir(dito: string, certo: string): string {
     if (a.c === b || (a.c === 'ё' && b === 'е')) continue;
     const fim = k === alvo.length - 1 || (k === alvo.length - 2 && alvo[k + 1].c === 'ь');
     if (a.c === 'ь' || a.c === 'ъ') return `Faltou o ${a.c.toUpperCase()}. Ele não tem som: só ${a.c === 'ь' ? 'amolece a letra de antes' : 'separa os dois pedaços'}. ${dica}`;
+    if (b === undefined) return k === 0 ? `Faltou escrever ${A(c[i])}. ${dica}` : fim ? `Faltou o ${a.c.toUpperCase()} no fim. ${dica}` : `A palavra continua depois de "${t.join('')}". ${dica}`;
     if (a.c === 'о' && b === 'а' && !a.forte) return `O О sem força soa "a", mas se escreve О. ${dica}`;
     if ((a.c === 'е' || a.c === 'я') && b === 'и' && !a.forte) return `${a.c.toUpperCase()} sem força soa quase "i", mas se escreve ${a.c.toUpperCase()}. ${dica}`;
     if (PAR_VOZ[a.c] === b) return fim ? `No fim da palavra ${a.c.toUpperCase()} soa como ${b.toUpperCase()}. A escrita não muda. ${dica}` : `${a.c.toUpperCase()} perde a voz perto de ${alvo[k + 1]?.c.toUpperCase() ?? 'outra letra'} e soa como ${b.toUpperCase()}. ${dica}`;
@@ -283,6 +285,7 @@ export function porqueOuvir(dito: string, certo: string): string {
     if (k > 0 && alvo[k - 1].c === a.c) return `Tem letra dobrada: ${a.c}${a.c}. ${dica}`;
     return `Confira a letra ${a.c.toUpperCase()}. ${dica}`;
   }
+  if (t.length > alvo.length) return `Sobrou letra no fim. ${dica}`;
   return dica;
 }
 

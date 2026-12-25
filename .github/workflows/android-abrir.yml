@@ -3,30 +3,43 @@ name: Android virtual
 
 on:
   workflow_call:
+  # apk: endereço de um APK pronto (o do Expo, por exemplo). Vazio: usa o último montado aqui.
   workflow_dispatch:
+    inputs:
+      apk:
+        description: Endereço de um APK pronto
+        required: false
+        type: string
   push:
     branches: ['claude/project-thread-2cm1ee']
-    paths: ['testes/android/roda.py', 'testes/android/estado.json', '.github/workflows/android-abrir.yml']
+    paths: ['testes/android/roda.py', 'testes/android/estado.json', 'testes/android/partes.json', '.github/workflows/android-abrir.yml']
 
 permissions:
   contents: read
   actions: read
 
 jobs:
+  # testes/android/partes.json diz o que roda e em qual Android
+  escolher:
+    runs-on: ubuntu-latest
+    outputs:
+      partes: ${{ steps.ler.outputs.partes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: testes
+      - id: ler
+        run: echo "partes=$(tr -d '\n' < testes/android/partes.json)" >> "$GITHUB_OUTPUT"
+
   abrir:
+    needs: escolher
     name: ${{ matrix.parte }} no Android API ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { parte: licoes, api: 35 }
-          - { parte: telas, api: 35 }
-          - { parte: fala, api: 35 }
-          - { parte: som, api: 35 }
-          - { parte: licoes, api: 29 }
-          - { parte: telas, api: 29 }
+        include: ${{ fromJson(needs.escolher.outputs.partes) }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -35,7 +48,10 @@ jobs:
           sparse-checkout: testes
       # chamado pela montagem: usa o APK dela. Sozinho: usa o último que deu certo.
       - name: Baixar o APK
+        env:
+          PRONTO: ${{ inputs.apk }}
         run: |
+          if [ -n "$PRONTO" ]; then mkdir -p apk; curl -fsSL --retry 4 -o apk/pronto.apk "$PRONTO"; ls -la apk; exit 0; fi
           RUN=${{ github.run_id }}
           if ! gh run download "$RUN" -R "${{ github.repository }}" -n apk-teste -D apk; then
             RUN=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=apk-teste&per_page=1" --jq '.artifacts[0].workflow_run.id')

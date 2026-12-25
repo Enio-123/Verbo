@@ -7,7 +7,7 @@ import { usePosicao } from './posicao';
 import { cor, fonte, raio } from '../theme';
 import { Fundo } from './Fundo';
 import { T } from './Texto';
-import { Topo } from './Topo';
+import { Base, Topo } from './Topo';
 import { Pressable } from './Toque';
 import { ComVidro, Vidro } from './Vidro';
 
@@ -67,7 +67,7 @@ export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRo
       ) : (
         <View style={{ flex: 1, paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
       )}
-      {rola ? <Topo barra={ins.top + 10} /> : null}
+      {rola ? <><Topo barra={ins.top + 10} /><Base margem={ins.bottom} /></> : null}
     </ComVidro>
   );
 }

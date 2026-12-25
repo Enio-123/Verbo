@@ -34,7 +34,7 @@ const GRUPOS: { titulo: string; itens: () => Item[] }[] = [
     { nome: 'chess.js', sobre: 'Jeff Hlywa. As regras do jogo. BSD.', link: 'https://github.com/jhlywa/chess.js' },
   ] },
   { titulo: 'Letras e ícones', itens: () => [
-    { nome: 'Inter Tight', sobre: 'The Inter Project Authors. SIL Open Font License.', link: 'https://github.com/rsms/inter-tight' },
+    { nome: 'Inter Tight', sobre: 'The Inter Project Authors. SIL Open Font License, com encaixe pro acento russo acrescentado aqui.', link: 'https://github.com/rsms/inter-tight' },
     { nome: 'Marck Script', sobre: 'Denis Masharov e Marck Fogel. SIL Open Font License.', link: 'https://fonts.google.com/specimen/Marck+Script' },
     { nome: 'Lucide', sobre: 'Lucide Icons. ISC.', link: 'https://lucide.dev' },
   ] },

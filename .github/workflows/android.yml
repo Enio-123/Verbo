@@ -36,6 +36,8 @@ jobs:
           java-version: 17
           cache: gradle
       - run: npm ci
+      - name: Botões de erro, só neste APK de teste
+        run: python3 testes/android/provoca.py
       - run: npx expo prebuild -p android --no-install
         env:
           CI: '1'

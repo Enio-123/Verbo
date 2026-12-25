@@ -248,7 +248,7 @@ function Rever({ itens, sair }: { itens: Achado[]; sair: () => void }) {
   return (
     <Quadro
       sair={sair} fechar progresso={i / rodadas.length} chaveTopo={i} tomRodape={sel ? (acertou ? TOM.certo : TOM.errado) : undefined}
-      rodape={sel ? <View style={{ gap: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><BotaoSom texto={certa} tam={48} /><View style={{ flex: 1 }}><T v="sub">{comAcento(certa)}</T><T tela={false}>{r.a.c.pt}</T></View></View><Botao tipo={acertou ? 'certo' : 'errado'} titulo="Continuar" onPress={() => { setSel(null); setI(n => n + 1); }} /></View> : undefined}
+      rodape={sel ? <View style={{ gap: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><BotaoSom texto={certa} tam={48} /><View style={{ flex: 1 }}><Ru texto={certa} tam={20} peso="s" /><T tela={false}>{r.a.c.pt}</T></View></View><Botao tipo={acertou ? 'certo' : 'errado'} titulo="Continuar" onPress={() => { setSel(null); setI(n => n + 1); }} /></View> : undefined}
     >
       <T v="sub" style={{ marginBottom: 16 }}>{r.ouvir ? 'Qual é a foto?' : 'Como se chama?'}</T>
       {r.ouvir ? <View style={{ alignItems: 'center', marginBottom: 20 }}><BotaoSom texto={certa} tam={72} /></View> : r.a.foto ? <Image source={{ uri: r.a.foto }} style={{ width: lado, height: lado, borderRadius: raio.g, alignSelf: 'center', marginBottom: 20, backgroundColor: cor.material }} /> : <T tela={false} v="titulo" style={{ textAlign: 'center', marginVertical: 40 }}>{r.a.c.pt}</T>}

@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { Ex } from '../motor/gerador';
 import { analisar } from '../motor/lexico';
 import { ordemVale, palavraPorPalavra, porqueMontar } from '../motor/porque';
+import { tenta } from '../motor/tenta';
 import { comAcento, normalizar, normalizarPt } from '../motor/texto';
 import type { Papel } from '../metodo/tipos';
 import { cor, fonte, raio } from '../theme';
@@ -50,10 +51,10 @@ export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mont
         if (ex.aceitas.some(a => ordemVale(fichas, a))) return { v: 'quase', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 4 }], titulo: 'Certo, em outra ordem', aviso: 'Em russo a ordem é mais livre, porque é o final que diz o papel de cada palavra. O jeito mais comum é este.', papeis };
         // explica pela frase aceita que mais se parece com a resposta
         const r = new Set(normalizar(resp).split(' ')), perto = [...ex.aceitas].sort((a, b) => normalizar(b).split(' ').filter(w => r.has(w)).length - normalizar(a).split(' ').filter(w => r.has(w)).length)[0];
-        const p = porqueMontar(fichas, perto);
-        return { v: 'errado', certa: perto, notas: [{ id: ex.id, nota: 1 }], porque: p.texto, papeis: p.papel ? [p.papel] : undefined };
+        const p = tenta(() => porqueMontar(fichas, perto));
+        return { v: 'errado', certa: perto, notas: [{ id: ex.id, nota: 1 }], porque: p?.texto, papeis: p?.papel ? [p.papel] : undefined };
       }
-      return { v: 'errado', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 1 }], porque: palavraPorPalavra(ex.ru) };
+      return { v: 'errado', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 1 }], porque: tenta(() => palavraPorPalavra(ex.ru)) };
     });
   }, [usadas]);
 

@@ -1,7 +1,7 @@
 """Usa o Verbo num Android virtual e conta o que funcionou.
 
 Uso: roda.py app.apk parte   (com um Android virtual já ligado; precisa ser imagem google_apis, por causa do adb root)
-Partes: licoes, telas, fala, som. Cada uma roda sozinha, no seu próprio Android.
+Partes: licoes, telas, fala, som, macaco. Cada uma roda sozinha, no seu próprio Android. Só a fala tem internet.
 As imagens das telas vão para telas/ e, pequenas, para o registro (linhas "IMG nome parte dados"). Cada linha do
 resultado começa com PASSOU ou FALHOU.
 """
@@ -11,7 +11,7 @@ from collections import namedtuple
 from PIL import Image
 
 APP, AQUI = 'com.enio.verbo', os.path.dirname(os.path.abspath(__file__))
-falhas, INICIO, LIMITE = [], time.time(), 26 * 60
+falhas, INICIO, LIMITE = [], time.time(), 34 * 60
 vivo = {'pid': '', 'quedas': 0}
 No = namedtuple('No', 'texto x y ligado caixa toca escreve')
 os.makedirs('telas', exist_ok=True)
@@ -66,12 +66,14 @@ def foto(nome):
         print('sem imagem de', nome, e, flush=True)
 
 
-def nos():
-    """O que o leitor de tela enxerga agora, só do Verbo. Vazio: o app não está na frente."""
-    for _ in range(3):
+def nos(vezes=3):
+    """O que o leitor de tela enxerga agora, só do Verbo. Vazio: o app não está na frente. None: a tela não parou quieta."""
+    mexendo = False
+    for _ in range(vezes):
         x = adb('exec-out', 'uiautomator', 'dump', '/dev/tty', t=40)
         if 'idle state' in x:
-            print('  (a tela não para quieta, não deu pra ler)', flush=True)
+            mexendo = True
+            if vezes > 1: print('  (a tela não para quieta, não deu pra ler)', flush=True)
         i, f = x.find('<?xml'), x.rfind('</hierarchy>')
         if i >= 0 and f > 0:
             r = []
@@ -81,8 +83,8 @@ def nos():
                 if n.get('package') == APP and (t or escreve) and c[2] > c[0] and c[3] > c[1]:
                     r.append(No(t, (c[0] + c[2]) // 2, (c[1] + c[3]) // 2, n.get('enabled') == 'true', c, n.get('clickable') == 'true', escreve))
             return r
-        time.sleep(0.6)
-    return []
+        if vezes > 1: time.sleep(0.6)
+    return None if mexendo and vezes == 1 else []
 
 
 def tudo(ns=None):
@@ -125,18 +127,30 @@ def volta():
     sh('input keyevent 4'); time.sleep(0.9)
 
 
+def som():
+    """(tocando agora?, quantas vezes o app começou a tocar, o que o Android diz)"""
+    if not vivo.get('uid'):
+        m = re.search(r'uid:(\d+)', sh(f'pm list packages -U {APP}')); vivo['uid'] = m.group(1) if m else '?'
+    u, d = vivo['uid'], sh('dumpsys audio')
+    meus = set(re.findall(rf'piid:(\d+)[^\n]*?u(?:id)?/pid:{u}/', d))
+    return bool(re.search(rf'u/pid:{u}/\d+[^\n]*state:started', d)), sum(len(re.findall(rf'piid:{k} (?:state|event):started', d)) for k in meus), d
+
+
 def tocando():
-    uid = re.search(r'userId=(\d+)', sh(f'dumpsys package {APP}'))
-    return bool(uid and re.search(rf'u/pid:{uid.group(1)}/\d+[^\n]*state:started', sh('dumpsys audio')))
+    return som()[0]
 
 
-def ouviu(espera=3.0):
+def ouviu(antes, espera=3.0):
+    """Tocou alguma coisa depois de `antes` (o segundo valor de som())?"""
     fim = time.time() + espera
-    while time.time() < fim:
-        if tocando():
+    while True:
+        agora, vezes, d = som()
+        if agora or vezes > antes:
             return True
-        time.sleep(0.15)
-    return False
+        if time.time() > fim:
+            print(f"  uid {vivo['uid']}. O Android diz:", ' // '.join(l.strip()[:170] for l in d.splitlines() if 'piid' in l)[-1200:], flush=True)
+            return False
+        time.sleep(0.2)
 
 
 def fecha():
@@ -149,16 +163,24 @@ def abrir():
     return int(m.group(1)) if m else round((time.time() - t) * 1000)
 
 
-def por_estado(estado):
+def na_frente():
+    return APP in ''.join(l for l in sh('dumpsys activity activities').splitlines() if 'ResumedActivity' in l)
+
+
+def por_estado(estado, **mais):
     """Troca o progresso guardado, mexendo no banco do app com ele fechado."""
-    adb('root'); time.sleep(3); adb('wait-for-device'); fecha()
+    js, dia = sh("date '+%a %b %d %Y|%Y-%m-%d'").strip().split('|')
+    estado['ajustes']['ouvidoPulado'] = js; estado['ofensiva']['ultimo'] = dia; estado['diasFeitos'] = [dia]  # sem o minuto de ouvido no começo: o relógio dele não deixa ler a tela
+    if not vivo.get('raiz'):
+        adb('root'); time.sleep(3); adb('wait-for-device'); vivo['raiz'] = True
+    fecha()
     db = f'/data/data/{APP}/databases/RKStorage'
     dono = sh(f'stat -c %U:%G {db}').strip()
     if ':' not in dono:
         return False
     adb('pull', db, 'banco.db')
     c = sqlite3.connect('banco.db')
-    for k, v in {'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': estado, 'versao': 0}}.items():
+    for k, v in {'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': estado, 'versao': 0}, **mais}.items():
         c.execute('insert or replace into catalystLocalStorage values(?,?)', (k, json.dumps(v)))
     c.commit(); c.close()
     sh(f'rm -f {db}-journal {db}-wal {db}-shm'); adb('push', 'banco.db', db); sh(f'chown {dono} {db}; restorecon {db}')
@@ -221,7 +243,10 @@ def jogar(nome, minutos=7):
             bate(v, 0.5); continue
         ed = [n for n in ns if n.escreve]
         if ed and rodada == 0:
-            bate(ed[0], 0.8); sh('input text "da"'); foto(f'{nome}-{ty}-teclado'); rodada = 1; continue
+            bate(ed[0], 1.2)
+            if ty == 'ouvir' and 'teclado' not in vistos:
+                vistos.add('teclado'); conta(not re.search(r'mInputShown=true|mIsInputViewShown=true', sh('dumpsys input_method')), 'tocar no campo não abre o teclado do celular por cima do russo'); foto(f'{nome}-{ty}-campo')
+            sh('input text "da"'); time.sleep(0.4); rodada = 1; continue
         ops = [n for n in ns if n.toca and n.ligado and not n.escreve and not FORA.search(n.texto) and ALT * 0.1 < n.y]
         if not ops:
             time.sleep(0.6); rodada += 1
@@ -254,8 +279,8 @@ def parte_licoes():
     toca(r'^Continuar$'); time.sleep(1); foto('05-volta')
 
 
-def com_estado():
-    conta(por_estado(json.load(open(os.path.join(AQUI, 'estado.json')))), 'troca o progresso pelo de teste')
+def com_estado(**mais):
+    conta(por_estado(json.load(open(os.path.join(AQUI, 'estado.json'))), **mais), 'troca o progresso pelo de teste')
     print('abriu com progresso em', abrir(), 'ms', flush=True)
     conta(bool(acha(r'^Começar$', 30)), 'trilha abre na lição da vez'); foto('05-trilha-cheia')
 
@@ -270,15 +295,89 @@ def parte_telas():
     for a in ['Revisão', 'Perfil', 'Praticar']:
         aba(a); time.sleep(0.8); foto(f'06-{a}'); x = nos(); conta(bool(x) and not busca(x, 'travou'), f'aba {a}')
     for rot, nome in TELAS:
-        ok = toca('^' + re.escape(rot) + r'\.', rola=5); time.sleep(0.8); ns = nos(); x = tudo(ns); foto(f'10-{nome}')
-        certo = bool(ok) and bool(ns) and 'travou' not in x and bool(busca(ns, r'^(Voltar|Sair)$'))
-        conta(certo, f'abre {rot}', x[:200] if ok else f'não achei o botão. Na tela: {x[:300]}')
+        ok = toca('^' + re.escape(rot) + r'\.', rola=5); time.sleep(0.8)
+        if nome == 'ouvido':  # o relógio não para e o leitor de tela só lê tela quieta: aqui vale o app vivo na frente, e a imagem
+            foto(f'10-{nome}'); conta(bool(ok) and na_frente() and not caiu(rot), f'abre {rot}', 'olhar a imagem 10-ouvido')
+        else:
+            ns = nos(); x = tudo(ns); foto(f'10-{nome}')
+            certo = bool(ok) and bool(ns) and 'travou' not in x and bool(busca(ns, r'^(Voltar|Sair)$'))
+            conta(certo, f'abre {rot}', x[:200] if ok else f'não achei o botão. Na tela: {x[:300]}')
         if ok:
             volta()
             if not conta(bool(acha(r'^Praticar$', 6)), f'voltar de {rot}'):
                 praticar()
         if time.time() - INICIO > LIMITE - 90:
-            print('faltou tempo para as telas depois de', rot, flush=True); break
+            print('faltou tempo para as telas depois de', rot, flush=True); return
+    parte_rede()
+
+
+def registro(nome='nenhum erro no registro do Android'):
+    e = [l for l in adb('logcat', '-d', '-v', 'brief', t=60).splitlines() if re.search(r'FATAL EXCEPTION|JavascriptException|E/ReactNativeJS|ANR in com\.enio', l)]
+    conta(not e, nome, ' // '.join(dict.fromkeys(l[:260] for l in e))[:2500]); adb('logcat', '-b', 'all', '-c')
+
+
+def parte_rede():
+    """Erros provocados de propósito (testes/android/provoca.py põe os botões, só no APK de teste)."""
+    registro('nenhum erro no registro antes dos provocados')
+    com_estado(**{'verbo.provoca': 1})
+    if not acha(r'^Erro no toque$', 8):
+        print('este APK não tem os botões que provocam erro', flush=True); return
+    for k, b in enumerate(('Erro no toque', 'Erro no relógio')):
+        toca(f'^{b}$'); time.sleep(1.2); ok = bool(acha(r'^Deu um erro aqui$', 8)); foto(f'50-rede-{k}')
+        conta(ok and not caiu(b), f'{b}: o app avisa e continua aberto', tudo()[:260]); toca(r'^Continuar$')
+        conta(bool(acha(r'^Praticar$', 8)), f'{b}: dá pra continuar de onde estava')
+    toca(r'^Erro na tela$'); time.sleep(1.2); conta(bool(acha(r'^Esta tela travou$', 8)) and not caiu('erro na tela'), 'Erro na tela: o app mostra o aviso', tudo()[:200]); foto('50-rede-tela')
+    toca(r'^Voltar pra trilha$'); conta(bool(acha(r'^Começar$', 10)), 'Erro na tela: volta pra trilha')
+    conta('erro de teste num toque' in adb('logcat', '-d', '-v', 'brief', t=60), 'o motivo fica no registro do aparelho'); adb('logcat', '-b', 'all', '-c')
+
+
+def explora(nome, seg, r):
+    """Toca ao acaso em tudo que dá pra tocar, dando preferência ao que ainda não tocou."""
+    fim, n, ja = time.time() + seg, 0, {}
+    while time.time() < fim:
+        x = nos(1)
+        if caiu(nome):
+            abrir(); acha(r'^Praticar$', 20); return n
+        if x is None:  # tela em movimento: toca às cegas
+            for _ in range(5):
+                sh(f'input tap {r.randrange(60, LARG - 60)} {r.randrange(int(ALT * .1), int(ALT * .95))}'); n += 1; time.sleep(0.25)
+            continue
+        if not x:  # abriu outra coisa do Android por cima
+            volta()
+            if not na_frente(): abrir()
+            continue
+        t = tudo(x)
+        if re.search('Deu um erro aqui|Esta tela travou', t):
+            conta(False, f'erro no meio de {nome}', t[:400]); foto(f'60-erro-{len(falhas)}'); toca(r'^(Continuar|Voltar pra trilha)$'); continue
+        ops, sorte = [o for o in x if o.toca and o.ligado and ALT * 0.03 < o.y < ALT * 0.97], r.random()
+        if sorte < 0.12 or not ops:
+            a, b = (.75, .3) if r.random() < .7 else (.3, .75); sh(f'input swipe {LARG // 2} {int(ALT * a)} {LARG // 2} {int(ALT * b)} 200')
+        elif sorte < 0.15:
+            o = r.choice(ops); sh(f'input swipe {o.x} {o.y} {o.x} {o.y} 700')  # segurar
+        elif any(o.escreve for o in x) and sorte < 0.25:
+            o = [o for o in x if o.escreve][0]; bate(o, 0.3); sh('input text "' + r.choice(['da', 'privet', '12', 'x%sy']) + '"')
+        else:
+            sair = re.compile(r'^(Sair|Voltar|Agora não|Fechar)$')
+            o = min(ops, key=lambda o: (ja.get(o.texto, 0) + (3 if sair.search(o.texto) else 0), r.random())); ja[o.texto] = ja.get(o.texto, 0) + 1; bate(o, 0.35)
+        n += 1
+    return n
+
+
+def parte_macaco():
+    com_estado(); r, total = random.Random(int(sh('getprop ro.build.version.sdk') or 1)), 0
+    for rot, nome in TELAS:
+        if time.time() - INICIO > LIMITE - 200:
+            print('faltou tempo antes de', rot, flush=True); break
+        antes = len(falhas); por_estado(json.load(open(os.path.join(AQUI, 'estado.json')))); abrir(); acha(r'^Praticar$', 20)
+        if not entrar(rot):
+            conta(False, f'achar {rot}', tudo()[:200]); continue
+        n = explora(rot, 45, r); total += n; foto(f'60-{nome}'); conta(len(falhas) == antes, f'{n} toques ao acaso em {rot}')
+    antes = len(falhas); n = explora('a trilha', 40, r); total += n; conta(len(falhas) == antes, f'{n} toques ao acaso na trilha')
+    # e o macaco do próprio Android, bem mais rápido
+    fecha(); abrir(); acha(r'^Praticar$', 20)
+    m = sh(f'monkey -p {APP} --pct-touch 78 --pct-motion 12 --pct-majornav 4 --pct-nav 6 --pct-syskeys 0 --pct-appswitch 0 --pct-anyevent 0 --throttle 60 -s 7 -v 2000', t=240)
+    ev = re.search(r'Events injected: (\d+)', m); conta(bool(ev) and 'aborted' not in m and not caiu('o macaco do Android'), 'o macaco do Android bate na tela sem derrubar o app', f'{ev.group(1)} eventos' if ev else m[-300:])
+    print('toques ao acaso no total:', total, flush=True)
 
 
 def parte_fala():
@@ -316,18 +415,19 @@ def parte_fala():
 def parte_som():
     com_estado(); aba('Praticar')
     entrar('Frases com gente de verdade'); time.sleep(0.6)
-    toca(r'frases|Cumprimentos|Conversa|Oi'); time.sleep(0.8); foto('20-reais'); toca(r'^Ouvir'); conta(ouviu(), 'toca a voz de gente de verdade')
+    toca(r'frases|Cumprimentos|Conversa|Oi'); time.sleep(0.8); foto('20-reais'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), 'toca a voz de gente de verdade')
     entrar('Aula no fone'); toca(r'Montar a aula'); t = time.time(); n = acha(r'^Tocar$', 90)
     conta(bool(n), 'monta a aula de 10 minutos no fone', f'{time.time() - t:.1f} s')
-    onde = toca(r'^Tocar$'); conta(ouviu(6), 'a aula toca'); foto('21-fone')
+    a = som()[1]; onde = toca(r'^Tocar$'); conta(ouviu(a, 6), 'a aula toca'); foto('21-fone')
     sh('input keyevent 26'); time.sleep(6); conta(tocando(), 'a aula continua com a tela apagada')
     sh('input keyevent 224'); sh('wm dismiss-keyguard'); time.sleep(1.5); foto('22-fone-volta')
     if onde:
         bate(onde, 1.5); conta(not tocando(), 'pausar para o som')
-    entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); toca(r'^1\. ', rola=1); time.sleep(1); toca(r'^Tocar$'); conta(ouviu(6), 'a rádio toca'); foto('24-radio')
+    entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); toca(r'^1\. ', rola=1); time.sleep(1); a = som()[1]; toca(r'^Tocar$'); conta(ouviu(a, 6), 'a rádio toca'); foto('24-radio')
     # câmera com o reconhecedor de verdade
-    entrar('Câmera'); toca(r'^Apontar a câmera$'); t = time.time(); n = acha(r'Reconhecer o que está', 40); s = time.time() - t; time.sleep(3); foto('30-camera')
-    conta(bool(n), 'a câmera abre e o reconhecedor carrega', f'{s:.1f} s' if n else tudo()[:300])
+    entrar('Câmera'); toca(r'^Apontar a câmera$'); t = time.time(); n = acha(r'Reconhecer o que está', 40)
+    while n and not n.ligado and time.time() - t < 60: n = acha(r'Reconhecer o que está')
+    s = time.time() - t; foto('30-camera'); conta(bool(n) and n.ligado, 'a câmera abre e o reconhecedor carrega', f'{s:.1f} s' if n else tudo()[:300])
     if n:
         t = time.time(); toca(r'Reconhecer o que está'); x = acha(r'Nenhum destes|Não é isso|Tentar de novo', 40)
         conta(bool(x), 'reconhece uma foto dentro do aparelho', f'{time.time() - t:.1f} s: {tudo()[:200]}'); foto('31-camera-achou')
@@ -348,6 +448,9 @@ if m:
     LARG, ALT = int(m.group(1)), int(m.group(2))
 t = time.time(); r = adb('install', '-r', '-g', apk, t=300)
 conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r.strip()[-120:]}')
+if parte != 'fala':  # o app inteiro tem de funcionar sem internet
+    sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)
+print('internet:', 'desligada' if re.search(r'Active default network: none', sh('dumpsys connectivity')) else 'ligada', flush=True)
 adb('logcat', '-b', 'all', '-c'); print('abriu em', abrir(), 'ms', flush=True)
 if not conta(bool(acha(r'Continuar sem conta', 60)), 'abre na tela de entrar'):
     foto('01-entrar'); print('\n'.join(adb('logcat', '-d', '-v', 'brief', t=60).splitlines()[-120:])); sys.exit(1)
@@ -360,7 +463,6 @@ except Exception as e:
 caiu('no fim')
 mem = re.search(r'TOTAL PSS:\s+(\d+)', sh(f'dumpsys meminfo {APP}')) or re.search(r'TOTAL\s+(\d+)', sh(f'dumpsys meminfo {APP}'))
 print('memória:', round(int(mem.group(1)) / 1024) if mem else '?', 'MB', flush=True)
-e = [l for l in adb('logcat', '-d', '-v', 'brief', t=60).splitlines() if re.search(r'FATAL EXCEPTION|JavascriptException|E/ReactNativeJS|ANR in com\.enio', l)]
-conta(not e, 'nenhum erro no registro do Android', ' // '.join(dict.fromkeys(l[:260] for l in e))[:2500])
+registro()
 print('\nRESULTADO:', parte, 'tudo passou' if not falhas else f'{len(falhas)} falharam: ' + '; '.join(falhas), flush=True)
 sys.exit(1 if falhas else 0)

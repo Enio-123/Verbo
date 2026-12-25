@@ -26,6 +26,10 @@ export function ComVidro({ barras, children }: { barras: React.ReactNode; childr
   );
 }
 
+// no Android o desfoque é mais leve que o do navegador: um véu um pouco mais fechado separa o que está por trás das palavras da barra
+const VEU = Platform.OS === 'android' ? 'rgba(24,21,18,0.55)' : 'rgba(30,26,22,0.35)';
+// antes do Android 12 o desfoque é lento: a barra fica quase fechada, sem desfocar nada
+const SEM_DESFOQUE = Platform.OS === 'android' && Number(Platform.Version) < 31;
 const nativo = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 
 function useReduzirTransparencia() {
@@ -55,15 +59,17 @@ export function Vidro({ style, children, raio = 26, interativo, tom }: Props) {
   }
   return (
     <View style={[base, style]}>
-      <BlurView
-        intensity={60}
-        tint="systemChromeMaterialDark"
-        blurMethod="dimezisBlurViewSdk31Plus"
-        blurTarget={alvo ?? undefined}
-        blurReductionFactor={3}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: tom ?? 'rgba(30,26,22,0.35)', borderRadius: raio, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' }]} />
+      {SEM_DESFOQUE ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(16,14,12,0.88)' }]} /> : (
+        <BlurView
+          intensity={60}
+          tint="systemChromeMaterialDark"
+          blurMethod="dimezisBlurViewSdk31Plus"
+          blurTarget={alvo ?? undefined}
+          blurReductionFactor={1.8}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: tom ?? VEU, borderRadius: raio, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' }]} />
       {children}
     </View>
   );
