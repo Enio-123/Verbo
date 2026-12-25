@@ -491,7 +491,8 @@ def parte_atualiza():
     print('  de', antes, 'para', versao(), flush=True)
     conta(versao() != antes, 'a versão mudou'); print('abriu em', abrir(), 'ms', flush=True)
     x = acha(r'^Alfabeto', 60); conta(bool(x) and not acha(r'Continuar sem conta'), 'abre direto na trilha, sem pedir pra entrar de novo', tudo()[:200]); foto('72-novo-trilha')
-    toca(r'^Alfabeto$'); time.sleep(1); foto('73-novo-alfabeto'); conta(bool(acha(r'5 de 5 paradas', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
+    # com progresso, o app já mostra algumas palavras da tela em russo
+    toca(r'^(Alfabeto|Алфави.?т)$'); time.sleep(1); foto('73-novo-alfabeto'); conta(bool(acha(r'5 (de|из) 5 ', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
     aba('Perfil'); time.sleep(1); foto('74-novo-perfil'); x = nos(); conta(bool(busca(x, r'^27$')) and bool(busca(x, r'^3$')), 'as 27 lições e a ofensiva de 3 dias continuam', tudo(x)[:300])
 
 
