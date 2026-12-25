@@ -29,12 +29,13 @@ import { Ouvir } from '../exercicios/Ouvir';
 import { Falar } from '../exercicios/Falar';
 import { Lacuna } from '../exercicios/Lacuna';
 import { Acento, Decifrar, Inedita, Sentido } from '../exercicios/Metodo';
+import { Batida, Conserto, Emendado, Ouvido, Particula, Tempo } from '../exercicios/Brasil';
 import { Aspecto, Mapa, Peca } from '../exercicios/Pecas';
 import { falar, pararFala } from '../voz';
 import { temOuvido, TreinoOuvido } from './Ouvido';
 
 const ELOGIOS = ['Muito bem', 'Isso', 'Perfeito', 'Mandou bem', 'Certo'];
-const EXERCICIO: Record<Ex['t'], React.ComponentType<any>> = { nova: Nova, decifrar: Decifrar, escolha: Escolha, imagem: Escolha, pares: Pares, montar: Montar, ouvir: Ouvir, falar: Falar, lacuna: Lacuna, sentido: Sentido, inedita: Inedita, acento: Acento, peca: Peca, mapa: Mapa, aspecto: Aspecto };
+const EXERCICIO: Record<Ex['t'], React.ComponentType<any>> = { nova: Nova, decifrar: Decifrar, escolha: Escolha, imagem: Escolha, pares: Pares, montar: Montar, ouvir: Ouvir, falar: Falar, lacuna: Lacuna, sentido: Sentido, inedita: Inedita, acento: (p: any) => (ingles() ? <Batida {...p} /> : <Acento {...p} />), peca: Peca, mapa: Mapa, aspecto: Aspecto, ouvido: Ouvido, particula: Particula, emendado: Emendado, tempo: Tempo, conserto: Conserto };
 const RUSSO = /[А-Яа-яЁё]/;
 
 /** A resposta certa está na língua estudada, e não em português. */

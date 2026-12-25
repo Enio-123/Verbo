@@ -6,6 +6,8 @@ import { historias } from '../conteudo/historias';
 import { grupos } from '../conteudo/mapa';
 import { familias } from '../conteudo/pecas';
 import { gruposReais, palavrasReais } from '../conteudo/reais';
+import { homofonos, parecidas, servePraBatida } from '../ingles/pistas';
+import { ehTreino, exDoTreino, textoDoTreino, todosItens, type Desenho } from '../ingles/treinos';
 import { ingles, porLingua } from '../lingua';
 import { metodoDe } from '../metodo';
 import { itemDaForma } from './genero';
@@ -13,12 +15,14 @@ import { analisar, foraDoDicionario, nucleo, procurar, simples } from './lexico'
 import { porqueEscolha } from './porque';
 import { vogaisDe } from './som';
 import { embaralhar, normalizar, semAcento } from './texto';
+import type { NomeSimbolo } from '../ui/simbolos';
 
 export type Opcao = { texto: string; img?: string; audio?: string; porque?: string };
+type Lado = { ru: string; pt: string; /** como fazer o som */ como: string };
 export type Ex =
   | { t: 'nova'; id: string; letra: Letra }
   | { t: 'decifrar'; id: string; unidade: string }
-  | { t: 'escolha'; id: string; enunciado: string; grande?: string; audio?: string; opcoes: Opcao[]; certa: number; ru?: boolean; voz?: string; /** primeira vez que a palavra aparece */ nova?: boolean }
+  | { t: 'escolha'; id: string; enunciado: string; grande?: string; audio?: string; opcoes: Opcao[]; certa: number; ru?: boolean; voz?: string; /** primeira vez que a palavra aparece */ nova?: boolean; selo?: { nome: NomeSimbolo; txt: string } }
   | { t: 'imagem'; id: string; enunciado: string; opcoes: Opcao[]; certa: number; nova?: boolean }
   | { t: 'pares'; id: string; itens: { id: string; ru: string; pt: string }[] }
   | { t: 'montar'; id: string; para: 'ru' | 'pt'; mostrar: string; audio?: string; ru: string; aceitas: string[]; fichas: string[]; voz?: string }
@@ -30,7 +34,13 @@ export type Ex =
   | { t: 'acento'; id: string; ru: string; pt: string }
   | { t: 'peca'; id: string; familia: string; i: number }
   | { t: 'mapa'; id: string; grupo: string; i: number }
-  | { t: 'aspecto'; id: string; bloco: number; i: number };
+  | { t: 'aspecto'; id: string; bloco: number; i: number }
+  // os treinos do que brasileiro erra em inglês
+  | { t: 'ouvido'; id: string; titulo: string; par: [Lado, Lado]; certa: 0 | 1 }
+  | { t: 'particula'; id: string; verbo: string; quer: string; ru: string; pt: string; certa: string; ops: string[]; porques: Record<string, string>; ideia: string }
+  | { t: 'emendado'; id: string; /** do jeito que se fala: gonna */ dito: string; inteiro: string; pt: string; soa: string; regra: string; ops: string[] }
+  | { t: 'tempo'; id: string; ru: string; pt: string; certa: Desenho; ops: Desenho[]; regra: string }
+  | { t: 'conserto'; id: string; errada: string[]; certa: string; aceitas: string[]; pt: string; porque: string; /** palavras que faltavam na frase errada */ extras: string[] };
 export type Licao = { id: string; unidade: string; n: number; titulo: string; ex: Ex[] };
 /** Quantas palavras de pessoas de verdade ou de histórias entram na revisão, além do curso. */
 export type Opcoes = { revisao?: Ex[]; inedita?: (uid: string) => { itens: string[]; novas: boolean }; decifrada?: boolean; visto?: (id: string) => boolean };
@@ -65,7 +75,7 @@ function palavrasPerto(ui: number): Palavra[] {
   }
   return v;
 }
-const tipo = (ru: string) => { const s = semAcento(ru); return / /.test(s) ? 'f' : /(ть|ти|чь)(ся|сь)?$/.test(s) ? 'v' : /(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/.test(s) ? 'a' : 'n'; };
+const tipo = (ru: string) => { if (ingles()) return /\s/.test(ru.trim()) ? 'f' : procurar(ru)[0]?.lema.cl ?? 'n'; const s = semAcento(ru); return / /.test(s) ? 'f' : /(ть|ти|чь)(ся|сь)?$/.test(s) ? 'v' : /(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/.test(s) ? 'a' : 'n'; };
 function outras(p: Palavra, ui: number, n: number, serve: (x: Palavra) => boolean = () => true): Palavra[] {
   const t = tipo(p.ru), vistos = new Set([p.pt, simples(p.ru)]), r: Palavra[] = [];
   const pool = embaralhar(palavrasPerto(ui).filter(serve));
@@ -77,23 +87,34 @@ function outras(p: Palavra, ui: number, n: number, serve: (x: Palavra) => boolea
   return r;
 }
 
-function exImagem(id: string, p: Palavra, ui: number): Ex | null {
+function exImagem(id: string, p: Palavra, ui: number, nova?: boolean): Ex | null {
   if (!p.img) return null;
   const vistas = new Set([p.img]);
   const dis = outras(p, Math.max(ui, 8), 40, x => !!x.img).filter(x => !vistas.has(x.img!) && vistas.add(x.img!)).slice(0, 3);
   if (dis.length < 3) return null;
   const ops = embaralhar([p, ...dis]);
-  return { t: 'imagem', id, enunciado: `Qual destes é "${p.pt.replace(/\s*\(.*?\)/g, '')}"?`, opcoes: ops.map(o => ({ texto: o.ru, img: o.img, audio: o.ru, porque: o === p ? undefined : porqueEscolha(o.ru, o.pt) })), certa: ops.indexOf(p) };
+  return { t: 'imagem', id, nova, enunciado: `Qual destes é "${p.pt.replace(/\s*\(.*?\)/g, '')}"?`, opcoes: ops.map(o => ({ texto: o.ru, img: o.img, audio: o.ru, porque: o === p ? undefined : porqueEscolha(o.ru, o.pt) })), certa: ops.indexOf(p) };
 }
-function exLer(id: string, p: Palavra, ui: number, voz?: string): Ex {
+function exLer(id: string, p: Palavra, ui: number, voz?: string, nova?: boolean): Ex {
   const ops = embaralhar([p, ...outras(p, ui, 3)]);
-  return { t: 'escolha', id, enunciado: 'O que significa?', grande: p.ru, audio: p.ru, ru: true, voz, opcoes: ops.map(o => ({ texto: o.pt, porque: o === p ? undefined : porqueEscolha(o.ru, o.pt) })), certa: ops.indexOf(p) };
+  return { t: 'escolha', id, nova, enunciado: 'O que significa?', grande: p.ru, audio: p.ru, ru: true, voz, opcoes: ops.map(o => ({ texto: o.pt, porque: o === p ? undefined : porqueEscolha(o.ru, o.pt) })), certa: ops.indexOf(p) };
 }
 function exEscrever(id: string, p: Palavra, ui: number): Ex {
   const ops = embaralhar([p, ...outras(p, ui, 3)]);
   return { t: 'escolha', id, enunciado: `Como se diz "${p.pt}"?`, opcoes: ops.map(o => ({ texto: o.ru, audio: o.ru, porque: o === p ? undefined : `${o.ru} é "${o.pt}".` })), certa: ops.indexOf(p) };
 }
-const exOuvirPalavra = (id: string, p: Palavra, voz?: string): Ex => ({ t: 'ouvir', id, ru: p.ru, pt: p.pt, aceitas: [p.ru], voz });
+const exOuvirPalavra = (id: string, p: Palavra, voz?: string): Ex => ({ t: 'ouvir', id, ru: p.ru, pt: p.pt, aceitas: [p.ru, ...(ingles() ? homofonos(p.ru) : [])], voz });
+/** No russo a outra forma também vale no ditado; no inglês só vale o que foi dito. */
+const exOuvirFrase = (id: string, f: Frase): Ex => ({ t: 'ouvir', id, ru: f.ru, pt: f.pt, aceitas: ingles() ? [f.ru] : [f.ru, ...(f.ruAlt ?? [])] });
+/** Frase inteira, só ouvida ou só lida: a pessoa acha o que ela quer dizer. */
+function exEntender(id: string, f: Frase, ui: number, ouvindo: boolean): Ex | null {
+  const perto = embaralhar(curso.slice(Math.max(0, ui - 4), ui + 1).flatMap(u => u.frases)).filter(o => o.pt !== f.pt && o.ru !== f.ru && !f.ptAlt?.includes(o.pt));
+  // as parecidas enganam mais: primeiro as que dividem palavra com a certa
+  const ws = new Set(palavrasPt(f.pt).map(w => w.toLowerCase())), comum = (o: Frase) => palavrasPt(o.pt).filter(w => ws.has(w.toLowerCase())).length;
+  const dis = perto.filter((o, k) => perto.findIndex(y => y.pt === o.pt) === k).sort((a, b) => comum(b) - comum(a)).slice(0, 8), ops = embaralhar([f, ...embaralhar(dis).slice(0, 2)]);
+  if (ops.length < 3) return null;
+  return { t: 'escolha', id, enunciado: ouvindo ? 'O que você ouviu?' : 'O que está escrito?', grande: ouvindo ? undefined : f.ru, audio: f.ru, opcoes: ops.map(o => ({ texto: o.pt, porque: o === f ? undefined : `Isso seria: ${o.ru}` })), certa: ops.indexOf(f) };
+}
 
 // ---------- montar frase ----------
 const palavrasRu = (s: string) => analisar(s).map((t, i) => { const w = nucleo(t.w); return i === 0 && t.lema && t.lema.dic[0] === t.lema.dic[0].toLowerCase() ? w[0].toLowerCase() + w.slice(1) : w; });
@@ -107,6 +128,7 @@ function palavrasPt(s: string) {
 function iscas(f: Frase, max: number): string[] {
   const usadas = new Set([f.ru, ...(f.ruAlt ?? [])].flatMap(s => analisar(s).map(t => simples(nucleo(t.w)))));
   const r: string[] = [];
+  if (ingles()) return parecidas(analisar(f.ru), usadas, max);
   for (const t of embaralhar(analisar(f.ru))) {
     if (r.length >= max) break;
     const l = t.lema;
@@ -159,10 +181,10 @@ function exPares(id: string, ps: { id: string; p: Palavra }[]): Ex | null {
   return uniq.length < 3 ? null : { t: 'pares', id, itens: uniq.map(x => ({ id: x.id, ru: x.p.ru, pt: x.p.pt })) };
 }
 /** Serve pra perguntar a vogal forte: uma palavra só, com mais de uma vogal, e sem Ё (que já entrega). */
-export const temVogalFraca = (ru: string) => /`/.test(ru) && !/[\sё-]/i.test(ru) && vogaisDe(ru).vogais.length >= 2;
+export const temVogalFraca = (ru: string) => ingles() ? servePraBatida(ru) : /`/.test(ru) && !/[\sё-]/i.test(ru) && vogaisDe(ru).vogais.length >= 2;
 
 // ---------- peças, mapa e pedra e areia dentro das lições ----------
-const todasAtividades = porLingua((): { id: string; u: number }[] => (ingles() ? [] : [
+const todasAtividades = porLingua((): { id: string; u: number }[] => (ingles() ? todosItens().map(x => ({ id: x.id, u: posicao().get(x.desde) ?? 0 })) : [
     ...familias().flatMap(f => f.itens.map((_, i) => ({ id: `pe:${f.id}.${i}`, u: posicao().get(f.desde) ?? 0 }))),
     ...grupos.flatMap(g => g.itens.map((_, i) => ({ id: `mp:${g.id}.${i}`, u: posicao().get(g.desde) ?? 0 }))),
     ...blocosAspecto.flatMap((b, k) => b.itens.map((_, i) => ({ id: `as:${k}.${i}`, u: posicao().get(b.desde) ?? 0 }))),
@@ -199,6 +221,7 @@ export function gerarLicao(u: Unidade, n: number, op: Opcoes = {}): Licao {
   const lacunas = final ? embaralhar(lacs).slice(0, 3) : fatiar(lacs, partes, n);
   const pi = palavras.map(p => u.palavras.indexOf(p)), fi = frases.map(f => u.frases.indexOf(f));
   const anteriores = final || !pi.length ? [] : u.palavras.slice(0, pi[0]);
+  const foco = focoDa(n, total), nova = (i: number) => !final && !!op.visto && !op.visto(pid(u.id, i));
   const usados = new Set<string>();
 
   // 1. A primeira lição abre com a pessoa descobrindo a regra.
@@ -211,14 +234,14 @@ export function gerarLicao(u: Unidade, n: number, op: Opcoes = {}): Licao {
   embaralhar(letras).forEach(l => ex.push(exSomLetra(u, l, ls.indexOf(l))));
 
   // 2. Palavras: imagem ou leitura, vogal forte, escrever, pares.
-  pi.forEach(i => ex.push(exImagem(pid(u.id, i), u.palavras[i], ui) ?? exLer(pid(u.id, i), u.palavras[i], ui)));
+  pi.forEach(i => ex.push(exImagem(pid(u.id, i), u.palavras[i], ui, nova(i)) ?? exLer(pid(u.id, i), u.palavras[i], ui, undefined, nova(i))));
   const comForca = embaralhar(pi.filter(i => temVogalFraca(u.palavras[i].ru)))[0];
   if (comForca !== undefined) ex.push({ t: 'acento', id: pid(u.id, comForca), ru: u.palavras[comForca].ru, pt: u.palavras[comForca].pt });
-  pi.forEach(i => ex.push(Math.random() < 0.4 ? exLer(pid(u.id, i), u.palavras[i], ui) : exEscrever(pid(u.id, i), u.palavras[i], ui)));
+  pi.forEach(i => ex.push(Math.random() < (foco === 'escrever' ? 0 : foco === 'ler' ? 0.8 : 0.4) ? exLer(pid(u.id, i), u.palavras[i], ui) : exEscrever(pid(u.id, i), u.palavras[i], ui)));
   const pares = exPares(`${u.id}:pares${n}`, [...palavras, ...embaralhar(anteriores)].map(p => ({ id: pid(u.id, u.palavras.indexOf(p)), p })));
   if (pares) ex.push(pares);
   const po = embaralhar(pi)[0];
-  if (po !== undefined && frases.length < 2) ex.push(exOuvirPalavra(pid(u.id, po), u.palavras[po]));
+  if (po !== undefined && (frases.length < 2 || foco === 'ouvir')) ex.push(exOuvirPalavra(pid(u.id, po), u.palavras[po]));
 
   // 3. O final decide, Peças, Mapa, Pedra e areia: treina a regra pelo sentido.
   if (m && m.sentidos.length && (n > 0 || m.sentidos.length > 1)) { const i = n % m.sentidos.length; if (n > 0) ex.push({ t: 'sentido', id: regraId(u.id), unidade: u.id, i }); }
@@ -226,11 +249,16 @@ export function gerarLicao(u: Unidade, n: number, op: Opcoes = {}): Licao {
   if (at) ex.push(at);
 
   // 4. Frases: montar nos dois sentidos, lacunas, ouvir e falar.
-  fi.forEach((i, k) => ex.push(exMontar(fid(u.id, i), u.frases[i], k % 2 === 0 ? 'ru' : 'pt', ui)));
+  fi.forEach((i, k) => ex.push(exMontar(fid(u.id, i), u.frases[i], foco === 'escrever' ? 'ru' : foco === 'ler' ? 'pt' : k % 2 === 0 ? 'ru' : 'pt', ui)));
   lacunas.forEach(l => ex.push(exLacuna(u, l, lacs.indexOf(l))));
   const fo = embaralhar(fi);
-  if (fo.length) { const f = u.frases[fo[0]]; ex.push({ t: 'ouvir', id: fid(u.id, fo[0]), ru: f.ru, pt: f.pt, aceitas: [f.ru, ...(f.ruAlt ?? [])] }); }
-  if (fo.length > 1) { const f = u.frases[fo[1]]; ex.push({ t: 'falar', id: fid(u.id, fo[1]), ru: f.ru, pt: f.pt }); }
+  // o desenho da pedra na trilha diz o que a lição treina mais: ouvir, falar ou ler
+  const nOuvir = foco === 'ouvir' ? 2 : 1, nFalar = foco === 'falar' ? 3 : 1, entende = foco === 'ouvir' || foco === 'ler' ? fo[fo.length - 1] : undefined;
+  fo.slice(0, nOuvir).forEach(i => ex.push(exOuvirFrase(fid(u.id, i), u.frases[i])));
+  if (entende !== undefined) { const e = exEntender(fid(u.id, entende), u.frases[entende], ui, foco === 'ouvir'); if (e) ex.push(e); }
+  const pra = fo.length > 1 ? (foco === 'falar' ? fo.slice(0, nFalar) : [fo[1]]) : [];
+  pra.forEach(i => ex.push({ t: 'falar', id: fid(u.id, i), ru: u.frases[i].ru, pt: u.frases[i].pt }));
+  if (pra.length) { /* já tem frase pra falar */ }
   else if (po !== undefined) ex.push({ t: 'falar', id: pid(u.id, po), ru: u.palavras[po].ru, pt: u.palavras[po].pt });
 
   // 5. Fecha com frase inédita: é ela que acende a regra.
@@ -250,6 +278,7 @@ export const realDe = (id: string) => { const [g, i] = id.split('.'); return g =
 
 /** O russo de um item da revisão, venha de onde vier. */
 export function textoDoItem(id: string): string | undefined {
+  if (ehTreino(id)) return textoDoTreino(id);
   const corte = id.indexOf(':'), uid = id.slice(0, corte), k = id.slice(corte + 1), [a, b] = k.split('.');
   switch (uid) {
     case 'pe': return familias().find(x => x.id === a)?.itens[+b]?.palavra;
@@ -267,6 +296,7 @@ export function exercicioParaItem(id: string, vistas: (uid: string) => string[] 
   const [uid, k] = id.split(':');
   if (!k) return null;
   const r = Math.random();
+  if (ehTreino(id)) return exDoTreino(id, r);
   if (uid === 'pe') { const [f, i] = k.split('.'); return familias().find(x => x.id === f)?.itens[+i] ? { t: 'peca', id, familia: f, i: +i } : null; }
   if (uid === 'mp') { const [g, i] = k.split('.'); return grupos.find(x => x.id === g)?.itens[+i] ? { t: 'mapa', id, grupo: g, i: +i } : null; }
   if (uid === 'as') { const [b, i] = k.split('.').map(Number); return blocosAspecto[b]?.itens[i] ? { t: 'aspecto', id, bloco: b, i } : null; }
@@ -286,7 +316,7 @@ export function exercicioParaItem(id: string, vistas: (uid: string) => string[] 
   const i = Number(k.slice(1)), m = metodoDe(uid);
   switch (k[0]) {
     case 'p': { const p = u.palavras[i]; return !p ? null : r < 0.3 ? exLer(id, p, ui) : r < 0.6 ? exEscrever(id, p, ui) : r < 0.72 && temVogalFraca(p.ru) ? { t: 'acento', id, ru: p.ru, pt: p.pt } : exOuvirPalavra(id, p); }
-    case 'f': return u.frases[i] ? (r < 0.8 ? exMontar(id, u.frases[i], r < 0.5 ? 'ru' : 'pt', ui) : { t: 'ouvir', id, ru: u.frases[i].ru, pt: u.frases[i].pt, aceitas: [u.frases[i].ru, ...(u.frases[i].ruAlt ?? [])] }) : null;
+    case 'f': return u.frases[i] ? (r < 0.8 ? exMontar(id, u.frases[i], r < 0.5 ? 'ru' : 'pt', ui) : exOuvirFrase(id, u.frases[i])) : null;
     case 'l': return u.letras?.[i] ? (r < 0.5 ? exLetraSom(u, u.letras[i], i) : exSomLetra(u, u.letras[i], i)) : null;
     case 'd': return u.lacunas?.[i] ? exLacuna(u, u.lacunas[i], i) : null;
     case 'r': {

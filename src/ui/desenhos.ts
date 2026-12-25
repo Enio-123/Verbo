@@ -1,7 +1,7 @@
 // O desenho de cada linha das listas. Quem não tem um só seu usa o do tipo.
 import type { NomeSimbolo } from './simbolos';
 
-const DO_TIPO: Record<string, NomeSimbolo> = { conversa: 'fala', historia: 'livroaberto', radio: 'radio', cancao: 'musica', caca: 'lupa', real: 'megafone', familia: 'peca', mapa: 'caminho', aspecto: 'pedra', letras: 'escrever', palavras: 'lapis', bilhete: 'nota', licaox: 'peao', partida: 'cronometro', curva: 'onda', foco: 'alvo', sala: 'sofa', corpo: 'corpo', prova: 'diploma', regra: 'lampada' };
+const DO_TIPO: Record<string, NomeSimbolo> = { conversa: 'fala', historia: 'livroaberto', radio: 'radio', cancao: 'musica', caca: 'lupa', real: 'megafone', familia: 'peca', mapa: 'caminho', aspecto: 'pedra', letras: 'escrever', palavras: 'lapis', bilhete: 'nota', licaox: 'peao', partida: 'cronometro', curva: 'onda', foco: 'alvo', sala: 'sofa', corpo: 'corpo', prova: 'diploma', regra: 'lampada', sons: 'orelha', falsos: 'detetive', phrasal: 'peca', emendado: 'raio', tempos: 'ampulheta', traduzido: 'martelo' };
 const SO_DELE: Record<string, string> = {
   conversa: 'oi:tchau familia:familia cafe:cha ontem:calendario gosto:coracao rotina:relogio amanha:mapa casa:casa trabalho:mala caminho:bussola doente:termometro melhor:trofeu viagem:mochila sefosse:nuvem entrevista:gravata filme:filme natureza:campo opiniao:joinha reclamar:hotel habitos:brocolis historia:livroaberto futuro:robo',
   historia: 'quem:interrogacao cha:cha cade:lupa segunda:calendario ontem:relogioparede mar:praia cafe:xicara gelo:termometro plano:mapadobrado feira:tomate gato:gato onibus:onibus chuva:guardachuva perdida:bussola quarto:chave trem:trem rio:barco sefosse:nuvem vizinho:porta neve:boneco baikal:peixe carta:envelope voltando:casa lift:elevador fila:pessoa devagar:tartaruga ultima:agua previsao:trovao',
@@ -14,6 +14,12 @@ const SO_DELE: Record<string, string> = {
   licaox: 'x1:peao x2:desenho x3:seta x4:balanca x5:mao x6:rei x7:caderno x8:porta x9:raio x10:cronometro x11:trofeu x12:cantor',
   sala: 'a1u22:sofa a2u17:caixa b1u9:detetive',
   corpo: 'a1u21:telefone a2u15:bussola b1u9:dancar',
+  sons: 'ship:navio bad:cama day:dia think:cerebro walk:andar hungry:hamburguer chair:cadeira treze:relogio three:arvore cat:gato head:rosa tip:fritas cold:frio worked:trabalho ice:olhos want:coracao thin:passaro them:sol pull:nadar',
+  falsos: 'porta:porta cidade:biblioteca verbos:microfone casa:casa gente:gente trabalho:trabalho jornal:jornal conversa:fala livro:livro',
+  phrasal: 'up1:escalar down:cadeira onoff:lampada off:tomada out:festa back:caminho in:chave away:lixeira for:lupa after:correr up2:vassoura over:ponte on2:caminhao tres1:abraco tres2:estrela out2:ideia c1:calendario',
+  emendado: 'gonna:raio gotta:correr lemme:olhos whaddaya:interrogacao ligada:clipe tch:tchau him:fala kinda:leite shoulda:nuvem dunno:oculosescuros',
+  tempos: 'agora:relogio ontem:calendario futuro:aviao cortado:telefone algum:filme ate:casa costume:piano antes:porta marcado:dente prazo:bandeirao',
+  traduzido: 'estar:bolo falta:lupa pergunta:fala ele:mulher nomes:gente dono:chave tempo:chuva passado:praia comparar:regua duplas:onibus ordem:carro desde:ampulheta palavras:xicara to:nadar concordo:joinha fino:gravata',
 };
 const POR_ID = Object.fromEntries(Object.entries(SO_DELE).map(([tipo, t]) => [tipo, Object.fromEntries(t.split(' ').map(p => p.split(':')))])) as Record<string, Record<string, NomeSimbolo>>;
 export const desenho = (tipo: keyof typeof DO_TIPO, id = ''): NomeSimbolo => POR_ID[tipo]?.[id] ?? DO_TIPO[tipo];

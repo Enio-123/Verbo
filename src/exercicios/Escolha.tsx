@@ -29,7 +29,7 @@ export function Escolha({ ex, travado, onPronto }: PropsEx<E>) {
 
   return (
     <View>
-      {ex.nova ? <Selo nome="brilho" tom={cor.novo}>Palavra nova</Selo> : null}
+      {ex.t === 'escolha' && ex.selo ? <Selo nome={ex.selo.nome}>{ex.selo.txt}</Selo> : ex.nova ? <Selo nome="brilho" tom={cor.novo}>Palavra nova</Selo> : null}
       <Enunciado>{comAcento(ex.enunciado)}</Enunciado>
       {ex.t === 'escolha' && ex.grande ? (
         ex.grande.length <= 2 && !en

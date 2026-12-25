@@ -207,12 +207,12 @@ export function porqueMontar(resp: string[], alvo: string): Porque {
 }
 
 /** Palavras que soam iguais ou quase, e o que cada uma quer dizer. */
-const IGUAIS: string[][] = [
+export const IGUAIS: string[][] = [
   ['their', 'deles'], ['there', 'lá'], ["they're", 'they are'], ['to', 'pra'], ['too', 'também'], ['two', 'dois'], ['your', 'seu'], ["you're", 'you are'], ['its', 'dele (de coisa)'], ["it's", 'it is'], ['here', 'aqui'], ['hear', 'ouvir'], ['right', 'certo'], ['write', 'escrever'], ['know', 'saber'], ['no', 'não'],
   ['buy', 'comprar'], ['by', 'por'], ['bye', 'tchau'], ['meet', 'conhecer'], ['meat', 'carne'], ['see', 'ver'], ['sea', 'mar'], ['son', 'filho'], ['sun', 'sol'], ['week', 'semana'], ['weak', 'fraco'], ['wear', 'usar'], ['where', 'onde'], ['eight', 'oito'], ['ate', 'comeu'], ['one', 'um'], ['won', 'ganhou'],
   ['for', 'pra'], ['four', 'quatro'], ['hour', 'hora'], ['our', 'nosso'], ['whole', 'inteiro'], ['hole', 'buraco'], ['pair', 'par'], ['pear', 'pera'], ['piece', 'pedaço'], ['peace', 'paz'], ['whose', 'de quem'], ["who's", 'who is'], ['new', 'novo'], ['knew', 'sabia'], ['road', 'estrada'], ['rode', 'andou de'], ['threw', 'jogou'], ['through', 'através'], ['than', 'do que'], ['then', 'então'], ['were', 'eram'], ["we're", 'we are'], ['read', 'leu'], ['red', 'vermelho'], ['blue', 'azul'], ['blew', 'soprou'], ['wait', 'esperar'], ['weight', 'peso'],
 ];
-const somDe = (w: string) => sons(w).map(l => l.c).join('');
+export const somDe = (w: string) => sons(w).map(l => l.c).join('');
 /** Escreveu diferente do que ouviu: explica o som que enganou. */
 export function porqueOuvir(dito: string, certo: string): string {
   const c = certo.split(/\s+/).map(nucleo).filter(Boolean), d = dito.trim().split(/\s+/).map(nucleo).filter(Boolean), cs = c.map(simples), ds = d.map(simples);

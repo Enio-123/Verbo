@@ -6,6 +6,8 @@ import { temGenteDeVerdade } from '../audio/indice';
 import { analisar, foraDoDicionario, nucleo, simples, type Lema, type Token } from '../motor/lexico';
 import { ehNumero, explicaForma, ORDEM_PAPEL, PAPEL } from '../motor/porque';
 import { explicaForca } from '../motor/som';
+import * as somEn from '../ingles/som';
+import { ingles } from '../lingua';
 import { comAcento } from '../motor/texto';
 import type { Papel } from '../metodo/tipos';
 import { cor, fonte, raio } from '../theme';
@@ -24,7 +26,14 @@ type Alvo = { texto: string; k: number } | null;
 const CLASSE: Record<string, string> = { n: 'substantivo', a: 'adjetivo', v: 'verbo', o: 'palavra que não muda', r: 'pronome', d: 'advérbio, não muda' };
 const COMO_ADJETIVO = /^(мой|твой|свой|наш|ваш|его|этот|тот|весь|какой|который|чей|такой|никакой|какой-то|какой-нибудь|сам|самый)$/;
 const GENERO: Record<string, string> = { m: 'masculino', f: 'feminino', n: 'neutro' };
+const CLASSE_EN: Record<string, string> = { a: 'adjetivo, nunca ganha -s', o: 'palavra que não muda', r: 'pronome', d: 'advérbio, não muda', m: 'ajudante: igual pra todo mundo, nunca ganha -s', c: 'palavras coladas', p: 'nome próprio' };
+function resumoEn(l: Lema) {
+  if (l.cl === 'n') return l.formas.length > 1 ? 'substantivo' : 'substantivo que não se conta: sem a, sem -s';
+  if (l.cl === 'v') return l.dic === 'be' ? 'verbo ser e estar' : /ed$/.test(l.formas[2] ?? '') && l.formas[2] === l.formas[3] ? 'verbo que segue a regra do -ed' : 'verbo que não segue a regra no passado';
+  return CLASSE_EN[l.cl];
+}
 export function resumoClasse(l: Lema) {
+  if (ingles()) return resumoEn(l);
   if (l.cl === 'n') return [CLASSE.n, l.genero && GENERO[l.genero], l.soPlural ? 'só no plural' : '', l.naoMuda ? 'não muda' : ''].filter(Boolean).join(', ');
   if (l.cl === 'v') return `verbo${l.aspecto === 'p' ? ', ação terminada (pedra)' : l.aspecto === 'i' ? ', ação correndo (areia)' : ''}`;
   const d = simples(l.dic);
@@ -35,7 +44,19 @@ export function resumoClasse(l: Lema) {
 
 type Linha = { rot: string; papel?: Papel; cels: { t: string; f: number; /** nas tabelas de adjetivo: é esta a forma da frase */ aqui?: boolean }[] };
 type Bloco = { titulo?: string; cols?: string[]; linhas: Linha[] };
+/** As formas de uma palavra inglesa cabem numa tabela só, com o uso de cada uma do lado. */
+function tabelaEn(l: Lema): Bloco[] {
+  const c = (f: number) => ({ t: l.formas[f] ?? '', f }), linhas = (r: [string, number, Papel?][]) => [{ linhas: r.map(([rot, f, papel]) => ({ rot, papel, cels: [c(f)] })).filter(x => x.cels[0].t) }];
+  if (l.cl === 'v' && l.dic === 'be') return linhas([['I', 5], ['he, she, it', 1], ['you, we, they', 6], ['ontem: I, he, she', 2, 'v'], ['ontem: you, we', 7, 'v'], ['depois de have', 3, 'v'], ['com -ing', 4, 'i']]);
+  if (l.cl === 'v') return linhas([['I, you, we, they', 0], ['he, she, it', 1, 's'], ['já passou', 2, 'v'], ['depois de have', 3, 'v'], ['acontecendo', 4, 'i']]);
+  if (l.cl === 'n' && l.formas[1]) return linhas([['um', 0], ['mais de um', 1, 'm']]);
+  if (l.cl === 'a' && l.formas[1]) return linhas([['comum', 0], ['compara', 1, 'k'], ['o mais de todos', 2, 'k']]);
+  if (l.cl === 'r' && l.formas.length === 2) return linhas([['um', 0], ['mais de um', 1]]);
+  if (l.cl === 'r' && l.formas.length >= 4) return linhas([['quem faz', 0], ['recebe a ação', 1], ['é dono de', 2], ['o meu, o seu…', 3], ['a si mesmo', 4]]);
+  return [];
+}
 function tabela(l: Lema, t?: Token): Bloco[] {
+  if (ingles()) return tabelaEn(l);
   const c = (f: number) => ({ t: l.formas[f] ?? '', f });
   if (l.formas.length < 2 || l.naoMuda) return [];
   if (l.cl === 'n') {
@@ -119,10 +140,12 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
   const tab = useMemo(() => (l ? tabela(l, t) : []), [l, t]);
   // se a forma da frase está no passado ou no pedido, a tabela já abre inteira
   const [todas, setTodas] = useState(() => tab.slice(1).some(b => b.linhas.some(r => r.cels.some(x => x.f === t?.forma && x.t))));
-  const peca = useMemo(() => familias().flatMap(f => f.itens).find(i => simples(i.palavra) === simples(l?.dic ?? w)), [l, w]);
+  const en = ingles(), cola = en && l?.cl === 'c' && l.dic.includes(' ') ? (t?.forma ?? 0) : -1;
+  const peca = useMemo(() => en ? undefined : familias().flatMap(f => f.itens).find(i => simples(i.palavra) === simples(l?.dic ?? w)), [l, w]);
   const abrir = useRaioX();
   const porque = ts.length > 1 && l ? explicaForma(ts, k) : '';
-  const dic = l?.dic ?? fora?.dic ?? w, pt = l?.pt || fora?.pt || 'Nome próprio ou palavra que não está no dicionário do app.';
+  const lado = (s: string) => (cola < 0 ? s : s.split('/')[cola] ?? s); // she's é she is ou she has: a frase diz qual
+  const dic = lado(l?.dic ?? fora?.dic ?? w), pt = lado(l?.pt ?? '') || fora?.pt || 'Nome próprio ou palavra que não está no dicionário do app.';
   return (
     <>
       {/* palavra comprida desce os botões pra linha de baixo */}
@@ -136,7 +159,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
       </View>
       <View style={{ gap: 4 }}>
         <T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25 }}>{pt}</T>
-        <T v="mini">{l && (l.cl === 'o' || l.cl === 'd' || l.naoMuda) ? resumoClasse(l) : `${simples(dic) !== simples(w) ? `vem de ${comAcento(dic)}` : 'é a forma de dicionário'}${l ? `, ${resumoClasse(l)}` : ''}`}</T>
+        <T v="mini">{l && cola >= 0 ? `${dic}, dito de uma vez só` : l && (en && l.cl !== 'v' && l.cl !== 'n' && l.cl !== 'a') ? resumoClasse(l) : l && (l.cl === 'o' || l.cl === 'd' || l.naoMuda) ? resumoClasse(l) : `${simples(dic) !== simples(w) ? `vem de ${comAcento(dic)}` : 'é a forma de dicionário'}${l ? `, ${resumoClasse(l)}` : ''}`}</T>
       </View>
       {porque ? (
         <View style={{ ...caixa(), gap: 8 }}>
@@ -154,7 +177,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
       ) : null}
       <View style={{ ...caixa(), gap: 6 }}>
         <T v="rotulo">Como soa</T>
-        <T>{explicaForca(w)}</T>
+        <T>{en ? somEn.explicaForca(w, l?.cl, t?.forma) || 'Toque no botão de ouvir.' : explicaForca(w)}</T>
       </View>
       {peca ? (
         <View style={{ ...caixa(), gap: 10 }}>
@@ -196,7 +219,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
   );
 }
 
-/** Raio-x: segure qualquer palavra russa, em qualquer tela. */
+/** Raio-x: segure qualquer palavra da língua estudada, em qualquer tela. */
 export function ProvedorRaioX({ children }: { children: React.ReactNode }) {
   const [alvo, setAlvo] = useState<Alvo>(null);
   const abrir = useCallback((texto: string, k = 0) => setAlvo({ texto, k }), []);
