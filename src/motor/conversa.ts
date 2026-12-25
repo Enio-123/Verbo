@@ -8,15 +8,15 @@ import { foraDoDicionario, procurar, simples } from './lexico';
 import { normalizar } from './texto';
 
 const regex = new Map<string, RegExp>();
-/** зовут ... = "зовут" e mais alguma coisa; хорош* = qualquer final; o resto é palavra inteira. */
-function doPadrao(p: string[]): RegExp {
-  const k = p.join(' ');
+/** зовут ... = "зовут" e mais alguma coisa; хорош* = qualquer final; ^ no começo = a resposta é só isso; o resto é palavra inteira. */
+function doPadrao(todo: string[]): RegExp {
+  const k = todo.join(' '), so = todo[0] === '^', p = so ? todo.slice(1) : todo;
   let r = regex.get(k);
   if (!r) {
     const partes = p.map((t, i) => (t === '...' ? (i === 0 || i === p.length - 1 ? '\\S+(?: \\S+)*' : '(?:\\S+ )*?') : t.replace(/[^а-яa-z0-9*]/g, '').replace(/\*/g, '\\S*')));
     let s = '';
     partes.forEach((x, i) => { const meio = p[i] === '...' && i > 0 && i < p.length - 1; s += i === 0 ? x : meio ? ` ${x}` : p[i - 1] === '...' && i - 1 > 0 ? x : ` ${x}`; });
-    r = new RegExp(`(?:^| )${s}(?= |$)`); regex.set(k, r);
+    r = new RegExp(so ? `^${s}$` : `(?:^| )${s}(?= |$)`); regex.set(k, r);
   }
   return r;
 }

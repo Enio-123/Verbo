@@ -14,12 +14,12 @@ e Diga como você está
 > Great! I'm happy too. | Que ótimo! Eu também estou feliz.
 g And who's this? Is this {your sister|your brother}? | E quem é {essa? É a sua irmã|esse? É o seu irmão}?
 e Diga que sim, ou que não
-= Yes, she's my sister. | Sim, ela é a minha irmã. ~ yes ... sister; she is ...; my sister
-> Hello, sister! | Olá, irmã!
-= Yes, he's my brother. | Sim, ele é o meu irmão. ~ yes ... brother; he is ...; my brother
-> Hello, brother! | Olá, irmão!
 = No, {she's a friend|he's a friend}. | Não, é {uma amiga|um amigo}. ~ no; not ...; friend
 > Oh, okay. Hello, friend! | Ah, tá. Olá, {amiga|amigo}!
+= Yes, she's my sister. | Sim, ela é a minha irmã. ~ sister; she is ...
+> Hello, sister! | Olá, irmã!
+= Yes, he's my brother. | Sim, ele é o meu irmão. ~ brother; he is ...
+> Hello, brother! | Olá, irmão!
 = Yes! | Sim! ~ yes; yes it is
 > Hello, family! | Olá, família!
 g Are you a student? | Você é estudante?
@@ -282,7 +282,7 @@ e Diga que sim, ou que tem medo
 @e-melhor e-a2u3 Quem é o melhor? | Comparar as coisas.
 g* Which is better, a dog or a cat? | O que é melhor, cachorro ou gato?
 e Escolha e diga por quê, se quiser
-= Dogs are better than cats. | Cachorros são melhores que gatos. ~ dog*
+= Dogs are better than cats. | Cachorros são melhores que gatos. ~ dog* ... cat*; dog* are ...; dog* is ...; ^ dog*; ^ a dog; like dog*; love dog*; prefer dog*
 > Dogs are fun, but they drink my cousins! | Cachorro é divertido, mas bebe as minhas primas!
 = Cats are better than dogs. | Gatos são melhores que cachorros. ~ cat*
 > Yes! Cats don't like water. We're friends. | Isso! Gato não gosta de água. A gente é amigo.
@@ -294,7 +294,7 @@ e Diga a sua comida preferida
 > Now I'm hungry. And I don't eat! | Agora fiquei com fome. E eu nem como!
 g* Who's taller, you or {your sister|your brother}? | Quem é mais {alto, você ou a sua irmã|alta, você ou o seu irmão}?
 e Compare vocês dois
-= I'm taller than {my sister|my brother}. | Eu sou mais {alto que a minha irmã|alta que o meu irmão}. ~ i am taller ...; i am ...; me
+= I'm taller than {my sister|my brother}. | Eu sou mais {alto que a minha irmã|alta que o meu irmão}. ~ i am taller ...; i am ...; ^ me; ^ i
 > Don't tell {her|him}! | Não conte pra {ela|ele}!
 = {She's taller than me|He's taller than me}. | {Ela é mais alta|Ele é mais alto} que eu. ~ she is ...; he is ...; my sister ...; my brother ...; she; he
 > Taller is not better. Look at me! | Mais alto não é melhor. Olhe pra mim!

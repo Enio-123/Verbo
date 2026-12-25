@@ -393,7 +393,7 @@ export function corrigirEn(ws: string[], pausa: number[] = []): ConsertoEn[] {
 let existentes: Set<string> | null = null;
 /** A palavra existe em inglês, mesmo que o curso não ensine? */
 export function existe(w: string): boolean {
-  if (procurar(w).length || foraDoDicionario(w) || NUM.has(w)) return true;
+  if (w === 'oclock' || procurar(w).length || foraDoDicionario(w) || NUM.has(w)) return true;
   if (!existentes) {
     existentes = new Set(); let ant = '';
     for (const m of PALAVRAS_EN.matchAll(/([0-9A-Z])([a-z]*)/g)) { const k = parseInt(m[1], 36); ant = ant.slice(0, k) + m[2]; existentes.add(ant); }
