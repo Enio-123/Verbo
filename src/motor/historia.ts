@@ -1,6 +1,7 @@
 // O que uma história tem de novo pra esta pessoa e quanto dela já dá pra ler.
 import { historias, type Historia } from '../conteudo/historias';
 import { FORA } from '../dados/foraDaTrilha';
+import { FORA_EN } from '../dados/foraDaTrilhaEn';
 import { analisar, foraDoDicionario, nucleo, simples, type Token } from './lexico';
 
 export type PalavraNova = { ru: string; pt: string };
@@ -13,7 +14,7 @@ function preparar(h: Historia): Preparada {
   if (!p) {
     const lemas = new Set<number>(), formas = new Set<string>();
     for (const n of h.novas) for (const t of analisar(n.ru)) { if (t.lema) lemas.add(t.lema.i); formas.add(forma(t)); }
-    p = { novas: { lemas, formas }, fora: new Set((FORA[h.id] ?? '').split(' ').filter(Boolean)), linhas: h.linhas.map(l => analisar(l.ru)) };
+    p = { novas: { lemas, formas }, fora: new Set((FORA[h.id] ?? FORA_EN[h.id] ?? '').split(' ').filter(Boolean)), linhas: h.linhas.map(l => analisar(l.ru)) };
     prontas.set(h.id, p);
   }
   return p;

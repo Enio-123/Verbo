@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { ChevronDown, ChevronUp, Languages, Pause, Play } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { curso } from '../curso';
+import { ingles } from '../lingua';
 import { historias } from '../conteudo/historias';
 import { textoDoItem } from '../motor/gerador';
 import { leituraDasHistorias, novidades, type PalavraNova } from '../motor/historia';
@@ -30,11 +31,11 @@ import { Redondo } from '../ui/Redondo';
 const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 export function TelaHistorias() {
   const { estado } = useEstado(), { voltar, ir } = useNav(), hs = historias();
-  const taxas = useMemo(() => { const { firmes, entrando } = palavrasSabidas(estado); return new Map(leituraDasHistorias(i => firmes.has(i) || entrando.has(i)).map(x => [x.id, x.sabe])); }, []);
+  const taxas = useMemo(() => { const { firmes, entrando, antes } = palavrasSabidas(estado); return new Map(leituraDasHistorias(i => firmes.has(i) || entrando.has(i) || antes.has(i)).map(x => [x.id, x.sabe])); }, []);
   const nivel = (d: string) => curso.find(u => u.id === d)?.nivel ?? 'A1';
   return (
     <Quadro titulo="Histórias da Gota" sair={voltar} guarda>
-      <Abertura>Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em âmbar.</Abertura>
+      <Abertura>Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em {ingles() ? 'azul' : 'laranja'}.</Abertura>
       {NIVEIS.map(n => (
         <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, nome: desenho('historia', h.id), desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, traducao: (taxas.get(h.id) ?? 0) <= 0.05, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />
       ))}
@@ -68,7 +69,7 @@ export function TelaHistoria({ id }: { id: string }) {
   const [certas, setCertas] = useState(0);
   const sv = useRef<Rolagem>(null), ys = useRef<number[]>([]), vez = useRef(0), base = useRef(0);
   // o que a pessoa sabia ao abrir: a lista não muda no meio da leitura
-  const [sabia] = useState(() => { const { firmes, entrando } = palavrasSabidas(estado); return new Set([...firmes, ...entrando]); });
+  const [sabia] = useState(() => { const { firmes, entrando, antes } = palavrasSabidas(estado); return new Set([...firmes, ...entrando, ...antes]); });
   const { marcas: destaques, outras } = useMemo(() => novidades(h, sabia), [h]);
   const [entraram, setEntraram] = useState<PalavraNova[]>([]);
   const [guardou, setGuardou] = useState(false);

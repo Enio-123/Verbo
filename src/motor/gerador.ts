@@ -272,6 +272,25 @@ export function gerarLicao(u: Unidade, n: number, op: Opcoes = {}): Licao {
   return { id: `${u.id}#${n}`, unidade: u.id, n, titulo: final ? 'Revisão da unidade' : `Lição ${n + 1}`, ex: [...abre, ...novas, ...ex.slice(0, metade), ...embaralhar([...ex.slice(metade), ...rev]), ...fecha] };
 }
 
+// ---------- teste rápido do começo ----------
+export type TipoTeste = 'lacuna' | 'ouvir' | 'montar' | 'palavra';
+/** Uma pergunta da parada `ui`, sem repetir o que já caiu. */
+export function exercicioDoTeste(ui: number, tipo: TipoTeste, usadas: Set<string>): Ex | null {
+  const u = curso[ui], m = metodoDe(u.id), livre = (id: string) => !usadas.has(id), usa = (ex: Ex | null, id: string) => { if (ex) usadas.add(id); return ex; };
+  // frase nem curta demais (entrega) nem comprida demais (cansa)
+  const frases = embaralhar(u.frases.map((f, i) => ({ f, i, n: analisar(f.ru).length }))).filter(x => livre(fid(u.id, x.i)) && x.n >= Math.min(4, 2 + ui / 8) && x.n <= 9);
+  if (tipo === 'lacuna') {
+    const i = embaralhar((m?.ineditas ?? []).map((_, k) => k)).find(k => livre(`${u.id}:i${k}`)), x = i === undefined ? undefined : m!.ineditas[i];
+    return x ? usa({ t: 'lacuna', id: `${u.id}:i${i}`, ru: x.ru, pt: x.pt, opcoes: embaralhar([x.certa, ...x.erradas.map(e => e.op)]).map(texto => ({ texto })), certa: x.certa }, `${u.id}:i${i}`) : null;
+  }
+  if (tipo === 'palavra') {
+    const i = embaralhar(u.palavras.map((_, k) => k)).find(k => livre(pid(u.id, k)) && !/[()]/.test(u.palavras[k].pt));
+    return i === undefined ? null : usa(exLer(pid(u.id, i), u.palavras[i], ui), pid(u.id, i));
+  }
+  const x = frases[0];
+  return x ? usa(tipo === 'ouvir' ? exEntender(fid(u.id, x.i), x.f, ui, true) : exMontar(fid(u.id, x.i), x.f, 'ru', ui), fid(u.id, x.i)) : null;
+}
+
 // ---------- itens fora do curso que também entram na revisão ----------
 const historiaDe = (id: string) => historias().find(h => h.id === id);
 export const realDe = (id: string) => { const [g, i] = id.split('.'); return g === 'w' ? palavrasReais[+i] : gruposReais.find(x => x.id === g)?.itens[+i]; };

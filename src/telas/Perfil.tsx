@@ -3,7 +3,7 @@ import { ScrollView, Switch, View } from 'react-native';
 import { apagarAlbum } from '../album';
 import { historias } from '../conteudo/historias';
 import { leituraDasHistorias } from '../motor/historia';
-import { licaoFeita, palavrasSabidas } from '../motor/progresso';
+import { palavrasSabidas, puladas } from '../motor/progresso';
 import { ingles, jeito } from '../lingua';
 import { totalLemas } from '../motor/lexico';
 import { useNav } from '../nav';
@@ -42,10 +42,10 @@ export function Perfil() {
   const [baixado, setBaixado] = useState<boolean | null>(null);
   useEffect(() => { vozNoAparelho().then(setBaixado); }, []);
   const of = ofensivaAtual(estado);
-  const feitas = ordemLicoes().filter(id => licaoFeita(estado, id)).length;
+  const feitas = ordemLicoes().filter(id => estado.feitas[id]).length, pulou = puladas(estado);
   const dias = Array.from({ length: 28 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (27 - i)); return hojeLocal(d); });
-  const { firmes, entrando } = useMemo(() => palavrasSabidas(estado), [estado.cartoes]);
-  const lidas = useMemo(() => leituraDasHistorias(i => firmes.has(i) || entrando.has(i)), [firmes, entrando]);
+  const { firmes, entrando, antes } = useMemo(() => palavrasSabidas(estado), [estado.cartoes, pulou]);
+  const lidas = useMemo(() => leituraDasHistorias(i => firmes.has(i) || entrando.has(i) || antes.has(i)), [firmes, entrando, antes]);
   const daPraLer = lidas.filter(l => l.trilha >= 0.9).length, melhor = lidas.filter(l => l.trilha < 0.9).sort((a, b) => b.trilha - a.trilha)[0];
   const proxima = melhor && historias().find(h => h.id === melhor.id), tot = totalLemas(), tela = useMemo(() => contaTela(estado), [estado.feitas]);
 
@@ -83,6 +83,7 @@ export function Perfil() {
           <View style={{ width: `${(firmes.size / tot) * 100}%`, backgroundColor: cor.marca }} />
           <View style={{ width: `${(entrando.size / tot) * 100}%`, backgroundColor: cor.marcaBeira, opacity: 0.6 }} />
         </View>
+        {antes.size ? <T>{`Fora ${antes.size === 1 ? 'uma' : `umas ${antes.size}`} das paradas que o teste pulou.`}</T> : null}
         <T v="mini">Firme é a palavra que você acertou em dias diferentes. O Verbo tem {tot.toLocaleString('pt-BR')} palavras.</T>
         <T>{daPraLer ? `Com elas você lê ${daPraLer} das ${lidas.length} histórias da Gota. O que cada uma traz de novo já vem traduzido.` : 'Ainda faltam palavras pra ler a primeira história da Gota.'}</T>
         {proxima ? <T tela>{`A próxima, "${proxima.pt}", você já entende em ${Math.round(melhor.sabe * 100)}%.`}</T> : null}
@@ -123,6 +124,13 @@ export function Perfil() {
           <Cabeca nome="microfone">Microfone sem internet</Cabeca>
           <T v="mini">{baixado ? `O ${jeito().nome} já está no celular. A correção da fala funciona sem internet.` : `Baixe o ${jeito().nome} no reconhecimento de voz do celular e a correção da fala funciona sem internet.`}</T>
           {!baixado ? <View style={{ marginTop: 6 }}><BaixarVoz aoTerminar={() => vozNoAparelho().then(setBaixado)} /></View> : null}
+        </View>
+      ) : null}
+      {ingles() ? (
+        <View style={{ ...caixa(), gap: 8 }}>
+          <Cabeca nome="alvo">Teste rápido</Cabeca>
+          <T v="mini">{pulou ? `Você já pulou ${pulou} paradas. Se ainda está fácil, dá pra testar de novo.` : 'Está fácil demais? Umas 12 perguntas acham a parada certa pra você.'}</T>
+          <Botao tipo="secundario" titulo="Fazer o teste" onPress={() => ir({ k: 'comeco' })} style={{ marginTop: 6 }} />
         </View>
       ) : null}
       {ingles() ? null : <Alternar rot="O app vai virando russo" sub={estado.ajustes.semRusso ? 'Desligado: a tela inteira fica em português.' : tela.ja ? `${tela.ja} de ${tela.total} textos da tela já estão em russo. Segure um deles pra ver em português.` : 'Cada texto da tela troca de idioma quando você aprende as palavras dele.'} valor={!estado.ajustes.semRusso} mudar={v => mudar(e => ({ ...e, ajustes: { ...e.ajustes, semRusso: !v } }))} />}

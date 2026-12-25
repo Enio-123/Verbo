@@ -86,11 +86,20 @@ function lemasDe(id: string) {
   if (!r) { const t = textoDoItem(id); r = t ? [...new Set(analisar(t).flatMap(k => (k.lema ? [k.lema.i] : [])))] : []; lemasDoItem.set(id, r); }
   return r;
 }
-/** Palavras firmes (certas duas vezes, com pelo menos um dia no meio) e as que ainda estão entrando. */
-export function palavrasSabidas(e: Estado): { firmes: Set<number>; entrando: Set<number> } {
-  const firmes = new Set<number>(), entrando = new Set<number>();
+/** O que cada parada ensina, em palavras de dicionário. */
+const lemasDaParada = porLingua(() => new Map<number, number[]>());
+function lemasQueEnsina(i: number) {
+  let r = lemasDaParada().get(i);
+  if (!r) { r = [...new Set([...curso[i].palavras, ...curso[i].frases].flatMap(x => analisar(x.ru).flatMap(k => (k.lema ? [k.lema.i] : []))))]; lemasDaParada().set(i, r); }
+  return r;
+}
+/** Palavras firmes (certas duas vezes, com pelo menos um dia no meio), as que ainda estão entrando e as das paradas que o teste de começo pulou. */
+export function palavrasSabidas(e: Estado): { firmes: Set<number>; entrando: Set<number>; antes: Set<number> } {
+  const firmes = new Set<number>(), entrando = new Set<number>(), antes = new Set<number>();
   for (const c of Object.values(e.cartoes)) if (c.n >= 1 && daLingua(c.id)) for (const l of lemasDe(c.id)) (c.n >= 2 ? firmes : entrando).add(l);
+  for (let i = 0; i < Math.min(puladas(e), curso.length); i++) for (const l of lemasQueEnsina(i)) if (!firmes.has(l)) antes.add(l);
   for (const l of firmes) entrando.delete(l);
-  return { firmes, entrando };
+  for (const l of antes) entrando.delete(l);
+  return { firmes, entrando, antes };
 }
 export { DIA };

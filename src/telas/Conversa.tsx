@@ -186,7 +186,7 @@ export function Livre() {
   const nivel = curso[unidadeAtual(estado)].nivel;
   // palavras que a pessoa já sabe, para a Gota puxar assunto com elas
   const sabe = useRef<string[]>([]);
-  if (!sabe.current.length) { const { firmes, entrando } = palavrasSabidas(estado); sabe.current = embaralhar([...firmes, ...entrando]).slice(0, 40).map(i => lema(i)?.dic.replace(/`/g, '')).filter((x): x is string => !!x); }
+  if (!sabe.current.length) { const { firmes, entrando, antes } = palavrasSabidas(estado); sabe.current = embaralhar([...firmes, ...entrando, ...antes]).slice(0, 40).map(i => lema(i)?.dic.replace(/`/g, '')).filter((x): x is string => !!x); }
   const ouv = useOuvinte(alts => { if (alts.length) responder(alts); });
   async function comecar(t: Assunto) {
     setTema(t); hist.current = [{ de: 'gota', ru: t.abre }];
