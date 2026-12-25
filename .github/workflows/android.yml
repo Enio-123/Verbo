@@ -1,0 +1,61 @@
+# Monta o app Android e abre num Android virtual, pra achar erro que a prévia no navegador não mostra.
+# O APK que vai pro celular não sai daqui: ele é montado pelo Expo (EAS), que guarda a chave do app.
+name: Android de teste
+
+on:
+  push:
+    branches: ['claude/project-thread-2cm1ee']
+    paths: ['modules/**', 'app.json', 'package-lock.json', 'testes/android/montar.txt', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-montar
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - name: Espaço no disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+        env:
+          CI: '1'
+      - name: Montar o APK (só pro Android virtual)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          cd android
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain > ../montagem.log 2>&1 || { grep -n -E "^e: |error:|FAILED|What went wrong|Caused by|> " ../montagem.log | head -80; tail -60 ../montagem.log; exit 1; }
+          tail -5 ../montagem.log
+          ls -la app/build/outputs/apk/release
+      - name: O que ocupa espaço no APK
+        if: always()
+        run: |
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          unzip -lv "$APK" | sort -k3 -n -r | head -25
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-teste
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 5
+
+  abrir:
+    needs: montar
+    uses: ./.github/workflows/android-abrir.yml

@@ -1,0 +1,57 @@
+# Instala o APK de teste num Android virtual e passa pelas telas do app.
+name: Android virtual
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-2cm1ee']
+    paths: ['testes/android/roda.py', 'testes/android/estado.json', '.github/workflows/android-abrir.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  abrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: testes
+      # chamado pela montagem: usa o APK dela. Sozinho: usa o último que deu certo.
+      - name: Baixar o APK
+        run: |
+          RUN=${{ github.run_id }}
+          if ! gh run download "$RUN" -R "${{ github.repository }}" -n apk-teste -D apk; then
+            RUN=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=apk-teste&per_page=1" --jq '.artifacts[0].workflow_run.id')
+            gh run download "$RUN" -R "${{ github.repository }}" -n apk-teste -D apk
+          fi
+          ls -la apk
+      - name: Ligar o Android virtual
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n teste -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force
+          printf 'hw.ramSize=4096\nhw.lcd.density=420\nhw.camera.back=virtualscene\nhw.audioInput=yes\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/teste.avd/config.ini
+          nohup "$ANDROID_HOME/emulator/emulator" -avd teste -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene -no-metrics > emulador.log 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb wait-for-device
+          for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell getprop ro.build.version.release
+      - name: Passar pelo app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 testes/android/roda.py apk/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: telas
+          retention-days: 5
