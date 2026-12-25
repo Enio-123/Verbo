@@ -6,7 +6,7 @@ atualiza instala antes.apk, põe progresso nele e instala o app.apk por cima: os
 As imagens das telas vão para telas/ e, pequenas, para o registro (linhas "IMG nome parte dados"). Cada linha do
 resultado começa com PASSOU ou FALHOU.
 """
-import base64, io, json, os, random, re, sqlite3, subprocess, sys, time
+import base64, io, json, os, random, re, shutil, sqlite3, subprocess, sys, time, zipfile
 import xml.etree.ElementTree as ET
 from collections import namedtuple
 from PIL import Image
@@ -168,11 +168,43 @@ def na_frente():
     return APP in ''.join(l for l in sh('dumpsys activity activities').splitlines() if 'ResumedActivity' in l)
 
 
-def grava(**chaves):
-    """Troca o que o app guarda no aparelho, mexendo no banco dele com ele fechado."""
+def raiz():
     if not vivo.get('raiz'):
         adb('root'); time.sleep(3); adb('wait-for-device'); vivo['raiz'] = True
-    fecha()
+
+
+def instala(arquivo):
+    """Instala o arquivo do jeito que veio e devolve a resposta do Android.
+
+    O carregador do React Native (SoLoader 0.12) só abre, de dentro do APK, as bibliotecas do primeiro processador que o
+    aparelho aceita. No celular é o ARM. No Android virtual é o x86_64, mesmo ele também rodando ARM, e o app de ARM não
+    abre. Nesse caso as bibliotecas do próprio APK são copiadas pra pasta de bibliotecas do app, onde ele procura antes.
+    """
+    r = adb('install', '-r', '-g', arquivo, t=300).strip()
+    aceita = sh('getprop ro.product.cpu.abilist').strip().split(',')
+    with zipfile.ZipFile(arquivo) as z:
+        libs = [n for n in z.namelist() if re.fullmatch(r'lib/[^/]+/[^/]+\.so', n)]
+        tem = {n.split('/')[1] for n in libs}
+        usa = next((a for a in aceita if a in tem), '')
+        print('  processadores no APK:', ', '.join(sorted(tem)), '| este Android usa:', usa, flush=True)
+        if 'Success' not in r or not usa or usa == aceita[0]:
+            return r
+        shutil.rmtree('libs', ignore_errors=True); os.makedirs('libs')
+        for n in libs:
+            if n.startswith(f'lib/{usa}/'):
+                open(os.path.join('libs', os.path.basename(n)), 'wb').write(z.read(n))
+    raiz()
+    pasta = os.path.dirname(sh(f'pm path {APP}').strip().splitlines()[0].replace('package:', '')) + '/lib'
+    destino = pasta + '/' + {'arm64-v8a': 'arm64', 'armeabi-v7a': 'arm'}.get(usa, usa)
+    sh('rm -rf /data/local/tmp/libs'); adb('push', 'libs', '/data/local/tmp/libs', t=180)
+    sh(f'mkdir -p {destino}; cp /data/local/tmp/libs/*.so {destino}/; chown -R system:system {pasta}; chmod -R 755 {pasta}; restorecon -R {pasta}; rm -rf /data/local/tmp/libs', t=180)
+    print('  bibliotecas de ARM copiadas pra pasta do app:', sh(f'ls {destino} | wc -l').strip(), flush=True)
+    return r
+
+
+def grava(**chaves):
+    """Troca o que o app guarda no aparelho, mexendo no banco dele com ele fechado."""
+    raiz(); fecha()
     db = f'/data/data/{APP}/databases/RKStorage'
     dono = sh(f'stat -c %U:%G {db}').strip()
     if ':' not in dono:
@@ -454,7 +486,7 @@ def parte_atualiza():
     cartoes = {f'alf1:l{i}': {'id': f'alf1:l{i}', 'n': 2, 'ef': 2.5, 'int': 3, 'vence': 0, 'erros': i % 2} for i in range(6)}
     conta(grava(**{'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': {'feitas': feitas, 'cartoes': cartoes, 'ofensiva': {'dias': 3, 'ultimo': dia, 'recorde': 5}, 'liberarTudo': False, 'diasFeitos': [dia]}, 'versao': 0}}), 'põe progresso no app antigo')
     abrir(); acha(r'Alfabeto', 20); foto('71-antigo-trilha'); fecha()
-    r = adb('install', '-r', '-g', apk, t=300); conta('Success' in r, 'instala o novo por cima do antigo', r.strip()[-300:])
+    r = instala(apk); conta('Success' in r, 'instala o novo por cima do antigo', r[-300:])
     print('  de', antes, 'para', versao(), flush=True)
     conta(versao() != antes, 'a versão mudou'); print('abriu em', abrir(), 'ms', flush=True)
     x = acha(r'^Alfabeto', 60); conta(bool(x) and not acha(r'Continuar sem conta'), 'abre direto na trilha, sem pedir pra entrar de novo', tudo()[:200]); foto('72-novo-trilha')
@@ -472,8 +504,8 @@ print('Android', sh('getprop ro.build.version.release').strip(), '| processadore
 m = re.search(r'(\d+)x(\d+)', sh('wm size'))
 if m:
     LARG, ALT = int(m.group(1)), int(m.group(2))
-t = time.time(); r = adb('install', '-r', '-g', primeiro, t=300)
-conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r.strip()[-120:]}')
+t = time.time(); r = instala(primeiro)
+conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r[-120:]}')
 sem_rede = lambda: bool(re.search(r'Active default network: none', sh('dumpsys connectivity')))
 if parte != 'fala':  # o app inteiro tem de funcionar sem internet
     sh('svc wifi disable'); sh('svc data disable')
