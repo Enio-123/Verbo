@@ -261,7 +261,7 @@ export function textoDoItem(id: string): string | undefined {
   return !u ? undefined : k[0] === 'p' ? u.palavras[i]?.ru : k[0] === 'f' ? u.frases[i]?.ru : k[0] === 'l' ? u.letras?.[i]?.ex : k[0] === 'd' && l ? l.ru.replace('___', l.op[0]) : undefined;
 }
 /** Exercício de revisão para um item pelo id: palavra, frase, letra, lacuna, regra, peça, caminho, aspecto, palavra de história ou frase de vídeo. */
-export function exercicioParaItem(id: string): Ex | null {
+export function exercicioParaItem(id: string, vistas: (uid: string) => string[] = () => []): Ex | null {
   const [uid, k] = id.split(':');
   if (!k) return null;
   const r = Math.random();
@@ -291,7 +291,8 @@ export function exercicioParaItem(id: string): Ex | null {
       if (!m) return null;
       if (m.sentidos.length && r < 0.4) return { t: 'sentido', id, unidade: uid, i: Math.floor(Math.random() * m.sentidos.length) };
       const itens = m.ineditas.length ? m.ineditas.map((_, j) => `i${j}`) : m.leituras.map((_, j) => `q${j}`);
-      return itens.length ? { t: 'inedita', id, unidade: uid, item: embaralhar(itens)[0], nova: false } : null;
+      const v = vistas(uid), livres = itens.filter(x => !v.includes(x));
+      return itens.length ? { t: 'inedita', id, unidade: uid, item: embaralhar(livres.length ? livres : itens)[0], nova: livres.length > 0 } : null;
     }
   }
   return null;

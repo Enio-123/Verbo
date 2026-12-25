@@ -12,7 +12,7 @@ import * as nuvem from './nuvem';
 export type Regra = { vistas: string[]; certas: string[]; dec?: number; acesa?: number };
 /** Erro de fala guardado para virar lição no dia seguinte. */
 export type FalaErrada = { ru: string; pt: string; dito: string; porque: string; em: number; feito?: number };
-export type Ajustes = { falo?: 'm' | 'f'; ouvidoPulado?: string; semRusso?: boolean; viuCor?: boolean };
+export type Ajustes = { falo?: 'm' | 'f'; ouvidoPulado?: string; semRusso?: boolean; viuCor?: boolean; /** já viu o aviso de baixar o russo do microfone */ viuPacote?: boolean };
 export type Estado = {
   feitas: Record<string, number>; // id da lição -> vezes concluída
   cartoes: Record<string, Cartao>;

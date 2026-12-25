@@ -4,11 +4,12 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
 import { MarckScript_400Regular } from '@expo-google-fonts/marck-script';
-import { useFonts, InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold } from '@expo-google-fonts/inter-tight';
+import { useFonts } from 'expo-font';
 import { Dumbbell, Flame, Route, RotateCcw, User } from 'lucide-react-native';
 import { prepararVozes } from './src/audio/tocar';
-import { gerarLicao } from './src/motor/gerador';
-import { ineditasLivres } from './src/motor/progresso';
+import { curso } from './src/curso';
+import { gerarLicao, regraId } from './src/motor/gerador';
+import { ineditasLivres, regraDe } from './src/motor/progresso';
 import { NavCtx, sairDaTela, type Tela } from './src/nav';
 import { cor, fonte, raio } from './src/theme';
 import { Fundo } from './src/ui/Fundo';
@@ -29,6 +30,14 @@ import { Licao } from './src/telas/Licao';
 import { Entrar } from './src/telas/Entrar';
 import { TELAS } from './src/telas';
 import { pararFala } from './src/voz';
+
+// Inter Tight com âncoras de acento nas vogais russas, para o sinal da sílaba forte ficar no meio da letra e solto da maiúscula (ferramentas-ru/scripts/fontes.py).
+const INTER = {
+  InterTight_400Regular: require('./assets/fontes/InterTight_400Regular.ttf'),
+  InterTight_500Medium: require('./assets/fontes/InterTight_500Medium.ttf'),
+  InterTight_600SemiBold: require('./assets/fontes/InterTight_600SemiBold.ttf'),
+  InterTight_700Bold: require('./assets/fontes/InterTight_700Bold.ttf'),
+};
 
 type Aba = 'trilha' | 'praticar' | 'revisao' | 'perfil';
 const ABAS: { k: Aba; rot: string; I: any }[] = [
@@ -70,7 +79,7 @@ function Raiz() {
   }, [aberta, aba, modo]);
   const topo = ins.top + 72, baixo = ins.bottom + 92;
   const abrirLicao = useCallback((u: Parameters<typeof gerarLicao>[0], n: number) => {
-    const l = gerarLicao(u, n, { revisao: montarRevisao(itensVencidos(estado.cartoes), 3), inedita: uid => ineditasLivres(estado, uid), visto: id => !!estado.cartoes[id] });
+    const l = gerarLicao(u, n, { revisao: montarRevisao(itensVencidos(estado.cartoes).filter(id => id !== regraId(u.id)), uid => regraDe(estado, uid).vistas, 3), inedita: uid => ineditasLivres(estado, uid), visto: id => !!estado.cartoes[id] });
     nav.ir({ k: 'licao', id: l.id, titulo: `${u.titulo}, ${l.titulo.toLowerCase()}`, ex: l.ex, ouvido: true });
   }, [estado]);
 
@@ -94,7 +103,7 @@ function Raiz() {
   } else if (aberta) {
     const C = TELAS[aberta.k];
     conteudo = <C key={`${pilha.length}-${aberta.k}`} {...aberta} />;
-  } else conteudo = aba === 'trilha' ? <Trilha topo={topo} baixo={baixo} abrir={abrirLicao} /> : aba === 'praticar' ? <Praticar topo={topo} baixo={baixo} /> : aba === 'revisao' ? <Revisao topo={topo} baixo={baixo} /> : <Perfil topo={topo} baixo={baixo} />;
+  } else conteudo = aba === 'trilha' ? <Trilha topo={topo} baixo={baixo} abrir={abrirLicao} /> : aba === 'praticar' ? <Praticar topo={topo} baixo={baixo} /> : aba === 'revisao' ? <Revisao topo={topo} baixo={baixo} comecar={() => abrirLicao(curso[0], 0)} /> : <Perfil topo={topo} baixo={baixo} />;
 
   return (
     <NavCtx.Provider value={nav}>
@@ -142,7 +151,7 @@ function Raiz() {
 }
 
 export default function App() {
-  const [ok] = useFonts({ InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold, MarckScript_400Regular });
+  const [ok] = useFonts({ ...INTER, MarckScript_400Regular });
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />

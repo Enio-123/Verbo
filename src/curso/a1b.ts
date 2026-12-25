@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const a1b: Unidade[] = [
   {
     id: 'a1u6', nivel: 'A1', titulo: 'Números até 20',
-    dica: 'Idade se diz com мне (para mim), тебе`, ему`, ей: Мне два`дцать лет = Tenho vinte anos. A palavra "anos" muda com o número: 1 год, 2 a 4 го`да, 5 a 20 лет. Ско`лько? = Quanto? Quantos?',
+    dica: 'Idade se diz com мне (pra mim), тебе`, ему`, ей: Мне два`дцать лет = Tenho vinte anos. A palavra "anos" muda com o número: 1 год, 2 a 4 го`да, 5 a 20 лет. Ско`лько? = Quanto? Quantos?',
     palavras: [
       { ru: 'ноль', pt: 'zero' },
       { ru: 'оди`н', pt: 'um' },
@@ -91,7 +91,7 @@ export const a1b: Unidade[] = [
   },
   {
     id: 'a1u8', nivel: 'A1', titulo: 'Onde fica?',
-    dica: 'Para dizer onde algo está, use в (em) e acrescente -е (ou troque o -а final por -е): парк → в па`рке, Москва` → в Москве`, шко`ла → в шко`ле. Palavras em -ия viram -ии: Брази`лия → в Брази`лии. Algumas usam на: на рабо`те, на у`лице. "Em casa" é до`ма. Жить (morar): я живу`, ты живёшь, он живёт.',
+    dica: 'Pra dizer onde algo está, use в (em) e acrescente -е (ou troque o -а final por -е): парк → в па`рке, Москва` → в Москве`, шко`ла → в шко`ле. Palavras em -ия viram -ии: Брази`лия → в Брази`лии. Algumas usam на: на рабо`те, на у`лице. "Em casa" é до`ма. Жить (morar): я живу`, ты живёшь, он живёт.',
     palavras: [
       { ru: 'где', pt: 'onde' },
       { ru: 'здесь', pt: 'aqui' },
@@ -215,7 +215,7 @@ export const a1b: Unidade[] = [
   },
   {
     id: 'a1u11', nivel: 'A1', titulo: 'Eu tenho',
-    dica: 'O russo não usa um verbo "ter" no dia a dia. Diz "junto de mim há": У меня` есть соба`ка = Eu tenho um cachorro (aqui есть quer dizer "há", não "comer"). Mude só a pessoa: у тебя`, у него`, у неё, у нас, у вас, у них. Para "não tenho" use нет, e a coisa muda de forma: У меня` нет вре`мени (Não tenho tempo). Por enquanto, decore essas frases prontas.',
+    dica: 'O russo não usa um verbo "ter" no dia a dia. Diz "junto de mim há": У меня` есть соба`ка = Eu tenho um cachorro (aqui есть quer dizer "há", não "comer"). Mude só a pessoa: у тебя`, у него`, у неё, у нас, у вас, у них. Pra "não tenho" use нет, e a coisa muda de forma: У меня` нет вре`мени (Não tenho tempo). Por enquanto, decore essas frases prontas.',
     palavras: [
       { ru: 'у меня` есть', pt: 'eu tenho' },
       { ru: 'у тебя` есть', pt: 'você tem' },

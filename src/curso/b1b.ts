@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const b1b: Unidade[] = [
   {
     id: 'b1u11', nivel: 'B1', titulo: 'Entrevista de emprego',
-    dica: 'Para dizer a função de alguém, use рабо`тать + instrumental: Он рабо`тает ме`неджером (ele trabalha como gerente). "Ser responsável por" é отвеча`ть за + acusativo: Я отвеча`ю за прода`жи. Pedir demissão é увольня`ться (imperf.) / уво`литься (perf.): Она` уво`лилась в ма`рте. Резюме` não muda de forma nunca.',
+    dica: 'Pra dizer a função de alguém, use рабо`тать + instrumental: Он рабо`тает ме`неджером (ele trabalha como gerente). "Ser responsável por" é отвеча`ть за + acusativo: Я отвеча`ю за прода`жи. Pedir demissão é увольня`ться (imperf.) / уво`литься (perf.): Она` уво`лилась в ма`рте. Резюме` não muda de forma nunca.',
     palavras: [
       { ru: 'собесе`дование', pt: 'entrevista de emprego', alt: ['entrevista'] },
       { ru: 'резюме`', pt: 'currículo' },
@@ -133,7 +133,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u14', nivel: 'B1', titulo: 'O melhor',
-    dica: 'O superlativo mais comum é са`мый + adjetivo, e os dois concordam: са`мый большо`й го`род, са`мая краси`вая страна`, са`мое глубо`кое о`зеро. Лу`чший e ху`дший já significam "o melhor" e "o pior": мой лу`чший друг. Em textos formais aparece наибо`лее + adjetivo, ou a forma em -ейший: крупне`йший (o maior). Para "mais/menos" com qualquer adjetivo, use бо`лее/ме`нее: бо`лее сло`жный, чем тот.',
+    dica: 'O superlativo mais comum é са`мый + adjetivo, e os dois concordam: са`мый большо`й го`род, са`мая краси`вая страна`, са`мое глубо`кое о`зеро. Лу`чший e ху`дший já significam "o melhor" e "o pior": мой лу`чший друг. Em textos formais aparece наибо`лее + adjetivo, ou a forma em -ейший: крупне`йший (o maior). Pra "mais/menos" com qualquer adjetivo, use бо`лее/ме`нее: бо`лее сло`жный, чем тот.',
     palavras: [
       { ru: 'са`мый', pt: 'o mais' },
       { ru: 'лу`чший', pt: 'o melhor', alt: ['melhor'] },
@@ -221,7 +221,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u16', nivel: 'B1', titulo: 'Notícias',
-    dica: 'Para TV e rádio o russo usa по + dativo: по телеви`зору, по ра`дио. Para internet e jornal, в + prepositivo: в интерне`те, в газе`те. Сообща`ть / сообщи`ть о + prepositivo = informar sobre: сообща`ют о пожа`ре. Verbo na 3ª pessoa do plural sem sujeito é o nosso "dizem que": Пи`шут, что... = escrevem que...',
+    dica: 'Pra TV e rádio o russo usa по + dativo: по телеви`зору, по ра`дио. Pra internet e jornal, в + prepositivo: в интерне`те, в газе`те. Сообща`ть / сообщи`ть о + prepositivo = informar sobre: сообща`ют о пожа`ре. Verbo na 3ª pessoa do plural sem sujeito é o nosso "dizem que": Пи`шут, что... = escrevem que...',
     palavras: [
       { ru: 'но`вости', pt: 'notícias', alt: ['noticiário'] },
       { ru: 'сообща`ть', pt: 'informar (imperf.)', alt: ['informar', 'noticiar'] },

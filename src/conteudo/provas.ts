@@ -52,7 +52,7 @@ L Объявле'ние
 ? До како'го ча'са мо'гут приходи'ть го'сти? | До десяти'. | До шести'. | До двена'дцати.
 ? Когда' на'до звони'ть? | Ве'чером. | У'тром. | Но'чью.
 O Объявле'ние на вокза'ле
-F Внима'ние! По'езд но'мер два'дцать семь Москва' — Каза'нь отправля'ется в девятна'дцать часо'в три'дцать мину'т. | Atenção! O trem número 27, Moscou — Kazan, parte às 19h30.
+F Внима'ние! По'езд но'мер два'дцать семь Москва' — Каза'нь отправля'ется в девятна'дцать часо'в три'дцать мину'т. | Atenção! O trem número 27, Moscou-Kazan, parte às 19h30.
 F Поса'дка на тре'тьем пути'. | Embarque na via três.
 F По'езд из Санкт-Петербу'рга опа'здывает на со'рок мину'т из-за сне'га. | O trem de São Petersburgo está atrasado quarenta minutos por causa da neve.
 F Пассажи'ров, кото'рые потеря'ли си'ний рюкза'к, про'сим подойти' к ка'ссе но'мер два. | Pedimos aos passageiros que perderam uma mochila azul que se dirijam ao caixa número dois.
@@ -144,9 +144,9 @@ L О языке' и мышле'нии
 O Отры'вок ле'кции
 M Начну' с призна'ния: я не люблю' сло'во «мотива'ция». | Começo com uma confissão: não gosto da palavra "motivação".
 M На мой взгляд, за ним пря'чется жела'ние получи'ть результа'т, мину'я ску'ку. | A meu ver, atrás dela se esconde a vontade de obter o resultado sem passar pelo tédio.
-M А ведь и'менно ску'ка — тот поро'г, за кото'рым начина'ется мастерство'. | E é justamente o tédio a soleira além da qual começa a maestria.
+M А ведь и'менно ску'ка — тот поро'г, за кото'рым начина'ется мастерство'. | E é justamente o tédio a porta de entrada da maestria.
 M Пиани'ст, игра'ющий га'ммы в со'тый раз, не вдохновлён. Он про'сто не встал со сту'ла. | O pianista que toca as escalas pela centésima vez não está inspirado. Ele só não se levantou da cadeira.
-M Так что в сле'дующий раз, когда' вам ста'нет ску'чно, не спеши'те ра'доваться переры'ву. Возмо'жно, вы в двух шага'х от чего'-то настоя'щего. | Então, da próxima vez que ficar entediado, não se apresse em comemorar o intervalo. Talvez você esteja a dois passos de algo de verdade.
+M Так что в сле'дующий раз, когда' вам ста'нет ску'чно, не спеши'те ра'доваться переры'ву. Возмо'жно, вы в двух шага'х от чего'-то настоя'щего. | Então, da próxima vez que o tédio bater, não se apresse em comemorar o intervalo. Talvez você esteja a dois passos de algo de verdade.
 ? Что, по мне'нию ле'ктора, пря'чется за сло'вом «мотива'ция»? | Жела'ние избежа'ть ску'ки. | Страх неуда'чи. | Любо'вь к де'лу.
 ? Как ле'ктор отно'сится к ску'ке? | Счита'ет её нача'лом мастерства'. | Счита'ет её боле'знью. | Предлага'ет её избега'ть.
 ? Заче'м он вспомина'ет пиани'ста? | Что'бы показа'ть си'лу упо'рства. | Что'бы посмея'ться над ним. | Что'бы рассказа'ть о му'зыке.
@@ -155,7 +155,7 @@ E Escreva um pequeno ensaio: vale a pena aprender uma língua que quase ninguém
 S Что зна'чит для вас «владе'ть языко'м»? | O que significa pra você "dominar uma língua"? | значит ...; когда ...; на мой ...; означает ...
 S Приведи'те приме'р погово'рки и объясни'те её смысл. | Dê um exemplo de ditado e explique o sentido. | значит ...; смысл ...; говорят ...; означает ...
 S Как бы вы возрази'ли челове'ку, кото'рый счита'ет, что чита'ть кни'ги бо'льше не ну'жно? | Como rebateria alguém que acha que não é mais preciso ler livros? | однако ...; во-первых ...; книг*; не соглас* ...; если ...
-S Расскажи'те исто'рию, в кото'рой вы оказа'лись не пра'вы. | Conte uma história em que você estava errado. | однажды ...; оказал* ...; думал* ...; ошиб* ...
+S Расскажи'те исто'рию, в кото'рой вы оказа'лись не пра'вы. | Conte uma história em que você não tinha razão. | однажды ...; оказал* ...; думал* ...; ошиб* ...
 S Подведи'те ито'г: чему' вас научи'л ру'сский язы'к? | Faça um balanço: o que o russo ensinou a você? | научил* ...; понял* ...; теперь ...; благодаря ...
 `;
 

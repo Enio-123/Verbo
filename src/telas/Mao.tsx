@@ -125,7 +125,7 @@ function Escrever({ p, progresso, sair, seguir }: { p: Extract<Passo, { t: 'escr
           <View style={{ flex: 1 }}><T v="sub">{instrucao}</T><T v="mini">{comAcento(p.ru)}, {p.pt}</T></View>
           <BotaoSom texto={p.ru} tam={46} />
         </View>
-        <Caderno modelo={modelo} larg={w.larg - 30} modo={p.modo} largura={largura} limpo={limpo} animar={animar} travado={!!res} cobre={!!res && p.modo !== 'guia'} faltou={res && !res.ok ? res.faltou : undefined} tinta={res?.ok ? cor.certo : cor.ambar} aoMudar={d => { desenho.current = d; setTem(d.flat().length > 3); }} />
+        <Caderno modelo={modelo} larg={w.larg - 30} modo={p.modo} largura={largura} limpo={limpo} animar={animar} travado={!!res} cobre={!!res && (p.modo !== 'guia' || !res.ok)} faltou={res && !res.ok ? res.faltou : undefined} tinta={res?.ok ? cor.certo : cor.ambar} aoMudar={d => { desenho.current = d; setTem(d.flat().length > 3); }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 }}>
           {p.modo !== 'livre' || res ? <Atalho I={Play} rotulo="Ver como se escreve" onPress={() => { apagar(); setAnimar(n => n + 1); }} /> : <View />}
           {tem && !res ? <Atalho I={Eraser} rotulo="Apagar" onPress={apagar} /> : null}

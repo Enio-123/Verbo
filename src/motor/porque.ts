@@ -38,6 +38,8 @@ const PREP_G = 'из у без для до от после около проти
 const preposicao = (t?: Token) => (t ? simples(limpa(t.w)).replace(/^со$/, 'с').replace(/^во$/, 'в').replace(/^ко$/, 'к').replace(/^обо?$/, 'о') : '');
 
 const NUMERO = new Set('ноль два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто сто двести триста четыреста пятьсот шестьсот семьсот восемьсот девятьсот сколько несколько'.split(' '));
+/** Número ou palavra de quantidade, na forma de dicionário. */
+export const ehNumero = (dic: string) => NUMERO.has(simples(dic)) || /^(оба|обе|полтора|тысяча|миллион|двое|трое|четверо|много|мало)$/.test(simples(dic));
 const PRECISA = /^(можно|нужно|надо|нельзя|нужен|нужна|нужны|нужное)$/;
 const DEVE = /^(должен|должна|должны|должно|рад|рада|рады|готов|готова|готовы)$/;
 const PEDIDO = /^(мне|нам|можно|пожалуйста|дай|дайте|нужно|надо)$/;
@@ -81,7 +83,8 @@ export function explicaForma(ts: Token[], k: number): string {
     if (outro > k) return `${A('друг дру`га')} é "um ao outro": este primeiro nunca muda.`;
     if (outro >= 0) return `${A('друг дру`га')} é "um ao outro": o primeiro fica parado e só este segundo muda.${vira}`;
   }
-  if (NUMERO.has(base) && t.motivo !== 'P') return base === 'сколько' ? 'Pergunta a quantidade, e aqui fica na forma de dicionário.' : mudou ? `A quantidade também muda de final.${vira}` : 'Diz quantos, e aqui fica na forma de dicionário.';
+  if (NUMERO.has(base) && t.motivo === 'P' && manda && t.papel !== 'q') return `Diz quantos, depois de ${mw}.${vira || ` ${A(baixa(t, k))} fica igual.`}`;
+  if (NUMERO.has(base)) return base === 'сколько' ? 'Pergunta a quantidade, e aqui fica na forma de dicionário.' : mudou ? `A quantidade também muda de final.${vira}` : 'Diz quantos, e aqui fica na forma de dicionário.';
   if (DE_QUEM[s] && ts[k + 1] && (!t.motivo || t.motivo === 'G') && (ts[k + 1].lema?.cl === 'n' || ts[k + 1].lema?.cl === 'a')) return `Diz de quem é: ${DE_QUEM[s]}. Não muda nunca.`;
   if (l.cl === 'a' && f >= 24) return explicaCurto(ts, k, vira);
   const plural = l.cl === 'n' ? f >= 6 : l.cl === 'a' ? f >= 18 : false, bloco = l.cl === 'a' && f >= 0 ? Math.floor(f / 6) : 0;
@@ -100,6 +103,12 @@ export function explicaForma(ts: Token[], k: number): string {
     return A(e) + (vira || (t.papel === 'r' && (l.cl === 'n' || l.cl === 'a') ? ` ${A(baixa(t, k))} fica igual.` : ''));
   };
   const semMotivo = () => {
+    // preposição: não muda, mas é ela que muda a palavra seguinte
+    const j = l.cl === 'o' ? ts.findIndex(x => x.motivo === 'P' && x.manda === k && x.lema && x.lema.cl !== 'a' && x.papel && x.papel !== 'q') : -1;
+    if (j > 0) {
+      const x = ts[j], dela = A(baixa(x, j));
+      return simples(limpa(x.w)) === simples(x.lema!.dic) ? `Não muda, mas manda: pede o final de "${PAPEL[x.papel as Papel].nome}", que em ${dela} é igual ao do dicionário.` : `Não muda, mas manda: é por causa dela que ${A(x.lema!.dic)} virou ${dela}.`;
+    }
     if (l.cl === 'o' || l.cl === 'd' || l.naoMuda) return 'Esta palavra não muda nunca.';
     if (!mudou) return pedida(ts, k) ? `É o que alguém pede, mas não muda: ${igual}` : 'Está na forma de dicionário.';
     const antes = ts.slice(0, k).reverse().find(x => x.lema?.cl !== 'a');

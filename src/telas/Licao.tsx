@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { metodoDe } from '../metodo';
 import { Ex, outraDaMesmaRegra } from '../motor/gerador';
 import { exNoSeuGenero } from '../motor/genero';
-import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel, terminaParada } from '../motor/progresso';
+import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel, regraDe, terminaParada } from '../motor/progresso';
 import { novosNaTela } from '../motor/tela';
 import { comAcento } from '../motor/texto';
 import { Saida } from '../nav';
@@ -81,6 +81,11 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair,
 
   function aplicar(r: Resultado) {
     const extra = extras.current.has(ex), certo = r.v !== 'errado', novas: Ex[] = [];
+    if (certo && r.regra?.tipo === 'inedita' && r.regra.item) {
+      const { unidade, item } = r.regra, nova = !regraDe(estado, unidade).vistas.includes(item);
+      const acendeu = !extra && !acesa(estado, unidade) && acesa(marcarInedita(estado, unidade, item, true), unidade);
+      r = { ...r, titulo: acendeu ? 'A regra acendeu' : nova ? 'Certo, e era inédita' : 'Certo', porque: !acendeu ? undefined : nova ? 'Você acertou em três frases que nunca tinha visto. Isso não é decorar, é entender.' : 'Você acertou três frases diferentes, e nesta você já tinha errado. Agora sabe por quê.' };
+    }
     // "Você já faz isso em português" aparece uma vez por regra em cada lição
     const uid = r.regra?.unidade ?? ex.id.split(':')[0], ponte = r.ponte ?? (!certo && !pontes.current.has(uid) && ['lacuna', 'sentido', 'inedita'].includes(ex.t) ? metodoDe(uid)?.ponte : undefined);
     if (ponte) pontes.current.add(uid);

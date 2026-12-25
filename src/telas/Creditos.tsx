@@ -14,12 +14,12 @@ import { Pressable } from '../ui/Toque';
 type Item = { nome: string; sobre: string; link?: string };
 const GRUPOS: { titulo: string; itens: () => Item[] }[] = [
   { titulo: 'Vozes', itens: () => [
-    { nome: 'Vozes em russo: Silero', sobre: 'Silero Team. CC BY-NC-SA 4.0, só para uso sem fim comercial.', link: 'https://github.com/snakers4/silero-models' },
+    { nome: 'Vozes em russo: Silero', sobre: 'Silero Team. CC BY-NC-SA 4.0, só pra uso sem fim comercial.', link: 'https://github.com/snakers4/silero-models' },
     { nome: 'Voz em português: Piper, Faber', sobre: 'Open Home Foundation. Gravações em CC0.', link: 'https://huggingface.co/rhasspy/piper-voices' },
-    { nome: `Gente de verdade: ${PESSOAS.ana} e ${PESSOAS.dmi}`, sobre: `Dos vídeos ${Object.values(VIDEOS).map(v => `"${v}"`).join(', ')}. As gravações são dos canais e estão aqui só para uso pessoal.` },
+    { nome: `Gente de verdade: ${PESSOAS.ana} e ${PESSOAS.dmi}`, sobre: `Dos vídeos ${Object.values(VIDEOS).map(v => `"${v}"`).join(', ')}. As gravações são dos canais e estão aqui só pra uso pessoal.` },
   ] },
   { titulo: 'Palavras', itens: () => [
-    { nome: 'OpenRussian', sobre: 'Formas e acentos das palavras, adaptados para o app. CC BY-SA 4.0, e a adaptação segue a mesma licença.', link: 'https://github.com/Badestrand/russian-dictionary' },
+    { nome: 'OpenRussian', sobre: 'Formas e acentos das palavras, adaptados pro app. CC BY-SA 4.0, e a adaptação segue a mesma licença.', link: 'https://github.com/Badestrand/russian-dictionary' },
   ] },
   { titulo: 'Músicas', itens: () => [
     ...cancoes().map(c => ({ nome: comAcento(c.titulo), sobre: `${/^наро/.test(c.origem) ? 'Canção popular russa' : `Letra: ${comAcento(c.origem)}`}. Domínio público.` })),
@@ -44,7 +44,7 @@ export function TelaCreditos() {
   const { voltar } = useNav();
   return (
     <Quadro titulo="Créditos" sair={voltar}>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>O curso, as histórias, as conversas e a Gota foram feitos para o Verbo. Isto aqui veio de outras pessoas.</T>
+      <T style={{ color: cor.mudo, marginBottom: 18 }}>O curso, as histórias, as conversas e a Gota foram feitos pro Verbo. Isto aqui veio de outras pessoas.</T>
       {GRUPOS.map(g => (
         <View key={g.titulo} style={{ marginBottom: 20 }}>
           <T v="rotulo" style={{ color: cor.mudo, marginBottom: 8, marginLeft: 4 }}>{g.titulo}</T>

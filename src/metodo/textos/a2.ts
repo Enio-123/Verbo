@@ -283,7 +283,7 @@ Q Com -ся, o que some da frase?
 - A pessoa que faz | Só o professor sumiu. "Nós" e "ela" continuam lá.
 - O tempo do verbo | Todas são agora, com ou sem -ся.
 ? À esquerda sempre tem mais alguém ou alguma coisa: a aula, o amigo, o livro.
-R Com -ся o verbo fica sem objeto direto: уро'к начина'ется. Depois de vogal é -сь (бою'сь), depois de consoante é -ся (бои'тся).
+R Com -ся o verbo fica sem a coisa que recebe a ação: уро'к начина'ется. Depois de vogal é -сь (бою'сь), depois de consoante é -ся (бои'тся).
 B É "devolver" e "voltar", "encontrar" e "se encontrar". O russo faz os dois com o mesmo verbo.
 S O que ela faz? :: Она' возвраща'ется. | Volta | Devolve alguma coisa | -ся tira o objeto. Devolver seria возвраща'ет.
 S O que acontece às sete? :: Фильм конча'ется в семь. | O filme termina | O filme começa | конча'ется é termina. Começa é начина'ется.

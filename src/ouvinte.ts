@@ -16,8 +16,13 @@ export async function russoNoAparelho(): Promise<boolean> {
   try { const r = await Modulo.getSupportedLocales({ androidRecognitionServicePackage: SERVICO }); noAparelho = r.installedLocales.some(l => l.toLowerCase().startsWith('ru')); } catch { noAparelho = false; }
   return noAparelho!;
 }
-export async function baixarRusso(): Promise<boolean> {
-  try { await Modulo.androidTriggerOfflineModelDownload({ locale: 'ru-RU' }); return true; } catch { return false; }
+/** Vale avisar que dá pra baixar o russo? Só no Android que ouve voz e ainda não tem o idioma. */
+export const faltaRusso = async () => Platform.OS === 'android' && Number(Platform.Version) >= 33 && podeOuvir() && !(await russoNoAparelho());
+export async function baixarRusso(): Promise<'pronto' | 'agendado' | 'falhou'> {
+  try {
+    const { status } = await Modulo.androidTriggerOfflineModelDownload({ locale: 'ru-RU' });
+    return status === 'download_success' && (await russoNoAparelho()) ? 'pronto' : 'agendado';
+  } catch { return 'falhou'; }
 }
 const MOTIVO: Record<string, string> = {
   'not-allowed': 'Libere o microfone nas configurações do celular pra usar isto.',

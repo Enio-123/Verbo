@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const c1b: Unidade[] = [
   {
     id: 'c1u9', nivel: 'C1', titulo: 'Ironia e humor',
-    dica: 'No russo a ironia mora na entonação: um Ну коне`чно arrastado quer dizer o contrário de "claro". Ага`, щас! é o nosso "até parece!", e Ну ты даёшь! serve para espanto, seja elogio ou bronca ("você é demais!"). Шу`тка é qualquer brincadeira; анекдо`т é aquela piada curta com final, contada como história. Подка`лывать é zoar alguém de leve, sem maldade.',
+    dica: 'No russo a ironia mora na entonação: um Ну коне`чно arrastado quer dizer o contrário de "claro". Ага`, щас! é o nosso "até parece!", e Ну ты даёшь! serve pra espanto, seja elogio ou bronca ("você é demais!"). Шу`тка é qualquer brincadeira; анекдо`т é aquela piada curta com final, contada como história. Подка`лывать é zoar alguém de leve, sem maldade.',
     palavras: [
       { ru: 'иро`ния', pt: 'ironia' },
       { ru: 'сарка`зм', pt: 'sarcasmo' },
@@ -90,7 +90,7 @@ export const c1b: Unidade[] = [
   },
   {
     id: 'c1u11', nivel: 'C1', titulo: 'Argumentar',
-    dica: 'Para organizar um argumento: во-пе`рвых, во-вторы`х (em primeiro, em segundo lugar), с одно`й стороны`... с друго`й стороны`... e no fim сле`довательно (portanto) ou в ито`ге (no fim das contas). Тем не ме`нее é um "no entanto" mais forte que но: Э`то до`рого, тем не ме`нее я куплю`. До`вод e аргуме`нт são sinônimos; до`вод soa um pouco mais livresco.',
+    dica: 'Pra organizar um argumento: во-пе`рвых, во-вторы`х (em primeiro, em segundo lugar), с одно`й стороны`... с друго`й стороны`... e no fim сле`довательно (portanto) ou в ито`ге (no fim das contas). Тем не ме`нее é um "no entanto" mais forte que но: Э`то до`рого, тем не ме`нее я куплю`. До`вод e аргуме`нт são sinônimos; до`вод soa um pouco mais livresco.',
     palavras: [
       { ru: 'аргуме`нт', pt: 'argumento' },
       { ru: 'до`вод', pt: 'argumento (razão)', alt: ['argumento', 'razão'] },
@@ -307,7 +307,7 @@ export const c1b: Unidade[] = [
   },
   {
     id: 'c1u16', nivel: 'C1', titulo: 'Gírias atuais',
-    dica: 'Gíria é para amigos e redes sociais, nunca para entrevista de emprego ou e-mail formal. Кру`то e прико`льно são o nosso "massa" e "legal"; норм é "de boa", "tá ok". Muita gíria nova vem do inglês: кринж (vergonha alheia), хайп, краш, и`зи. Туси`ть é sair, fazer rolê, e залипа`ть é ficar vidrado em algo: Я зали`п в телефо`не. Ору`! (literalmente "tô gritando") é o nosso "kkkk, morri".',
+    dica: 'Gíria é pra amigos e redes sociais, nunca pra entrevista de emprego ou e-mail formal. Кру`то e прико`льно são o nosso "massa" e "legal"; норм é "de boa", "tá ok". Muita gíria nova vem do inglês: кринж (vergonha alheia), хайп, краш, и`зи. Туси`ть é sair, fazer rolê, e залипа`ть é ficar vidrado em algo: Я зали`п в телефо`не. Ору`! (literalmente "tô gritando") é o nosso "kkkk, morri".',
     palavras: [
       { ru: 'кру`то', pt: 'massa (top)', alt: ['massa', 'top', 'demais'] },
       { ru: 'прико`льно', pt: 'legal (engraçado)', alt: ['legal', 'engraçado'] },

@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const a1d: Unidade[] = [
   {
     id: 'a1u19', nivel: 'A1', titulo: 'Minha rotina',
-    dica: 'Verbos com -ся são reflexivos: a ação volta para quem faz. Depois de vogal o -ся vira -сь: я просыпа`юсь, ты просыпа`ешься, он просыпа`ется, мы просыпа`емся, вы просыпа`етесь, они` просыпа`ются. O -ться e o -тся soam iguais, "tsa". Учи`ться é estudar (ser aluno); учи`ть é estudar alguma coisa: я учу` ру`сский. Встава`ть (levantar): я встаю`, ты встаёшь.',
+    dica: 'Verbos com -ся são reflexivos: a ação volta pra quem faz. Depois de vogal o -ся vira -сь: я просыпа`юсь, ты просыпа`ешься, он просыпа`ется, мы просыпа`емся, вы просыпа`етесь, они` просыпа`ются. O -ться e o -тся soam iguais, "tsa". Учи`ться é estudar (ser aluno); учи`ть é estudar alguma coisa: я учу` ру`сский. Встава`ть (levantar): я встаю`, ты встаёшь.',
     palavras: [
       { ru: 'встава`ть', pt: 'levantar', alt: ['levantar-se'] },
       { ru: 'просыпа`ться', pt: 'acordar' },
@@ -46,7 +46,7 @@ export const a1d: Unidade[] = [
   },
   {
     id: 'a1u20', nivel: 'A1', titulo: 'Do que eu gosto',
-    dica: 'Para "eu gosto de" o russo inverte: a coisa "agrada a mim". Мне нра`вится му`зыка = Eu gosto de música. Com plural: Мне нра`вятся кни`ги. Para gostar de fazer algo use люблю` + verbo: Я люблю` чита`ть. A quem agrada: мне, тебе`, ему`, ей, нам, вам, им. Jogar é игра`ть в (игра`ть в футбо`л); tocar instrumento é игра`ть на (игра`ть на гита`ре).',
+    dica: 'Pra "eu gosto de" o russo inverte: a coisa "agrada a mim". Мне нра`вится му`зыка = Eu gosto de música. Com plural: Мне нра`вятся кни`ги. Pra gostar de fazer algo use люблю` + verbo: Я люблю` чита`ть. A quem agrada: мне, тебе`, ему`, ей, нам, вам, им. Jogar é игра`ть в (игра`ть в футбо`л); tocar instrumento é игра`ть на (игра`ть на гита`ре).',
     palavras: [
       { ru: 'нра`вится', pt: 'agrada', alt: ['gosta'] },
       { ru: 'нам', pt: 'para nós', alt: ['a nós'] },
@@ -87,7 +87,7 @@ export const a1d: Unidade[] = [
   },
   {
     id: 'a1u21', nivel: 'A1', titulo: 'Corpo e saúde',
-    dica: 'Dor se diz "em mim dói": У меня` боли`т голова` = Estou com dor de cabeça. Com plural: У меня` боля`т но`ги. Рука` é mão e também braço; нога` é pé e também perna. Para como você se sente: Мне пло`хо (Estou mal), Мне лу`чше (Estou melhor). Мыть (lavar): я мо`ю, ты мо`ешь.',
+    dica: 'Dor se diz "em mim dói": У меня` боли`т голова` = Estou com dor de cabeça. Com plural: У меня` боля`т но`ги. Рука` é mão e também braço; нога` é pé e também perna. Pra como você se sente: Мне пло`хо (Estou mal), Мне лу`чше (Estou melhor). Мыть (lavar): я мо`ю, ты мо`ешь.',
     palavras: [
       { ru: 'голова`', pt: 'cabeça' },
       { ru: 'рука`', pt: 'mão', img: 'mao', alt: ['braço'] },
@@ -128,7 +128,7 @@ export const a1d: Unidade[] = [
   },
   {
     id: 'a1u22', nivel: 'A1', titulo: 'Pedindo coisas',
-    dica: 'Para pedir ou mandar (imperativo): com amigos, a forma curta: Скажи`! Дай! Смотри`! Com desconhecidos ou com várias pessoas, ponha -те no fim: Скажи`те, Да`йте, Смотри`те. Не na frente proíbe: Не говори` гро`мко (Não fale alto). Com пожа`луйста fica educado.',
+    dica: 'Pra pedir ou mandar (imperativo): com amigos, a forma curta: Скажи`! Дай! Смотри`! Com desconhecidos ou com várias pessoas, ponha -те no fim: Скажи`те, Да`йте, Смотри`те. Не na frente proíbe: Не говори` гро`мко (Não fale alto). Com пожа`луйста fica educado.',
     palavras: [
       { ru: 'скажи`те', pt: 'diga', alt: ['me diga'] },
       { ru: 'да`йте', pt: 'dê', alt: ['me dê'] },

@@ -8,7 +8,7 @@ import { Pressable } from '../ui/Toque';
 import { falar, type Fala } from '../voz';
 import type { Papel } from '../metodo/tipos';
 import { Veredito } from '../motor/texto';
-import { useRaioX } from '../ui/RaioX';
+import { useRaioX } from '../ui/raioxCtx';
 import type { Marca } from '../ui/Ru';
 
 export type Resultado = {
@@ -27,6 +27,12 @@ export type Resultado = {
 };
 export type PropsEx<E> = { ex: E; travado: boolean; onPronto: (f: (() => Resultado | null) | null) => void; onAuto: (r: Resultado) => void; onPular: () => void };
 
+/** Borda e fundo de uma ficha: marcada, certa ou errada. */
+export const tinta = (estado?: 'certo' | 'errado', marcada?: boolean) => ({
+  borderWidth: estado || marcada ? 1.5 : 1,
+  borderColor: estado === 'certo' ? cor.certo : estado === 'errado' ? cor.errado : marcada ? cor.ambar : cor.linha,
+  backgroundColor: estado === 'certo' ? cor.certoFundo : estado === 'errado' ? cor.erradoFundo : marcada ? 'rgba(255,176,32,0.12)' : cor.materialForte,
+});
 export function Cartao({ selecionado, estado, onPress, children, style, rotulo, raiox }: { raiox?: string; selecionado?: boolean; estado?: 'certo' | 'errado' | 'apagado'; onPress?: () => void; children: React.ReactNode; style?: ViewStyle; rotulo?: string }) {
   const borda = estado === 'certo' ? cor.certo : estado === 'errado' ? cor.errado : selecionado ? cor.ambar : cor.linha;
   const fundo = estado === 'certo' ? cor.certoFundo : estado === 'errado' ? cor.erradoFundo : selecionado ? 'rgba(255,176,32,0.12)' : cor.material;

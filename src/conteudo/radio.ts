@@ -184,7 +184,7 @@ P Сейча'с... Хлеб! Полчемода'на хле'ба! | Já vejo... 
 N Па'вел, э'то са'мый лу'чший день в ва'шей жи'зни? | Pavel, este é o melhor dia da sua vida?
 P Ду'маю, да. | Acho que sim.
 ? Onde foi a festa? | Na plataforma da estação | Num restaurante | Dentro do vagão
-? Por que gritam "го'рько" num casamento russo? | Pra os noivos se beijarem | Porque a comida é ruim | Pra pedir outra música
+? Por que gritam "го'рько" num casamento russo? | Pros noivos se beijarem | Porque a comida é ruim | Pra pedir outra música
 ? O que o Boris deu ao Pavel? | A mala dele, com pão | Um gorro novo | Dinheiro
 
 @r7 b1u3 | Новосиби'рск | Че'рез Обь | Atravessando o Ob
@@ -304,7 +304,7 @@ N Потому' что по'езд — э'то ма'ленькое о'бщест
 P Наприме'р? | Por exemplo?
 N Наприме'р, едо'й де'лятся, не спра'шивая. О'бувь снима'ют. О поли'тике не спо'рят по'сле десяти'. | Por exemplo, dividem comida sem perguntar. Tiram os sapatos. Não discutem política depois das dez.
 P А ещё все зна'ют, что я потеря'л чемода'н. | E todo mundo sabe que eu perdi a mala.
-N Об э'том зна'ет весь соста'в, от пе'рвого ваго'на до после'днего. | Disso sabe a composição inteira, do primeiro vagão ao último.
+N Об э'том зна'ет весь соста'в, от пе'рвого ваго'на до после'днего. | Isso o trem inteiro sabe, do primeiro vagão ao último.
 P Вчера' ко мне' подошла' незнако'мая же'нщина и подари'ла руба'шку. | Ontem uma mulher desconhecida veio até mim e me deu uma camisa.
 N Краси'вую? | Bonita?
 P Ужа'сную. Но я её наде'л и чуть не запла'кал. | Horrível. Mas eu vesti e quase chorei.

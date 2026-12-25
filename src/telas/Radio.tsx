@@ -47,11 +47,11 @@ const acharPonto = (ts: Trecho[], ms: number): Ponto => {
   return { l: t.l, w };
 };
 
-function LinhaKaraoke({ ru, pt, nome, dela, agora, w, trad, aoTocar }: { ru: string; pt: string; nome?: string; dela?: boolean; agora: boolean; w: number; trad: boolean; aoTocar: () => void }) {
+function LinhaKaraoke({ ru, pt, nome, dela, agora, w, trad, aoTocar, pausar }: { ru: string; pt: string; nome?: string; dela?: boolean; agora: boolean; w: number; trad: boolean; aoTocar: () => void; pausar: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(ru)}`} onPress={() => { Haptics.selectionAsync().catch(() => {}); aoTocar(); }} style={({ pressed }) => ({ paddingVertical: 9, paddingHorizontal: 14, borderRadius: raio.m, backgroundColor: agora ? cor.ambarEscuro : 'transparent', opacity: pressed ? 0.75 : 1 })}>
       {nome ? <T v="mini" style={{ color: dela ? cor.ambar : '#7CC4FF', fontFamily: fonte.s }}>{comAcento(nome)}</T> : null}
-      <Ru texto={ru} tam={20} peso={agora ? 's' : 'm'} cor={agora ? cor.texto : 'rgba(245,241,234,0.72)'} ativa={agora ? w : undefined} semToque cores="nao" />
+      <Ru texto={ru} tam={20} peso={agora ? 's' : 'm'} cor={agora ? cor.texto : 'rgba(245,241,234,0.72)'} ativa={agora ? w : undefined} aoTocar={aoTocar} antesDoRaioX={pausar} cores="nao" />
       {trad ? <T v="mini">{pt}</T> : null}
     </Pressable>
   );
@@ -95,7 +95,7 @@ export function TelaEpisodio({ id }: { id: string }) {
     return (
       <Quadro titulo={comAcento(e.titulo)} sair={() => { som.pausar(); setFase(respondeu ? 'fim' : 'ouvir'); }} rolagem={sv} direita={<View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}><BotaoVel v={vel} aoMudar={velocidade} /><BotaoTrad on={trad} aoMudar={() => setTrad(t => !t)} /></View>} rodape={<Tocador som={som} compacto />}>
         <View onLayout={ev => { base.current = ev.nativeEvent.layout.y; }} style={{ marginHorizontal: -8, gap: 2 }}>
-          {e.falas.map((f, l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={f.ru} pt={f.pt} nome={NOME[f.q]} dela={f.q === 'N'} agora={ponto.l === l} w={ponto.w} trad={trad} aoTocar={() => { const t = trechos.find(x => x.l === l); if (t) { som.ir(t.de); som.tocar(); } }} /></View>)}
+          {e.falas.map((f, l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={f.ru} pt={f.pt} nome={NOME[f.q]} dela={f.q === 'N'} agora={ponto.l === l} w={ponto.w} trad={trad} pausar={som.pausar} aoTocar={() => { const t = trechos.find(x => x.l === l); if (t) { som.ir(t.de); som.tocar(); } }} /></View>)}
         </View>
       </Quadro>
     );
@@ -153,7 +153,7 @@ export function TelaCancao({ id }: { id: string }) {
     <Quadro titulo={comAcento(c.titulo)} sair={voltar} rolagem={sv} direita={<View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}><BotaoVel v={vel} aoMudar={() => { const v = vel === 1 ? 0.8 : 1; setVel(v); som.velocidade(v); }} /><BotaoTrad on={trad} aoMudar={() => setTrad(t => !t)} /></View>} rodape={<Tocador som={som} compacto />}>
       <T tela style={{ color: cor.mudo, marginBottom: 14 }}>{c.pt}. {/^наро/.test(c.origem) ? 'Canção popular russa.' : `Letra: ${comAcento(c.origem)}.`} Toque num verso pra ouvir falado, devagar.</T>
       <View onLayout={ev => { base.current = ev.nativeEvent.layout.y; }} style={{ marginHorizontal: -8, gap: 2 }}>
-        {c.linhas.map(([ru, pt], l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={ru} pt={pt} agora={ponto.l === l} w={ponto.w} trad={trad} aoTocar={() => { som.pausar(); falar(ru, { quem: 'gota', lento: true }); }} /></View>)}
+        {c.linhas.map(([ru, pt], l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={ru} pt={pt} agora={ponto.l === l} w={ponto.w} trad={trad} pausar={som.pausar} aoTocar={() => { som.pausar(); falar(ru, { quem: 'gota', lento: true }); }} /></View>)}
       </View>
     </Quadro>
   );

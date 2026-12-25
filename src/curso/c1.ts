@@ -133,7 +133,7 @@ export const c1: Unidade[] = [
   },
   {
     id: 'c1u4', nivel: 'C1', titulo: 'Fraseologismos',
-    dica: 'Фразеологи`змы são expressões cujo sentido não é a soma das palavras. Как ры`ба в воде` = como peixe na água (igual ao português!). Сиде`ть сложа` ру`ки = ficar de braços cruzados; держа`ть язы`к за зуба`ми = ficar de bico calado; вы`йти сухи`м из воды` = sair ileso, se safar; на седьмо`м не`бе = nas nuvens de felicidade. Para desejar boa sorte: Ни пу`ха ни пера`! E a resposta tradicional é К чёрту!',
+    dica: 'Фразеологи`змы são expressões cujo sentido não é a soma das palavras. Как ры`ба в воде` = como peixe na água (igual ao português!). Сиде`ть сложа` ру`ки = ficar de braços cruzados; держа`ть язы`к за зуба`ми = ficar de bico calado; вы`йти сухи`м из воды` = sair ileso, se safar; на седьмо`м не`бе = nas nuvens de felicidade. Pra desejar boa sorte: Ни пу`ха ни пера`! E a resposta tradicional é К чёрту!',
     palavras: [
       { ru: 'как ры`ба в воде`', pt: 'como peixe na água' },
       { ru: 'сиде`ть сложа` ру`ки', pt: 'ficar de braços cruzados' },
@@ -177,7 +177,7 @@ export const c1: Unidade[] = [
   },
   {
     id: 'c1u5', nivel: 'C1', titulo: 'Ordem e ênfase',
-    dica: 'A ordem das palavras em russo é livre, mas não aleatória: o que já é conhecido vem primeiro e a informação nova vai para o fim. Э`то он сде`лал = foi ELE que fez; Он э`то сде`лал = ele fez isso (o foco é a ação). Compare В ко`мнату вошла` же`нщина (entrou UMA mulher) com Же`нщина вошла` в ко`мнату (A mulher entrou). Na fala, a entonação também marca o foco: a palavra destacada leva o tom mais forte.',
+    dica: 'A ordem das palavras em russo é livre, mas não aleatória: o que já é conhecido vem primeiro e a informação nova vai pra o fim. Э`то он сде`лал = foi ELE que fez; Он э`то сде`лал = ele fez isso (o foco é a ação). Compare В ко`мнату вошла` же`нщина (entrou UMA mulher) com Же`нщина вошла` в ко`мнату (A mulher entrou). Na fala, a entonação também marca o foco: a palavra destacada leva o tom mais forte.',
     palavras: [
       { ru: 'поря`док слов', pt: 'ordem das palavras' },
       { ru: 'ударе`ние', pt: 'acento tônico' },
@@ -221,7 +221,7 @@ export const c1: Unidade[] = [
   },
   {
     id: 'c1u6', nivel: 'C1', titulo: 'Fala coloquial',
-    dica: 'Na fala rápida do dia a dia o russo encolhe as palavras: щас (= сейча`с), чё (= что), ваще` (= вообще`), ничё (= ничего`). Ти`па e коро`че são muletas como "tipo" e "resumindo"; ну e вро`де (parece que) enchem a frase enquanto você pensa. Use só com amigos: no trabalho, numa prova ou por escrito soa desleixado. Mas entender isso é essencial para séries, músicas e conversa de verdade.',
+    dica: 'Na fala rápida do dia a dia o russo encolhe as palavras: щас (= сейча`с), чё (= что), ваще` (= вообще`), ничё (= ничего`). Ти`па e коро`че são muletas como "tipo" e "resumindo"; ну e вро`де (parece que) enchem a frase enquanto você pensa. Use só com amigos: no trabalho, numa prova ou por escrito soa desleixado. Mas entender isso é essencial pra séries, músicas e conversa de verdade.',
     palavras: [
       { ru: 'щас', pt: 'já (agora, coloquial)' },
       { ru: 'чё', pt: 'o quê (coloquial)' },
@@ -266,7 +266,7 @@ export const c1: Unidade[] = [
   },
   {
     id: 'c1u7', nivel: 'C1', titulo: 'Linguagem oficial',
-    dica: 'O russo de documentos e repartições tem fórmulas próprias: в соотве`тствии с + instrumental (em conformidade com), согла`сно + dativo (conforme: согла`сно прика`зу), в це`лях + genitivo (com o objetivo de). Verbos "pesados" substituem os simples: осуществля`ть (realizar) em vez de де`лать, предоставля`ть (fornecer) em vez de дава`ть. Да`нный = o presente, este. Na conversa isso soa engessado; guarde para avisos, contratos e cartas oficiais.',
+    dica: 'O russo de documentos e repartições tem fórmulas próprias: в соотве`тствии с + instrumental (em conformidade com), согла`сно + dativo (conforme: согла`сно прика`зу), в це`лях + genitivo (com o objetivo de). Verbos "pesados" substituem os simples: осуществля`ть (realizar) em vez de де`лать, предоставля`ть (fornecer) em vez de дава`ть. Да`нный = o presente, este. Na conversa isso soa engessado; guarde pra avisos, contratos e cartas oficiais.',
     palavras: [
       { ru: 'в соотве`тствии с', pt: 'em conformidade com' },
       { ru: 'согла`сно', pt: 'conforme (segundo)' },
@@ -310,7 +310,7 @@ export const c1: Unidade[] = [
   },
   {
     id: 'c1u8', nivel: 'C1', titulo: 'Literatura russa',
-    dica: 'Para falar de livros: рома`н é o romance longo, по`весть fica no meio (novela) e расска`з é o conto. Геро`й é o protagonista, персона`ж qualquer personagem, сюже`т o enredo. Пу`шкин é considerado o criador da língua literária russa moderna; Толсто`й escreveu «Война` и мир», Достое`вский «Преступле`ние и наказа`ние», e Че`хов ficou famoso pelos contos e peças. Livro que não dá para largar: чита`ется на одно`м дыха`нии.',
+    dica: 'Pra falar de livros: рома`н é o romance longo, по`весть fica no meio (novela) e расска`з é o conto. Геро`й é o protagonista, персона`ж qualquer personagem, сюже`т o enredo. Пу`шкин é considerado o criador da língua literária russa moderna; Толсто`й escreveu «Война` и мир», Достое`вский «Преступле`ние и наказа`ние», e Че`хов ficou famoso pelos contos e peças. Livro que não dá pra largar: чита`ется на одно`м дыха`нии.',
     palavras: [
       { ru: 'рома`н', pt: 'romance (livro)' },
       { ru: 'расска`з', pt: 'conto' },

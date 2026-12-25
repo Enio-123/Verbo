@@ -79,7 +79,7 @@ livro sofa + telefone sobmesa | Положи' кни'гу на дива'н, а �
 gorro cadeira + bola caixa | Положи' ша'пку на стул, а мяч в коро'бку. | Coloca o gorro na cadeira e a bola na caixa.
 flor mesa + xicara janela | Поста'вь цвето'к на стол, а ча'шку на окно'. | Põe a flor na mesa e a xícara na janela.
 @b1u9
-gato armario | Попроси' кота' посиде'ть в шкафу'. | Peça pro gato ficar um pouco no armário.
+gato armario | Попроси' кота' посиде'ть в шкафу'. | Pede pro gato ficar um pouco no armário.
 carta livro | Вложи' письмо' в кни'гу. | Enfia a carta dentro do livro.
 chave gorro | Спрячь ключ в ша'пку. | Esconde a chave no gorro.
 livro caixa + chave atrascaixa | Убери' кни'гу в коро'бку, а ключ спрячь за ней. | Guarda o livro na caixa e esconde a chave atrás dela.
@@ -113,7 +113,7 @@ q | Встань и помаши' руко'й. | Levanta e acena com a mão. | S
 s frente | Сде'лай два шага' вперёд и останови'сь. | Dá dois passos pra frente e para.
 q | Найди' что'-нибудь кра'сное и покажи' на него'. | Acha alguma coisa vermelha e aponta pra ela. | Acha alguma coisa azul e aponta pra ela. | Acha alguma coisa vermelha e guarda.
 q | Возьми' что'-нибудь со стола' и положи' обра'тно. | Pega alguma coisa da mesa e põe de volta. | Pega alguma coisa do chão e guarda. | Põe o celular na mesa.
-s parado | Стой и не дви'гайся пять секу'нд. | Fica parado, sem se mexer, por cinco segundos.
+s parado | Стой и не дви'гайся пять секу'нд. | Não se mexe por cinco segundos.
 @b1u9
 q | Обойди' стул и сядь на него'. | Dá a volta na cadeira e senta nela. | Empurra a cadeira e fica de pé. | Senta no chão ao lado da cadeira.
 q | Не встава'й, про'сто подними' о'бе ноги'. | Não levanta, só ergue as duas pernas. | Levanta e fica num pé só. | Sem sentar, dobra os joelhos.
@@ -122,7 +122,7 @@ q | Подойди' к две'ри, но не открыва'й её. | Vai até
 q | Дотро'нься до того', что стои'т бли'же всего' к тебе'. | Encosta no que está mais perto de você. | Encosta no que está mais longe de você. | Aponta pro que está mais perto de você.
 s baixocima | Снача'ла поверни' телефо'н экра'ном вниз, а пото'м вверх. | Primeiro vira o celular com a tela pra baixo, depois pra cima.
 q | Похло'пай в ладо'ши сто'лько раз, ско'лько букв в сло'ве «мо'ре». | Bate palma tantas vezes quantas letras tem na palavra "мо'ре". | Bate palma uma vez pra cada vogal de "мо'ре". | Diz as letras da palavra "мо'ре".
-q | Пройди'сь по ко'мнате так, как бу'дто ты опа'здываешь. | Anda pelo quarto como se estivesse atrasado. | Anda pelo quarto como se estivesse com sono. | Sai do quarto porque está atrasado.
+q | Пройди'сь по ко'мнате так, как бу'дто ты опа'здываешь. | Anda pelo quarto como quem está com pressa. | Anda pelo quarto como se estivesse com sono. | Sai do quarto porque está atrasado.
 s sacode1 | Встряхни' телефо'н, но то'лько оди'н раз. | Sacode o celular, mas só uma vez.
 q | Ляг на' пол, а е'сли не хо'чешь, про'сто сядь. | Deita no chão, ou, se não quiser, só senta. | Deita no sofá e dorme. | Senta no chão e depois deita.
 `;

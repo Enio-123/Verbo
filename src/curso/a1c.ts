@@ -127,7 +127,7 @@ export const a1c: Unidade[] = [
   },
   {
     id: 'a1u16', nivel: 'A1', titulo: 'Indo pra lá',
-    dica: 'Para onde (куда`) usa в ou на com a forma de objeto: в шко`лу, на рабо`ту, в парк. Идти` é ir a pé (я иду`, ты идёшь, они` иду`т); е`хать é ir de transporte (я е`ду, ты е`дешь, они` е`дут). "De ônibus" é на авто`бусе, "de metrô" é на метро`. "Para casa" é домо`й, e "em casa" continua до`ма.',
+    dica: 'Pra onde (куда`) usa в ou на com a forma de objeto: в шко`лу, на рабо`ту, в парк. Идти` é ir a pé (я иду`, ты идёшь, они` иду`т); е`хать é ir de transporte (я е`ду, ты е`дешь, они` е`дут). "De ônibus" é на авто`бусе, "de metrô" é на метро`. "Pra casa" é домо`й, e "em casa" continua до`ма.',
     palavras: [
       { ru: 'куда`', pt: 'para onde', alt: ['aonde'] },
       { ru: 'идти`', pt: 'ir a pé', alt: ['ir', 'andar'] },
@@ -168,7 +168,7 @@ export const a1c: Unidade[] = [
   },
   {
     id: 'a1u17', nivel: 'A1', titulo: 'Frio e calor',
-    dica: 'Para falar do tempo o russo usa palavras em -о sem sujeito: Хо`лодно = Está frio, Тепло` = Está quente (agradável), Жа`рко = Está calor. Para você mesmo use мне: Мне хо`лодно = Estou com frio. Chuva e neve "andam": Идёт дождь = Está chovendo. Estações: зимо`й (no inverno), весно`й, ле`том, о`сенью. Em со`лнце o л não se pronuncia: "sóntse".',
+    dica: 'Pra falar do tempo o russo usa palavras em -о sem sujeito: Хо`лодно = Está frio, Тепло` = Está quente (agradável), Жа`рко = Está calor. Pra falar de você, use мне: Мне хо`лодно = Estou com frio. Chuva e neve "andam": Идёт дождь = Está chovendo. Estações: зимо`й (no inverno), весно`й, ле`том, о`сенью. Em со`лнце o л não se pronuncia: "sóntse".',
     palavras: [
       { ru: 'пого`да', pt: 'tempo', alt: ['clima'] },
       { ru: 'зима`', pt: 'inverno' },
@@ -209,7 +209,7 @@ export const a1c: Unidade[] = [
   },
   {
     id: 'a1u18', nivel: 'A1', titulo: 'No café',
-    dica: 'Мо`жно? (Pode? Posso?) é o jeito educado de pedir: Мо`жно меню`? Мне = para mim: Мне ко`фе, пожа`луйста. Мне ну`жно = eu preciso: Мне ну`жно идти`. Para fechar: Счёт, пожа`луйста (a conta). Preços: 1 рубль, 2 a 4 рубля`, 5 a 20 (e 100) рубле`й, como nos anos.',
+    dica: 'Мо`жно? (Pode? Posso?) é o jeito educado de pedir: Мо`жно меню`? Мне = pra mim: Мне ко`фе, пожа`луйста. Мне ну`жно = eu preciso: Мне ну`жно идти`. Pra fechar: Счёт, пожа`луйста (a conta). Preços: 1 рубль, 2 a 4 рубля`, 5 a 20 (e 100) рубле`й, como nos anos.',
     palavras: [
       { ru: 'мо`жно', pt: 'pode', alt: ['posso'] },
       { ru: 'мне', pt: 'para mim', alt: ['pra mim'] },

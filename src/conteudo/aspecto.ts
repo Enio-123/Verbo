@@ -2,10 +2,10 @@
 // Cada frase tem o verbo entre [ ]. A pessoa põe a pedra ou a areia no lugar certo da linha do tempo.
 export type Quando = 'antes' | 'agora' | 'depois';
 export type ItemAspecto = { ru: string; pt: string; p: 'pedra' | 'areia'; q: Quando; porque: string; outro?: string };
-const x = (desde: string, ...l: [string, string, 'pedra' | 'areia', Quando, string][]) => ({ desde, itens: l.map(([ru, pt, p, q, porque]) => ({ ru, pt, p, q, porque })) as ItemAspecto[] });
+const x = (desde: string, titulo: string, ...l: [string, string, 'pedra' | 'areia', Quando, string][]) => ({ desde, titulo, itens: l.map(([ru, pt, p, q, porque]) => ({ ru, pt, p, q, porque })) as ItemAspecto[] });
 
 export const blocosAspecto = [
-  x('a2u10',
+  x('a2u10', 'O que acabou e o que estava correndo',
     ['Вчера` я [чита`л] кни`гу весь ве`чер.', 'Ontem eu li a noite toda.', 'areia', 'antes', 'весь ве`чер conta o tempo correndo. Não diz se o livro acabou.'],
     ['Вчера` я [прочита`л] кни`гу.', 'Ontem eu terminei o livro.', 'pedra', 'antes', 'O livro acabou: a ação virou uma pedra no passado.'],
     ['Ма`ма [гото`вит] у`жин.', 'A mamãe está fazendo o jantar.', 'areia', 'agora', 'A ação está correndo neste momento. No agora só cabe areia.'],
@@ -16,7 +16,7 @@ export const blocosAspecto = [
     ['Она` [купи`ла] хлеб.', 'Ela comprou pão.', 'pedra', 'antes', 'Uma compra, pronta: o pão está na mão.'],
     ['Мы [пьём] чай.', 'Estamos tomando chá.', 'areia', 'agora', 'Está acontecendo. No agora só cabe areia.'],
     ['Мы [вы`пили] весь чай.', 'Tomamos o chá todo.', 'pedra', 'antes', 'весь mostra que acabou: não sobrou chá.']),
-  x('a2u11',
+  x('a2u11', 'No futuro',
     ['За`втра я [бу`ду чита`ть] весь день.', 'Amanhã vou passar o dia lendo.', 'areia', 'depois', 'бу`ду + verbo de areia: vai correr o dia todo.'],
     ['За`втра я [прочита`ю] э`ту кни`гу.', 'Amanhã eu termino este livro.', 'pedra', 'depois', 'прочита`ю parece presente, mas pedra não cabe no agora. Ela cai no futuro.'],
     ['Я [позвоню`] тебе` ве`чером.', 'Te ligo de noite.', 'pedra', 'depois', 'Uma ligação só, pronta: pedra no futuro.'],
@@ -25,21 +25,21 @@ export const blocosAspecto = [
     ['Что ты [бу`дешь де`лать] ве`чером?', 'O que você vai fazer de noite?', 'areia', 'depois', 'A pergunta quer saber do que vai ocupar o tempo.'],
     ['Мы [ку`пим] биле`ты за`втра.', 'Vamos comprar as passagens amanhã.', 'pedra', 'depois', 'Uma compra com resultado: pedra no futuro.'],
     ['Я [скажу`] тебе` пото`м.', 'Eu te digo depois.', 'pedra', 'depois', 'Uma frase dita e pronto.']),
-  x('a2u20',
+  x('a2u20', 'Um ponto no meio da cena',
     ['Мы [опозда`ли] на по`езд.', 'Perdemos o trem.', 'pedra', 'antes', 'Aconteceu e não tem volta.'],
     ['Мы всегда` [опа`здывали] на уро`к.', 'A gente sempre chegava atrasado na aula.', 'areia', 'antes', 'всегда` repete a ação.'],
     ['Когда` я [шёл] домо`й, я встре`тил дру`га.', 'Quando eu ia pra casa, encontrei um amigo.', 'areia', 'antes', 'A caminhada estava correndo. No meio dela caiu uma pedra: встре`тил.'],
     ['Когда` я шёл домо`й, я [встре`тил] дру`га.', 'Quando eu ia pra casa, encontrei um amigo.', 'pedra', 'antes', 'O encontro é um ponto que cai no meio da caminhada.'],
     ['Он [откры`л] окно`.', 'Ele abriu a janela.', 'pedra', 'antes', 'A janela está aberta: tem resultado.'],
     ['Он до`лго [открыва`л] окно`.', 'Ele demorou pra abrir a janela.', 'areia', 'antes', 'до`лго estica a ação: ele ficou tentando.']),
-  x('b1u5',
-    ['Я хочу` [вы`учить] ру`сский язы`к.', 'Quero aprender russo de verdade.', 'pedra', 'depois', 'Ele quer chegar no fim: saber a língua.'],
+  x('b1u5', 'Depois de querer, começar e parar',
+    ['Я хочу` [вы`учить] ру`сский язы`к.', 'Quero aprender russo de verdade.', 'pedra', 'depois', 'Quem fala quer chegar no fim: saber a língua.'],
     ['Я люблю` [учи`ть] но`вые слова`.', 'Gosto de aprender palavras novas.', 'areia', 'agora', 'Depois de люблю` vem o costume, sem fim marcado.'],
     ['Он на`чал [рабо`тать] в ма`е.', 'Ele começou a trabalhar em maio.', 'areia', 'antes', 'Depois de "começar" só vem areia: ninguém começa pelo fim.'],
     ['Она` переста`ла [кури`ть].', 'Ela parou de fumar.', 'areia', 'antes', 'Depois de "parar" também só vem areia: ela interrompe o costume.'],
     ['[Закро`й] дверь, пожа`луйста!', 'Fecha a porta, por favor!', 'pedra', 'depois', 'Um pedido com resultado: a porta fechada.'],
     ['Не [закрыва`й] дверь!', 'Não fecha a porta!', 'areia', 'depois', 'Com не, o pedido é pra nem começar. Vem o verbo de areia.']),
-  x('b1u12',
+  x('b1u12', 'Contando uma história',
     ['Пока` он [спал], мы гото`вили у`жин.', 'Enquanto ele dormia, a gente fazia o jantar.', 'areia', 'antes', 'пока` junta duas areias correndo ao mesmo tempo.'],
     ['Когда` он [просну`лся], у`жин был гото`в.', 'Quando ele acordou, o jantar estava pronto.', 'pedra', 'antes', 'Acordar é um ponto.'],
     ['Она` вдруг [засмея`лась].', 'De repente ela começou a rir.', 'pedra', 'antes', 'вдруг marca o ponto em que começou. за- também faz isso.'],
@@ -47,7 +47,7 @@ export const blocosAspecto = [
     ['Снача`ла он [постро`ил] дом, пото`м посади`л сад.', 'Primeiro ele construiu a casa, depois plantou o jardim.', 'pedra', 'antes', 'снача`ла e пото`м põem pedras em fila.'],
     ['Он [стро`ил] дом пять лет.', 'Ele passou cinco anos construindo a casa.', 'areia', 'antes', 'пять лет mede o tempo correndo.'],
     ['Он [постро`ил] дом за пять лет.', 'Ele construiu a casa em cinco anos.', 'pedra', 'antes', 'за пять лет diz em quanto tempo ficou pronto. Repare: за muda tudo.']),
-  x('b2u1',
+  x('b2u1', 'Tentou ou conseguiu',
     ['Я уже` [чита`л] э`ту кни`гу.', 'Eu já li esse livro (sei do que se trata).', 'areia', 'antes', 'Aqui o que conta é a experiência, não o fim do livro.'],
     ['Кто [откры`л] окно`?', 'Quem abriu a janela? (está aberta)', 'pedra', 'antes', 'O resultado está ali: a janela aberta e o frio entrando.'],
     ['Кто [открыва`л] окно`?', 'Quem andou abrindo a janela? (já está fechada)', 'areia', 'antes', 'Abriram e fecharam de novo: o resultado sumiu, ficou só a ação.'],

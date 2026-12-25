@@ -146,7 +146,7 @@ v рева'нш | revanche
 v цейтно'т | apuro de tempo
 l Ваш ход. | Sua vez.
 l Вре'мя идёт. | O tempo está correndo.
-l Предлага'ю ничью'. — Нет, игра'ем да'льше. | Proponho empate. — Não, vamos jogar.
+l Предлага'ю ничью'. — Нет, игра'ем да'льше. | "Proponho empate." "Não, vamos jogar."
 l Сдаю'сь. Хоро'шая па'ртия! | Eu desisto. Boa partida!
 l Ещё одну' па'ртию? Я хочу' рева'нш. | Mais uma partida? Quero revanche.
 c O adversário diz: «Предлага'ю ничью'». O que ele quer? | - | Empatar | Desistir => Desistir é сдаю'сь. | Jogar outra => Outra partida é ещё одну' па'ртию.

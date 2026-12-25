@@ -15,13 +15,14 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
   const [b, setB] = useState<number | null>(null);
   const [feitos, setFeitos] = useState<number[]>([]);
   const [erroPar, setErroPar] = useState<[number, number] | null>(null);
+  const [trocou, setTrocou] = useState<[number, number] | null>(null); // o último par errado, com o que cada um é de verdade
   const errados = useRef(new Set<number>());
 
   function tentar(na: number | null, nb: number | null) {
     if (na === null || nb === null) return;
     if (na === nb) {
       const f = [...feitos, na];
-      setFeitos(f); setA(null); setB(null);
+      setFeitos(f); setA(null); setB(null); setTrocou(null);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       if (f.length === ex.itens.length) {
         setTimeout(() => onAuto({ v: 'certo', certa: '', notas: ex.itens.map((x, i) => ({ id: x.id, nota: errados.current.has(i) ? 3 : 4 })) }), 350);
@@ -29,7 +30,7 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
     } else {
       errados.current.add(na); errados.current.add(nb);
       const par: [number, number] = [na, nb];
-      setErroPar(par); setA(null); setB(null);
+      setErroPar(par); setTrocou(par); setA(null); setB(null);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       setTimeout(() => setErroPar(e => (e === par ? null : e)), 450);
     }
@@ -39,21 +40,24 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
   return (
     <View>
       <Enunciado>Ligue os pares</Enunciado>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1, gap: 10 }}>
-          {esq.map(x => (
-            <Cartao key={x.i} rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ minHeight: 60 }}>
-              <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{comAcento(x.txt)}</T>
-            </Cartao>
-          ))}
-        </View>
-        <View style={{ flex: 1, gap: 10 }}>
-          {dir.map(x => (
-            <Cartao key={x.i} rotulo={x.txt} selecionado={b === x.i} estado={estado(x.i, 'b')} onPress={() => { setB(x.i); tentar(a, x.i); }} style={{ minHeight: 60 }}>
-              <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{x.txt}</T>
-            </Cartao>
-          ))}
-        </View>
+      <View style={{ gap: 10 }}>
+        {/* cada linha tem os dois lados, para as colunas ficarem da mesma altura quando um texto quebra */}
+        {esq.map((x, k) => {
+          const y = dir[k];
+          return (
+            <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
+              <Cartao rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ flex: 1, minHeight: 60 }}>
+                <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{comAcento(x.txt)}</T>
+              </Cartao>
+              <Cartao rotulo={y.txt} selecionado={b === y.i} estado={estado(y.i, 'b')} onPress={() => { setB(y.i); tentar(a, y.i); }} style={{ flex: 1, minHeight: 60 }}>
+                <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{y.txt}</T>
+              </Cartao>
+            </View>
+          );
+        })}
+      </View>
+      <View accessibilityLiveRegion="polite" style={{ minHeight: 56, justifyContent: 'center', marginTop: 12 }}>
+        {trocou ? <T tela={false} style={{ textAlign: 'center' }}>{[trocou[0], trocou[1]].map(i => `${comAcento(ex.itens[i].ru)} é "${ex.itens[i].pt}"`).join(', ')}.</T> : null}
       </View>
     </View>
   );

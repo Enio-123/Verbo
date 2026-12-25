@@ -15,7 +15,9 @@ export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tin
 }) {
   const g = useMemo(() => {
     const ys = modelo.flat().map(p => p[1]), y1 = Math.max(118, ...ys) + 22, y0 = Math.min(-14, ...ys) - 22;
-    const s = Math.min(largura / (larg + 60), alturaMax / (y1 - y0)), x0 = (largura / s - larg) / 2;
+    // o rabo de algumas letras (х, с, п) passa da largura da palavra: conta de ponta a ponta
+    const xs = modelo.flat().map(p => p[0]), xa = Math.min(0, ...xs), xb = Math.max(larg, ...xs);
+    const s = Math.min(largura / (xb - xa + 60), alturaMax / (y1 - y0)), x0 = (largura / s - (xb - xa)) / 2 - xa;
     return { y1, y0, s, x0, alt: (y1 - y0) * s, px: ([x, y]: [number, number]): [number, number] => [(x + x0) * s, (y1 - y) * s], un: (x: number, y: number): [number, number] => [x / s - x0, y1 - y / s] };
   }, [modelo, larg, largura, alturaMax]);
   const feitos = useRef<Desenho>([]), atual = useRef<[number, number][] | null>(null), pede = useRef(0);
@@ -51,7 +53,7 @@ export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tin
     >
       <Svg width={largura} height={g.alt} pointerEvents="none">
         <Path d={`M0 ${by}H${largura}`} stroke="rgba(255,255,255,0.22)" strokeWidth={1.2} /><Path d={`M0 ${ty}H${largura}`} stroke="rgba(255,255,255,0.12)" strokeWidth={1.2} strokeDasharray="5 6" />
-        {modo === 'guia' || cobre ? guia.map((d, i) => <Path key={i} d={d} stroke={cobre && modo !== 'guia' ? 'rgba(124,196,255,0.45)' : 'rgba(245,241,234,0.20)'} strokeWidth={espessura * 1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
+        {modo === 'guia' || cobre ? guia.map((d, i) => <Path key={i} d={d} stroke={cobre ? 'rgba(92,172,255,0.72)' : 'rgba(245,241,234,0.20)'} strokeWidth={espessura * 1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
         {modo === 'ver' ? guia.map((d, i) => <Path key={i} d={d} stroke={cor.texto} strokeWidth={espessura * 0.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
         {(modo === 'guia' || modo === 'pontos') && !cobre ? modelo.map((t, i) => { const [x, y] = g.px(t[0]); return <Circle key={`c${i}`} cx={x} cy={y} r={Math.max(4.5, 7 * Math.min(1, g.s * 1.3))} fill={i === 0 ? cor.ambar : 'transparent'} stroke={cor.ambar} strokeWidth={2.4} />; }) : null}
         {animada.map((d, i) => (d ? <Path key={`a${i}`} d={d} stroke={cor.ambar} strokeWidth={espessura} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null))}

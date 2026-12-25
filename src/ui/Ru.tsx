@@ -8,7 +8,7 @@ import { useEstado } from '../store';
 import { cor, fonte } from '../theme';
 import { falar, type Fala } from '../voz';
 import { corDoPapel } from './cores';
-import { useRaioX } from './RaioX';
+import { useRaioX } from './raioxCtx';
 import { T } from './Texto';
 
 /** Separa a palavra em começo, final pintado e pontuação. O final conta letras, sem contar o risquinho da força. */
@@ -18,7 +18,7 @@ export function partes(w: string, fim: number): [string, string, string] {
   while (i > 0 && k < fim) { i--; if (!/[`\u0301]/.test(corpo[i])) k++; }
   return [w.slice(0, ini) + corpo.slice(0, i), corpo.slice(i), w.slice(ini + n.length)];
 }
-const RUSSA = /[А-Яа-яЁё]/;
+export const RUSSA = /[А-Яа-яЁё]/;
 export type Marca = 'certo' | 'quase' | 'errado' | 'apagado';
 const COR_MARCA: Record<Marca, string> = { certo: cor.certo, quase: '#FFD166', errado: cor.errado, apagado: cor.fraco };
 
@@ -26,11 +26,24 @@ type Props = {
   texto: string; tam?: number; peso?: keyof typeof fonte; cor?: string; centro?: boolean; style?: StyleProp<ViewStyle>;
   /** auto: a cor some conforme a pessoa acerta. cheia: sempre pintada. nao: sem cor. */
   cores?: 'auto' | 'cheia' | 'nao';
-  ativa?: number; marcas?: (Marca | undefined)[]; /** palavras novas, com fundo âmbar */ destaque?: Set<number>; semToque?: boolean; voz?: Fala; aoTocar?: (i: number, t: Token) => void;
+  ativa?: number; marcas?: (Marca | undefined)[]; /** palavras novas, com fundo âmbar */ destaque?: Set<number>; semToque?: boolean; voz?: Fala; aoTocar?: (i: number, t: Token) => void; /** roda antes de abrir o raio-x, por exemplo para pausar o som */ antesDoRaioX?: () => void;
 };
 
+/** Palavra russa fora de uma frase inteira, como numa ficha ou num conserto: toque para ouvir, segure para o raio-x. */
+export function Palavra({ ru, frase, i = 0, onPress, children, style }: { ru: string; /** a frase em que ela está, para o raio-x explicar o final */ frase?: string; i?: number; onPress?: () => void; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const raiox = useRaioX();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={comAcento(nucleo(ru) || ru)} accessibilityHint="Toque pra ouvir, segure pra ver o raio-x" hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }} delayLongPress={320}
+      onPress={onPress ?? (() => falar(nucleo(ru).toLowerCase()))}
+      onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); raiox(frase ?? nucleo(ru), frase ? i : 0); }}
+      style={({ pressed }) => [{ borderRadius: 6, backgroundColor: pressed ? 'rgba(255,255,255,0.12)' : 'transparent' }, style]}>
+      {children}
+    </Pressable>
+  );
+}
+
 /** Frase em russo. Toque numa palavra para ouvir, segure para abrir o raio-x dela. */
-export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: base = cor.texto, centro, style, cores = 'auto', ativa, marcas, destaque, semToque, voz, aoTocar }: Props) {
+export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: base = cor.texto, centro, style, cores = 'auto', ativa, marcas, destaque, semToque, voz, aoTocar, antesDoRaioX }: Props) {
   const { estado } = useEstado();
   const raiox = useRaioX();
   const ts = useMemo(() => analisar(texto), [texto]);
@@ -56,11 +69,11 @@ export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: bas
             key={j}
             accessibilityRole="button"
             accessibilityLabel={comAcento(nucleo(w))}
-            accessibilityHint="Toque para ouvir, segure para ver o raio-x"
+            accessibilityHint="Toque pra ouvir, segure pra ver o raio-x"
             hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
             delayLongPress={320}
             onPress={() => (aoTocar ? aoTocar(i, t) : falar(nucleo(w).toLowerCase(), voz))}
-            onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); raiox(texto, i); }}
+            onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); antesDoRaioX?.(); raiox(texto, i); }}
             style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? 'rgba(255,255,255,0.12)' : destaque?.has(i) ? 'rgba(255,176,32,0.2)' : 'transparent' })}
           >
             {txt}

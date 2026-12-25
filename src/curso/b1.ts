@@ -47,7 +47,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u2', nivel: 'B1', titulo: 'Chegar e sair',
-    dica: 'Os prefixos dão a direção: при- = chegar, у- = ir embora, в- = entrar, вы- = sair. Com идти` o verbo vira perfectivo (прийти`, уйти`, войти`, вы`йти) e o imperfectivo usa -ходи`ть (приходи`ть, уходи`ть). Com е`хать: прие`хать / приезжа`ть, уе`хать / уезжа`ть. Perfectivo para uma vez (Он уже` пришёл), imperfectivo para hábito (Он всегда` прихо`дит по`здно). No perfectivo o вы- puxa o acento: вы`йти, вы`шел.',
+    dica: 'Os prefixos dão a direção: при- = chegar, у- = ir embora, в- = entrar, вы- = sair. Com идти` o verbo vira perfectivo (прийти`, уйти`, войти`, вы`йти) e o imperfectivo usa -ходи`ть (приходи`ть, уходи`ть). Com е`хать: прие`хать / приезжа`ть, уе`хать / уезжа`ть. Perfectivo pra uma vez (Он уже` пришёл), imperfectivo pra hábito (Он всегда` прихо`дит по`здно). No perfectivo o вы- puxa o acento: вы`йти, вы`шел.',
     palavras: [
       { ru: 'прийти`', pt: 'chegar (a pé, perf.)' },
       { ru: 'приходи`ть', pt: 'chegar (a pé, imperf.)' },
@@ -132,7 +132,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u4', nivel: 'B1', titulo: 'Se eu fosse',
-    dica: 'Para falar de hipótese use o passado + бы: я бы пошёл = eu iria. Com "se": е`сли бы + passado nas duas partes: Е`сли бы я знал, я бы сказа`л. Não tem tempo verbal, então serve para "se eu soubesse" e "se eu tivesse sabido". O бы também deixa o pedido mais educado: Я бы хоте`л ко`фе = Eu gostaria de um café.',
+    dica: 'Pra falar de hipótese use o passado + бы: я бы пошёл = eu iria. Com "se": е`сли бы + passado nas duas partes: Е`сли бы я знал, я бы сказа`л. Não tem tempo verbal, então serve pra "se eu soubesse" e "se eu tivesse sabido". O бы também deixa o pedido mais educado: Я бы хоте`л ко`фе = Eu gostaria de um café.',
     palavras: [
       { ru: 'бы', pt: 'condicional (partícula)' },
       { ru: 'е`сли бы', pt: 'se (hipótese)' },
@@ -173,7 +173,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u5', nivel: 'B1', titulo: 'Para que',
-    dica: 'Что`бы é "para" ou "para que". Se o sujeito é o mesmo, vem infinitivo: Я пришёл, что`бы помо`чь. Se o sujeito muda, vem o passado, mesmo falando do futuro: Я хочу`, что`бы ты пришёл = quero que você venha. Isso vale também depois de хоте`ть, проси`ть e сказа`ть (no sentido de mandar): Ма`ма сказа`ла, что`бы я позвони`л.',
+    dica: 'Что`бы é "pra" ou "pra que". Se o sujeito é o mesmo, vem infinitivo: Я пришёл, что`бы помо`чь. Se o sujeito muda, vem o passado, mesmo falando do futuro: Я хочу`, что`бы ты пришёл = quero que você venha. Isso vale também depois de хоте`ть, проси`ть e сказа`ть (no sentido de mandar): Ма`ма сказа`ла, что`бы я позвони`л.',
     palavras: [
       { ru: 'что`бы', pt: 'para (que)' },
       { ru: 'проси`ть', pt: 'pedir' },
@@ -299,7 +299,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u8', nivel: 'B1', titulo: 'Ele disse que',
-    dica: 'Para contar o que alguém disse use сказа`л, что… e mantenha o tempo da fala original: «Я уста`л» vira Он сказа`л, что уста`л; «Я приду`» vira Она` сказа`ла, что придёт. Pergunta de sim ou não ganha ли depois da palavra principal: Она` спроси`ла, придёшь ли ты. Pergunta com palavra interrogativa só repete a palavra: Он спроси`л, где я живу`. Pedido vira что`бы + passado: Она` попроси`ла, что`бы я подожда`л.',
+    dica: 'Pra contar o que alguém disse use сказа`л, что… e mantenha o tempo da fala original: «Я уста`л» vira Он сказа`л, что уста`л; «Я приду`» vira Она` сказа`ла, что придёт. Pergunta de sim ou não ganha ли depois da palavra principal: Она` спроси`ла, придёшь ли ты. Pergunta com palavra interrogativa só repete a palavra: Он спроси`л, где я живу`. Pedido vira что`бы + passado: Она` попроси`ла, что`бы я подожда`л.',
     palavras: [
       { ru: 'спроси`ть', pt: 'perguntar (perf.)' },
       { ru: 'спра`шивать', pt: 'perguntar (imperf.)' },
@@ -341,7 +341,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u9', nivel: 'B1', titulo: 'Peça e mande',
-    dica: 'O imperativo sai da forma do они`: чита`ют → чита`й(те), говоря`т → говори`(те), закро`ют → закро`й(те). Perfectivo é pedido concreto, uma vez só: Закро`й дверь. Imperfectivo é convite ou "pode ir": Сади`тесь! Com не use o imperfectivo: Не опа`здывай! A exceção é o aviso pra uma coisa não acontecer sem querer: Не забу`дь! Para "vamos", use дава`й(те) + perfectivo no "nós" (Дава`й пойдём в кино`) ou + infinitivo imperfectivo (Дава`йте говори`ть по-ру`сски).',
+    dica: 'O imperativo sai da forma do они`: чита`ют → чита`й(те), говоря`т → говори`(те), закро`ют → закро`й(те). Perfectivo é pedido concreto, uma vez só: Закро`й дверь. Imperfectivo é convite ou "pode ir": Сади`тесь! Com не use o imperfectivo: Не опа`здывай! A exceção é o aviso pra uma coisa não acontecer sem querer: Не забу`дь! Pra "vamos", use дава`й(те) + perfectivo no "nós" (Дава`й пойдём в кино`) ou + infinitivo imperfectivo (Дава`йте говори`ть по-ру`сски).',
     palavras: [
       { ru: 'закры`ть', pt: 'fechar (perf.)' },
       { ru: 'откры`ть', pt: 'abrir (perf.)' },
@@ -384,7 +384,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u10', nivel: 'B1', titulo: 'Estudo',
-    dica: 'Поступи`ть в университе`т é entrar (ser aprovado) na faculdade; o imperfectivo поступа`ть é tentar entrar. Cuidado com экза`мен: сдава`ть экза`мен é fazer a prova, сдать экза`мен é passar! Por isso dá para dizer Я сдава`л, но не сдал = fiz a prova, mas não passei. O ano da faculdade é курс: Я учу`сь на второ`м ку`рсе.',
+    dica: 'Поступи`ть в университе`т é entrar (ser aprovado) na faculdade; o imperfectivo поступа`ть é tentar entrar. Cuidado com экза`мен: сдава`ть экза`мен é fazer a prova, сдать экза`мен é passar! Por isso dá pra dizer Я сдава`л, но не сдал = fiz a prova, mas não passei. O ano da faculdade é курс: Я учу`сь на второ`м ку`рсе.',
     palavras: [
       { ru: 'поступа`ть', pt: 'tentar entrar (faculdade)' },
       { ru: 'поступи`ть', pt: 'entrar (na faculdade)' },

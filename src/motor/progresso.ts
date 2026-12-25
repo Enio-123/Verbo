@@ -13,10 +13,11 @@ const SEM_REGRA: Regra = { vistas: [], certas: [] };
 export const regraDe = (e: Estado, uid: string): Regra => e.regras[uid] ?? SEM_REGRA;
 export const acesa = (e: Estado, uid: string) => !!e.regras[uid]?.acesa;
 
-/** Guarda uma tentativa em frase inédita. A regra acende no terceiro acerto em frases diferentes. */
+/** Guarda uma tentativa em frase inédita. A regra acende no terceiro acerto em frases diferentes, todas de primeira. Frase repetida só conta quando as novas acabaram. */
 export function marcarInedita(e: Estado, uid: string, item: string, certo: boolean, agora = Date.now()): Estado {
   const r = regraDe(e, uid), vistas = r.vistas.includes(item) ? r.vistas : [...r.vistas, item];
-  const certas = certo && !r.certas.includes(item) ? [...r.certas, item] : r.certas;
+  const vale = !r.vistas.includes(item) || !ineditasLivres(e, uid).novas;
+  const certas = certo && vale && !r.certas.includes(item) ? [...r.certas, item] : r.certas;
   return { ...e, regras: { ...e.regras, [uid]: { ...r, vistas, certas, acesa: r.acesa ?? (certas.length >= META_REGRA ? agora : undefined) } } };
 }
 export const marcarDecifrada = (e: Estado, uid: string, agora = Date.now()): Estado => ({ ...e, regras: { ...e.regras, [uid]: { ...regraDe(e, uid), dec: regraDe(e, uid).dec ?? agora } } });

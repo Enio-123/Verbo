@@ -223,7 +223,7 @@ export const b2: Unidade[] = [
   },
   {
     id: 'b2u6', nivel: 'B2', titulo: 'Apesar e graças a',
-    dica: 'Para causa e concessão: благодаря` + dativo é causa boa (graças a), из-за + genitivo é causa ruim (por causa de): Благодаря` тебе` я сдал экза`мен. Из-за дождя` мы оста`лись до`ма. Несмотря` на + acusativo = apesar de. Já в связи` с + instrumental (em razão de) e в результа`те + genitivo (como resultado de) são mais formais, coisa de notícia e de e-mail de trabalho.',
+    dica: 'Pra causa e concessão: благодаря` + dativo é causa boa (graças a), из-за + genitivo é causa ruim (por causa de): Благодаря` тебе` я сдал экза`мен. Из-за дождя` мы оста`лись до`ма. Несмотря` на + acusativo = apesar de. Já в связи` с + instrumental (em razão de) e в результа`те + genitivo (como resultado de) são mais formais, coisa de notícia e de e-mail de trabalho.',
     palavras: [
       { ru: 'несмотря` на', pt: 'apesar de' },
       { ru: 'благодаря`', pt: 'graças a' },
@@ -266,7 +266,7 @@ export const b2: Unidade[] = [
   },
   {
     id: 'b2u7', nivel: 'B2', titulo: 'Opinião e debate',
-    dica: 'Para dar opinião: по-мо`ему (na minha opinião), на мой взгляд (a meu ver, mais formal), мне ка`жется (acho que, me parece). Para concordar: Я согла`сен с тобо`й (mulher diz согла`сна), sempre com с + instrumental. Para pesar os dois lados: с одно`й стороны`… с друго`й стороны`… E para discordar com educação: Я сомнева`юсь, что э`то так.',
+    dica: 'Pra dar opinião: по-мо`ему (na minha opinião), на мой взгляд (a meu ver, mais formal), мне ка`жется (acho que, me parece). Pra concordar: Я согла`сен с тобо`й (mulher diz согла`сна), sempre com с + instrumental. Pra pesar os dois lados: с одно`й стороны`… с друго`й стороны`… E pra discordar com educação: Я сомнева`юсь, что э`то так.',
     palavras: [
       { ru: 'по-мо`ему', pt: 'na minha opinião' },
       { ru: 'на мой взгляд', pt: 'a meu ver' },
@@ -310,7 +310,7 @@ export const b2: Unidade[] = [
   },
   {
     id: 'b2u8', nivel: 'B2', titulo: 'Economia',
-    dica: 'Para falar de economia, use os verbos de mudança: расти` → вы`расти (crescer, subir), па`дать → упа`сть (cair), повыша`ться / снижа`ться (aumentar / diminuir). O tamanho da mudança vai com на + acusativo: Це`ны вы`росли на пять проце`нтов. E вкла`дывать (investir) pede в + acusativo: вкла`дывать де`ньги в би`знес.',
+    dica: 'Pra falar de economia, use os verbos de mudança: расти` → вы`расти (crescer, subir), па`дать → упа`сть (cair), повыша`ться / снижа`ться (aumentar / diminuir). O tamanho da mudança vai com на + acusativo: Це`ны вы`росли на пять проце`нтов. E вкла`дывать (investir) pede в + acusativo: вкла`дывать де`ньги в би`знес.',
     palavras: [
       { ru: 'эконо`мика', pt: 'economia' },
       { ru: 'ры`нок', pt: 'mercado' },

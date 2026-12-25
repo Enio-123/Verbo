@@ -19,7 +19,7 @@ I ___, где музе'й? | Com licença, onde fica o museu? (na rua) | Изв�
 I ___, Ни'на! | Tchau, Nina! | Пока' | Приве'т: приве'т é oi, de chegada. | О'чень: о'чень é "muito".
 I ___ день, до'ктор! | Boa tarde, doutor! | До'брый | До'брое: до'брое vai com у'тро, que é neutro. | До'брая: до'брая é feminino, e день é masculino.
 W0 зову' é "eu chamo". A frase é "me chamam". | зовёт é de um só: "o Ivan me chama".
-W1 ты é quem faz a ação. Aqui você é chamado: тебя'. | твой é "seu".
+W1 ты é quem faz a ação. Aqui é você que chamam: тебя'. | твой é "seu".
 W2 до'брый é masculino, e у'тро termina em -о: neutro. | до'брая é feminino, e у'тро é neutro.
 W3 до'брое é neutro, e день é masculino. | до'брая é feminino, e день é masculino.
 W4 пока' é "tchau". | спаси'бо é "obrigado".
@@ -343,12 +343,12 @@ I Я ви'жу ___. | Eu vejo o cachorro. | соба'ку | соба'ка: -а �
 I Мы ждём ___. | Nós esperamos o papai. | па'пу | па'па: -а é a forma de quem faz. Ele é esperado. | па'пе: É "pro papai".
 I Она' лю'бит ___. | Ela ama o Ivan. | Ива'на | Ива'н: Homem que recebe a ação ganha -а. | Ива'ну: É "pro Ivan".
 I Ты ви'дишь ___? | Você está vendo o museu? | музе'й | музе'я: Só gente e bicho ganham -а ou -я. Coisa fica igual. | музе'ю: É "pro museu".
-I ___ лю'бит ба'бушка. | Minha avó me ama. | Меня' | Я: Я é quem ama. Aqui você é amado: меня'. | Мой: мой é "meu".
+I ___ лю'бит ба'бушка. | Minha avó me ama. | Меня' | Я: Я é quem ama. Aqui é você que ela ama: меня'. | Мой: мой é "meu".
 I Я слу'шаю ___. | Eu escuto minha irmã. | сестру' | сестра': -а é a forma de quem faz. Ela é escutada. | сёстры: É "irmãs", mais de uma.
 W0 ма'ма é a forma de quem ama. Ela é amada: ма'му. | ма'мы é "da mamãe".
 W1 Homem que recebe a ação ganha -а: бра'та. | Não existe. O plural de брат é бра'тья.
 W2 Ни'на é a forma de quem faz. Ela é conhecida: Ни'ну. | Ни'не é "pra Nina".
-W3 ты é quem faz. Aqui você é esperado: тебя'. | твой é "seu".
+W3 ты é quem faz. Aqui é você que esperam: тебя'. | твой é "seu".
 W4 ищу' é com я (eu). | и'щешь é com ты (você).
 
 @a1u15

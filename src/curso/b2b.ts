@@ -5,7 +5,7 @@ import { Unidade } from './tipos';
 export const b2b: Unidade[] = [
   {
     id: 'b2u10', nivel: 'B2', titulo: 'Cultura e arte',
-    dica: 'Произведе`ние é "obra" no sentido amplo: livro, quadro, música ou filme. Para dizer quem faz um papel use исполня`ть роль + genitivo: Он исполня`ет роль Га`млета. E para contar o que você achou: Спекта`кль произвёл на меня` си`льное впечатле`ние (a peça me causou uma forte impressão). Repare que впечатле`ние от + genitivo é "impressão de algo".',
+    dica: 'Произведе`ние é "obra" no sentido amplo: livro, quadro, música ou filme. Pra dizer quem faz um papel use исполня`ть роль + genitivo: Он исполня`ет роль Га`млета. E pra contar o que você achou: Спекта`кль произвёл на меня` си`льное впечатле`ние (a peça me causou uma forte impressão). Repare que впечатле`ние от + genitivo é "impressão de algo".',
     palavras: [
       { ru: 'вы`ставка', pt: 'exposição' },
       { ru: 'спекта`кль', pt: 'espetáculo (teatro)', alt: ['peça'] },
@@ -49,7 +49,7 @@ export const b2b: Unidade[] = [
   },
   {
     id: 'b2u11', nivel: 'B2', titulo: 'Sociedade',
-    dica: 'Пра`во на + acusativo é "direito a": пра`во на образова`ние (direito à educação). Para "votar em alguém" use голосова`ть за + acusativo: За кого` ты голосова`л? Вы`боры, no sentido de eleição, só se usa no plural (Вы`боры бу`дут в октябре`); no singular, вы`бор é "escolha". E граждани`н tem plural irregular: гра`ждане.',
+    dica: 'Пра`во на + acusativo é "direito a": пра`во на образова`ние (direito à educação). Pra "votar em alguém" use голосова`ть за + acusativo: За кого` ты голосова`л? Вы`боры, no sentido de eleição, só se usa no plural (Вы`боры бу`дут в октябре`); no singular, вы`бор é "escolha". E граждани`н tem plural irregular: гра`ждане.',
     palavras: [
       { ru: 'вы`боры', pt: 'eleições' },
       { ru: 'зако`н', pt: 'lei' },
@@ -93,7 +93,7 @@ export const b2b: Unidade[] = [
   },
   {
     id: 'b2u12', nivel: 'B2', titulo: 'Cartas formais',
-    dica: 'Cartas e e-mails formais em russo seguem fórmulas fixas. Comece com Уважа`емый (para homem) ou Уважа`емая (para mulher) + nome e patronímico: Уважа`емая А`нна Серге`евна! Trate sempre por Вы, que em carta costuma vir com maiúscula. Termine com С уваже`нием, + seu nome: é o nosso "Atenciosamente".',
+    dica: 'Cartas e e-mails formais em russo seguem fórmulas fixas. Comece com Уважа`емый (pra homem) ou Уважа`емая (pra mulher) + nome e patronímico: Уважа`емая А`нна Серге`евна! Trate sempre por Вы, que em carta costuma vir com maiúscula. Termine com С уваже`нием, + seu nome: é o nosso "Atenciosamente".',
     palavras: [
       { ru: 'уважа`емый', pt: 'prezado' },
       { ru: 'прошу` Вас', pt: 'peço-lhe', alt: ['solicito'] },
@@ -224,7 +224,7 @@ export const b2b: Unidade[] = [
   },
   {
     id: 'b2u15', nivel: 'B2', titulo: 'Vida saudável',
-    dica: 'Высыпа`ться (imperfectivo) e вы`спаться (perfectivo) são "dormir o suficiente": Я не высыпа`юсь = não durmo o bastante. Repare que no perfectivo o prefixo вы- puxa o acento para ele. Бро`сить aqui é "largar um vício": бро`сить кури`ть = parar de fumar. Para "faz bem/mal à saúde" diga поле`зно / вре`дно для здоро`вья.',
+    dica: 'Высыпа`ться (imperfectivo) e вы`спаться (perfectivo) são "dormir o suficiente": Я не высыпа`юсь = não durmo o bastante. Repare que no perfectivo o prefixo вы- puxa o acento pra ele. Бро`сить aqui é "largar um vício": бро`сить кури`ть = parar de fumar. Pra "faz bem/mal à saúde" diga поле`зно / вре`дно для здоро`вья.',
     palavras: [
       { ru: 'здоро`вый о`браз жи`зни', pt: 'estilo de vida saudável', alt: ['vida saudável'] },
       { ru: 'пита`ние', pt: 'alimentação' },
@@ -269,7 +269,7 @@ export const b2b: Unidade[] = [
   },
   {
     id: 'b2u16', nivel: 'B2', titulo: 'Aspecto avançado',
-    dica: 'Depois de не на`до e de нельзя` no sentido de "é proibido" vem o imperfectivo: Не на`до звони`ть (não precisa ligar). Нельзя` + perfectivo quer dizer "é impossível": Свет нельзя` включи`ть (não dá para acender a luz). No imperativo negativo também se usa o imperfectivo (Не звони`!), mas o perfectivo aparece como alerta contra um descuido: Не забу`дь! Не урони`! E lembre: resultado único pede perfectivo (Я разби`л ва`зу), ação repetida pede imperfectivo (Я ча`сто теря`л ключи`).',
+    dica: 'Depois de не на`до e de нельзя` no sentido de "é proibido" vem o imperfectivo: Не на`до звони`ть (não precisa ligar). Нельзя` + perfectivo quer dizer "é impossível": Свет нельзя` включи`ть (não dá pra acender a luz). No imperativo negativo também se usa o imperfectivo (Не звони`!), mas o perfectivo aparece como alerta contra um descuido: Не забу`дь! Не урони`! E lembre: resultado único pede perfectivo (Я разби`л ва`зу), ação repetida pede imperfectivo (Я ча`сто теря`л ключи`).',
     palavras: [
       { ru: 'опа`здывать', pt: 'atrasar-se (imperf.)' },
       { ru: 'опозда`ть', pt: 'atrasar-se (perf.)' },

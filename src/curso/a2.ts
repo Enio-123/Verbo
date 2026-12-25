@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const a2: Unidade[] = [
   {
     id: 'a2u1', nivel: 'A2', titulo: 'Falar sobre',
-    dica: 'Para dizer "sobre" use о + prepositivo, o mesmo caso do "onde" (в шко`ле): говори`ть о рабо`те, ду`мать о ма`ме. Antes de а, э, и, о, у o о vira об: об э`том. Pronomes: обо мне, о тебе`, о нём, о ней e о себе` (sobre si mesmo). Em português a gente "pensa em" e "sonha com", mas em russo é tudo о: мечта`ть о мо`ре.',
+    dica: 'Pra dizer "sobre" use о + prepositivo, o mesmo caso do "onde" (в шко`ле): говори`ть о рабо`те, ду`мать о ма`ме. Antes de а, э, и, о, у o о vira об: об э`том. Pronomes: обо мне, о тебе`, о нём, о ней e о себе` (sobre si mesmo). Em português a gente "pensa em" e "sonha com", mas em russo é tudo о: мечта`ть о мо`ре.',
     palavras: [
       { ru: 'ду`мать', pt: 'pensar' },
       { ru: 'расска`зывать', pt: 'contar', alt: ['narrar'] },
@@ -49,7 +49,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u2', nivel: 'A2', titulo: 'Não tenho',
-    dica: 'Para dizer que algo falta, use нет + genitivo: у меня` нет вре`мени (вре`мя é irregular). Masculino e neutro ganham -а/-я (ключ → ключа`, молоко` → молока`); feminino troca -а por -ы ou -и (ма`ма → ма`мы, сда`ча → сда`чи). No passado é не` было, com o acento no не: Вчера` не` было све`та. Em ничего` (nada) o г soa "v": "nitchevó".',
+    dica: 'Pra dizer que algo falta, use нет + genitivo: у меня` нет вре`мени (вре`мя é irregular). Masculino e neutro ganham -а/-я (ключ → ключа`, молоко` → молока`); feminino troca -а por -ы ou -и (ма`ма → ма`мы, сда`ча → сда`чи). No passado é не` было, com o acento no не: Вчера` не` было све`та. Em ничего` (nada) o г soa "v": "nitchevó".',
     palavras: [
       { ru: 'ключ', pt: 'chave' },
       { ru: 'зо`нтик', pt: 'guarda-chuva' },
@@ -138,7 +138,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u4', nivel: 'A2', titulo: 'Para quem',
-    dica: 'O dativo responde "para quem?" (кому`?). Masculino ganha -у: брат → бра`ту, друг → дру`гу; feminino troca -а por -е: ма`ма → ма`ме. Verbos como дава`ть, писа`ть, звони`ть, отвеча`ть e помога`ть pedem dativo: Я звоню` ма`ме. Em português você "ajuda o irmão", em russo ajuda "ao irmão": помога`ю бра`ту. E o мне нра`вится do A1 já era dativo!',
+    dica: 'O dativo responde "pra quem?" (кому`?). Masculino ganha -у: брат → бра`ту, друг → дру`гу; feminino troca -а por -е: ма`ма → ма`ме. Verbos como дава`ть, писа`ть, звони`ть, отвеча`ть e помога`ть pedem dativo: Я звоню` ма`ме. Em português você "ajuda o irmão", em russo ajuda "ao irmão": помога`ю бра`ту. E o мне нра`вится do A1 já era dativo!',
     palavras: [
       { ru: 'кому`', pt: 'para quem', alt: ['a quem'] },
       { ru: 'тебе`', pt: 'para você', alt: ['a você', 'te'] },
@@ -271,7 +271,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u7', nivel: 'A2', titulo: 'Profissões',
-    dica: 'Com рабо`тать (trabalhar como), стать (virar) e быть no passado ou futuro, a profissão vai no instrumental: Я рабо`таю врачо`м, Он хо`чет стать учи`телем, Она` была` студе`нткой. No presente, sem verbo, fica no nominativo: Он инжене`р. Занима`ться também pede instrumental: занима`ться му`зыкой. Para perguntar a profissão: Кем ты рабо`таешь?',
+    dica: 'Com рабо`тать (trabalhar como), стать (virar) e быть no passado ou futuro, a profissão vai no instrumental: Я рабо`таю врачо`м, Он хо`чет стать учи`телем, Она` была` студе`нткой. No presente, sem verbo, fica no nominativo: Он инжене`р. Занима`ться também pede instrumental: занима`ться му`зыкой. Pra perguntar a profissão: Кем ты рабо`таешь?',
     palavras: [
       { ru: 'кем', pt: 'como quê (profissão)', alt: ['de quê'] },
       { ru: 'стать', pt: 'tornar-se', alt: ['virar'] },
@@ -358,7 +358,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u9', nivel: 'A2', titulo: 'No transporte',
-    dica: 'Três perguntas, três casos: где? (onde) pede в/на + prepositivo (на рабо`те); куда`? (para onde) pede в/на + acusativo (на рабо`ту); отку`да? (de onde) pede из/с + genitivo (с рабо`ты). Quem usa в volta com из (в шко`лу → из шко`лы); quem usa на volta com с. O meio de transporte vai com на + prepositivo: на авто`бусе, на метро`; a pé é пешко`м.',
+    dica: 'Três perguntas, três casos: где? (onde) pede в/на + prepositivo (на рабо`те); куда`? (pra onde) pede в/на + acusativo (на рабо`ту); отку`да? (de onde) pede из/с + genitivo (с рабо`ты). Quem usa в volta com из (в шко`лу → из шко`лы); quem usa на volta com с. O meio de transporte vai com на + prepositivo: на авто`бусе, на метро`; a pé é пешко`м.',
     palavras: [
       { ru: 'отку`да', pt: 'de onde' },
       { ru: 'из', pt: 'de (dentro de)', alt: ['de', 'do', 'da'] },

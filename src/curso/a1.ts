@@ -44,7 +44,7 @@ export const a1: Unidade[] = [
   },
   {
     id: 'a1u2', nivel: 'A1', titulo: 'Quem e o quê',
-    dica: 'O russo não usa "ser" no presente: Он студе`нт = Ele é estudante. Também não há artigos (o, um). O gênero vem da terminação: consoante = masculino (он), -а/-я = feminino (она`), -о/-е = neutro (оно`). Para pessoas e animais pergunte кто, para coisas что (soa "chto").',
+    dica: 'O russo não usa "ser" no presente: Он студе`нт = Ele é estudante. Também não há artigos (o, um). O gênero vem da terminação: consoante = masculino (он), -а/-я = feminino (она`), -о/-е = neutro (оно`). Pra pessoas e animais pergunte кто, pra coisas что (soa "chto").',
     palavras: [
       { ru: 'он', pt: 'ele' },
       { ru: 'она`', pt: 'ela' },
@@ -132,7 +132,7 @@ export const a1: Unidade[] = [
   },
   {
     id: 'a1u4', nivel: 'A1', titulo: 'Línguas e países',
-    dica: 'Я говорю` по-ру`сски = Eu falo russo. Para o idioma que se fala, use по- e a forma em -и: по-ру`сски, по-англи`йски, по-португа`льски. Ру`сский é o adjetivo e a pessoa (um russo).',
+    dica: 'Я говорю` по-ру`сски = Eu falo russo. Pra o idioma que se fala, use по- e a forma em -и: по-ру`сски, по-англи`йски, по-португа`льски. Ру`сский é o adjetivo e a pessoa (um russo).',
     palavras: [
       { ru: 'Росси`я', pt: 'Rússia' },
       { ru: 'Брази`лия', pt: 'Brasil' },
@@ -173,7 +173,7 @@ export const a1: Unidade[] = [
   },
   {
     id: 'a1u5', nivel: 'A1', titulo: 'Verbos em -ать',
-    dica: 'Muitos verbos em -ать tiram o -ть e recebem: я -ю, ты -ешь, он/она` -ет, мы -ем, вы -ете, они` -ют. Exemplo: чита`ть → я чита`ю, ты чита`ешь, они` чита`ют. O presente russo serve para "eu leio" e "eu estou lendo".',
+    dica: 'Muitos verbos em -ать tiram o -ть e recebem: я -ю, ты -ешь, он/она` -ет, мы -ем, вы -ете, они` -ют. Exemplo: чита`ть → я чита`ю, ты чита`ешь, они` чита`ют. O presente russo serve pra "eu leio" e "eu estou lendo".',
     palavras: [
       { ru: 'чита`ть', pt: 'ler', img: 'livroaberto' },
       { ru: 'знать', pt: 'saber' },

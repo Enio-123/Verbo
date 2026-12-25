@@ -178,8 +178,8 @@ const texto = `
 Никто' не лю'бит дождь. А Го'та лю'бит. | Ninguém gosta de chuva. Mas a Gota gosta.
 Она' просыпа'ется ра'но, одева'ется и выхо'дит на у'лицу. | Ela acorda cedo, se veste e sai pra rua.
 На у'лице она' встреча'ется с ты'сячей сестёр. | Na rua ela se encontra com mil irmãs.
-«Приве'т! Ты отку'да?» — «Из А'нглии!» | "Oi! Você é de onde?" — "Da Inglaterra!"
-«А ты?» — «Я с кры'ши». | "E você?" — "Eu sou do telhado."
+«Приве'т! Ты отку'да?» — «Из А'нглии!» | "Oi! Você é de onde?" "Da Inglaterra!"
+«А ты?» — «Я с кры'ши». | "E você?" "Eu sou do telhado."
 Они' смею'тся, па'дают и опя'ть поднима'ются. | Elas riem, caem e sobem de novo.
 Ве'чером дождь зака'нчивается. Сёстры проща'ются. | À noite a chuva acaba. As irmãs se despedem.
 «До встре'чи в облака'х!» | "A gente se vê nas nuvens!"
@@ -216,7 +216,7 @@ const texto = `
 ? Onde a Gota mora agora? | Numa xícara na prateleira | Numa casa com jardim | Dentro da chaleira
 ? O que mudou no fim? | A chaleira grita "bom dia" pra ela | A chaleira foi embora | A Gota se mudou
 
-@trem a2u20 | По'езд Москва' — Владивосто'к | O trem Moscou — Vladivostok
+@trem a2u20 | По'езд Москва' — Владивосто'к | O trem Moscou-Vladivostok
 По'езд идёт семь дней. Го'та купи'ла биле'т у окна'. | O trem leva sete dias. A Gota comprou uma passagem na janela.
 В пе'рвый день она' смотре'ла на леса'. | No primeiro dia ela olhou as florestas.
 Во второ'й день она' то'же смотре'ла на леса'. | No segundo dia ela também olhou as florestas.
@@ -318,7 +318,7 @@ P. S. Письмо' немно'го мо'крое. Извини'. | P.S. A carta
 Останови'вшись у ста'рого коло'дца, она' загляну'ла внутрь. | Parando junto a um poço velho, ela olhou lá dentro.
 «Кто там?» — кри'кнула она', не наде'ясь на отве'т. | "Quem está aí?", gritou ela, sem esperar resposta.
 «Кто там?» — отве'тил коло'дец, повторя'я её го'лос. | "Quem está aí?", respondeu o poço, repetindo a voz dela.
-«Я Го'та!» — «Я Го'та!» | "Eu sou a Gota!" — "Eu sou a Gota!"
+«Я Го'та!» — «Я Го'та!» | "Eu sou a Gota!" "Eu sou a Gota!"
 Поду'мав, она' сказа'ла: «Ты не одна'». | Depois de pensar, ela disse: "Você não está sozinha."
 «Ты не одна'», — ти'хо повтори'л коло'дец. | "Você não está sozinha", repetiu o poço baixinho.
 Уходя', Го'та улыба'лась: иногда' доста'точно само'й сказа'ть ну'жное сло'во. | Ao ir embora, a Gota sorria: às vezes basta dizer você mesma a palavra de que precisa.
@@ -348,7 +348,7 @@ P. S. Письмо' немно'го мо'крое. Извини'. | P.S. A carta
 За час она' узна'ла о здоро'вье, поли'тике и чужи'х де'тях бо'льше, чем за весь год. | Em uma hora ela soube mais sobre saúde, política e filhos dos outros do que no ano todo.
 Кто'-то подели'лся с ней бутербро'дом. | Alguém dividiu um sanduíche com ela.
 Наконе'ц подошла' её о'чередь. За столо'м сиде'л уста'лый мужчи'на. | Finalmente chegou a vez dela. Atrás da mesa estava um homem cansado.
-«Вам что?» — «А что у вас есть?» | "O que deseja?" — "E o que vocês têm?"
+«Вам что?» — «А что у вас есть?» | "O que deseja?" "E o que vocês têm?"
 «Ничего'. Мы закры'лись час наза'д». | "Nada. Fechamos faz uma hora."
 Но Го'та не жале'ла: она' стоя'ла не за че'м-то, а с ке'м-то. | Mas a Gota não se arrependeu: ela não estava ali por alguma coisa, e sim com alguém.
 + о'чередь = fila; vez

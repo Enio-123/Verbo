@@ -7,7 +7,8 @@ import { leituraDasHistorias } from '../motor/historia';
 import { palavrasSabidas } from '../motor/progresso';
 import { totalLemas } from '../motor/lexico';
 import { useNav } from '../nav';
-import { baixarRusso, podeOuvir, russoNoAparelho } from '../ouvinte';
+import { podeOuvir, russoNoAparelho } from '../ouvinte';
+import { BaixarRusso } from '../ui/BaixarRusso';
 import { ofensivaAtual, useEstado, hojeLocal } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { contaTela } from '../ui/ProvedorTela';
@@ -34,7 +35,6 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
   const { estado, setLiberarTudo, zerar, modo, sinc, sairConta, mudar } = useEstado(), { ir } = useNav(), sv = useRef<Rolagem>(null), posicao = usePosicao('perfil', sv);
   const [confirmar, setConfirmar] = useState(false);
   const [baixado, setBaixado] = useState<boolean | null>(null);
-  const [baixando, setBaixando] = useState(false);
   useEffect(() => { russoNoAparelho().then(setBaixado); }, []);
   const of = ofensivaAtual(estado);
   const feitas = ordemLicoes().filter(id => estado.feitas[id]).length;
@@ -102,11 +102,11 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
         <View style={{ ...caixa, gap: 8 }}>
           <T v="rotulo">Microfone sem internet</T>
           <T v="mini">{baixado ? 'O russo já está no celular. A correção da fala funciona sem internet.' : 'Baixe o russo no reconhecimento de voz do celular e a correção da fala funciona sem internet.'}</T>
-          {!baixado ? <Botao tipo="secundario" titulo={baixando ? 'Pedido feito ao celular' : 'Baixar o russo'} desativado={baixando} onPress={async () => { setBaixando(true); const ok = await baixarRusso(); if (!ok) setBaixando(false); russoNoAparelho().then(setBaixado); }} style={{ marginTop: 6 }} /> : null}
+          {!baixado ? <View style={{ marginTop: 6 }}><BaixarRusso aoTerminar={() => russoNoAparelho().then(setBaixado)} /></View> : null}
         </View>
       ) : null}
       <Alternar rot="O app vai virando russo" sub={estado.ajustes.semRusso ? 'Desligado: a tela inteira fica em português.' : tela.ja ? `${tela.ja} de ${tela.total} textos da tela já estão em russo. Segure um deles pra ver em português.` : 'Cada texto da tela troca de idioma quando você aprende as palavras dele.'} valor={!estado.ajustes.semRusso} mudar={v => mudar(e => ({ ...e, ajustes: { ...e.ajustes, semRusso: !v } }))} />
-      <Alternar rot="Liberar todas as lições" sub="Pule para qualquer unidade sem seguir a ordem." valor={estado.liberarTudo} mudar={setLiberarTudo} />
+      <Alternar rot="Liberar todas as lições" sub="Pule pra qualquer parada sem seguir a ordem." valor={estado.liberarTudo} mudar={setLiberarTudo} />
       <View style={{ ...caixa, gap: 8 }}>
         <T v="rotulo">Conta</T>
         {modo?.tipo === 'conta' ? (

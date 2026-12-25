@@ -144,6 +144,11 @@ Uma frase pra ouvir, montar e falar de novo | Одна' фра'за: послу'
 Consertar agora | Испра'вить сейча'с
 Erros de fala | Оши'бки в ре'чи
 
+O Verbo traz cada palavra de volta pouco antes de você esquecer. | Ве'рбо возвраща'ет сло'во незадо'лго до того', как ты его' забу'дешь.
+Ainda não tem nada pra revisar | Пока' не'чего повторя'ть
+As palavras da primeira lição já aparecem aqui amanhã. | Слова' из пе'рвого уро'ка поя'вятся здесь уже' за'втра.
+Fazer a primeira lição | Пройти' пе'рвый уро'к
+O Verbo traz cada palavra de volta pouco antes de você esquecer. Você já estudou # item. | Ве'рбо возвраща'ет сло'во незадо'лго до того', как ты его' забу'дешь. Уже' вы'учено: #.
 O Verbo traz cada palavra de volta pouco antes de você esquecer. Você já estudou # itens. | Ве'рбо возвраща'ет сло'во незадо'лго до того', как ты его' забу'дешь. Уже' вы'учено: #.
 Revisão do dia | Повторе'ние на сего'дня
 Itens que chegaram na hora de revisar. | То, что пора' повтори'ть.
@@ -167,10 +172,13 @@ O final muda: я был (homem), я была́ (mulher). | Оконча'ние �
 Microfone sem internet | Микрофо'н без интерне'та
 O russo já está no celular. A correção da fala funciona sem internet. | Ру'сский уже' в телефо'не. Прове'рка ре'чи рабо'тает без интерне'та.
 Baixe o russo no reconhecimento de voz do celular e a correção da fala funciona sem internet. | Скача'й ру'сский для распознава'ния ре'чи, и прове'рка бу'дет рабо'тать без интерне'та.
-Pedido feito ao celular | Запро'с отпра'влен
+Baixando o russo... | Загружа'ю ру'сский...
+Pronto, o russo está no celular. | Гото'во, ру'сский в телефо'не.
+Falar sem internet | Говори'ть без интерне'та
+Falar agora | Говори'ть сейча'с
 Baixar o russo | Скача'ть ру'сский
 Liberar todas as lições | Откры'ть все уро'ки
-Pule para qualquer unidade sem seguir a ordem. | Мо'жно откры'ть любу'ю те'му, не по поря'дку.
+Pule pra qualquer parada sem seguir a ordem. | Мо'жно откры'ть любу'ю те'му, не по поря'дку.
 Sincronizando... | Синхрониза'ция...
 Sem internet agora. Salvo no aparelho, envia quando voltar. | Сейча'с нет интерне'та. Всё сохранено' в телефо'не.
 Progresso salvo na nuvem. | Прогре'сс сохранён в о'блаке.
@@ -405,12 +413,12 @@ Muitas tentativas seguidas. Espere uma hora. | Сли'шком мно'го по�
 Joguem uma vez pelas três palavras. Depois dá pra chamar direto. | Снача'ла сыгра'йте с тремя' слова'ми. Пото'м мо'жно звать сра'зу.
 A sala fechou. | Ко'мната закры'та.
 Sem conexão com a internet. | Нет интерне'та.
-Não deu para falar com o servidor. | Се'рвер не отвеча'ет.
+Não deu pra falar com o servidor. Tente de novo. | Се'рвер не отвеча'ет. Попро'буй ещё раз.
 
 Dez minutos, sem olhar pra tela | Де'сять мину'т, не гля'дя на экра'н
 Eu pergunto em português. Você responde em russo, em voz alta, antes de ouvir a resposta. Dá pra fazer andando ou lavando louça, até com a tela apagada. | Я спра'шиваю по-португа'льски. Ты отвеча'ешь по-ру'сски вслух, а пото'м слы'шишь отве'т. Мо'жно гуля'ть и'ли мыть посу'ду, да'же без экра'на.
 # frases da sua trilha, # de revisão | # [фра'за|фра'зы|фраз] с твоего' пути', из них # на повторе'ние
-# frases da sua trilha, todas novas no ouvido | # [фра'за|фра'зы|фраз] с твоего' пути', все но'вые на слух
+# frases da sua trilha, todas que você ainda não ouviu no fone | # [фра'за|фра'зы|фраз] с твоего' пути', все но'вые на слух
 Montar a aula de hoje | Собра'ть уро'к на сего'дня
 Montando a aula | Собира'ю уро'к
 Não consegui montar a aula. Tente de novo. | Не получи'лось собра'ть уро'к. Попро'буй ещё раз.
@@ -463,9 +471,16 @@ Você leu certo | Прочи'тано ве'рно
 É «*» | Э'то «*»
 
 Palavra russa é feita de pedaços que já têm sentido. Conheça a raiz e você lê a família inteira sem decorar. | Ру'сское сло'во состои'т из часте'й, и у ка'ждой есть смысл. Узна'й ко'рень, и ты поймёшь всю семью' слов.
-Em russo o caminho escolhe o verbo. Veja o trajeto e diga qual é a peça da frente. | По-ру'сски глаго'л зави'сит от пути'. Посмотри' на путь и вы'бери приста'вку.
+Em russo o caminho escolhe o verbo. Mexa nos verbos, veja o trajeto mudar e depois treine. | По-ру'сски глаго'л зави'сит от пути'. Нажима'й на глаго'лы, смотри', как меня'ется путь, а пото'м трениру'йся.
 Pedra é a ação que acabou. Areia é a que ainda corre ou se repete. O russo tem um verbo pra cada uma. | Ка'мень: де'йствие зако'нчено. Песо'к: оно' ещё идёт и'ли повторя'ется. Для ка'ждого есть свой глаго'л.
-# de # vistas | # из #
+# de # vistos | # из #
+O que acabou e o que estava correndo | Что зако'нчилось и что ещё шло
+No futuro | В бу'дущем
+Um ponto no meio da cena | То'чка в середи'не сце'ны
+Depois de querer, começar e parar | По'сле «хоте'ть», «нача'ть» и «переста'ть»
+Contando uma história | Расска'зываем исто'рию
+Tentou ou conseguiu | Пыта'лся и'ли смог
+Toque num verbo e veja o caminho mudar. | Нажми' на глаго'л и посмотри', как меня'ется путь.
 Famílias | Се'мьи слов
 Caminhos | Пути'
 Treinos | Трениро'вки
@@ -658,7 +673,7 @@ A mesma posição apareceu três vezes. | Одна' пози'ция уже' тр
 Não sobrou peça pra dar mate. | Не хвата'ет фигу'р для ма'та.
 Cinquenta lances sem captura nem peão. | Пятьдеся'т ходо'в без взя'тия и без хо'да пе'шкой.
 Duas peças chegam lá. Toque na que você quer mover. | Туда' мо'гут пойти' две фигу'ры. Нажми' на ну'жную.
-Ouvi "*". Esse lance não existe agora. | Я слы'шу «*». Тако'го хо'да сейча'с нет.
+Esse lance não existe agora. Tente de novo ou toque na peça. | Тако'го хо'да сейча'с нет. Попро'буй ещё раз и'ли нажми' на фигу'ру.
 Você ganhou | Твоя' побе'да
 Ela ganhou | Побе'да Го'ты
 Ela diz o lance em russo e quem move a peça dela é você. No seu lance, toque na peça ou fale: «Конь эф три». | Она' говори'т ход, а её фигу'ру дви'гаешь ты. В свой ход нажми' на фигу'ру и'ли скажи': «Конь эф три».
@@ -750,6 +765,7 @@ A quantidade certa | Ну'жное коли'чество
 O troco veio errado | Непра'вильная сда'ча
 Um chá sem açúcar | Чай без са'хара
 Café da manhã com a irmã | За'втрак с сестро'й
+Café da manhã com o irmão | За'втрак с бра'том
 Trouxeram o prato errado | Принесли' не то блю'до
 Dor de cabeça | Боли'т голова'
 Remédio pra tosse | Лека'рство от ка'шля

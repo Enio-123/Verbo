@@ -16,18 +16,28 @@ import { Cena, descreveCena } from '../ui/Cena';
 import { COR_PAPEL } from '../ui/cores';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
-import { Ru } from '../ui/Ru';
+import { Palavra, Ru, RUSSA } from '../ui/Ru';
 import { falar } from '../voz';
 import { FraseComBuraco } from './Lacuna';
 import { papeisDe } from './Montar';
 import { BotaoSom, Cartao, Enunciado, Linha, PropsEx } from './comum';
 
 /** Frase com os pedaços marcados pintados: pela cor do papel, ou âmbar quando não é um final. */
-export function Pedacos({ ps, tam = 21, pintar = true }: { ps: Pedaco[]; tam?: number; pintar?: boolean }) {
+export function Pedacos({ ps, tam = 21, pintar = true, aoTocar }: { ps: Pedaco[]; tam?: number; pintar?: boolean; /** no lugar de ouvir só a palavra tocada */ aoTocar?: () => void }) {
+  const frase = textoLiso(ps), est = { fontSize: tam, lineHeight: Math.round(tam * 1.4) };
+  const palavras = ps.reduce<Pedaco[][]>((r, p) => {
+    p.t.split(/(\s+)/).forEach(x => { if (/^\s+$/.test(x)) { if (r[r.length - 1].length) r.push([]); } else if (x) r[r.length - 1].push({ ...p, t: x }); });
+    return r;
+  }, [[]]).filter(x => x.length);
+  let k = 0;
   return (
-    <T style={{ fontFamily: fonte.m, fontSize: tam, lineHeight: Math.round(tam * 1.4) }}>
-      {ps.map((p, i) => <T key={i} style={{ fontFamily: p.destaque && pintar ? fonte.b : fonte.m, fontSize: tam, lineHeight: Math.round(tam * 1.4), color: p.destaque && pintar ? (p.papel ? COR_PAPEL[p.papel] : cor.ambar) : cor.texto }}>{comAcento(p.t)}</T>)}
-    </T>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Math.round(tam * 0.26) }}>
+      {palavras.map((w, j) => {
+        const liso = w.map(p => p.t).join('');
+        const txt = <T style={{ ...est, fontFamily: fonte.m }}>{w.map((p, i) => <T key={i} style={{ ...est, fontFamily: p.destaque && pintar ? fonte.b : fonte.m, color: p.destaque && pintar ? (p.papel ? COR_PAPEL[p.papel] : cor.ambar) : cor.texto }}>{comAcento(p.t)}</T>)}</T>;
+        return RUSSA.test(liso) ? <Palavra key={j} ru={liso} frase={frase} i={k++} onPress={aoTocar}>{txt}</Palavra> : <View key={j}>{txt}</View>;
+      })}
+    </View>
   );
 }
 
@@ -64,7 +74,7 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
           <View key={i} style={{ flexDirection: 'row', borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
             {([[p.a, p.aPt], [p.b, p.bPt]] as [Pedaco[], string][]).map(([ps, pt], k) => (
               <Pressable key={k} accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(textoLiso(ps))}`} onPress={() => falar(textoLiso(ps))} style={({ pressed }) => ({ flex: 1, padding: 12, gap: 3, borderLeftWidth: k ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.06)' : 'transparent' })}>
-                <Pedacos ps={ps} tam={18} />
+                <Pedacos ps={ps} tam={18} aoTocar={() => falar(textoLiso(ps))} />
                 <T tela={false} v="mini">{comAcento(pt)}</T>
               </Pressable>
             ))}
@@ -124,15 +134,11 @@ export function Inedita({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ine
   const ru = ler ? x.ru : x.ru.replace('___', x.certa);
   const ops = useMemo(() => embaralhar([{ op: x.certa, porque: '' }, ...x.erradas]), [ex]);
   const [sel, setSel] = useState<number | null>(null);
-  const { estado } = useEstado();
-  const [inicio] = useState(() => regraDe(estado, ex.unidade));
-  const jaAcesa = !!inicio.acesa, falta = META_REGRA - inicio.certas.length;
   useEffect(() => {
     onPronto(sel === null ? null : () => {
+      // o título do acerto sai na lição, que sabe se a frase era nova e se a regra acendeu
       const ok = ops[sel].op === x.certa;
-      const titulo = ok ? (jaAcesa ? 'Certo' : falta <= 1 ? 'A regra acendeu' : ex.nova ? 'Certo, e era inédita' : 'Certo') : 'Essa não acende';
-      const por = ok ? (ler ? undefined : jaAcesa || falta > 1 ? undefined : 'Você acertou em três frases que nunca tinha visto. Isso não é decorar, é entender.') : ops[sel].porque;
-      return { v: ok ? 'certo' : 'errado', certa: ler ? `${x.ru} = ${x.certa}` : ru, titulo, porque: por, notas: [{ id: ex.id, nota: ok ? 4 : 1 }], regra: { unidade: ex.unidade, tipo: 'inedita', item: ex.item }, papeis: ler ? undefined : papeisDe(ru).slice(0, 1) };
+      return { v: ok ? 'certo' : 'errado', certa: ler ? `${x.ru} = ${x.certa}` : ru, titulo: ok ? 'Certo' : 'Essa não acende', porque: ok ? undefined : ops[sel].porque, notas: [{ id: ex.id, nota: ok ? 4 : 1 }], regra: { unidade: ex.unidade, tipo: 'inedita', item: ex.item }, papeis: ler ? undefined : papeisDe(ru).slice(0, 1) };
     });
   }, [sel]);
   useEffect(() => { if (travado) falar(ru); }, [travado]);
@@ -144,7 +150,7 @@ export function Inedita({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ine
       </View>
       <Enunciado conteudo={!ler}>{ler ? 'O que está escrito?' : x.pt}</Enunciado>
       <View style={{ marginBottom: 24 }}>
-        {ler ? <T style={{ fontFamily: fonte.s, fontSize: 40, lineHeight: 52 }}>{comAcento(x.ru)}</T> : <FraseComBuraco ru={x.ru} sel={sel === null ? null : ops[sel].op} />}
+        {!ler ? <FraseComBuraco ru={x.ru} sel={sel === null ? null : ops[sel].op} certa={travado ? x.certa : undefined} /> : travado ? <Ru texto={x.ru} tam={40} peso="s" /> : <T style={{ fontFamily: fonte.s, fontSize: 40, lineHeight: 55 }}>{comAcento(x.ru)}</T>}
       </View>
       <View style={{ gap: 10 }}>
         {ops.map((o, i) => (
