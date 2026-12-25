@@ -4,6 +4,7 @@ import { Linking, View } from 'react-native';
 import { ExternalLink } from 'lucide-react-native';
 import { cancoes } from '../conteudo/radio';
 import { PESSOAS, VIDEOS } from '../conteudo/reais';
+import { CREDITO_GENTE } from '../dados/vozesGente';
 import { ingles } from '../lingua';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
@@ -21,6 +22,8 @@ const GRUPOS: { titulo: string; itens: () => Item[] }[] = [
     { nome: 'Voz em português: Piper, Faber', sobre: 'Open Home Foundation. Gravações em CC0.', link: 'https://huggingface.co/rhasspy/piper-voices' },
     { nome: `Gente de verdade: ${PESSOAS.ana} e ${PESSOAS.dmi}`, sobre: `Dos vídeos ${Object.values(VIDEOS).map(v => `"${v}"`).join(', ')}. As gravações são dos canais e estão aqui só pra uso pessoal.` },
   ] },
+  // a licença de cada gravação pede o nome de quem gravou, o endereço da licença e o que foi mudado
+  { titulo: 'Vozes do treino de ouvido russo', itens: () => CREDITO_GENTE.map(([quem, licenca, link, palavras]) => ({ nome: quem, sobre: `${palavras.split(', ').map(comAcento).join(', ')}. Do Wikimedia Commons, com as pontas aparadas e o volume igualado. ${licenca}${/BY-SA/.test(licenca) ? ', e a versão aparada segue a mesma licença' : ''}.`, link: link || undefined })) },
   { titulo: 'Palavras', itens: () => [
     { nome: 'OpenRussian', sobre: 'Formas e acentos das palavras, adaptados pro app. CC BY-SA 4.0, e a adaptação segue a mesma licença.', link: 'https://github.com/Badestrand/russian-dictionary' },
     { nome: 'CMUdict', sobre: 'Universidade Carnegie Mellon. Como cada palavra soa no inglês americano. BSD.', link: 'https://github.com/cmusphinx/cmudict' },
@@ -51,13 +54,13 @@ export function TelaCreditos() {
   return (
     <Quadro titulo="Créditos" sair={voltar}>
       <Abertura>O curso, as histórias, as conversas e a Gota foram feitos pro Verbo. Isto aqui veio de outras pessoas.</Abertura>
-      {GRUPOS.map(g => (
+      {GRUPOS.map(g => ({ ...g, itens: g.itens() })).filter(g => g.itens.length).map(g => (
         <View key={g.titulo} style={{ marginBottom: 20 }}>
           <T v="sub" style={{ marginBottom: 10 }}>{g.titulo}</T>
           <View style={{ ...peca(), overflow: 'hidden' }}>
-            {g.itens().map((i, k) => (
+            {g.itens.map((i, k) => (
               <Pressable
-                key={i.nome} disabled={!i.link} accessibilityRole={i.link ? 'link' : undefined} accessibilityLabel={`${i.nome}. ${i.sobre}`}
+                key={`${i.nome}${k}`} disabled={!i.link} accessibilityRole={i.link ? 'link' : undefined} accessibilityLabel={`${i.nome}. ${i.sobre}`}
                 onPress={() => { Linking.openURL(i.link!).catch(() => {}); }}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: k ? 2 : 0, borderColor: cor.linha, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}
               >

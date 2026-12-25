@@ -9,12 +9,12 @@ const CONTATO = 'Verbo/1.1 (https://github.com/Enio-123/Verbo)', dorme = ms => n
 const liso = h => (h ?? '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim().slice(0, 160);
 const saida = [];
 for (let i = 0; i < lista.length; i += 40) {
-  const lote = lista.slice(i, i + 40), corpo = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'imageinfo', iiprop: 'user|extmetadata', iiextmetadatafilter: 'Artist|Credit|Attribution|LicenseShortName|LicenseUrl|ImageDescription', titles: lote.map(g => g.titulo).join('|') });
+  const lote = lista.slice(i, i + 40), corpo = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'imageinfo', iiprop: 'user|extmetadata', iiextmetadatafilter: 'Artist|Credit|Attribution|LicenseShortName|LicenseUrl|ImageDescription', titles: lote.map(g => `File:${g.titulo}`).join('|') });
   const r = await fetch('https://commons.wikimedia.org/w/api.php', { method: 'POST', headers: { 'User-Agent': CONTATO, 'Content-Type': 'application/x-www-form-urlencoded' }, body: corpo });
   if (!r.ok) { console.log(`o site respondeu ${r.status}, espera ${r.headers.get('retry-after') ?? '?'} s`); process.exit(1); }
   const j = await r.json(), nome = new Map((j.query.normalized ?? []).map(n => [n.to, n.from]));
   for (const p of j.query.pages) {
-    const g = lote.find(x => x.titulo === p.title || x.titulo === nome.get(p.title)), m = p.imageinfo?.[0]?.extmetadata ?? {}, v = k => liso(m[k]?.value);
+    const g = lote.find(x => [p.title, nome.get(p.title)].includes(`File:${x.titulo}`)), m = p.imageinfo?.[0]?.extmetadata ?? {}, v = k => liso(m[k]?.value);
     if (g) saida.push([g.n, v('Artist'), v('Credit'), v('Attribution'), v('LicenseShortName'), v('LicenseUrl'), p.imageinfo?.[0]?.user ?? '', v('ImageDescription')]);
   }
   await dorme(3000);
