@@ -379,6 +379,10 @@ Row, row, row your boat, | Reme, reme, reme o seu barco,
 Gently down the stream. | devagarinho, riacho abaixo.
 Merrily, merrily, merrily, merrily, | Alegre, alegre, alegre, alegremente,
 Life is but a dream. | a vida é só um sonho.
+Row, row, row your boat, | Reme, reme, reme o seu barco,
+Gently down the stream. | devagarinho, riacho abaixo.
+Merrily, merrily, merrily, merrily, | Alegre, alegre, alegre, alegremente,
+Life is but a dream. | a vida é só um sonho.
 
 @e-mountain e-a2u6 | She'll Be Coming 'Round the Mountain | Ela vem dando a volta na montanha, música de quem construía ferrovia | tradicional, anos 1890
 She'll be coming 'round the mountain when she comes, | Ela virá dando a volta na montanha quando vier,

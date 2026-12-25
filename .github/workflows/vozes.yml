@@ -1,0 +1,53 @@
+# Grava as vozes do app em várias máquinas ao mesmo tempo. A entrada e a saída ficam num rascunho de versão, que só quem cuida do repositório vê.
+name: Vozes
+
+on:
+  workflow_dispatch:
+    inputs:
+      rascunho:
+        description: Número do rascunho com o arquivo entrada.tar.gz
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  gravar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RASCUNHO: ${{ inputs.rascunho }}
+      PARTE: ${{ matrix.parte }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Preparar
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user && cd /home/user
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RASCUNHO/assets?per_page=100" --jq '.[] | select(.name=="entrada.tar.gz") | .id')
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > entrada.tar.gz
+          tar xzf entrada.tar.gz
+          pip install -q -r requisitos.txt
+          curl -sSfL -o baixados/kokoro/model.onnx https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model.onnx
+          sha256sum -c soma.txt
+          mkdir -p w vozes/en/clips
+          for f in config.json model.bin tokenizer.json vocabulary.txt; do curl -sSfL -o w/$f https://huggingface.co/Systran/faster-whisper-base/resolve/main/$f; done
+      - name: Gravar e escutar
+        run: |
+          cd /home/user && for k in 0 1 2 3; do OMP_NUM_THREADS=1 python -P grava.py $((PARTE * 4 + k)) 64 & ps="$ps $!"; done
+          for p in $ps; do wait "$p"; done
+          ls vozes/en/clips/*.opus | wc -l
+      - name: Guardar
+        if: always()
+        run: |
+          cd /home/user/vozes/en/clips && tar czf "/home/user/saida_$PARTE.tar.gz" .
+          curl -sSf -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/gzip' --data-binary @"/home/user/saida_$PARTE.tar.gz" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RASCUNHO/assets?name=saida_$PARTE.tar.gz" | head -c 200

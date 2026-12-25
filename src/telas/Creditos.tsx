@@ -17,15 +17,18 @@ type Item = { nome: string; sobre: string; link?: string };
 const GRUPOS: { titulo: string; itens: () => Item[] }[] = [
   { titulo: 'Vozes', itens: () => [
     { nome: 'Vozes em russo: Silero', sobre: 'Silero Team. CC BY-NC-SA 4.0, só pra uso sem fim comercial.', link: 'https://github.com/snakers4/silero-models' },
+    { nome: 'Vozes em inglês: Kokoro', sobre: 'hexgrad. Apache 2.0. Quem transforma o texto em sons é o misaki, também dele e também Apache 2.0.', link: 'https://huggingface.co/hexgrad/Kokoro-82M' },
     { nome: 'Voz em português: Piper, Faber', sobre: 'Open Home Foundation. Gravações em CC0.', link: 'https://huggingface.co/rhasspy/piper-voices' },
     { nome: `Gente de verdade: ${PESSOAS.ana} e ${PESSOAS.dmi}`, sobre: `Dos vídeos ${Object.values(VIDEOS).map(v => `"${v}"`).join(', ')}. As gravações são dos canais e estão aqui só pra uso pessoal.` },
   ] },
   { titulo: 'Palavras', itens: () => [
     { nome: 'OpenRussian', sobre: 'Formas e acentos das palavras, adaptados pro app. CC BY-SA 4.0, e a adaptação segue a mesma licença.', link: 'https://github.com/Badestrand/russian-dictionary' },
+    { nome: 'CMUdict', sobre: 'Universidade Carnegie Mellon. Como cada palavra soa no inglês americano. BSD.', link: 'https://github.com/cmusphinx/cmudict' },
+    { nome: 'SCOWL', sobre: 'Kevin Atkinson. A lista de palavras que existem em inglês, usada pelo corretor. Uso livre.', link: 'http://wordlist.aspell.net' },
   ] },
   { titulo: 'Músicas', itens: () => [
     ...cancoes().map(c => ({ nome: comAcento(c.titulo), sobre: `${/^(наро|tradicional)/.test(c.origem) ? `Canção popular ${ingles() ? 'americana' : 'russa'}` : `Letra: ${comAcento(c.origem)}`}. Domínio público.` })),
-    { nome: 'Quem canta', sobre: 'Uma voz de computador da Silero, na melodia das partituras antigas.' },
+    { nome: 'Quem canta', sobre: `Uma voz de computador ${ingles() ? 'do Kokoro' : 'da Silero'}, na melodia das partituras antigas.` },
   ] },
   { titulo: 'Câmera', itens: () => [
     { nome: 'SigLIP', sobre: 'Google. Reconhece as coisas dentro do celular. Apache 2.0.', link: 'https://huggingface.co/google/siglip-base-patch16-224' },
