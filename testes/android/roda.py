@@ -450,7 +450,7 @@ def parte_atualiza():
     """O app novo entra por cima do que já está no celular e o progresso continua lá."""
     antes = versao(); toca(r'^Lição 1$'); time.sleep(5)
     print('  o app antigo, ao abrir uma lição:', 'continua aberto' if sh(f'pidof {APP}').strip() == vivo['pid'] and na_frente() else 'fecha sozinho', flush=True); foto('70-antigo-licao')
-    dia = sh('date +%Y-%m-%d').strip(); feitas = {f'alf{u}#{i}': 1 for u in range(1, 6) for i in range(4)} | {'a1u1#0': 2, 'a1u1#1': 1}
+    dia = sh('date +%Y-%m-%d').strip(); feitas = {f'alf{u}#{i}': 1 for u, n in enumerate((4, 5, 6, 5, 5), 1) for i in range(n)} | {'a1u1#0': 2, 'a1u1#1': 1}
     cartoes = {f'alf1:l{i}': {'id': f'alf1:l{i}', 'n': 2, 'ef': 2.5, 'int': 3, 'vence': 0, 'erros': i % 2} for i in range(6)}
     conta(grava(**{'verbo.sessao': {'tipo': 'local'}, 'verbo.estado.v1': {'estado': {'feitas': feitas, 'cartoes': cartoes, 'ofensiva': {'dias': 3, 'ultimo': dia, 'recorde': 5}, 'liberarTudo': False, 'diasFeitos': [dia]}, 'versao': 0}}), 'põe progresso no app antigo')
     abrir(); acha(r'Alfabeto', 20); foto('71-antigo-trilha'); fecha()
@@ -459,7 +459,7 @@ def parte_atualiza():
     conta(versao() != antes, 'a versão mudou'); print('abriu em', abrir(), 'ms', flush=True)
     x = acha(r'^Alfabeto', 60); conta(bool(x) and not acha(r'Continuar sem conta'), 'abre direto na trilha, sem pedir pra entrar de novo', tudo()[:200]); foto('72-novo-trilha')
     toca(r'^Alfabeto$'); time.sleep(1); foto('73-novo-alfabeto'); conta(bool(acha(r'5 de 5 paradas', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
-    aba('Perfil'); time.sleep(1); foto('74-novo-perfil'); conta(bool(acha(r'^3$|3 dias', 5)), 'a ofensiva de 3 dias continua', tudo()[:300])
+    aba('Perfil'); time.sleep(1); foto('74-novo-perfil'); x = nos(); conta(bool(busca(x, r'^27$')) and bool(busca(x, r'^3$')), 'as 27 lições e a ofensiva de 3 dias continuam', tudo(x)[:300])
 
 
 # ------------------------------------------------------------------ começo, igual em todas as partes
