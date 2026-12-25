@@ -288,7 +288,7 @@ FORA = re.compile(r'^(Sair|Voltar|Verificar|Continuar|Fechar|Ouvir.*|Ver o camin
 SEGUE = r'^(Continuar|Provar em outra frase|Não posso falar agora|Pular hoje|Ir pra lição)$'
 
 
-def jogar(nome, minutos=7):
+def jogar(nome, minutos=11):
     fim, vistos, passos, rodada, antes = time.time() + minutos * 60, set(), 0, 0, ''
     while time.time() < fim:
         ns = nos(); t = tudo(ns)

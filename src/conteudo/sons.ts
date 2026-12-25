@@ -45,7 +45,10 @@ export const contrastes: Contraste[] = [
 цел = inteiro / сел = ele sentou
 отца\` = do pai / оса\` = vespa
 лиц = dos rostos / лис = raposo
-цвела\` = florescia / свела\` = ela juntou`),
+цвела\` = florescia / свела\` = ela juntou
+расцве\`т = florescimento, auge / рассве\`т = amanhecer
+оцени\`ть = avaliar / осени\`ть = vir de repente (uma ideia)
+цвести\` = florescer / свести\` = juntar, reunir`),
   c('yi', 'alf5', 'Ы ou И', 'Em И a língua vai pra frente e o som fica fino. Em Ы ela recua e o som fica mais fundo.', `
 быть = ser / бить = bater
 был = ele era / бил = ele batia
@@ -56,7 +59,8 @@ export const contrastes: Contraste[] = [
 мы\`шка = ratinho / ми\`шка = ursinho
 сы\`то = bem alimentado / си\`то = peneira
 ты\`кать = cutucar / ти\`кать = fazer tique-taque
-забы\`ть = esquecer / заби\`ть = martelar, marcar gol`),
+забы\`ть = esquecer / заби\`ть = martelar, marcar gol
+просты\`ть = pegar um resfriado / прости\`ть = perdoar`),
   c('mole', 'alf5', 'Consoante dura ou mole', 'Antes de Я, Ё, Ю e Е a consoante amolece: a língua encosta no céu da boca, como no "nh" e no "lh".', `
 рад = contente / ряд = fila
 мал = pequeno demais / мял = ele amassava
@@ -78,7 +82,9 @@ export const contrastes: Contraste[] = [
 звони\`т = ele liga / звони\`ть = ligar
 спеши\`т = ele tem pressa / спеши\`ть = ter pressa
 вы\`пит = bebido até o fim / вы\`пить = beber até o fim
-сто\`ит = custa / сто\`ить = custar`),
+сто\`ит = custa / сто\`ить = custar
+шест = vara comprida / шесть = seis
+жест = gesto / жесть = folha de metal, lata`),
   c('ll', 'a1u4', 'Л ou ЛЬ no fim', 'Л é grosso, quase um "u" no fundo da boca. ЛЬ é claro, com a língua na frente.', `
 у\`гол = canto / у\`голь = carvão
 ел = ele comia / ель = pinheiro
@@ -96,21 +102,29 @@ export const contrastes: Contraste[] = [
 го\`рка = morrinho / го\`рько = amargo
 вес = peso / весь = todo
 кон = rodada de um jogo / конь = cavalo
-ба\`нка = pote / ба\`нька = sauninha`),
+ба\`нка = pote / ба\`нька = sauninha
+хор = coral / хорь = furão
+я\`сен = está claro / я\`сень = freixo, uma árvore`),
   c('sch', 'a1u2', 'Ш ou Щ', 'Ш é grosso, com a língua pra trás. Щ é longo e fino, quase sorrindo.', `
 прошу\` = eu peço / прощу\` = eu perdoo
 плюш = pelúcia / плющ = hera
 шит = costurado / щит = escudo
 шёлка = da seda / щёлка = frestinha
-шок = choque, susto / щёк = das bochechas`),
+шок = choque, susto / щёк = das bochechas
+помеша\`ть = atrapalhar, mexer / помеща\`ть = colocar, acomodar
+вмеша\`ться = se intrometer / вмеща\`ться = caber dentro`),
   c('tch', 'a1u2', 'Ч ou Щ', 'Ч começa com um "t" seco. Щ é só chiado, e dura mais.', `
 плач = choro / плащ = capa de chuva
 чёлка = franja / щёлка = frestinha
 лечь = deitar / лещ = um peixe
-чека\` = pino / щека\` = bochecha`),
+чека\` = pino / щека\` = bochecha
+мочь = poder, conseguir / мощь = potência`),
   c('moi', 'a1u3', 'Й ou И no fim', 'Й é um "i" rápido, grudado na vogal. И é uma sílaba inteira.', `
 мой = meu / мои\` = meus
 твой = teu / твои\` = teus
 бой = luta / бои\` = lutas
-свой = seu próprio / свои\` = seus próprios`),
+свой = seu próprio / свои\` = seus próprios
+трамва\`й = bonde / трамва\`и = bondes
+поцелу\`й = beijo / поцелу\`и = beijos
+гобо\`й = oboé / гобо\`и = oboés`),
 ];

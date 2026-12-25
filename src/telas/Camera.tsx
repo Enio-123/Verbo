@@ -90,7 +90,7 @@ function Cantos({ lado, x, y }: { lado: number; x: number; y: number }) {
 
 const PARTE = 0.8;
 type Fase =
-  | { f: 'mira' } | { f: 'olhando'; foto: string }
+  | { f: 'mira' } | { f: 'tirando' } | { f: 'olhando'; foto: string }
   | { f: 'opcoes'; foto: string; visto: Visto; cores: number[] } | { f: 'nada'; foto: string; visto: Visto; cores: number[] }
   | { f: 'achou'; foto: string; c: Coisa; cores: number[] };
 
@@ -107,8 +107,10 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
     if (fase.f !== 'mira' || !pronta || !cam.current) return;
     setFoco({ x, y }); setFalhou(''); setDica(false); pararFala(); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     try {
-      const p = await cam.current.takePictureAsync({ quality: 0.8, skipProcessing: true, shutterSound: false });
-      if (!viva.current || !p) return;
+      setFase({ f: 'tirando' });
+      // câmera que trava não pode deixar a pessoa olhando pra um botão parado
+      const p = await Promise.race([cam.current.takePictureAsync({ quality: 0.8, skipProcessing: true, shutterSound: false }), new Promise<never>((_, nao) => setTimeout(() => nao(new Error('a câmera demorou')), 12000))]);
+      if (!viva.current) return;
       setFase({ f: 'olhando', foto: p.uri });
       const r = await olhar(p.uri, x, y, PARTE);
       if (!viva.current) return;
@@ -145,7 +147,7 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
         {caca ? (caca.cor ? <View style={{ width: 52 }} /> : <Acao rot="Dica" I={Lightbulb} ligado={dica} onPress={() => setDica(v => !v)} />) : <Acao rot="Suas coisas" I={Images} onPress={() => album?.()} />}
       </View>
     </View>
-  ) : fase.f === 'olhando' ? (
+  ) : fase.f === 'tirando' || fase.f === 'olhando' ? (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, height: 76 }}><ActivityIndicator color={cor.destaque} /><T style={{ color: cor.mudo }}>Olhando</T></View>
   ) : fase.f === 'nada' ? (
     <View style={{ gap: 12 }}>
@@ -180,7 +182,7 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
       </View>
     </View>
   );
-  const parada = fase.f === 'olhando' ? fase.foto : fase.f === 'mira' ? null : fase.foto;
+  const parada = fase.f === 'mira' || fase.f === 'tirando' ? null : fase.foto;
   return (
     <Quadro titulo={titulo} sair={sair} fechar progresso={progresso} semMargem rodape={rodape} tomRodape={fase.f === 'achou' && caca ? (serviu ? TOM.certo : TOM.errado) : undefined}>
       <View style={{ paddingHorizontal: 16, gap: 12, alignItems: 'center' }}>
@@ -192,10 +194,10 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
           </View>
         ) : null}
         <View style={{ width: larg, height: alt, borderRadius: raio.g, overflow: 'hidden', backgroundColor: cor.fundo2 }}>
-          <CameraView ref={cam} style={{ width: larg, height: alt }} facing="back" ratio="4:3" animateShutter={false} enableTorch={luz && fase.f === 'mira'} onCameraReady={() => setPronta(true)} onMountError={() => setFalhou('A câmera não abriu. Feche outro app que esteja usando ela.')} />
+          <CameraView ref={cam} style={{ width: larg, height: alt }} facing="back" ratio="4:3" animateShutter={false} enableTorch={luz && (fase.f === 'mira' || fase.f === 'tirando')} onCameraReady={() => setPronta(true)} onMountError={() => setFalhou('A câmera não abriu. Feche outro app que esteja usando ela.')} />
           {parada ? <Image source={{ uri: parada }} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: larg, height: alt }} /> : null}
           {fase.f === 'mira' ? <Pressable accessibilityLabel="Toque na coisa que você quer saber o nome" onPress={e => { const n = e.nativeEvent as any, x = (n.locationX ?? n.offsetX) / larg, y = (n.locationY ?? n.offsetY) / alt; tirar(Number.isFinite(x) ? x : 0.5, Number.isFinite(y) ? y : 0.5); }} style={{ position: 'absolute', left: 0, top: 0, width: larg, height: alt }} /> : null}
-          {fase.f === 'mira' || fase.f === 'olhando' ? <Cantos lado={larg * PARTE} x={limite(foco.x, larg) * larg} y={limite(foco.y, alt, larg) * alt} /> : null}
+          {fase.f === 'mira' || fase.f === 'tirando' || fase.f === 'olhando' ? <Cantos lado={larg * PARTE} x={limite(foco.x, larg) * larg} y={limite(foco.y, alt, larg) * alt} /> : null}
         </View>
         {fase.f === 'mira' ? <T v="mini" style={{ textAlign: 'center' }}>Uma coisa de cada vez dentro do quadro</T> : null}
       </View>
