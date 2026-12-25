@@ -25,7 +25,9 @@ function ler(txt: string): Bloco[] {
 const PRE: Record<IdTreino, string> = { sons: 'e-so', falsos: 'e-fa', phrasal: 'e-ph', emendado: 'e-em', tempos: 'e-te', traduzido: 'e-tr' };
 const FONTE: Record<IdTreino, string> = { sons: SONS_TROCADOS, falsos: FALSOS_AMIGOS, phrasal: PHRASAL, emendado: EMENDADO, tempos: TEMPOS, traduzido: TRADUZIDO };
 const lidos: Partial<Record<IdTreino, Bloco[]>> = {};
-const blocos = (t: IdTreino) => (lidos[t] ??= ler(FONTE[t]));
+/** "e-a2u7" vem depois de "e-a1u24": a ordem da lista é a da trilha. */
+const ordem = (u: string) => { const m = u.match(/^e-([abc]\d)u(\d+)$/)!; return m[1].charCodeAt(0) * 1000 + +m[1][1] * 100 + +m[2]; };
+const blocos = (t: IdTreino) => (lidos[t] ??= ler(FONTE[t]).sort((a, b) => ordem(a.desde) - ordem(b.desde)));
 const treinoDo = (pre: string) => (Object.keys(PRE) as IdTreino[]).find(t => PRE[t] === pre);
 const dicaDe = (t: IdTreino, b: Bloco) => (t === 'sons' ? '' : t === 'falsos' ? '' : t === 'phrasal' ? b.resto[0] : b.resto[0] ?? '');
 export const grupos = (t: IdTreino): Grupo[] => blocos(t).map(b => ({ id: b.id, treino: t, desde: b.desde, titulo: b.titulo, dica: dicaDe(t, b), n: b.itens.length }));
@@ -83,7 +85,7 @@ export function exDoTreino(id: string, vez = Math.random()): Ex | null {
       const familia = base.includes(' ') ? TERCEIRAS : PREPOSICOES.includes(certa) ? [...PREPOSICOES, 'up', 'on'] : PARTICULAS;
       const existe = (p: string) => significadoJunto(`${base} ${p}`), outras = familia.filter(p => p !== certa), boas = outras.filter(existe);
       const ops = embaralhar([certa, ...[...embaralhar(boas), ...embaralhar(outras.filter(p => !existe(p)))].slice(0, 3)]);
-      const porques = Object.fromEntries(ops.map(p => [p, existe(p) ? `${Grande(base)} ${p} é "${existe(p)!.split(',')[0]}".` : '']));
+      const porques = Object.fromEntries(ops.map(p => [p, p === certa ? '' : existe(p) ? `${Grande(base)} ${p} é "${existe(p)!.split(',')[0]}".` : `Com ${p}, ${base} não quer dizer isso.`]));
       return { t: 'particula', id, verbo: base, quer, ru: f.ru, pt: f.pt, certa, ops, porques, ideia: `${Grande(certa)}: ${b.resto[0]}. ${empurrao}` };
     }
     case 'emendado': {

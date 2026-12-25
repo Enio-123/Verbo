@@ -162,7 +162,7 @@ export function Conserto({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'co
       <View style={{ ...peca({ fundo: cor.cartao2, raio: raio.m }), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 10, padding: 12, minHeight: 74 }}>
         {frase.flatMap((p, i) => [vao(i), ficha(p, travado ? undefined : () => tira(i))])}{vao(frase.length)}
       </View>
-      <T v="mini" style={{ marginTop: 12, marginBottom: 18, textAlign: 'center' }}>Toque numa palavra pra tirar. Toque entre duas pra mudar o risquinho de lugar.</T>
+      <T v="mini" style={{ marginTop: 12, marginBottom: 18, textAlign: 'center' }}>{ex.extras.length ? 'Toque numa palavra pra tirar. Toque entre duas pra mudar o risquinho de lugar.' : 'Aqui não falta palavra. Toque numa pra tirar e, se for o caso, ponha em outro lugar.'}</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', minHeight: 50 }}>{fora.map(p => ficha(p, travado ? undefined : () => poe(p)))}</View>
     </View>
   );

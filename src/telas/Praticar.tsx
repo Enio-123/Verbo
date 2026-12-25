@@ -13,6 +13,7 @@ import { familias } from '../conteudo/pecas';
 import { gruposReais } from '../conteudo/reais';
 import { TREINOS } from '../conteudo/ingles/treinos';
 import { curso } from '../curso';
+import { grupos as gruposDoTreino } from '../ingles/treinos';
 import { daLingua, ingles } from '../lingua';
 import { licaoDasFalas } from '../motor/gerador';
 import { chaveProva, NIVEIS, provaAberta } from '../motor/prova';
@@ -49,7 +50,7 @@ const provas = (e: Estado): Item => ({ rot: 'Provas de nível', sub: 'Uma no fim
 function grupos(e: Estado): Grupo[] {
   if (ingles()) return [
     { titulo: 'Viver', itens: [ligar(), missoesDe(e), historiasDe(e), radio(), camera, fone()] },
-    { titulo: 'O que brasileiro erra', itens: TREINOS.map(t => ({ rot: t.nome, sub: t.sub, nome: t.simbolo, tela: { k: 'treino', qual: t.id }, desde: t.desde })) },
+    { titulo: 'O que brasileiro erra', itens: TREINOS.map(t => ({ rot: t.nome, sub: t.sub, nome: t.simbolo, tela: { k: 'treino', qual: t.id }, desde: gruposDoTreino(t.id)[0].desde })) },
     { titulo: 'Vocês dois e seu nível', itens: [duelo(), provas(e)] },
   ];
   return [
