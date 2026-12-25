@@ -5,7 +5,8 @@ import { ActivityIndicator, Animated, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { UserMinus } from 'lucide-react-native';
-import { DURACAO, GRADE, ateOnde, perguntasDuelo, versaoDuelo, type Pergunta } from '../motor/duelo';
+import { DURACAO, grade, ateOnde, perguntasDuelo, versaoDuelo, type Pergunta } from '../motor/duelo';
+import { ingles, jeito } from '../lingua';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
 import * as nuvem from '../nuvem';
@@ -26,8 +27,8 @@ import { falar, pararFala } from '../voz';
 import { esperar } from './papo';
 
 const primeiro = (nome: string) => nome.trim().split(/\s+/)[0];
-const msgDe = (e: unknown) => (e as Error)?.message || 'Não deu certo. Tente de novo.';
 const codigoDe = (e: unknown) => (e as { codigo?: string })?.codigo;
+const msgDe = (e: unknown) => (codigoDe(e) === 'versao_diferente' ? `Os dois celulares precisam estar na mesma língua e com o Verbo atualizado. Aqui está no ${jeito().nome}.` : (e as Error)?.message || 'Não deu certo. Tente de novo.');
 
 export function TelaDuelo() {
   const { estado, modo, sairConta } = useEstado(), { voltar } = useNav();
@@ -114,7 +115,7 @@ function Digitar({ sair, enviar, erro, ocupado }: { sair: () => void; enviar: (c
       <T v="sub" style={{ marginBottom: 6 }}>Que palavras você está ouvindo?</T>
       <T style={{ color: cor.mudo, marginBottom: 20 }}>Quem abriu a sala lê três palavras em voz alta. Toque nelas na mesma ordem.</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-        {GRADE.map((g, i) => {
+        {grade().map((g, i) => {
           const k = sel.indexOf(i);
           return (
             <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => ({ width: '22%', flexGrow: 1, height: 64, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', borderWidth: k >= 0 ? 1.5 : 1, borderColor: k >= 0 ? cor.marca : cor.linha, backgroundColor: k >= 0 ? cor.marcaFundo : cor.cartao, opacity: pressed ? 0.8 : 1 })}>
@@ -146,7 +147,7 @@ function Cabo({ d, nome, eu, outro }: { d: number; nome: string; eu: Humor; outr
 }
 
 const soma = (a: number[]) => a.reduce((s, x) => s + x, 0);
-const CONTA = ['оди`н', 'два', 'три'];
+const conta3 = () => (ingles() ? ['one', 'two', 'three'] : ['оди`н', 'два', 'три']);
 function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; primeira: Sala; /** com o motivo, quando não foi a pessoa que quis */ sair: (motivo?: string) => void; fechar: () => void; deNovo: (p: Pessoa) => Promise<boolean> }) {
   useKeepAwake();
   const { estado, registrar, fazer } = useEstado();
@@ -182,7 +183,7 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
   useEffect(() => { if (falta !== null && falta < -9000) setFim(true); }, [falta !== null && falta < -9000]);
   useEffect(() => () => { pararFala(); if (t.current) clearTimeout(t.current); if (!saiu.current) { saiu.current = true; nuvem.dueloSair(token, s.id); } }, []);
   const conta = antes !== null && antes > 0 && antes <= 3000 ? Math.ceil(antes / 1000) : 0, valendo = falta !== null && falta > 0 && antes! <= 0;
-  useEffect(() => { if (conta) falar(CONTA[conta - 1], { quem: 'gota' }); }, [conta]);
+  useEffect(() => { if (conta) falar(conta3()[conta - 1], { quem: 'gota' }); }, [conta]);
   // a Gota do outro reage a cada resposta que chega
   useEffect(() => { if (s.dele.length <= visto.current) return; visto.current = s.dele.length; setDele(s.dele[s.dele.length - 1] ? 'feliz' : 'triste'); const x = setTimeout(() => setDele('normal'), 700); return () => clearTimeout(x); }, [s.dele.length]);
 
@@ -208,7 +209,7 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
   if (fim) return <Fim qs={qs} minhas={minhas.current} dele={s.dele} outro={s.outro!} token={token} sair={() => sair()} fechar={fechar} deNovo={deNovo} />;
   const parar = () => setQuer(true);
   if (comeca === null) {
-    const ps = s.codigo?.split('-').map(k => GRADE[+k]);
+    const ps = s.codigo?.split('-').map(k => grade()[+k]);
     return (
       <Quadro titulo={ps ? 'Sala aberta' : `Chamando ${nome}`} sair={() => sair()} fechar>
         {ps ? (
@@ -241,7 +242,7 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
       <Quadro titulo={`Você e ${nome}`} sair={parar} fechar>
         {folha}
         <Cabo d={0} nome={nome} eu="normal" outro="normal" />
-        <View style={{ alignItems: 'center', paddingTop: 70, gap: 6 }}>{conta ? <><T style={{ fontFamily: fonte.b, fontSize: 64, lineHeight: 80, color: cor.destaque }}>{comAcento(CONTA[conta - 1])}</T></> : <T v="titulo" style={{ textAlign: 'center' }}>Tudo pronto</T>}<T style={{ color: cor.mudo }}>Um minuto, uma resposta por toque</T></View>
+        <View style={{ alignItems: 'center', paddingTop: 70, gap: 6 }}>{conta ? <><T style={{ fontFamily: fonte.b, fontSize: 64, lineHeight: 80, color: cor.destaque }}>{comAcento(conta3()[conta - 1])}</T></> : <T v="titulo" style={{ textAlign: 'center' }}>Tudo pronto</T>}<T style={{ color: cor.mudo }}>Um minuto, uma resposta por toque</T></View>
       </Quadro>
     );
   }
@@ -261,7 +262,7 @@ const Rodada = React.memo(function Rodada({ q, sel, responder }: { q: Pergunta; 
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, justifyContent: 'center', paddingBottom: 16 }}>
         {q.tipo === 'lacuna' ? <><FraseComBuraco ru={q.frente} sel={sel === null ? null : q.certa} tam={24} /><T tela={false} v="mini" style={{ marginTop: 6 }}>{q.sub}</T></> : (
-          <><T tela={false} style={{ fontFamily: fonte.b, fontSize: q.tipo === 'letra' ? 64 : 34, lineHeight: q.tipo === 'letra' ? 76 : 44, textAlign: 'center' }}>{comAcento(q.frente)}</T><T v="mini" style={{ textAlign: 'center' }}>{q.tipo === 'pt' ? 'O que quer dizer?' : q.tipo === 'letra' ? 'Que som tem?' : 'Como é em russo?'}</T></>
+          <><T tela={false} style={{ fontFamily: fonte.b, fontSize: q.tipo === 'letra' ? 64 : 34, lineHeight: q.tipo === 'letra' ? 76 : 44, textAlign: 'center' }}>{comAcento(q.frente)}</T><T v="mini" style={{ textAlign: 'center' }}>{q.tipo === 'pt' ? 'O que quer dizer?' : q.tipo === 'letra' ? 'Que som tem?' : `Como é em ${jeito().nome}?`}</T></>
         )}
       </View>
       <View style={{ gap: 10 }}>

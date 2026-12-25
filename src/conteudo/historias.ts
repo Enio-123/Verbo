@@ -1,4 +1,6 @@
+import { ingles, naTrilha, porLingua } from '../lingua';
 import { comCrase } from '../metodo/ler';
+import { HISTORIAS_EN } from './ingles/historias';
 
 // Histórias da Gota: curtas, com o vocabulário já estudado até a unidade e poucas palavras novas.
 // @id unidade | título em russo | título em português
@@ -400,12 +402,10 @@ export type LinhaH = { ru: string; pt: string };
 export type Pergunta = { q: string; op: string[] };
 export type Historia = { id: string; desde: string; titulo: string; pt: string; linhas: LinhaH[]; novas: { ru: string; pt: string }[]; perguntas: Pergunta[] };
 
-let lidas: Historia[] | null = null;
-export function historias(): Historia[] {
-  if (lidas) return lidas;
-  lidas = [];
+export const historias = porLingua((): Historia[] => {
+  const lidas: Historia[] = [];
   let h: Historia;
-  for (const crua of texto.split('\n')) {
+  for (const crua of (ingles() ? HISTORIAS_EN : texto).split('\n')) {
     const l = comCrase(crua.trim());
     if (!l) continue;
     if (l[0] === '@') {
@@ -416,5 +416,5 @@ export function historias(): Historia[] {
     else if (l[0] === '?') { const [q, ...op] = l.slice(2).split(' | '); h!.perguntas.push({ q, op }); }
     else { const [ru, pt] = l.split(' | '); h!.linhas.push({ ru: ru.trim(), pt: (pt ?? '').trim() }); }
   }
-  return lidas;
-}
+  return ingles() ? naTrilha(lidas) : lidas;
+});

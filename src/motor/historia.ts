@@ -5,7 +5,7 @@ import { analisar, foraDoDicionario, nucleo, simples, type Token } from './lexic
 
 export type PalavraNova = { ru: string; pt: string };
 const forma = (t: Token) => simples(nucleo(t.w));
-const ehGota = (t: Token) => /^гот(а|ы|е|у|ой)$/.test(forma(t));
+const ehGota = (t: Token) => /^(гот(а|ы|е|у|ой)|gota('s)?)$/.test(forma(t));
 type Preparada = { novas: { lemas: Set<number>; formas: Set<string> }; fora: Set<string>; linhas: Token[][] };
 const prontas = new Map<string, Preparada>();
 function preparar(h: Historia): Preparada {

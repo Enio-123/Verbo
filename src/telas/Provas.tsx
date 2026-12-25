@@ -1,4 +1,4 @@
-// Provas de nível: as cinco partes da prova oficial russa (ТРКИ), feitas uma de cada vez. Nada é corrigido no meio.
+// Provas de nível: as cinco partes de uma prova oficial (ТРКИ no russo, Cambridge no inglês), feitas uma de cada vez. Nada é corrigido no meio.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,10 +6,11 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { BookOpen, Check, Eye, Headphones, Keyboard, Mic, PenLine, Puzzle, X } from 'lucide-react-native';
 import { prova, type TextoProva } from '../conteudo/provas';
 import { curso } from '../curso';
+import { ingles, jeito } from '../lingua';
 import { causaComum } from '../motor/corretor';
 import { fechar, faltam, partesFeitas, PASSA, passou, TOLERA, type Notas } from '../motor/notas';
 import { guardarFala, marcarInedita } from '../motor/progresso';
-import { achouResposta, avaliarEscrita, avaliarFalaProva, chaveProva, contarPalavras, NIVEIS, OFICIAL, provaAberta, sortear, type ErroProva, type Questao } from '../motor/prova';
+import { achouResposta, avaliarEscrita, avaliarFalaProva, chaveProva, contarPalavras, NIVEIS, oficial, provaAberta, sortear, type ErroProva, type Questao } from '../motor/prova';
 import { comAcento, embaralhar } from '../motor/texto';
 import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
@@ -42,7 +43,7 @@ const SEM_NOTA: Notas = [null, null, null, null, null];
 const PARTES = [
   { nome: 'Palavras e gramática', I: Puzzle, sub: () => '20 frases pra completar' },
   { nome: 'Leitura', I: BookOpen, sub: (n: string) => `Um texto e ${prova(n)!.ler.perguntas.length} perguntas` },
-  { nome: 'Escuta', I: Headphones, sub: (n: string) => `Um áudio que toca ${OFICIAL[n].vezes === 1 ? 'uma vez só' : 'duas vezes'} e ${prova(n)!.ouvir.perguntas.length} perguntas` },
+  { nome: 'Escuta', I: Headphones, sub: (n: string) => `Um áudio que toca ${oficial(n).vezes === 1 ? 'uma vez só' : 'duas vezes'} e ${prova(n)!.ouvir.perguntas.length} perguntas` },
   { nome: 'Escrita', I: PenLine, sub: (n: string) => `Um texto de pelo menos ${prova(n)!.escrever.min} palavras` },
   { nome: 'Fala', I: Mic, sub: (n: string) => `${prova(n)!.falar.length} perguntas pra responder em voz alta` },
 ];
@@ -63,10 +64,10 @@ export function TelaProvas() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
     <Quadro titulo="Provas de nível" sair={voltar} guarda>
-      <Abertura>As cinco partes da prova oficial russa, a ТРКИ. Você passa com {PASSA}% em cada parte, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</Abertura>
+      <Abertura>{ingles() ? 'Cinco partes, como nas provas de Cambridge: gramática, leitura, escuta, escrita e fala.' : 'As cinco partes da prova oficial russa, a ТРКИ.'} Você passa com {PASSA}% em cada parte, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</Abertura>
       <Lista itens={NIVEIS.map(n => {
         const p = estado.provas[chaveProva(n)], k = p?.partes ? partesFeitas(p.partes) : 0;
-        return { id: n, nome: p?.ok ? 'trofeu' : 'diploma', titulo: `Prova do ${n}`, sub: `${OFICIAL[n].sigla}, ${OFICIAL[n].nome}. ${!k ? 'Ainda não feita' : k < 5 ? `${k} de 5 partes feitas` : p.ok ? 'Você passou' : 'Falta passar'}`, fechado: provaAberta(estado, n) ? undefined : `Abre quando você passar por todas as paradas do ${n}`, abrir: () => ir({ k: 'prova', nivel: n }), direita: k === 5 ? <T style={{ fontFamily: fonte.b, fontSize: 19, color: p.ok ? cor.certo : cor.mudo }}>{p.nota}%</T> : undefined };
+        return { id: n, nome: p?.ok ? 'trofeu' : 'diploma', titulo: `Prova do ${n}`, sub: `${ingles() ? frase(oficial(n).nome) : `${oficial(n).sigla}, ${oficial(n).nome}`}. ${!k ? 'Ainda não feita' : k < 5 ? `${k} de 5 partes feitas` : p.ok ? 'Você passou' : 'Falta passar'}`, fechado: provaAberta(estado, n) ? undefined : `Abre quando você passar por todas as paradas do ${n}`, abrir: () => ir({ k: 'prova', nivel: n }), direita: k === 5 ? <T style={{ fontFamily: fonte.b, fontSize: 19, color: p.ok ? cor.certo : cor.mudo }}>{p.nota}%</T> : undefined };
       })} />
     </Quadro>
   );
@@ -78,7 +79,7 @@ type PropsParte = { nivel: string; sair: () => void; acabar: (nota: number, corp
 export function TelaProva({ nivel }: { nivel: string }) {
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
   const [parte, setParte] = useState<number | null>(() => (volta?.nivel === nivel ? volta.parte : null)), [fim, setFim] = useState<Correcao | null>(() => (volta?.nivel === nivel ? volta.fim : null)), [quer, setQuer] = useState(false);
-  const notas = estado.provas[chaveProva(nivel)]?.partes ?? SEM_NOTA, k = partesFeitas(notas), ok = passou(notas), pendentes = faltam(notas), of = OFICIAL[nivel];
+  const notas = estado.provas[chaveProva(nivel)]?.partes ?? SEM_NOTA, k = partesFeitas(notas), ok = passou(notas), pendentes = faltam(notas), of = oficial(nivel);
   const fechou = () => { pararFala(); setQuer(false); setFim(null); setParte(null); };
   // foi treinar uma regra a partir da correção: na volta, a correção ainda está aqui
   const aberta = useRef(volta); aberta.current = parte !== null && fim ? { nivel, parte, fim } : null;
@@ -128,7 +129,7 @@ export function TelaProva({ nivel }: { nivel: string }) {
         </View>
       ) : (
         <View style={{ gap: 6, marginBottom: 20 }}>
-          <T v="titulo">{of.sigla}, {of.nome}</T>
+          <T v="titulo">{ingles() ? frase(of.nome) : `${of.sigla}, ${of.nome}`}</T>
           <T style={{ color: cor.mudo }}>As mesmas cinco partes da prova oficial, em tamanho menor. Você faz uma de cada vez e a correção aparece quando entrega. Passa com {PASSA}% em cada uma, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</T>
         </View>
       )}
@@ -260,7 +261,7 @@ function Leitura({ nivel, sair, acabar }: PropsParte) {
 
 function Escuta({ nivel, sair, acabar }: PropsParte) {
   useKeepAwake();
-  const t = prova(nivel)!.ouvir, max = OFICIAL[nivel].vezes, [r, setR] = useState<Respostas>({}), falta = t.perguntas.length - Object.keys(r).length;
+  const t = prova(nivel)!.ouvir, max = oficial(nivel).vezes, [r, setR] = useState<Respostas>({}), falta = t.perguntas.length - Object.keys(r).length;
   const [vezes, setVezes] = useState(0), [linha, setLinha] = useState<number | null>(null), vivo = useRef(true);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; pararFala(); }; }, []);
   async function tocar() {
@@ -289,7 +290,7 @@ function Escuta({ nivel, sair, acabar }: PropsParte) {
 // ---- 4. escrita
 /** O texto fica guardado no celular enquanto a pessoa não entrega. */
 function Escrita(p: PropsParte) {
-  const { modo } = useEstado(), chave = `verbo.prova.${p.nivel}${modo?.tipo === 'conta' ? `.${modo.sessao.usuario}` : ''}`, [guardado, setGuardado] = useState<string | null>(null);
+  const { modo } = useEstado(), chave = `verbo.prova.${chaveProva(p.nivel)}${modo?.tipo === 'conta' ? `.${modo.sessao.usuario}` : ''}`, [guardado, setGuardado] = useState<string | null>(null);
   useEffect(() => { AsyncStorage.getItem(chave).then(s => setGuardado(s ?? '')).catch(() => setGuardado('')); }, []);
   return guardado === null ? null : <Redacao {...p} chave={chave} guardado={guardado} />;
 }
@@ -309,7 +310,7 @@ function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave:
     mudar(x => e.erros.slice(0, 5).reduce((y, r) => guardarFala(y, { ru: r.ru, pt: '', dito: r.dito, porque: r.porque, em: Date.now() }), x));
     AsyncStorage.removeItem(chave).catch(() => {}); acabar(e.nota, <RevisaoEscrita e={e} txt={txt} />);
   }
-  if (!falo) return <Quadro titulo="Escrita" sair={sair} fechar><ComoFala /></Quadro>;
+  if (!falo && !ingles()) return <Quadro titulo="Escrita" sair={sair} fechar><ComoFala /></Quadro>;
   return (
     <Quadro
       titulo="Escrita" sair={sair} fechar direita={<T v="mini" style={{ fontVariant: ['tabular-nums'], color: n >= p.min ? cor.certo : cor.mudo }}>{n} de {p.min} palavras</T>}
@@ -319,10 +320,10 @@ function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave:
       <TextInput
         ref={caixaTxt} value={txt} multiline autoFocus showSoftInputOnFocus={!proprio} autoCorrect={false} spellCheck={false} selection={proprio ? sel : undefined}
         onChangeText={por} onSelectionChange={e => andar(e.nativeEvent.selection)}
-        placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} accessibilityLabel="Seu texto em russo" textAlignVertical="top"
+        placeholder={ingles() ? 'Escreva em inglês' : vira('Escreva em russo')} placeholderTextColor={cor.fraco} accessibilityLabel={`Seu texto em ${jeito().nome}`} textAlignVertical="top"
         style={{ minHeight: 190, ...pecaFunda({ raio: raio.g }), color: cor.texto, fontFamily: fonte.m, fontSize: 19, lineHeight: 28, padding: 16 }}
       />
-      <Pressable accessibilityRole="button" onPress={() => { caixaTxt.current?.blur(); setProprio(x => !x); setTimeout(() => caixaTxt.current?.focus(), 120); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14 }}><Keyboard size={19} color={cor.mudo} /><T v="mini">{proprio ? 'Usar o teclado do celular' : 'Usar o teclado russo do app'}</T></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => { caixaTxt.current?.blur(); setProprio(x => !x); setTimeout(() => caixaTxt.current?.focus(), 120); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14 }}><Keyboard size={19} color={cor.mudo} /><T v="mini">{proprio ? 'Usar o teclado do celular' : `Usar o teclado ${jeito().nome} do app`}</T></Pressable>
     </Quadro>
   );
 }
@@ -336,7 +337,7 @@ function RevisaoEscrita({ e, txt }: { e: ReturnType<typeof avaliarEscrita>; txt:
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>{e.palavras >= e.min ? <Check size={19} color={cor.certo} strokeWidth={2.6} /> : <X size={19} color={cor.errado} strokeWidth={2.6} />}<T style={{ flex: 1 }}>{e.palavras} palavras, de {e.min} pedidas</T></View>
         </View>
       </View>
-      {e.erros.length ? <ListaConsertos itens={e.erros} titulo={e.erros.length === 1 ? 'Uma frase pra consertar' : `${e.erros.length} frases pra consertar`} comum={causaComum(e.erros)} /> : <T>O app não achou erro de final nem de verbo.</T>}
+      {e.erros.length ? <ListaConsertos itens={e.erros} titulo={e.erros.length === 1 ? 'Uma frase pra consertar' : `${e.erros.length} frases pra consertar`} comum={causaComum(e.erros)} /> : <T>{ingles() ? 'O app não achou erro de verbo, de ordem nem de palavrinha.' : 'O app não achou erro de final nem de verbo.'}</T>}
       {e.estranhas.length ? <T tela>Estas palavras não estão no dicionário do app, então confira a escrita: {e.estranhas.join(', ')}.</T> : null}
       <View style={{ gap: 8 }}><T v="rotulo">Seu texto</T><T style={{ fontFamily: fonte.m, fontSize: 18, lineHeight: 27 }}>{txt.trim()}</T></View>
       <T v="mini">O app confere os assuntos, o tamanho e os erros que ele sabe achar. Estilo e clareza só um professor avalia.</T>
@@ -351,7 +352,7 @@ function Falada({ nivel, sair, acabar }: PropsParte) {
   const mais = (alts: string[]) => { if (!alts.length) return; setAviso(false); setTomadas(t => [...t, alts]); };
   const ouv = useOuvinte(mais), semMic = !podeOuvir();
   const perguntar = () => { setFala(true); falar(q.ru, { quem: 'gota', aoFim: () => setFala(false) }); };
-  useEffect(() => { if (!falo) return; const t = setTimeout(perguntar, 500); return () => clearTimeout(t); }, [i, falo]);
+  useEffect(() => { if (!falo && !ingles()) return; const t = setTimeout(perguntar, 500); return () => clearTimeout(t); }, [i, falo]);
   useEffect(() => () => pararFala(), []);
   function seguir() {
     // o celular pode ter entendido outra coisa: avisa uma vez antes de valer
@@ -362,13 +363,13 @@ function Falada({ nivel, sair, acabar }: PropsParte) {
     mudar(x => rs.flatMap(r => r.erros).slice(0, 5).reduce((y, r) => guardarFala(y, { ru: r.ru, pt: '', dito: r.dito, porque: r.porque, em: Date.now() }), x));
     acabar(Math.round(rs.reduce((s, r) => s + r.nota, 0) / rs.length), <RevisaoFala rs={rs} />);
   }
-  if (!falo) return <Quadro titulo="Fala" sair={sair} fechar><ComoFala /></Quadro>;
+  if (!falo && !ingles()) return <Quadro titulo="Fala" sair={sair} fechar><ComoFala /></Quadro>;
   return (
     <Quadro
       sair={sair} fechar progresso={i / qs.length} chaveTopo={i} direita={<T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{i + 1} de {qs.length}</T>}
       rodape={
         <View style={{ gap: 10 }}>
-          <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={tomadas.length ? 'Fale mais ou siga em frente' : OFICIAL[nivel].palavras > 4 ? 'Responda com frases inteiras. Dá pra falar em pedaços.' : 'Responda com uma frase inteira'} semMic={semMic} discreto={tomadas.length > 0 && !aviso} aoMic={() => { setFala(false); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(); }} aoEscrever={t => mais([t])} />
+          <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={tomadas.length ? 'Fale mais ou siga em frente' : oficial(nivel).palavras > 4 ? 'Responda com frases inteiras. Dá pra falar em pedaços.' : 'Responda com uma frase inteira'} semMic={semMic} discreto={tomadas.length > 0 && !aviso} aoMic={() => { setFala(false); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(); }} aoEscrever={t => mais([t])} />
           {tomadas.length ? <Botao tipo={aviso ? 'secundario' : 'principal'} titulo={aviso ? 'Seguir assim mesmo' : i + 1 < qs.length ? 'Próxima pergunta' : 'Entregar'} desativado={ouv.ouvindo} onPress={seguir} /> : null}
         </View>
       }

@@ -1,18 +1,21 @@
 // Perguntas do duelo: a mesma semente gera a mesma fila nos dois celulares, com o que os dois já estudaram.
 import { curso } from '../curso';
 import type { Unidade } from '../curso/tipos';
+import { ingles, porLingua } from '../lingua';
 import type { Estado } from '../store';
 import { hash } from './chave';
 import { unidadeAtual } from './progresso';
 
 export const DURACAO = 60000;
-/** Grade de onde saem as três palavras da sala. */
-export const GRADE: { ru: string; pt: string }[] = [
+/** Grade de onde saem as três palavras da sala. As duas línguas têm a mesma coisa em cada casa. */
+const GRADE_RU: { ru: string; pt: string }[] = [
   { ru: 'кот', pt: 'gato' }, { ru: 'дом', pt: 'casa' }, { ru: 'сок', pt: 'suco' }, { ru: 'мост', pt: 'ponte' },
   { ru: 'суп', pt: 'sopa' }, { ru: 'торт', pt: 'bolo' }, { ru: 'ры`ба', pt: 'peixe' }, { ru: 'чай', pt: 'chá' },
   { ru: 'лимо`н', pt: 'limão' }, { ru: 'сыр', pt: 'queijo' }, { ru: 'зонт', pt: 'guarda-chuva' }, { ru: 'я`блоко', pt: 'maçã' },
   { ru: 'маши`на', pt: 'carro' }, { ru: 'молоко`', pt: 'leite' }, { ru: 'кни`га', pt: 'livro' }, { ru: 'хлеб', pt: 'pão' },
 ];
+const EM_INGLES = ['cat', 'house', 'juice', 'bridge', 'soup', 'cake', 'fish', 'tea', 'lemon', 'cheese', 'umbrella', 'apple', 'car', 'milk', 'book', 'bread'];
+export const grade = porLingua(() => (ingles() ? GRADE_RU.map((g, i) => ({ ru: EM_INGLES[i], pt: g.pt })) : GRADE_RU));
 
 export type Pergunta = { id: string; tipo: 'pt' | 'ru' | 'lacuna' | 'letra'; /** o que aparece grande */ frente: string; sub?: string; ru: string; pt: string; certa: string; op: string[] };
 
@@ -26,9 +29,8 @@ export function ateOnde(e: Estado): number {
   const a = unidadeAtual(e), tem = (i: number) => Object.keys(e.feitas).some(k => k.startsWith(`${curso[i].id}#`));
   return tem(a) ? a : Math.max(0, a - 1);
 }
-let ver = '';
-/** Se o conteúdo dos dois celulares for diferente, a fila sairia diferente: por isso o servidor confere. */
-export const versaoDuelo = () => (ver ||= `1.${hash(JSON.stringify(curso.map(u => [u.id, u.letras?.map(l => l.l + l.som), u.palavras.map(p => p.ru + p.pt), u.lacunas?.map(l => l.ru + l.op.join('|'))])))}`);
+/** Se o conteúdo dos dois celulares for diferente, ou se cada um estiver numa língua, a fila sairia diferente: por isso o servidor confere. */
+export const versaoDuelo = porLingua(() => `1.${hash(JSON.stringify(curso.map(u => [u.id, u.letras?.map(l => l.l + l.som), u.palavras.map(p => p.ru + p.pt), u.lacunas?.map(l => l.ru + l.op.join('|'))])))}`);
 
 const limpo = (s: string) => s.toLowerCase().replace(/[^a-zà-ÿа-яё ]/gi, '').trim();
 export function perguntasDuelo(semente: number, ate: number, n = 120): Pergunta[] {

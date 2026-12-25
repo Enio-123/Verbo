@@ -1,4 +1,6 @@
+import { ingles, porLingua } from '../lingua';
 import { comCrase } from '../metodo/ler';
+import { PROVAS_EN } from './ingles/provas';
 
 // Prova de fim de nível, no formato da prova oficial russa (ТРКИ): cinco partes, e pra passar
 // precisa de 66% em cada uma. A parte de gramática é sorteada das frases inéditas do nível.
@@ -162,23 +164,21 @@ S Подведи'те ито'г: чему' вас научи'л ру'сский 
 export type TextoProva = { titulo: string; linhas: { q?: 'M' | 'F'; ru: string; pt: string }[]; perguntas: { q: string; op: string[] }[] };
 export type Prova = { nivel: string; ler: TextoProva; ouvir: TextoProva; escrever: { pt: string; min: number; itens: { nome: string; padroes: string[] }[] }; falar: { ru: string; pt: string; padroes: string[][] }[] };
 
-let lidas: Record<string, Prova> | null = null;
-export function prova(nivel: string): Prova | undefined {
-  if (!lidas) {
-    lidas = {};
-    let p: Prova, alvo: TextoProva;
-    for (const crua of texto.split('\n')) {
-      const l = comCrase(crua.trim());
-      if (!l) continue;
-      if (l[0] === '@') { p = { nivel: l.slice(1), ler: null!, ouvir: null!, escrever: null!, falar: [] }; lidas[p.nivel] = p; continue; }
-      const m = l.match(/^([LOES?MF]) (.*)$/), c = m?.[1], resto = m?.[2] ?? l;
-      const par = resto.split(' | ').map(x => x.trim());
-      if (c === 'L' || c === 'O') { alvo = { titulo: resto, linhas: [], perguntas: [] }; if (c === 'L') p!.ler = alvo; else p!.ouvir = alvo; }
-      else if (c === '?') alvo!.perguntas.push({ q: par[0], op: par.slice(1) });
-      else if (c === 'E') p!.escrever = { pt: par[0], min: +par[1], itens: par[2].split(' ; ').map(i => { const [nome, ps] = i.split('='); return { nome: nome.trim(), padroes: ps.split(',').map(x => x.trim()) }; }) };
-      else if (c === 'S') p!.falar.push({ ru: par[0], pt: par[1], padroes: par[2].split(';').map(x => x.trim().split(/\s+/)) });
-      else alvo!.linhas.push({ q: c as 'M' | 'F' | undefined, ru: (c ? par[0] : l.split(' | ')[0]).trim(), pt: (c ? par[1] : l.split(' | ')[1] ?? '').trim() });
-    }
+const provas = porLingua(() => {
+  const lidas: Record<string, Prova> = {};
+  let p: Prova, alvo: TextoProva;
+  for (const crua of (ingles() ? PROVAS_EN : texto).split('\n')) {
+    const l = comCrase(crua.trim());
+    if (!l) continue;
+    if (l[0] === '@') { p = { nivel: l.slice(1), ler: null!, ouvir: null!, escrever: null!, falar: [] }; lidas[p.nivel] = p; continue; }
+    const m = l.match(/^([LOES?MF]) (.*)$/), c = m?.[1], resto = m?.[2] ?? l;
+    const par = resto.split(' | ').map(x => x.trim());
+    if (c === 'L' || c === 'O') { alvo = { titulo: resto, linhas: [], perguntas: [] }; if (c === 'L') p!.ler = alvo; else p!.ouvir = alvo; }
+    else if (c === '?') alvo!.perguntas.push({ q: par[0], op: par.slice(1) });
+    else if (c === 'E') p!.escrever = { pt: par[0], min: +par[1], itens: par[2].split(' ; ').map(i => { const [nome, ps] = i.split('='); return { nome: nome.trim(), padroes: ps.split(',').map(x => x.trim()) }; }) };
+    else if (c === 'S') p!.falar.push({ ru: par[0], pt: par[1], padroes: par[2].split(';').map(x => x.trim().split(/\s+/)) });
+    else alvo!.linhas.push({ q: c as 'M' | 'F' | undefined, ru: (c ? par[0] : l.split(' | ')[0]).trim(), pt: (c ? par[1] : l.split(' | ')[1] ?? '').trim() });
   }
-  return lidas[nivel];
-}
+  return lidas;
+});
+export const prova = (nivel: string): Prova | undefined => provas()[nivel];

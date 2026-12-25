@@ -1,10 +1,12 @@
-// Ouvido russo: um minuto separando sons que para brasileiro parecem iguais.
+// Ouvido russo e inglês: um minuto separando sons que para brasileiro parecem iguais.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { acharClipe, clipes, type Voz } from '../audio/indice';
 import { contrastes } from '../conteudo/sons';
 import { paresReais, PESSOAS } from '../conteudo/reais';
+import { paresDeSom } from '../ingles/treinos';
+import { daLingua, ingles, jeito } from '../lingua';
 import { aberta } from '../motor/progresso';
 import { comAcento, embaralhar } from '../motor/texto';
 import { useEstado, type Estado } from '../store';
@@ -23,6 +25,7 @@ type Treino = { id: string; titulo: string; dica: string; iguais?: boolean; pare
 const NEURAIS: Voz[] = ['x', 'e', 'b', 'k', 'a'];
 const lado = (ru: string, pt: string): Lado => ({ ru, pt, audio: ru, vozes: clipes(ru).map(c => c.voz).filter(v => NEURAIS.includes(v) || v === 'r' || v === 'm') });
 function treinos(e: Estado): Treino[] {
+  if (ingles()) return paresDeSom().filter(g => aberta(e, g.desde)).map(g => ({ id: g.id, titulo: g.titulo, dica: `${g.pares[0][0].ru}: ${g.como[0]} ${g.pares[0][1].ru}: ${g.como[1]}`, pares: g.pares.map(([a, b]): [Lado, Lado] => [lado(a.ru, a.pt), lado(b.ru, b.pt)]) }));
   const r: Treino[] = contrastes.filter(c => aberta(e, c.desde)).map(c => ({ id: c.id, titulo: c.titulo, dica: c.dica, iguais: c.iguais, pares: c.pares.map((p): [Lado, Lado] => [lado(p.a, p.aPt), lado(p.b, p.bPt)]) }));
   if (aberta(e, 'alf2')) {
     const real = (l: string, h: string): Lado => ({ ru: l, pt: '', audio: `par ${h}`, vozes: ['r'] });
@@ -84,7 +87,7 @@ export function TreinoOuvido({ onFim, sair, aoAcabar, segundos = 60, dentroDaLic
 
   if (acabou) {
     return (
-      <Quadro sair={sair} fechar titulo="Ouvido russo" rodape={<Botao titulo={dentroDaLicao ? 'Ir pra lição' : 'Terminar'} onPress={onFim} />}>
+      <Quadro sair={sair} fechar titulo={`Ouvido ${jeito().nome}`} rodape={<Botao titulo={dentroDaLicao ? 'Ir pra lição' : 'Terminar'} onPress={onFim} />}>
         <View style={{ alignItems: 'center', gap: 14, paddingTop: 40 }}>
           <Gota tam={120} humor="feliz" />
           <T v="titulo" style={{ textAlign: 'center' }}>{placar.ok} de {placar.n}</T>
@@ -111,7 +114,7 @@ export function TreinoOuvido({ onFim, sair, aoAcabar, segundos = 60, dentroDaLic
         </View>
       ) : undefined}
     >
-      <T v="mini" style={{ color: cor.destaque, fontFamily: fonte.s, marginBottom: 6 }}>Ouvido russo</T>
+      <T v="mini" style={{ color: cor.destaque, fontFamily: fonte.s, marginBottom: 6 }}>Ouvido {jeito().nome}</T>
       <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22, marginBottom: 6 }}>{vez?.iguais ? 'As duas soam iguais?' : 'Qual você ouviu?'}</T>
       <T tela v="mini" style={{ marginBottom: 22 }}>{treino.titulo}{treino.de ? `, na voz de ${comAcento(treino.de)}` : ''}</T>
       <View style={{ alignItems: 'center', marginBottom: 26 }}>
@@ -130,7 +133,7 @@ export function TreinoOuvido({ onFim, sair, aoAcabar, segundos = 60, dentroDaLic
   );
 }
 /** Dá pra treinar agora? Só depois das primeiras letras e se a pessoa não pulou hoje. */
-export const temOuvido = (e: Estado) => e.ajustes.ouvidoPulado !== new Date().toDateString() && Object.keys(e.feitas).length >= 2 && treinos(e).length > 0;
+export const temOuvido = (e: Estado) => e.ajustes.ouvidoPulado !== new Date().toDateString() && Object.keys(e.feitas).filter(daLingua).length >= 2 && treinos(e).length > 0;
 
 export function TelaOuvido() {
   const { voltar } = useNav(), { fazer } = useEstado();

@@ -4,6 +4,8 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Phone, PhoneOff, Captions, CaptionsOff } from 'lucide-react-native';
 import { comGenero, conversas, type Turno } from '../conteudo/conversas';
+import { gotaDiz } from '../conteudo/falasGota';
+import { ingles } from '../lingua';
 import { reconhecer } from '../motor/conversa';
 import { aberta, guardarFala } from '../motor/progresso';
 import { comAcento, embaralhar } from '../motor/texto';
@@ -66,8 +68,7 @@ export function TelaLigacao() {
     for (let k = 0; k < 2 && naLinha(n); k++) await falarAteOFim('som chamando', { quem: 'l' });
     if (!naLinha(n)) return;
     comecou.current = Date.now();
-    await dizer(n, 'Алло`!', 'Alô!');
-    await dizer(n, 'Приве`т! Э`то Го`та.', 'Oi! É a Gota.');
+    for (const k of ['alo', 'sou'] as const) { const d = gotaDiz(k); await dizer(n, d.ru, d.pt); }
     perguntar(n);
   }
   async function perguntar(n: number) {
@@ -91,7 +92,7 @@ export function TelaLigacao() {
     if (!naLinha(n) || !t) return;
     if (!alts.length) {
       if (++quieto.current >= 3) { setCaiu(true); encerrar(n, true); return; }
-      await dizer(n, 'Не слы`шу. Гро`мче!', 'Não estou ouvindo. Mais alto!');
+      const d = gotaDiz('alto'); await dizer(n, d.ru, d.pt);
       escutar(n); return;
     }
     quieto.current = 0;
@@ -101,7 +102,7 @@ export function TelaLigacao() {
     setMinha({ a: x.a, porque: x.porque });
     if (x.erros.length) setErros(e => [...e, ...x.erros]);
     if (f) mudar(e => guardarFala(e, f));
-    if (!r && confuso.current < 1) { confuso.current++; await dizer(n, 'Я не поняла`. Скажи` ещё раз!', 'Não entendi. Diga de novo!'); escutar(n); return; }
+    if (!r && confuso.current < 1) { confuso.current++; const d = gotaDiz('denovo'); await dizer(n, d.ru, d.pt); escutar(n); return; }
     confuso.current = 0; setRespondeu(++respostas.current);
     if (r?.ramo.reacao) await dizer(n, comGenero(r.ramo.reacao, fem), comGenero(r.ramo.reacaoPt, fem));
     perguntar(n);
@@ -109,7 +110,7 @@ export function TelaLigacao() {
   async function encerrar(n: number, tchau: boolean) {
     if (!naLinha(n)) return;
     ouv.cancelar(); pararFala(); setAjuda(false);
-    if (tchau) await dizer(n, 'Ну, пока`!', 'Bom, tchau!');
+    if (tchau) { const d = gotaDiz('tchau'); await dizer(n, d.ru, d.pt); }
     if (!vivo.current) return;
     ligada.current = 0; atual.current = null;
     falarAteOFim('som desligou', { quem: 'l' });
@@ -117,7 +118,7 @@ export function TelaLigacao() {
     setFase('fim');
   }
 
-  if (!falo) return <Quadro titulo="Ligar pra Gota" sair={voltar} fechar><ComoFala /></Quadro>;
+  if (!falo && !ingles()) return <Quadro titulo="Ligar pra Gota" sair={voltar} fechar><ComoFala /></Quadro>;
   if (fase === 'fim') {
     return (
       <Quadro titulo="Ligar pra Gota" sair={voltar} fechar chaveTopo="fim" rodape={<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Ligar de novo" style={{ flex: 1 }} onPress={ligar} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View>}>
@@ -131,7 +132,7 @@ export function TelaLigacao() {
     <View style={{ flex: 1, paddingTop: ins.top + (comTexto ? 24 : 56), paddingBottom: ins.bottom + 28, paddingHorizontal: 24 }}>
       <Saida sair={fase === 'antes' ? voltar : desligar} />
       <View style={{ alignItems: 'center', gap: 4 }}>
-        <T v="titulo">Гота</T>
+        <T v="titulo">{ingles() ? 'Gota' : 'Гота'}</T>
         <T accessibilityLiveRegion="polite" style={{ color: cor.mudo }}>{fase === 'antes' ? 'Uma ligação de um minuto' : fase === 'chamando' ? 'Chamando' : `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`}</T>
       </View>
       <ScrollView style={{ flex: 1, marginVertical: 12 }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: comTexto ? 14 : 22 }}>

@@ -6,7 +6,9 @@ import { Languages, RadioTower } from 'lucide-react-native';
 import { montarFaixa, type Faixa, type Parte } from '../audio/faixa';
 import { acharClipe, type Clipe } from '../audio/indice';
 import { useSom } from '../audio/som';
+import { gotaDiz } from '../conteudo/falasGota';
 import { cancoes, episodios } from '../conteudo/radio';
+import { ingles } from '../lingua';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
@@ -24,17 +26,21 @@ import { falar } from '../voz';
 import { Pergunta } from './Historia';
 import { Lista } from './Lista';
 
-const NOME = { N: 'Ни`на', P: 'Па`вел' } as const;
+const nomes = () => (ingles() ? { N: 'Nora', P: 'Pete' } : { N: 'Ни`на', P: 'Па`вел' });
+const ehLetra = (w: string) => /\p{L}/u.test(w);
+/** Quem escreveu a letra, ou que ninguém sabe quem foi. */
+const popular = (origem: string) => /^(наро|tradicional)/.test(origem);
+const autoria = (origem: string) => (popular(origem) ? (ingles() ? 'Canção popular americana' : 'Canção popular russa') : `Letra: ${comAcento(origem)}`);
 export function TelaRadio() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
     <Quadro titulo="Rádio da Gota" sair={voltar} guarda>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 22 }}>
         <View style={{ flexDirection: 'row' }}><Rosto quem="nina" tam={58} /><View style={{ marginLeft: -14 }}><Rosto quem="pavel" tam={58} /></View></View>
-        <T style={{ flex: 1, color: cor.mudo }}>Nina e Pavel se conhecem no trem de Moscou a Vladivostok. Ouça primeiro, sem texto, e depois responda.</T>
+        <T style={{ flex: 1, color: cor.mudo }}>{ingles() ? 'Nora e Pete dividem um carro velho de Chicago até a Califórnia.' : 'Nina e Pavel se conhecem no trem de Moscou a Vladivostok.'} Ouça primeiro, sem texto, e depois responda.</T>
       </View>
       <Lista titulo="Episódios" itens={episodios().map(e => ({ id: e.id, nome: desenho('radio', e.id), desde: e.desde, titulo: `${e.n}. ${e.titulo}`, traducao: true, sub: `${e.pt}${/[.?!…]$/.test(e.pt) ? '' : '.'} ${comAcento(e.cidade)}`, feito: !!estado.feito[`radio:${e.id}`], abrir: () => ir({ k: 'episodio', id: e.id }) }))} />
-      <Lista titulo="Canções antigas" itens={cancoes().map(c => ({ id: c.id, desde: c.desde, titulo: c.titulo, sub: `${c.pt}. ${/^наро/.test(c.origem) ? 'Canção popular' : comAcento(c.origem)}`, feito: !!estado.feito[`radio:${c.id}`], nome: desenho('cancao', c.id), abrir: () => ir({ k: 'cancao', id: c.id }) }))} />
+      <Lista titulo="Canções antigas" itens={cancoes().map(c => ({ id: c.id, desde: c.desde, titulo: c.titulo, sub: `${c.pt}. ${popular(c.origem) && !ingles() ? 'Canção popular' : comAcento(c.origem)}`, feito: !!estado.feito[`radio:${c.id}`], nome: desenho('cancao', c.id), abrir: () => ir({ k: 'cancao', id: c.id }) }))} />
     </Quadro>
   );
 }
@@ -70,9 +76,9 @@ export function TelaEpisodio({ id }: { id: string }) {
   const sv = useRef<Rolagem>(null), ys = useRef<number[]>([]), base = useRef(0);
   const { partes, onde } = useMemo(() => {
     const ps: Parte[] = [], onde: { i: number; l: number; c: Clipe }[] = [], poe = (c?: Clipe) => { if (c) ps.push(c); };
-    poe(acharClipe('Ра`дио Го`та!', 'gota')); ps.push(500); poe(acharClipe(e.titulo, 'gota')); ps.push(1100);
+    poe(acharClipe(gotaDiz('vinheta').ru, 'gota')); ps.push(500); poe(acharClipe(e.titulo, 'gota')); ps.push(1100);
     e.falas.forEach((f, l) => { const c = acharClipe(f.ru, f.q === 'N' ? 'x' : 'e'); if (!c) return; onde.push({ i: ps.length, l, c }); ps.push(c, l + 1 < e.falas.length && e.falas[l + 1].q === f.q ? 350 : 520); });
-    ps.push(500); poe(acharClipe('Ну, пока`!', 'gota')); ps.push(300);
+    ps.push(500); poe(acharClipe(gotaDiz('fimradio').ru, 'gota')); ps.push(300);
     return { partes: ps, onde };
   }, [id]);
   useEffect(() => { let vivo = true; montarFaixa(`radio-${id}`, partes).then(f => { if (vivo) setFaixa(f); }).catch(() => { if (vivo) setFalhou(true); }); return () => { vivo = false; }; }, [id]);
@@ -97,7 +103,7 @@ export function TelaEpisodio({ id }: { id: string }) {
     return (
       <Quadro titulo={comAcento(e.titulo)} sair={() => { som.pausar(); setFase(respondeu ? 'fim' : 'ouvir'); }} rolagem={sv} direita={<View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}><BotaoVel v={vel} aoMudar={velocidade} /><BotaoTrad on={trad} aoMudar={() => setTrad(t => !t)} /></View>} rodape={<Tocador som={som} compacto />}>
         <View onLayout={ev => { base.current = ev.nativeEvent.layout.y; }} style={{ marginHorizontal: -8, gap: 2 }}>
-          {e.falas.map((f, l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={f.ru} pt={f.pt} nome={NOME[f.q]} dela={f.q === 'N'} agora={ponto.l === l} w={ponto.w} trad={trad} pausar={som.pausar} aoTocar={() => { const t = trechos.find(x => x.l === l); if (t) { som.ir(t.de); som.tocar(); } }} /></View>)}
+          {e.falas.map((f, l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={f.ru} pt={f.pt} nome={nomes()[f.q]} dela={f.q === 'N'} agora={ponto.l === l} w={ponto.w} trad={trad} pausar={som.pausar} aoTocar={() => { const t = trechos.find(x => x.l === l); if (t) { som.ir(t.de); som.tocar(); } }} /></View>)}
         </View>
       </Quadro>
     );
@@ -128,7 +134,7 @@ export function TelaEpisodio({ id }: { id: string }) {
           {(['N', 'P'] as const).map(q => (
             <View key={q} style={{ alignItems: 'center', gap: 8, opacity: quem && quem !== q ? 0.45 : 1 }}>
               <View style={{ padding: 5, borderRadius: 80, borderWidth: 3, borderColor: quem === q ? cor.marca : 'transparent' }}><Rosto quem={q === 'N' ? 'nina' : 'pavel'} tam={112} fala={quem === q && ponto.w % 2 === 0} /></View>
-              <T style={{ fontFamily: fonte.s, color: quem === q ? cor.marca : cor.mudo }}>{comAcento(NOME[q])}</T>
+              <T style={{ fontFamily: fonte.s, color: quem === q ? cor.marca : cor.mudo }}>{comAcento(nomes()[q])}</T>
             </View>
           ))}
         </View>
@@ -145,7 +151,7 @@ export function TelaCancao({ id }: { id: string }) {
   const sv = useRef<Rolagem>(null), ys = useRef<number[]>([]), base = useRef(0), ref = useRef<Ponto>({ l: -1, w: -1 });
   useEffect(() => { let vivo = true; if (clipe) montarFaixa(`cancao-${id}`, [clipe]).then(f => { if (vivo) setFaixa(f); }).catch(() => {}); return () => { vivo = false; }; }, [id]);
   // o tempo de cada palavra da letra vem com a gravação, na ordem do texto
-  const trechos = useMemo<Trecho[]>(() => { let k = 0; return c.linhas.map(([ru], l) => { const n = ru.split(/\s+/).filter(w => /[А-Яа-яЁё]/.test(w)).length, ps = (clipe?.palavras ?? []).slice(k, k + n); k += n; const de = ps[0]?.[0] ?? -1; return { l, de, ate: ps[ps.length - 1]?.[1] ?? -1, palavras: ps.map(([a, b]) => [a - de, b - de] as [number, number]) }; }); }, [id]);
+  const trechos = useMemo<Trecho[]>(() => { let k = 0; return c.linhas.map(([ru], l) => { const n = ru.split(/\s+/).filter(ehLetra).length, ps = (clipe?.palavras ?? []).slice(k, k + n); k += n; const de = ps[0]?.[0] ?? -1; return { l, de, ate: ps[ps.length - 1]?.[1] ?? -1, palavras: ps.map(([a, b]) => [a - de, b - de] as [number, number]) }; }); }, [id]);
   const som = useSom(faixa?.uri ?? null, faixa?.ms ?? 0, {
     titulo: comAcento(c.titulo), sub: 'Canções antigas',
     aoTempo: ms => { const p = acharPonto(trechos, ms); if (p.l !== ref.current.l || p.w !== ref.current.w) { if (p.l !== ref.current.l && p.l >= 0) sv.current?.scrollTo({ y: Math.max(0, base.current + (ys.current[p.l] ?? 0) - 170), animated: true }); ref.current = p; setPonto(p); } },
@@ -153,7 +159,7 @@ export function TelaCancao({ id }: { id: string }) {
   });
   return (
     <Quadro titulo={comAcento(c.titulo)} sair={voltar} rolagem={sv} direita={<View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}><BotaoVel v={vel} aoMudar={() => { const v = vel === 1 ? 0.8 : 1; setVel(v); som.velocidade(v); }} /><BotaoTrad on={trad} aoMudar={() => setTrad(t => !t)} /></View>} rodape={<Tocador som={som} compacto />}>
-      <T tela style={{ color: cor.mudo, marginBottom: 14 }}>{c.pt}. {/^наро/.test(c.origem) ? 'Canção popular russa.' : `Letra: ${comAcento(c.origem)}.`} Toque num verso pra ouvir falado, devagar.</T>
+      <T tela style={{ color: cor.mudo, marginBottom: 14 }}>{c.pt}. {autoria(c.origem)}. Toque num verso pra ouvir falado, devagar.</T>
       <View onLayout={ev => { base.current = ev.nativeEvent.layout.y; }} style={{ marginHorizontal: -8, gap: 2 }}>
         {c.linhas.map(([ru, pt], l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={ru} pt={pt} agora={ponto.l === l} w={ponto.w} trad={trad} pausar={som.pausar} aoTocar={() => { som.pausar(); falar(ru, { quem: 'gota', lento: true }); }} /></View>)}
       </View>

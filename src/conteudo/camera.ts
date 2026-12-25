@@ -1,4 +1,6 @@
+import { ingles, porLingua } from '../lingua';
 import { comCrase } from '../metodo/ler';
+import { CACAS_EN, NOMES_EN } from './ingles/camera';
 
 // O que a câmera reconhece. A foto não sai do celular: um modelo dentro do app compara a imagem
 // com estas palavras. Colunas: russo = português = descrição em inglês que o modelo usa (a|b = variações)
@@ -385,8 +387,9 @@ export const NADA = [
 ];
 
 export type Genero = 'm' | 'f' | 'n' | 'p';
-/** dono: «Моя` ча`шка.» para o que é de casa; «Кака`я соба`ка!» para o que está no mundo. Treina o mesmo final. */
-export type Coisa = { ru: string; pt: string; en: string[]; grupo: string; gen: Genero; dono: boolean; frase: string };
+export type Artigo = 'a' | 'an' | 'some' | 'the';
+/** dono: «Моя` ча`шка.» para o que é de casa; «Кака`я соба`ка!» para o que está no mundo. Treina o mesmo final. No inglês quem treina é a palavrinha da frente. */
+export type Coisa = { ru: string; pt: string; en: string[]; grupo: string; gen: Genero; dono: boolean; frase: string; art?: Artigo; plural?: boolean };
 // Palavras em que a última letra não conta o gênero.
 const MOLE_F = 'соль кровать морковь дверь лошадь мышь дрель гантель фасоль тетрадь церковь'.split(' '), FIXO: Record<string, Genero> = { ворота: 'p', кофе: 'm', такси: 'n', брокколи: 'f', 'картошка фри': 'f', 'плюшевый мишка': 'm' };
 export function genero(ru: string): Genero {
@@ -397,7 +400,8 @@ export const MEU: Record<Genero, string> = { m: 'мой', f: 'моя`', n: 'мо
 export const QUE: Record<Genero, string> = { m: 'како`й', f: 'кака`я', n: 'како`е', p: 'каки`е' };
 const DO_MUNDO = ['rua', 'natureza', 'animais'];
 const grande = (t: string) => t[0].toUpperCase() + t.slice(1);
-export const COISAS: Coisa[] = [];
+/** O que o modelo reconhece, na ordem que src/olho.ts usa. */
+const COISAS: Coisa[] = [];
 {
   let grupo = '';
   for (const crua of texto.trim().split('\n')) {
@@ -407,12 +411,32 @@ export const COISAS: Coisa[] = [];
     COISAS.push({ ru, pt, en: en.split('|'), grupo, gen, dono, frase: dono ? `${grande(MEU[gen])} ${ru}.` : `${grande(QUE[gen])} ${ru}!` });
   }
 }
+/** Para cada coisa do modelo, o nome americano de cada descrição dela. */
+const EM_INGLES: Coisa[][] = NOMES_EN.trim().split(/\n#/).flatMap(b => b.replace(/^#?\w+\n/, '').split(/,\s*|\n/)).map((l, i) => {
+  const nomes = l.split('|').map((x): Coisa => {
+    const [n, pt] = x.split('='), tipo = n.slice(-1), ru = n.replace(/[~+*]$/, ''), dela = COISAS[i];
+    const art: Artigo = '~+'.includes(tipo) ? 'some' : tipo === '*' ? 'the' : /^[aeiou]/i.test(ru) ? 'an' : 'a';
+    return { ru, pt, en: dela.en, grupo: dela.grupo, gen: 'm', dono: dela.dono, art, plural: tipo === '+', frase: `I see ${art} ${ru}.` };
+  });
+  return COISAS[i].en.map((_, k) => nomes[Math.min(k, nomes.length - 1)]);
+});
+/** Tudo que a câmera sabe dizer na língua de agora. */
+export const coisas = porLingua(() => (ingles() ? [...new Set(EM_INGLES.flat())] : COISAS));
+/** A coisa número `i` do modelo, vista pela descrição `k` dela. */
+export const coisaVista = (i: number, k: number): Coisa => (ingles() ? EM_INGLES[i][k] ?? EM_INGLES[i][0] : COISAS[i]);
+export const quantasNoModelo = COISAS.length;
+
 /** Nome de cada grupo na tela. */
 export const GRUPOS: Record<string, string> = { cozinha: 'Cozinha', comida: 'Comida', quarto: 'Casa', banheiro: 'Banheiro', estudo: 'Estudo', brincar: 'Brincar e tocar', ferramentas: 'Ferramentas', eletronicos: 'Eletrônicos', roupa: 'Roupa', rua: 'Rua', natureza: 'Natureza', animais: 'Animais', corpo: 'Corpo' };
 
-// Caça ao tesouro: um pedido em russo, um grupo de palavras e quantas achar.
-export type Caca = { id: string; desde: string; ru: string; pt: string; n: number; grupos?: string[]; palavras?: string[]; cor?: string };
-export const cacas: Caca[] = ([
+// Caça ao tesouro: um pedido na língua estudada, um grupo de palavras e quantas achar.
+export type Caca = { id: string; desde: string; ru: string; pt: string; n: number; grupos: string[]; palavras: string[]; fora: string[]; cor?: string };
+/** «grupo grupo =palavra,palavra -palavra» ou «*cor» */
+function serve(g: string): Pick<Caca, 'grupos' | 'palavras' | 'fora' | 'cor'> {
+  const [antes, fora = ''] = g.split(/ ?-(?=\S)/), [gs, ps = ''] = antes.split('=');
+  return g[0] === '*' ? { grupos: [], palavras: [], fora: [], cor: g.slice(1) } : { grupos: gs.split(' ').filter(Boolean), palavras: ps.split(',').filter(Boolean), fora: fora.split(',').filter(Boolean) };
+}
+const CACAS_RU: Caca[] = ([
   ['c1', 'a1u7', "Найди' три ве'щи из ку'хни.", 'Ache três coisas da cozinha.', 3, 'cozinha'],
   ['c2', 'a1u7', "Найди' пять проду'ктов.", 'Ache cinco alimentos.', 5, 'comida'],
   ['c3', 'a1u8', "Найди' пять веще'й в ко'мнате.", 'Ache cinco coisas do quarto.', 5, 'quarto'],
@@ -420,7 +444,7 @@ export const cacas: Caca[] = ([
   ['c5', 'a1u10', "Найди' что'-нибудь си'нее.", 'Ache alguma coisa azul.', 1, '*azul'],
   ['c6', 'a1u10', "Найди' что'-нибудь зелёное.", 'Ache alguma coisa verde.', 1, '*verde'],
   ['c7', 'a1u13', "Найди' пять веще'й из ку'хни.", 'Ache cinco coisas da cozinha.', 5, 'cozinha'],
-  ['c8', 'a1u17', "Найди' три ве'щи, кото'рые мо'жно наде'ть.", 'Ache três coisas de vestir.', 3, 'roupa'],
+  ['c8', 'a1u17', "Найди' три ве'щи, кото'рые мо'жно наде'ть.", 'Ache três coisas de vestir.', 3, 'roupa -чемода`н'],
   ['c9', 'a1u21', "Найди' три ве'щи в ва'нной.", 'Ache três coisas do banheiro.', 3, 'banheiro'],
   ['c10', 'a2u7', "Найди' четы'ре ве'щи для учёбы.", 'Ache quatro coisas de estudo.', 4, 'estudo'],
   ['c11', 'a2u9', "Вы'йди на у'лицу и найди' четы'ре ве'щи.", 'Vá pra rua e ache quatro coisas.', 4, 'rua'],
@@ -429,6 +453,9 @@ export const cacas: Caca[] = ([
   ['c14', 'b1u17', "Найди' на приро'де пять веще'й, кото'рые сде'лал не челове'к.", 'Ache na natureza cinco coisas que não foram feitas pelo homem.', 5, 'natureza animais'],
   ['c15', 'b2u15', "Собери' здоро'вый обе'д из четырёх проду'ктов.", 'Monte um almoço saudável com quatro alimentos.', 4, '=я`блоко,бана`н,апельси`н,лимо`н,виногра`д,клубни`ка,помидо`р,огуре`ц,карто`шка,морко`вь,лук,яйцо`,мя`со,ры`ба,рис,суп,сала`т,молоко`,вода`'],
 ] as [string, string, string, string, number, string][]).map(([id, desde, ru, pt, n, g]) => ({
-  id, desde, ru: comCrase(ru), pt, n,
-  ...(g[0] === '*' ? { cor: g.slice(1) } : g[0] === '=' ? { palavras: g.slice(1).split(',') } : { grupos: g.split(' ') }),
+  id, desde, ru: comCrase(ru), pt, n, ...serve(g),
 }));
+export const cacas = porLingua(() => (ingles() ? CACAS_EN.trim().split('\n').map((l): Caca => {
+  const [cab, ru, pt, n, g] = l.split(' | '), [id, desde] = cab.split(' ');
+  return { id, desde, ru, pt, n: +n, ...serve(g) };
+}) : CACAS_RU));

@@ -1,4 +1,6 @@
+import { ingles, naTrilha, porLingua } from '../lingua';
 import { comCrase } from '../metodo/ler';
+import { CANCOES_EN, RADIO_EN } from './ingles/radio';
 
 // Rádio da Gota: uma novela de 12 episódios de uns dois minutos. A Ни'на e o Па'вел se conhecem na
 // Transiberiana e o trem anda junto com o curso: o russo fica mais difícil a cada estação.
@@ -351,12 +353,10 @@ N Беги'те, Па'вел Ива'нович. Я подожду'. | Corra, Pav
 export type Fala = { q: 'N' | 'P'; ru: string; pt: string };
 export type Episodio = { id: string; n: number; desde: string; cidade: string; titulo: string; pt: string; falas: Fala[]; perguntas: { q: string; op: string[] }[] };
 
-let lidos: Episodio[] | null = null;
-export function episodios(): Episodio[] {
-  if (lidos) return lidos;
-  lidos = [];
+export const episodios = porLingua((): Episodio[] => {
+  const lidos: Episodio[] = [];
   let e: Episodio;
-  for (const crua of texto.split('\n')) {
+  for (const crua of (ingles() ? RADIO_EN : texto).split('\n')) {
     const l = comCrase(crua.trim());
     if (!l) continue;
     if (l[0] === '@') {
@@ -366,8 +366,8 @@ export function episodios(): Episodio[] {
     } else if (l[0] === '?') { const [q, ...op] = l.slice(2).split(' | '); e!.perguntas.push({ q, op }); }
     else { const [ru, pt] = l.slice(2).split(' | '); e!.falas.push({ q: l[0] as 'N' | 'P', ru: ru.trim(), pt: (pt ?? '').trim() }); }
   }
-  return lidos;
-}
+  return ingles() ? naTrilha(lidos) : lidos;
+});
 
 // Canções russas antigas, de domínio público: popular ou de autor morto há mais de cem anos.
 // As melodias foram conferidas em partituras publicadas; o tempo de cada palavra vem com a gravação (vozes/extra/cancoes.py).
@@ -422,12 +422,10 @@ const musicas = `
 А зави'жу черноо'кую — | e quando avistar a de olhos negros,
 Все това'ры разложу'. | espalho toda a mercadoria.
 `;
-let lidas: Cancao[] | null = null;
-export function cancoes(): Cancao[] {
-  if (lidas) return lidas;
-  lidas = [];
+export const cancoes = porLingua((): Cancao[] => {
+  const lidas: Cancao[] = [];
   let c: Cancao;
-  for (const crua of musicas.split('\n')) {
+  for (const crua of (ingles() ? CANCOES_EN : musicas).split('\n')) {
     const l = comCrase(crua.trim());
     if (!l) continue;
     if (l[0] === '@') {
@@ -436,5 +434,5 @@ export function cancoes(): Cancao[] {
       c = { id, desde, titulo, pt, origem, linhas: [] }; lidas.push(c);
     } else { const [a, b] = l.split(' | '); c!.linhas.push([a.trim(), (b ?? '').trim()]); }
   }
-  return lidas;
-}
+  return ingles() ? naTrilha(lidas) : lidas;
+});

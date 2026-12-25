@@ -6,9 +6,10 @@ import * as Haptics from 'expo-haptics';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Flashlight, FlashlightOff, Images, Lightbulb, Trash2 } from 'lucide-react-native';
 import { apagarFoto, fotoDe, guardarFoto } from '../album';
-import { cacas, COISAS, GRUPOS, MEU, QUE, type Caca, type Coisa } from '../conteudo/camera';
+import { cacas, coisas, GRUPOS, MEU, QUE, type Caca, type Coisa } from '../conteudo/camera';
 import { curso } from '../curso';
-import { COR_RU, coresDe, temCor, type Cor } from '../motor/cores';
+import { ingles, jeito } from '../lingua';
+import { COR_EN, COR_RU, coresDe, temCor, type Cor } from '../motor/cores';
 import { aberta } from '../motor/progresso';
 import { comAcento, embaralhar, semAcento } from '../motor/texto';
 import { useNav } from '../nav';
@@ -31,10 +32,12 @@ import { Lista } from './Lista';
 import { Redondo } from '../ui/Redondo';
 
 const chaveCam = (c: Coisa) => `cam:${semAcento(c.ru)}`;
-const achadas = (e: Estado) => COISAS.filter(c => e.feito[chaveCam(c)]);
+const achadas = (e: Estado) => coisas().filter(c => e.feito[chaveCam(c)]);
 /** O cartão de revisão da palavra, se ela é de uma unidade que a pessoa já abriu. */
-const cartaoDe = (e: Estado, c: Coisa) => { for (const u of curso) { if (!aberta(e, u.id)) return; const i = u.palavras.findIndex(p => p.ru.toLowerCase() === c.ru); if (i >= 0) return `${u.id}:p${i}`; } };
-const servePra = (k: Caca, c: Coisa) => !!k.cor || (k.palavras ? k.palavras.includes(c.ru) : !!k.grupos?.includes(c.grupo));
+const cartaoDe = (e: Estado, c: Coisa) => { for (const u of curso) { if (!aberta(e, u.id)) return; const i = u.palavras.findIndex(p => p.ru.toLowerCase() === c.ru.toLowerCase()); if (i >= 0) return `${u.id}:p${i}`; } };
+const servePra = (k: Caca, c: Coisa) => !!k.cor || ((k.palavras.includes(c.ru) || k.grupos.includes(c.grupo)) && !k.fora.includes(c.ru));
+/** Pro russo azul-claro é outra cor. Pro inglês é tudo blue. */
+const corServe = (pontos: number[], c: Cor) => temCor(pontos, c) || (ingles() && c === 'azul' && temCor(pontos, 'azul-claro'));
 const vibra = (ok: boolean) => Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
 
 type Achado = { c: Coisa; foto: string };
@@ -49,7 +52,7 @@ export function TelaCamera() {
   if (onde?.t === 'rever') return <Rever itens={embaralhar(minhas).slice(0, 8).map(c => ({ c, foto: fotoDe(c.ru) ?? '' }))} sair={fim} />;
   return (
     <Quadro titulo="Câmera" sair={voltar} guarda>
-      <Abertura>Aponte pra uma coisa e ouça o nome dela em russo. A foto não sai do celular.</Abertura>
+      <Abertura>Aponte pra uma coisa e ouça o nome dela em {jeito().nome}. A foto não sai do celular.</Abertura>
       <Botao titulo="Apontar a câmera" onPress={() => setOnde({ t: 'livre' })} />
       <View style={{ marginTop: 24, marginBottom: 24, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
@@ -63,7 +66,7 @@ export function TelaCamera() {
         ) : <T style={{ color: cor.mudo, paddingHorizontal: 4 }}>O que você achar aparece aqui, com a sua foto.</T>}
         {minhas.length >= 4 ? <Botao tipo="secundario" titulo="Rever com as suas fotos" onPress={() => setOnde({ t: 'rever' })} /> : null}
       </View>
-      <Lista titulo="Caça ao tesouro" itens={cacas.map(k => ({ id: k.id, nome: desenho('caca', k.id), desde: k.desde, titulo: k.ru, sub: k.pt, traducao: true, feito: !!estado.feito[`caca:${k.id}`], abrir: () => setOnde({ t: 'caca', k }) }))} />
+      <Lista titulo="Caça ao tesouro" itens={cacas().map(k => ({ id: k.id, nome: desenho('caca', k.id), desde: k.desde, titulo: k.ru, sub: k.pt, traducao: true, feito: !!estado.feito[`caca:${k.id}`], abrir: () => setOnde({ t: 'caca', k }) }))} />
     </Quadro>
   );
 }
@@ -114,7 +117,7 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
   };
   const achou = (c: Coisa, foto: string, cores: number[]) => { setEscolha(null); setFase({ f: 'achou', c, foto, cores }); vibra(!caca || serve(c, cores)); setTimeout(() => falar(c.ru), 250); };
   const repetida = (c: Coisa) => ja.some(a => a.c.ru === c.ru);
-  const serve = (c: Coisa, cores: number[]) => !!caca && servePra(caca, c) && !repetida(c) && (!caca.cor || temCor(cores, caca.cor as Cor));
+  const serve = (c: Coisa, cores: number[]) => !!caca && servePra(caca, c) && !repetida(c) && (!caca.cor || corServe(cores, caca.cor as Cor));
   const mirar = () => { pararFala(); setFoco({ x: 0.5, y: 0.5 }); setFase({ f: 'mira' }); };
   const guardar = async (c: Coisa, foto: string) => {
     const onde = await guardarFoto(c.ru, foto), id = cartaoDe(estado, c);
@@ -128,11 +131,9 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
   if (!perm) return <Quadro titulo={titulo} sair={sair} fechar><View /></Quadro>;
   if (!perm.granted) return <Aviso sair={sair} titulo="O app precisa da câmera" texto="Ela só liga nesta tela. A foto é reconhecida dentro do celular e não vai pra internet." botao={perm.canAskAgain ? 'Permitir a câmera' : 'Abrir os ajustes'} acao={() => (perm.canAskAgain ? pedir() : Linking.openSettings())} />;
 
-  const c = fase.f === 'achou' ? fase.c : null, serviu = fase.f === 'achou' && serve(fase.c, fase.cores), casada = caca?.cor && c ? COR_RU[caca.cor as Cor]! : null;
-  // o final que a palavra pede: «моя` ча`шка», «кака`я соба`ка», «кра`сная ча`шка»
-  const finais = !c ? null : casada ? casada : !aberta(estado, c.dono ? 'a1u3' : 'a1u10') ? null : c.dono ? MEU : QUE, pergunta = finais && (caca ? serviu && !!casada : true) ? (casada ? 'Agora a cor. Qual final combina?' : c!.dono ? 'É seu? Escolha o «meu» que combina' : 'Que bonito! Escolha o «que» que combina') : null;
-  const certo = !!c && !!finais && escolha === finais[c.gen], frase = !c || !finais ? '' : casada ? `${finais[c.gen]} ${c.ru}` : c.frase;
-  const responder = (f: string) => { if (escolha || !c || !finais) return; setEscolha(f); const ok = f === finais[c.gen]; vibra(ok); setTimeout(() => (casada ? falar(finais[c.gen], { aoFim: () => falar(c.ru) }) : falar(c.frase)), 300); };
+  const c = fase.f === 'achou' ? fase.c : null, serviu = fase.f === 'achou' && serve(fase.c, fase.cores), treino = c && (!caca || (serviu && caca.cor)) ? perguntaDe(estado, c, caca?.cor as Cor | undefined) : null;
+  const certo = !!treino && escolha === treino.certa;
+  const responder = (f: string) => { if (escolha || !treino) return; setEscolha(f); vibra(f === treino.certa); setTimeout(() => { const [a, b] = treino.dizer; falar(a, b ? { aoFim: () => falar(b) } : {}); }, 300); };
   const seguir = async () => { if (fase.f !== 'achou') return; const { foto, c: k } = fase; if (caca && !serviu) { mirar(); return; } const f = await guardar(k, foto); if (aoAchar) aoAchar({ c: k, foto: f }); if (viva.current) mirar(); };
 
   const rodape = fase.f === 'mira' ? (
@@ -148,7 +149,7 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, height: 76 }}><ActivityIndicator color={cor.destaque} /><T style={{ color: cor.mudo }}>Olhando</T></View>
   ) : fase.f === 'nada' ? (
     <View style={{ gap: 12 }}>
-      <View style={{ gap: 2 }}><T v="sub">Não reconheci</T><T style={{ color: cor.mudo }}>{caca?.cor && temCor(fase.cores, caca.cor as Cor) ? 'A cor está certa, mas não sei o nome dessa coisa. Tente outra.' : 'Chegue mais perto, com luz, e deixe só uma coisa no quadro. Tem coisa que ainda não sei o nome.'}</T></View>
+      <View style={{ gap: 2 }}><T v="sub">Não reconheci</T><T style={{ color: cor.mudo }}>{caca?.cor && corServe(fase.cores, caca.cor as Cor) ? 'A cor está certa, mas não sei o nome dessa coisa. Tente outra.' : 'Chegue mais perto, com luz, e deixe só uma coisa no quadro. Tem coisa que ainda não sei o nome.'}</T></View>
       <Botao titulo="Tentar de novo" onPress={mirar} />
     </View>
   ) : fase.f === 'opcoes' ? (
@@ -163,19 +164,19 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <BotaoSom texto={fase.c.ru} tam={54} />
-        <View style={{ flex: 1 }}><Ru texto={escolha ? frase : fase.c.ru} tam={26} peso="b" cores="cheia" /><T tela={false} style={{ color: cor.mudo }}>{fase.c.pt}</T></View>
+        <View style={{ flex: 1 }}><Ru texto={escolha && treino ? treino.frase : fase.c.ru} tam={26} peso="b" cores="cheia" /><T tela={false} style={{ color: cor.mudo }}>{fase.c.pt}</T></View>
         <BotaoSom texto={fase.c.ru} tam={46} lento />
       </View>
       {caca && !serviu ? <T>{porqueNao(caca, fase.c, repetida(fase.c), fase.cores)}</T> : null}
-      {pergunta && finais ? (
+      {treino ? (
         <View style={{ gap: 8 }}>
-          <T v="mini" style={{ color: escolha ? (certo ? cor.certo : cor.errado) : cor.mudo }}>{!escolha ? pergunta : certo ? 'Isso! O final copia a palavra.' : porqueFinal(fase.c, finais[fase.c.gen])}</T>
-          <View style={{ flexDirection: 'row', gap: 6 }}>{(['m', 'f', 'n', 'p'] as const).map(g => <Cartao key={g} rotulo={comAcento(finais[g])} estado={escolha ? (g === fase.c.gen ? 'certo' : finais[g] === escolha ? 'errado' : 'apagado') : undefined} onPress={escolha ? undefined : () => responder(finais[g])} style={{ flex: 1, paddingHorizontal: 4, paddingVertical: 10, minHeight: 48, alignItems: 'center' }}><T numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonte.s, fontSize: 16 }}>{comAcento(finais[g])}</T></Cartao>)}</View>
+          <T v="mini" style={{ color: escolha ? (certo ? cor.certo : cor.errado) : cor.mudo }}>{!escolha ? treino.titulo : certo ? treino.isso : treino.porque(escolha)}</T>
+          <View style={{ flexDirection: 'row', gap: 6 }}>{treino.ops.map(o => <Cartao key={o} rotulo={comAcento(o)} estado={escolha ? (o === treino.certa ? 'certo' : o === escolha ? 'errado' : 'apagado') : undefined} onPress={escolha ? undefined : () => responder(o)} style={{ flex: 1, paddingHorizontal: 4, paddingVertical: 10, minHeight: 48, alignItems: 'center' }}><T numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonte.s, fontSize: 17, lineHeight: 23 }}>{comAcento(o)}</T></Cartao>)}</View>
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Botao tipo="secundario" titulo="Não é isso" style={{ flex: 1, paddingHorizontal: 10 }} onPress={mirar} />
-        <Botao tipo={caca ? (serviu ? 'certo' : 'errado') : 'principal'} titulo={caca ? (serviu ? 'Guardar' : 'Procurar outra') : 'Guardar'} desativado={serviu && !!casada && !escolha} style={{ flex: 1.4, paddingHorizontal: 10 }} onPress={seguir} />
+        <Botao tipo={caca ? (serviu ? 'certo' : 'errado') : 'principal'} titulo={caca ? (serviu ? 'Guardar' : 'Procurar outra') : 'Guardar'} desativado={serviu && !!caca?.cor && !!treino && !escolha} style={{ flex: 1.4, paddingHorizontal: 10 }} onPress={seguir} />
       </View>
     </View>
   );
@@ -206,16 +207,44 @@ const limite = (v: number, total: number, larg = total) => { const m = (larg * P
 const Acao = ({ rot, I, onPress, ligado }: { rot: string; I: any; onPress: () => void; ligado?: boolean }) => <Redondo rot={rot} tipo={ligado ? 'ligado' : 'claro'} onPress={onPress}><I size={24} color={ligado ? cor.destaque : cor.texto} strokeWidth={2.4} /></Redondo>;
 const Aviso = ({ sair, titulo, texto, botao, acao }: { sair: () => void; titulo: string; texto: string; botao?: string; acao?: () => void }) => <Quadro titulo="Câmera" sair={sair} fechar rodape={<Botao titulo={botao ?? 'Voltar'} onPress={acao ?? sair} />}><View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}><Gota tam={120} /><T v="sub" style={{ textAlign: 'center' }}>{titulo}</T><T style={{ color: cor.mudo, textAlign: 'center' }}>{texto}</T></View></Quadro>;
 
-function sugestoes(k: Caca, ja: Achado[]) { const tem = ja.map(a => a.c.ru); return COISAS.filter(c => servePra(k, c) && !tem.includes(c.ru)).slice(0, 6).slice(0, 4).map(c => c.ru); }
+function sugestoes(k: Caca, ja: Achado[]) { const tem = ja.map(a => a.c.ru); return coisas().filter(c => servePra(k, c) && !tem.includes(c.ru)).slice(0, 4).map(c => c.ru); }
 const COMO: Record<string, string> = { vermelho: 'vermelho', azul: 'azul', verde: 'verde', 'azul-claro': 'azul-claro', amarelo: 'amarelo', laranja: 'laranja', rosa: 'rosa', roxo: 'roxo', marrom: 'marrom', preto: 'preto', branco: 'branco', cinza: 'cinza' };
 function porqueNao(k: Caca, c: Coisa, repetida: boolean, pontos: number[]) {
   if (repetida) return 'Essa você já achou. Procure outra coisa.';
   if (k.cor) {
     const cs = Object.entries(coresDe(pontos)).sort((a, b) => b[1] - a[1]), viu = cs[0]?.[0] ?? 'cinza';
-    if (k.cor === 'azul' && temCor(pontos, 'azul-claro')) return `Quase. Em russo azul-claro é outra cor, «${comAcento('голубо`й')}». Ela pediu «${comAcento('си`ний')}», azul escuro.`;
+    if (!ingles() && k.cor === 'azul' && temCor(pontos, 'azul-claro')) return `Quase. Em russo azul-claro é outra cor, «${comAcento('голубо`й')}». Ela pediu «${comAcento('си`ний')}», azul escuro.`;
     return `A cor mais forte aqui é ${COMO[viu]}. Ela pediu ${k.cor}.`;
   }
-  return k.palavras ? 'Ela pediu comida saudável pro almoço, e isso não entra.' : `Isso é de «${GRUPOS[c.grupo]}». Ela pediu coisas de «${k.grupos!.map(g => GRUPOS[g]).join('» ou «')}».`;
+  // pedido de grupo inteiro: diz de que grupo a coisa é. Pedido de lista: repete o que ela quer.
+  return k.palavras.length || k.fora.includes(c.ru) || k.grupos.length > 2 ? `Isso não entra. O pedido foi: ${k.pt[0].toLowerCase()}${k.pt.slice(1)}` : `Isso é de «${GRUPOS[c.grupo]}». Ela pediu coisas de «${k.grupos.map(g => GRUPOS[g]).join('» ou «')}».`;
+}
+/** Depois do nome, uma pergunta curta com o que ele tem de difícil: o final no russo, a palavrinha da frente ou a ordem no inglês. */
+type Treino = { titulo: string; ops: string[]; certa: string; frase: string; dizer: string[]; isso: string; porque: (escolhida: string) => string };
+function perguntaDe(e: Estado, c: Coisa, daCor?: Cor): Treino | null {
+  const dela = comAcento(c.ru);
+  if (ingles()) {
+    if (daCor) {
+      const k = COR_EN[daCor]!, certa = `${k} ${c.ru}`;
+      return { titulo: 'Agora a cor. Qual está na ordem certa?', ops: [...(c.ru.length % 2 ? [certa, `${c.ru} ${k}`] : [`${c.ru} ${k}`, certa]), ...(c.plural ? [`${k}s ${c.ru}`] : [])], certa, frase: certa, dizer: [k, c.ru], isso: 'Isso! A cor vem antes da coisa.', porque: o => (o.startsWith(`${k}s `) ? `Em inglês a cor nunca vai pro plural: «${certa}».` : `Em inglês a cor vem antes da coisa: «${certa}».`) };
+    }
+    const conta = c.art === 'a' || c.art === 'an';
+    if (!aberta(e, conta ? 'e-a1u5' : 'e-a1u11')) return null;
+    return {
+      titulo: 'Qual palavrinha vai na frente?', ops: aberta(e, 'e-a1u11') ? ['a', 'an', 'some', 'the'] : ['a', 'an'], certa: c.art!, frase: c.frase, dizer: [c.frase],
+      isso: { a: 'Isso! É uma só, e a palavra começa com som de consoante.', an: 'Isso! A palavra começa com som de vogal.', some: c.plural ? 'Isso! São várias.' : 'Isso! Em inglês isso não se conta.', the: 'Isso! Só existe um.' }[c.art!],
+      porque: o => {
+        if (c.art === 'the') return `Só existe um, então todo mundo sabe qual é: «the ${dela}».`;
+        if (c.art === 'some') return c.plural ? `«${dela}» está no plural, e a/an é só pra uma coisa: «some ${dela}».` : `Em inglês isso não se conta, então «a ${dela}» não existe: «some ${dela}».`;
+        if (o === 'the') return `«The» é pra quando a outra pessoa já sabe qual é. Aqui você está mostrando agora: «${c.art} ${dela}».`;
+        return c.art === 'an' ? `«${dela}» começa com som de vogal: «an ${dela}».` : `É uma só, e «${dela}» começa com som de consoante: «a ${dela}».`;
+      },
+    };
+  }
+  if (!daCor && !aberta(e, c.dono ? 'a1u3' : 'a1u10')) return null;
+  // o final que a palavra pede: «моя` ча`шка», «кака`я соба`ка», «кра`сная ча`шка»
+  const finais = daCor ? COR_RU[daCor]! : c.dono ? MEU : QUE, certa = finais[c.gen];
+  return { titulo: daCor ? 'Agora a cor. Qual final combina?' : c.dono ? 'É seu? Escolha o «meu» que combina' : 'Que bonito! Escolha o «que» que combina', ops: (['m', 'f', 'n', 'p'] as const).map(g => finais[g]), certa, frase: daCor ? `${certa} ${c.ru}` : c.frase, dizer: daCor ? [certa, c.ru] : [c.frase], isso: 'Isso! O final copia a palavra.', porque: () => porqueFinal(c, certa) };
 }
 const PQ: Record<string, string> = { m: 'termina em consoante e é masculina', f: 'é feminina', n: 'é neutra', p: 'está no plural' };
 const porqueFinal = (c: Coisa, certo: string) => { const ult = semAcento(c.ru).slice(-1); return `«${comAcento(c.ru)}» ${c.gen === 'f' && 'ая'.includes(ult) ? `termina em -${ult}, feminina` : c.gen === 'n' && 'оеё'.includes(ult) ? `termina em -${ult}, neutra` : c.gen === 'm' && !/[бвгджзйклмнпрстфхцчшщ]/.test(ult) ? 'é masculina' : PQ[c.gen]}. Por isso «${comAcento(certo)}».`; };
@@ -239,7 +268,7 @@ function Rever({ itens, sair }: { itens: Achado[]; sair: () => void }) {
   const { estado, registrar } = useEstado(), { width } = useWindowDimensions(), [i, setI] = useState(0), [sel, setSel] = useState<string | null>(null);
   const comFoto = itens.filter(a => a.foto).length;
   const rodadas = useMemo(() => itens.map((a, n) => {
-    const outras = embaralhar(itens.filter(x => x !== a)), doGrupo = embaralhar(COISAS.filter(c => c.grupo === a.c.grupo && !itens.some(x => x.c.ru === c.ru)));
+    const outras = embaralhar(itens.filter(x => x !== a)), doGrupo = embaralhar(coisas().filter(c => c.grupo === a.c.grupo && !itens.some(x => x.c.ru === c.ru)));
     const ouvir = n % 2 === 1 && comFoto >= 4 && !!a.foto, ops = ouvir ? embaralhar([a, ...outras.filter(x => x.foto).slice(0, 3)]) : embaralhar([a, ...[...outras.map(x => x.c), ...doGrupo].slice(0, 3).map(c => ({ c, foto: '' }))]);
     return { a, ouvir, ops };
   }), []);
@@ -282,7 +311,7 @@ function Album({ sair, rever }: { sair: () => void; rever: () => void }) {
   }
   return (
     <Quadro titulo="Suas coisas" sair={sair} rodape={minhas.length >= 4 ? <Botao titulo="Rever com as suas fotos" onPress={rever} /> : undefined}>
-      <Abertura>{minhas.length ? `${minhas.length} de ${COISAS.length} coisas que o app reconhece. As fotos ficam só neste celular.` : 'Nada ainda. Aponte a câmera pra uma coisa e guarde.'}</Abertura>
+      <Abertura>{minhas.length ? `${minhas.length} de ${coisas().length} coisas que o app reconhece. As fotos ficam só neste celular.` : 'Nada ainda. Aponte a câmera pra uma coisa e guarde.'}</Abertura>
       {Object.entries(GRUPOS).map(([g, nome]) => { const l = minhas.filter(c => c.grupo === g); return l.length ? <View key={g} style={{ marginBottom: 22, gap: 10 }}><T v="rotulo" style={{ color: cor.mudo }}>{nome}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{l.map(c => <Miniatura key={c.ru} c={c} tam={tam} abrir={() => { falar(c.ru); setVer(c); }} />)}</View></View> : null; })}
     </Quadro>
   );

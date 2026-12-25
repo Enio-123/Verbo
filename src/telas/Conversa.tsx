@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { conversas, comGenero, type Ramo, type Turno } from '../conteudo/conversas';
+import { gotaDiz } from '../conteudo/falasGota';
 import { curso } from '../curso';
 import { avaliarLivre, reconhecer } from '../motor/conversa';
 import { causaComum } from '../motor/corretor';
@@ -10,6 +11,8 @@ import { avaliarFala, type Avaliacao } from '../motor/fala';
 import { lema } from '../motor/lexico';
 import { guardarFala, palavrasSabidas, unidadeAtual } from '../motor/progresso';
 import { embaralhar } from '../motor/texto';
+import type { Tema } from '../ingles/corretor';
+import { ingles } from '../lingua';
 import type { Papel } from '../metodo/tipos';
 import { useNav } from '../nav';
 import { estadoIA, falaDaGota, prepararIA, traduzirIA, type Dito, type EstadoIA } from '../ia';
@@ -32,14 +35,14 @@ import { BotaoSom } from '../exercicios/comum';
 import { Lista } from './Lista';
 import { usePapo } from './papo';
 
-export type Erro = ItemConserto & { papel?: Papel };
+export type Erro = ItemConserto & { papel?: Papel; tema?: Tema };
 
 /** Junta a análise da fala livre com a comparação da resposta modelo, quando a pessoa disse quase a mesma coisa. */
 export function analisarResposta(alternativas: string[], texto: string, fem: boolean, modelo?: string): { a: Avaliacao; erros: Erro[]; porque: string } {
   const l = avaliarLivre(alternativas, fem, texto);
-  const erros = l.consertos.length ? [{ ru: l.certa, dito: texto, porque: l.consertos.map(c => c.porque).join(' '), papel: l.consertos[0].papel }] : [];
+  const erros = l.consertos.length ? [{ ru: l.certa, dito: texto, porque: l.consertos.map(c => c.porque).join(' '), papel: l.consertos[0].papel, tema: l.consertos[0].tema }] : [];
   let porque = l.consertos.map(c => c.porque)[0] ?? '';
-  // palavra que não existe em russo: se a fala é quase a resposta modelo, dá pra dizer qual som escapou
+  // palavra que não existe na língua: se a fala é quase a resposta modelo, dá pra dizer qual som escapou
   if (!porque && !l.limpa && modelo) { const f = avaliarFala([texto, ...alternativas], modelo); if (f.taxa >= 0.6) porque = f.porque; }
   return { a: l, erros, porque };
 }
@@ -84,7 +87,6 @@ export function FimDaConversa({ erros, titulo, sub, feito }: { erros: Erro[]; ti
   );
 }
 
-const RETRY = 'Я не поняла`. Скажи` ещё раз!';
 export function TelaConversa({ id }: { id: string }) {
   const c = conversas().find(x => x.id === id)!;
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
@@ -109,7 +111,7 @@ export function TelaConversa({ id }: { id: string }) {
     if (!papo.vivo.current) return;
     if (t.ramos.length) setTurno(t); else abrir(i + 1);
   }
-  useEffect(() => { if (falo) abrir(0); }, [falo]);
+  useEffect(() => { if (falo || ingles()) abrir(0); }, [falo]);
 
   async function responder(alts: string[]) {
     const t = turno; if (!t) return;
@@ -120,7 +122,7 @@ export function TelaConversa({ id }: { id: string }) {
     if (x.erros.length) setErros(e => [...e, ...x.erros]);
     if (f) mudar(e => guardarFala(e, f));
     setTurno(null);
-    if (!r) { setFalhas(f => f + 1); await papo.dizer(RETRY, 'Não entendi. Diga de novo!'); if (papo.vivo.current) { setTurno(t); setAjuda(true); } return; }
+    if (!r) { setFalhas(f => f + 1); const d = gotaDiz('denovo'); await papo.dizer(d.ru, d.pt); if (papo.vivo.current) { setTurno(t); setAjuda(true); } return; }
     setAjuda(false); setFalhas(0);
     if (r.ramo.reacao) await papo.dizer(comGenero(r.ramo.reacao, fem), comGenero(r.ramo.reacaoPt, fem));
     if (!papo.vivo.current) return;
@@ -128,7 +130,7 @@ export function TelaConversa({ id }: { id: string }) {
   }
   const contexto = () => (turno?.ramos ?? []).flatMap(r => comGenero(r.ru, fem).replace(/[`.!?,—]/g, '').split(/\s+/)).filter(Boolean);
 
-  if (!falo) return <Quadro titulo={c.titulo} sair={voltar} fechar><ComoFala /></Quadro>;
+  if (!falo && !ingles()) return <Quadro titulo={c.titulo} sair={voltar} fechar><ComoFala /></Quadro>;
   if (fim) {
     return (
       <Quadro titulo={c.titulo} sair={voltar} fechar chaveTopo="fim" rodape={<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Repetir" style={{ flex: 1 }} onPress={() => { papo.limpar(); setErros([]); setFim(false); abrir(0); }} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View>}>
@@ -155,18 +157,26 @@ export function TelaConversa({ id }: { id: string }) {
 }
 
 // ---- conversa livre, com a IA do celular
-const TEMAS: { rot: string; ru: string; nome: NomeSimbolo; abre: string; pt: string }[] = [
+type Assunto = { rot: string; ru: string; nome: NomeSimbolo; abre: string; pt: string };
+const TEMAS: Assunto[] = [
   { rot: 'Como foi o seu dia', ru: 'как прошёл день', nome: 'calendario', abre: 'Как прошёл твой день?', pt: 'Como foi o seu dia?' },
   { rot: 'Comida', ru: 'еда', nome: 'sopa', abre: 'Что ты любишь есть?', pt: 'O que você gosta de comer?' },
   { rot: 'Família e amigos', ru: 'семья и друзья', nome: 'familia', abre: 'Расскажи о своей семье!', pt: 'Conte sobre a sua família!' },
   { rot: 'Jogos e música', ru: 'игры и музыка', nome: 'videogame', abre: 'Какая музыка тебе нравится?', pt: 'Que música você curte?' },
   { rot: 'Planos', ru: 'планы на неделю', nome: 'mapa', abre: 'Что ты делаешь завтра?', pt: 'O que você vai fazer amanhã?' },
 ];
+const TEMAS_EN: Assunto[] = [
+  { rot: 'Como foi o seu dia', ru: 'how their day went', nome: 'calendario', abre: 'How was your day?', pt: 'Como foi o seu dia?' },
+  { rot: 'Comida', ru: 'food', nome: 'hamburguer', abre: 'What do you like to eat?', pt: 'O que você gosta de comer?' },
+  { rot: 'Família e amigos', ru: 'family and friends', nome: 'familia', abre: 'Tell me about your family!', pt: 'Conte sobre a sua família!' },
+  { rot: 'Jogos e música', ru: 'games and music', nome: 'videogame', abre: 'What kind of music do you like?', pt: 'Que tipo de música você curte?' },
+  { rot: 'Planos', ru: 'plans for the week', nome: 'mapa', abre: 'What are you doing tomorrow?', pt: 'O que você vai fazer amanhã?' },
+];
 export function Livre() {
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
   const falo = estado.ajustes.falo, fem = falo === 'f';
   const papo = usePapo();
-  const [tema, setTema] = useState<(typeof TEMAS)[number] | null>(null);
+  const [tema, setTema] = useState<Assunto | null>(null);
   const [vez, setVez] = useState(false);
   const [pensa, setPensa] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -178,7 +188,7 @@ export function Livre() {
   const sabe = useRef<string[]>([]);
   if (!sabe.current.length) { const { firmes, entrando } = palavrasSabidas(estado); sabe.current = embaralhar([...firmes, ...entrando]).slice(0, 40).map(i => lema(i)?.dic.replace(/`/g, '')).filter((x): x is string => !!x); }
   const ouv = useOuvinte(alts => { if (alts.length) responder(alts); });
-  async function comecar(t: (typeof TEMAS)[number]) {
+  async function comecar(t: Assunto) {
     setTema(t); hist.current = [{ de: 'gota', ru: t.abre }];
     await papo.dizer(t.abre, t.pt);
     if (papo.vivo.current) setVez(true);
@@ -199,13 +209,13 @@ export function Livre() {
     await papo.dizer(r);
     if (papo.vivo.current) setVez(true);
   }
-  if (!falo) return <Quadro titulo="Conversa livre" sair={voltar} fechar><ComoFala /></Quadro>;
+  if (!falo && !ingles()) return <Quadro titulo="Conversa livre" sair={voltar} fechar><ComoFala /></Quadro>;
   if (fim) return <Quadro titulo="Conversa livre" sair={voltar} fechar chaveTopo="fim" rodape={<Botao titulo="Terminar" onPress={voltar} />}><FimDaConversa erros={erros} titulo="Fim da conversa" sub={tema?.rot} feito={hist.current.length > 2} /></Quadro>;
   if (!tema) {
     return (
       <Quadro titulo="Conversa livre" sair={voltar}>
         <T style={{ marginBottom: 18 }}>Ela responde o que você falar, sem roteiro. A IA roda dentro do seu celular e nada sai dele. Ela pode errar: na dúvida, vale o que as lições ensinam.</T>
-        <Lista titulo="Sobre o quê?" itens={TEMAS.map(t => ({ id: t.ru, nome: t.nome, titulo: t.rot, sub: t.abre, sempre: true, abrir: () => comecar(t) }))} />
+        <Lista titulo="Sobre o quê?" itens={(ingles() ? TEMAS_EN : TEMAS).map(t => ({ id: t.ru, nome: t.nome, titulo: t.rot, sub: t.abre, sempre: true, abrir: () => comecar(t) }))} />
       </Quadro>
     );
   }

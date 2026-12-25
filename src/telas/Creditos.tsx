@@ -4,6 +4,7 @@ import { Linking, View } from 'react-native';
 import { ExternalLink } from 'lucide-react-native';
 import { cancoes } from '../conteudo/radio';
 import { PESSOAS, VIDEOS } from '../conteudo/reais';
+import { ingles } from '../lingua';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
 import { cor, fonte, peca } from '../theme';
@@ -23,7 +24,7 @@ const GRUPOS: { titulo: string; itens: () => Item[] }[] = [
     { nome: 'OpenRussian', sobre: 'Formas e acentos das palavras, adaptados pro app. CC BY-SA 4.0, e a adaptação segue a mesma licença.', link: 'https://github.com/Badestrand/russian-dictionary' },
   ] },
   { titulo: 'Músicas', itens: () => [
-    ...cancoes().map(c => ({ nome: comAcento(c.titulo), sobre: `${/^наро/.test(c.origem) ? 'Canção popular russa' : `Letra: ${comAcento(c.origem)}`}. Domínio público.` })),
+    ...cancoes().map(c => ({ nome: comAcento(c.titulo), sobre: `${/^(наро|tradicional)/.test(c.origem) ? `Canção popular ${ingles() ? 'americana' : 'russa'}` : `Letra: ${comAcento(c.origem)}`}. Domínio público.` })),
     { nome: 'Quem canta', sobre: 'Uma voz de computador da Silero, na melodia das partituras antigas.' },
   ] },
   { titulo: 'Câmera', itens: () => [

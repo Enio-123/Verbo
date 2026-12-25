@@ -1,5 +1,7 @@
 // Conversa guiada: entende o que a pessoa disse por padrões, corrige com o corretor do app e guarda os erros.
 import { comGenero, type Ramo } from '../conteudo/conversas';
+import { avaliarLivreEn } from '../ingles/conversa';
+import { ingles } from '../lingua';
 import { corrigir, ehNome, type Conserto } from './corretor';
 import { ditas, type Avaliacao, type MarcaFala, type Trecho } from './fala';
 import { foraDoDicionario, procurar, simples } from './lexico';
@@ -11,7 +13,7 @@ function doPadrao(p: string[]): RegExp {
   const k = p.join(' ');
   let r = regex.get(k);
   if (!r) {
-    const partes = p.map((t, i) => (t === '...' ? (i === 0 || i === p.length - 1 ? '\\S+(?: \\S+)*' : '(?:\\S+ )*?') : t.replace(/[^а-я0-9*]/g, '').replace(/\*/g, '\\S*')));
+    const partes = p.map((t, i) => (t === '...' ? (i === 0 || i === p.length - 1 ? '\\S+(?: \\S+)*' : '(?:\\S+ )*?') : t.replace(/[^а-яa-z0-9*]/g, '').replace(/\*/g, '\\S*')));
     let s = '';
     partes.forEach((x, i) => { const meio = p[i] === '...' && i > 0 && i < p.length - 1; s += i === 0 ? x : meio ? ` ${x}` : p[i - 1] === '...' && i - 1 > 0 ? x : ` ${x}`; });
     r = new RegExp(`(?:^| )${s}(?= |$)`); regex.set(k, r);
@@ -40,6 +42,7 @@ const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Fala livre: verde o que está certo, amarelo o que ele ouviu com dúvida, vermelho o que mudou o sentido, com o conserto. */
 export function avaliarLivre(alternativas: string[], fem: boolean, texto = alternativas[0] ?? ''): Avaliacao & { consertos: Conserto[]; certa: string } {
+  if (ingles()) return avaliarLivreEn(alternativas, texto);
   const nomes = new Set(texto.split(/[\s-]+/).filter((w, i) => i > 0 && /^[А-ЯЁ]/.test(w)).map(w => simples(w.replace(/[^А-Яа-яЁё-]/g, ''))));
   const ws = ditas(texto), cs = corrigir(ws.map(d => d.w), fem, nomes);
   const outras = alternativas.map(a => ditas(a).map(d => d.w)).filter(a => a.length === ws.length);

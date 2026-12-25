@@ -1,4 +1,6 @@
+import { ingles, naTrilha, porLingua } from '../lingua';
 import { comCrase } from '../metodo/ler';
+import { CONVERSAS_EN } from './ingles/conversas';
 
 // Conversa guiada com a Gota. Funciona em qualquer celular, sem internet.
 // @id unidade título | resumo
@@ -478,12 +480,10 @@ export type Conversa = { id: string; desde: string; titulo: string; resumo: stri
 // {ele|ela}: "сде'лал{|а}" vira "сде'лал" ou "сде'лала"; "{Э'нио|А'нна}" escolhe um dos dois.
 export const comGenero = (s: string, fem: boolean) => s.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, f) => (fem ? f : m));
 
-let lidas: Conversa[] | null = null;
-export function conversas(): Conversa[] {
-  if (lidas) return lidas;
-  lidas = [];
+export const conversas = porLingua((): Conversa[] => {
+  const lidas: Conversa[] = [];
   let c: Conversa, t: Turno | null = null;
-  for (const crua of texto.split('\n')) {
+  for (const crua of (ingles() ? CONVERSAS_EN : texto).split('\n')) {
     let l = comCrase(crua.trim());
     if (!l) continue;
     // Linha com ponto na frente: continuação que só acontece no último ramo.
@@ -511,5 +511,5 @@ export function conversas(): Conversa[] {
       ult.reacao = r.ru; ult.reacaoPt = r.pt;
     }
   }
-  return lidas;
-}
+  return ingles() ? naTrilha(lidas) : lidas;
+});

@@ -64,7 +64,7 @@ export function Entrar() {
         <View style={{ alignItems: 'center' }}>
           <Gota tam={150} />
           <T style={{ fontFamily: fonte.b, fontSize: 44, lineHeight: 54, color: cor.destaque }}>Verbo</T>
-          <T style={{ color: cor.mudo, fontSize: 18, textAlign: 'center' }}>Russo do alfabeto à fluência.</T>
+          <T style={{ color: cor.mudo, fontSize: 18, textAlign: 'center' }}>Russo e inglês, do zero à fluência.</T>
         </View>
 
         <View style={{ gap: 16 }}>

@@ -1,9 +1,10 @@
-// Aula no fone: dez minutos sem olhar pra tela. Pergunta em português, espera, e só depois a resposta em russo.
+// Aula no fone: dez minutos sem olhar pra tela. Pergunta em português, espera, e só depois a resposta na língua estudada.
 // Cada frase volta em intervalos que vão crescendo, como na lembrança em intervalos do método Pimsleur.
 import { acharClipe, type Clipe } from '../audio/indice';
 import type { Parte } from '../audio/faixa';
 import { AVISOS } from '../conteudo/avisosFone';
 import { curso } from '../curso';
+import { ingles } from '../lingua';
 import type { Estado } from '../store';
 import { noSeuGenero } from './genero';
 import { indiceUnidade, unidadeAtual } from './progresso';
@@ -14,7 +15,7 @@ export type Passo = { t: 'aviso' | 'pede' | 'espera' | 'ru' | 'entende' | 'pt'; 
 export type Aula = { itens: ItemFone[]; partes: Parte[]; passos: Passo[]; ms: number };
 
 const clipePt = (t: string) => { const c = acharClipe(`pt ${t}`, 'p'); return c?.voz === 'p' ? c : undefined; };
-const palavras = (t: string) => t.split(/\s+/).filter(w => /[А-Яа-яЁё]/.test(w)).length;
+const palavras = (t: string) => t.split(/\s+/).filter(w => /\p{L}/u.test(w)).length;
 
 /** Frases e palavras das unidades já abertas: primeiro o que venceu na revisão, depois o que é mais recente. */
 export function itensDoFone(e: Estado, quantos = 16, agora = Date.now(), sorte = Math.random): ItemFone[] {
@@ -72,7 +73,7 @@ export function montarAula(itens: ItemFone[], minutos = 10): Aula {
     if (c) { passo('entende', k, c); poe(150); }
     passo('entende', k, x.cr); passo('espera', k, Math.min(5000, x.cp.ms + 1600), 'O que quer dizer?'); passo('pt', k, x.cp); poe(800);
   };
-  poe(300); aviso('comeco', 900);
+  poe(300); aviso(ingles() ? 'comecoEn' : 'comeco', 900);
   if (itens.some(x => x.nova)) aviso('escute', 500);
   const reserva = Math.min(alvo * 0.16, itens.length * 7500); // a última volta
   while (ms < alvo - reserva) {

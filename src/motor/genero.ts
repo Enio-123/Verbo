@@ -1,6 +1,7 @@
 // Frases em que quem fala é "eu", no masculino e no feminino.
 import { outrasFormas } from '../conteudo/genero';
 import { curso } from '../curso';
+import { ingles } from '../lingua';
 import type { Ex } from './gerador';
 import { analisar, nucleo, simples } from './lexico';
 import { normalizar } from './texto';
@@ -10,6 +11,7 @@ type Lado = { ru: string; pt?: string };
 type Par = { id: string; m: Lado; f: Lado };
 let pares: Map<string, Par> | null = null;
 function par(ru: string): Par | undefined {
+  if (ingles()) return undefined; // em inglês a frase é a mesma, seja quem for que fala
   if (!pares) {
     pares = new Map();
     for (const o of outrasFormas()) {

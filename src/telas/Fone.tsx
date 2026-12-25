@@ -1,10 +1,11 @@
-// Aula no fone: pergunta em português, tempo pra responder em voz alta e a resposta em russo. Toca com a tela apagada.
+// Aula no fone: pergunta em português, tempo pra responder em voz alta e a resposta na língua estudada. Toca com a tela apagada.
 import React, { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Check, X } from 'lucide-react-native';
 import { montarFaixa, type Faixa } from '../audio/faixa';
 import { useSom } from '../audio/som';
+import { jeito } from '../lingua';
 import { itensDoFone, montarAula, type Aula, type Passo } from '../motor/fone';
 import { nucleo } from '../motor/lexico';
 import { useNav } from '../nav';
@@ -26,7 +27,7 @@ export function TelaFone() {
   const ref = useRef('');
   const itens = useMemo(() => itensDoFone(estado), []);
   const som = useSom(faixa?.uri ?? null, faixa?.ms ?? 0, {
-    titulo: 'Aula no fone', sub: 'Dez minutos de russo',
+    titulo: 'Aula no fone', sub: `Dez minutos de ${jeito().nome}`,
     aoTempo: ms => {
       if (!aula || !faixa) return;
       let k = -1; for (let i = 0; i < aula.passos.length && faixa.ini[aula.passos[i].i] <= ms + 20; i++) k = i;
@@ -48,7 +49,7 @@ export function TelaFone() {
       <Quadro titulo="Aula no fone" sair={voltar} rodape={<Botao titulo={montando ? 'Montando a aula' : 'Montar a aula de hoje'} desativado={montando || itens.length < 4} onPress={comecar} />}>
         <View style={{ alignItems: 'center', marginVertical: 22 }}><Gota tam={150} fone /></View>
         <T v="titulo" style={{ marginBottom: 8 }}>Dez minutos, sem olhar pra tela</T>
-        <T style={{ fontSize: 17, lineHeight: 25, color: cor.mudo, marginBottom: 20 }}>Eu pergunto em português. Você responde em russo, em voz alta, antes de ouvir a resposta. Dá pra fazer andando ou lavando louça, até com a tela apagada.</T>
+        <T style={{ fontSize: 17, lineHeight: 25, color: cor.mudo, marginBottom: 20 }}>Eu pergunto em português. Você responde em {jeito().nome}, em voz alta, antes de ouvir a resposta. Dá pra fazer andando ou lavando louça, até com a tela apagada.</T>
         {itens.length < 4 ? <T style={{ color: cor.quase }}>Faça a primeira lição da trilha. A aula usa as frases que você já viu.</T> : <T v="mini">{itens.length} frases da sua trilha, {itens.filter(x => !x.nova).length ? `${itens.filter(x => !x.nova).length} de revisão` : 'todas que você ainda não ouviu no fone'}</T>}
         {erro ? <T style={{ color: cor.errado, marginTop: 10 }}>{erro}</T> : null}
       </Quadro>

@@ -1,7 +1,7 @@
 // O olho do Verbo. O celular transforma a foto em números (modules/olho) e aqui a gente acha a palavra mais parecida.
 // Nada é enviado: nem a foto, nem os números.
 import { requireOptionalNativeModule } from 'expo';
-import { COISAS, type Coisa } from './conteudo/camera';
+import { coisaVista, quantasNoModelo, type Coisa } from './conteudo/camera';
 import { DIM, DONO, ESCALA, NUMEROS } from './dados/olho';
 
 export type Lido = { numeros: ArrayLike<number>; cores: number[]; foto: string };
@@ -31,17 +31,17 @@ export type Visto = { estado: 'certeza' | 'duvida' | 'nada'; coisas: Coisa[]; no
 // Limites medidos em 1.156 fotos reais (ferramentas-ru/scripts/olho_palavras.py explica de onde vêm os números).
 const MIN_CERTEZA = 0.055, MIN_FOLGA = 0.012, MIN_DUVIDA = 0.036;
 export function julgar(n: ArrayLike<number>): Visto {
-  const t = palavras(), nota = new Float32Array(COISAS.length).fill(-1);
+  const t = palavras(), nota = new Float32Array(quantasNoModelo).fill(-1), qual = new Int32Array(quantasNoModelo);
   let fora = -1;
   for (let j = 0; j < DONO.length; j++) {
     let s = 0; const o = j * DIM;
     for (let k = 0; k < DIM; k++) s += t[o + k] * n[k];
     s *= ESCALA[j];
-    const d = DONO[j]; if (d < 0) { if (s > fora) fora = s; } else if (s > nota[d]) nota[d] = s;
+    const d = DONO[j]; if (d < 0) { if (s > fora) fora = s; } else if (s > nota[d]) { nota[d] = s; qual[d] = j; }
   }
   const ordem = Array.from(nota.keys()).sort((a, b) => nota[b] - nota[a]).slice(0, 4), a = nota[ordem[0]], folga = a - Math.max(nota[ordem[1]], fora);
   const estado = fora > a || a < MIN_DUVIDA ? 'nada' : a >= MIN_CERTEZA && folga >= MIN_FOLGA ? 'certeza' : 'duvida';
-  return { estado, coisas: ordem.map(i => COISAS[i]), nota: a, folga };
+  return { estado, coisas: ordem.map(i => coisaVista(i, qual[i] - DONO.indexOf(i))), nota: a, folga };
 }
 
 /** Lê a foto tirada. (x, y) é onde a pessoa tocou, de 0 a 1; parte é o tamanho do quadrado. */

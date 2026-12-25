@@ -4,7 +4,9 @@ import { ScrollView, View } from 'react-native';
 import { ArrowRight, Check } from 'lucide-react-native';
 import type { Voz } from '../audio/indice';
 import { comGenero } from '../conteudo/conversas';
+import { gotaDiz } from '../conteudo/falasGota';
 import { missoes, type Errada, type Missao } from '../conteudo/missoes';
+import { ingles, jeito } from '../lingua';
 import { qualFala } from '../motor/conversa';
 import { avaliarFala } from '../motor/fala';
 import { guardarFala } from '../motor/progresso';
@@ -25,7 +27,7 @@ import { FimDaConversa, type Erro } from './Conversa';
 import { Lista } from './Lista';
 import { usePapo } from './papo';
 
-export const quemAtende = (m: Missao): Quem => (m.id === 'medico2' ? 'medico2' : (m.lugar as Quem));
+export const quemAtende = (m: Missao): Quem => (m.id.endsWith('medico2') ? 'medico2' : (m.lugar as Quem));
 const VOZ: Partial<Record<Quem, Voz>> = { mercado: 'k', cafe: 'e', farmacia: 'x', medico: 'a', medico2: 'k' };
 const HOMEM = new Set<Quem>(['cafe', 'medico']);
 type Efeito = { txt: string; torto?: boolean };
@@ -88,7 +90,7 @@ export function TelaMissao({ id }: { id: string }) {
       const a = avaliarFala([r.texto], torta ? lista[0] : certa);
       papo.por({ de: 'eu', ru: r.texto, a: { ...a, trechos: r.texto.split(/\s+/).map(w => ({ dito: w, marca: 'quase' as const })) } });
       setFalhas(f => f + 1);
-      await papo.dizer(HOMEM.has(quem) ? 'Прости`те, я не по`нял.' : 'Прости`те, я не поняла`.', 'Desculpe, não entendi.', voz);
+      const d = gotaDiz(HOMEM.has(quem) ? 'perdaoEle' : 'perdaoEla'); await papo.dizer(d.ru, d.pt, voz);
       if (papo.vivo.current) { setMinha(true); setOps(true); }
       return;
     }
@@ -114,7 +116,7 @@ export function TelaMissao({ id }: { id: string }) {
   }
   const contexto = () => (torta ? [torta.conserto, p.certa] : [p.certa, ...p.erradas.map(e => e.ru)]).flatMap(s => semAcento(g(s)).replace(/[.!?,—]/g, '').split(/\s+/)).filter(Boolean);
 
-  if (!falo) return <Quadro titulo={g(m.titulo)} sair={voltar} fechar><ComoFala /></Quadro>;
+  if (!falo && !ingles()) return <Quadro titulo={g(m.titulo)} sair={voltar} fechar><ComoFala /></Quadro>;
   if (fim) {
     return (
       <Quadro titulo={g(m.titulo)} sair={voltar} fechar chaveTopo="fim" rodape={<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Repetir" style={{ flex: 1 }} onPress={() => { papo.limpar(); setErros([]); setEfeitos([]); setFim(false); passo(0); }} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View>}>
@@ -128,7 +130,7 @@ export function TelaMissao({ id }: { id: string }) {
         <Lugar quem={quem} altura={210} />
         <T v="titulo" style={{ marginTop: 24, marginBottom: 10 }}>{g(m.titulo)}</T>
         <T style={{ fontSize: 18, lineHeight: 26 }}>{g(m.objetivo)}</T>
-        <T style={{ color: cor.mudo, marginTop: 14 }}>Fale em russo. Se quem atende entender outra coisa, conserte falando, como na vida real.</T>
+        <T style={{ color: cor.mudo, marginTop: 14 }}>Fale em {jeito().nome}. Se quem atende entender outra coisa, conserte falando, como na vida real.</T>
       </Quadro>
     );
   }

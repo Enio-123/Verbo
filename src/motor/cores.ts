@@ -9,6 +9,8 @@ export const COR_RU: Partial<Record<Cor, Record<Genero, string>>> = {
   'azul-claro': { m: 'голубо`й', f: 'голуба`я', n: 'голубо`е', p: 'голубы`е' },
   verde: { m: 'зелёный', f: 'зелёная', n: 'зелёное', p: 'зелёные' },
 };
+/** Em inglês a cor não muda. */
+export const COR_EN: Partial<Record<Cor, string>> = { vermelho: 'red', azul: 'blue', verde: 'green' };
 export function corDoPonto(rgb: number): Cor {
   const r = ((rgb >> 16) & 255) / 255, g = ((rgb >> 8) & 255) / 255, b = (rgb & 255) / 255, v = Math.max(r, g, b), d = v - Math.min(r, g, b), s = v ? d / v : 0;
   if (v < 0.2) return 'preto';

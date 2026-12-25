@@ -1,10 +1,11 @@
 // Corretor de russo que funciona sem internet: só aponta o que as formas do dicionário provam que está errado.
+import { comumEn, type Tema } from '../ingles/corretor';
 import type { Papel } from '../metodo/tipos';
 import { procurar, simples, type Lema } from './lexico';
 import { comAcento } from './texto';
 
 /** Uma troca na fala: posição da palavra, o que saiu, o certo, o motivo e o final envolvido. */
-export type Conserto = { i: number; de: string; para: string; porque: string; papel?: Papel };
+export type Conserto = { i: number; de: string; para: string; porque: string; papel?: Papel; /** em inglês, o tipo do erro */ tema?: Tema };
 type Leitura = { lema: Lema; forma: number };
 type Palavra = { w: string; ls: Leitura[]; nome: Leitura[]; adj: Leitura[]; verbo: Leitura[]; /** nome de gente ou de lugar */ proprio: boolean; talvez: boolean };
 
@@ -202,9 +203,10 @@ const COMUM: Partial<Record<Papel, string>> = {
   d: 'Pra dizer pra quem é, o final é -у nos masculinos e -е nos femininos.',
 };
 /** Quando o mesmo tipo de erro se repete, uma frase diz o que eles têm em comum. */
-export function causaComum(cs: { papel?: Papel }[]): string | undefined {
-  const n: Partial<Record<Papel, number>> = {};
-  for (const c of cs) if (c.papel) n[c.papel] = (n[c.papel] ?? 0) + 1;
-  const [p, q] = (Object.entries(n) as [Papel, number][]).sort((a, b) => b[1] - a[1])[0] ?? [];
-  return p && q! >= 2 && COMUM[p] ? `Foi o mesmo erro ${q === 2 ? 'duas' : q} vezes. ${COMUM[p]}` : undefined;
+export function causaComum(cs: { papel?: Papel; tema?: Tema }[]): string | undefined {
+  const n = new Map<string, number>();
+  for (const c of cs) { const k = c.tema ?? c.papel; if (k) n.set(k, (n.get(k) ?? 0) + 1); }
+  const [p, q] = [...n].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const texto = !p ? undefined : cs.some(c => c.tema === p) ? comumEn(p as Tema) : COMUM[p as Papel];
+  return texto && q! >= 2 ? `Foi o mesmo erro ${q === 2 ? 'duas' : q} vezes. ${texto}` : undefined;
 }

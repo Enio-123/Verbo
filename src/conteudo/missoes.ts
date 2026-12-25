@@ -1,4 +1,6 @@
+import { ingles, naTrilha, porLingua } from '../lingua';
 import { comCrase } from '../metodo/ler';
+import { MISSOES_EN } from './ingles/missoes';
 
 // Missões do dia a dia. Se a pessoa erra, não aparece um X: o personagem entende outra coisa
 // e ela conserta falando.
@@ -267,13 +269,11 @@ export type Errada = { ru: string; pt?: string; efeito: string; reacao: string; 
 export type Passo = { fala: string; falaPt: string; quer: string; certa: string; certaPt: string; efeito: string; erradas: Errada[] };
 export type Missao = { id: string; desde: string; lugar: string; titulo: string; objetivo: string; passos: Passo[]; fim: string; fimPt: string };
 
-let lidas: Missao[] | null = null;
-export function missoes(): Missao[] {
-  if (lidas) return lidas;
-  lidas = [];
+export const missoes = porLingua((): Missao[] => {
+  const lidas: Missao[] = [];
   let m: Missao, p: Passo;
   const par = (s: string) => { const [a, b = ''] = s.split(' | '); return [a.trim(), b.trim()] as const; };
-  for (const crua of texto.split('\n')) {
+  for (const crua of (ingles() ? MISSOES_EN : texto).split('\n')) {
     const l = comCrase(crua.trim().replace(/\u0301/g, "'"));
     if (!l) continue;
     const resto = l.slice(l.indexOf(' ') + 1);
@@ -291,5 +291,5 @@ export function missoes(): Missao[] {
       p!.erradas.push({ ru: ru.trim(), efeito: efeito.trim(), reacao, reacaoPt, porque: porque.trim(), conserto, consertoPt });
     } else if (l[0] === 'v') { const [a, b] = par(resto); m!.fim = a; m!.fimPt = b; }
   }
-  return lidas;
-}
+  return ingles() ? naTrilha(lidas) : lidas;
+});

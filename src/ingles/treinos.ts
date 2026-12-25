@@ -10,6 +10,9 @@ import type { Ex } from '../motor/gerador';
 import { embaralhar } from '../motor/texto';
 import { analisar, nucleo, significadoJunto, simples } from './lexico';
 
+/** Os pares de sons trocados, pro minuto de ouvido do começo da lição. */
+export const paresDeSom = () => blocos('sons').map(b => ({ id: `${PRE.sons}:${b.id}`, desde: b.desde, titulo: b.titulo, como: b.resto, pares: b.itens.map(it => it[0].split(' / ').map(lado)) }));
+
 /** Um desenho da linha do tempo. */
 export type Desenho = 'rotina' | 'agora' | 'ponto' | 'durante' | 'cortado' | 'quando' | 'ate' | 'antes' | 'costume' | 'depois' | 'plano' | 'marcado' | 'prazo';
 export type Grupo = { id: string; treino: IdTreino; desde: string; titulo: string; dica: string; n: number };
