@@ -15,20 +15,20 @@ W student = estudante ~ aluno ; aluna #estudante
 W teacher = professor ~ professora #professor
 W happy = feliz ~ contente #sorrindo
 W tired = cansado ~ cansada #cansado
-F Hi, I'm Leo. = Oi, eu sou o Leo. ~ Oi, sou o Leo ; Olá, eu sou o Leo
-F Are you Ana? = Você é a Ana?
-F Yes, I am. = Sim, sou eu. ~ Sim, eu sou ; Sim, sou
-F I'm a student. = Eu sou estudante. ~ Sou estudante ; Eu sou aluno
-F You are a teacher. = Você é professor. ~ Você é professora
-F I'm happy. = Eu estou feliz. ~ Estou feliz ; Eu sou feliz
-F Are you tired? = Você está cansado? ~ Você está cansada
-F No, I'm not. = Não, não estou. ~ Não, eu não estou ; Não, não sou
-F Good morning, teacher! = Bom dia, professor! ~ Bom dia, professora
-F Thank you, Ana. = Obrigado, Ana. ~ Obrigada, Ana
-F You're welcome. = De nada. ~ Por nada
-F My name is Mia. = Meu nome é Mia. ~ O meu nome é Mia
-F I'm not a teacher. = Eu não sou professor. ~ Não sou professor ; Eu não sou professora
-F Nice to meet you! = Prazer em conhecer você! ~ Prazer em te conhecer
+F Hi, I'm Leo. = Oi, eu sou o Leo. ~ Oi, sou o Leo ; Olá, eu sou o Leo ; Oi, eu sou Leo ; Oi, sou Leo ; Olá, eu sou Leo ; Olá, sou o Leo
+F Are you Ana? = Você é a Ana? ~ Você é Ana
+F Yes, I am. = Sim, sou eu. ~ Sim, eu sou ; Sim, sou ; Sou, sim ; Sim, eu estou ; Sim, estou ; Estou, sim
+F I'm a student. = Eu sou estudante. ~ Sou estudante ; Eu sou aluno ; Eu sou um estudante ; Eu sou uma estudante ; Eu sou aluna ; Sou aluno ; Sou aluna
+F You are a teacher. = Você é professor. ~ Você é professora ; Você é um professor ; Você é uma professora
+F I'm happy. = Eu estou feliz. ~ Estou feliz ; Eu sou feliz ; Sou feliz
+F Are you tired? = Você está cansado? ~ Você está cansada ; Está cansado ; Está cansada
+F No, I'm not. = Não, não estou. ~ Não, eu não estou ; Não, não sou ; Não, eu não sou ; Não estou, não ; Não sou, não
+F Good morning, Mia! = Bom dia, Mia!
+F Thank you, Ana. = Obrigado, Ana. ~ Obrigada, Ana ; Valeu, Ana
+F You're welcome. = De nada. ~ Por nada ; Não há de quê ; Imagina
+F My name is Mia. = Meu nome é Mia. ~ O meu nome é Mia ; Eu me chamo Mia ; Me chamo Mia
+F I'm not a teacher. = Eu não sou professor. ~ Não sou professor ; Eu não sou professora ; Não sou professora ; Eu não sou um professor ; Eu não sou uma professora
+F Nice to meet you! = Prazer em conhecer você! ~ Prazer em te conhecer ; Muito prazer ; Prazer ; Prazer em conhecê-lo ; Prazer em conhecê-la
 G I ___ a student. = Eu sou estudante. | am | is: is é de ele, ela ou uma coisa. Com I é sempre am. | are: are é de you. Com I é sempre am.
 G You ___ my teacher. = Você é meu professor. | are | am: am só anda com I. Com you é are. | is: is é de ele e ela. Com you é are.
 G ___ you happy? = Você está feliz? | Are | Am: Am só serve pra I, e a pergunta é pra you. | Is: Is é de ele e ela, e a pergunta é pra you.
@@ -41,7 +41,7 @@ Q O que faz am virar are?
 + De quem se fala: com I é am, com you é are
 - Ser "sou" ou ser "estou" | "Eu sou" e "eu estou" usam o mesmo am. Veja as duas primeiras linhas.
 - Ser pergunta ou resposta | "You are happy" não é pergunta e tem are.
-? Cubra o português e olhe só quem aparece antes do verbo.
+? Cubra o português e olhe só quem aparece ao lado do verbo.
 R I pede am, you pede are. O mesmo verbo vale por "ser" e por "estar".
 B Em português você escolhe entre "sou" e "estou". Em inglês é um só, e o resto da frase explica: I am a student, I am tired.
 S A Mia mandou esta mensagem. O que ela quer dizer? :: I [am] tired. | Que está cansada agora | Que o nome dela é Tired | am também é "estou". tired diz como ela está.
@@ -50,7 +50,7 @@ I I ___ Nina. | Eu sou a Nina. | am | are: are é de you. Falando de mim é am. 
 I ___ you a student? | Você é estudante? | Are | Am: Am só anda com I. Aqui é you. | Is: Is é de ele e ela. Com you é are.
 I You ___ happy today. | Você está feliz hoje. | are | am: am só anda com I. Com you é are. | is: is é de ele e ela. Com you é are.
 I No, I'm ___ Ana. | Não, eu não sou a Ana. | not | no: no responde sozinho. Dentro da frase, quem nega é not. | am: O am já está no 'm. Falta o "não".
-I ___ not tired. | Eu não estou cansado. | I'm | I: Falta o verbo. I'm já traz o "estou". | You: Falta o verbo, e a frase fala de mim.
+I ___ not a student. | Eu não sou estudante. | I'm | I: Falta o verbo. I'm já traz o "sou". | You: Falta o verbo, e a frase fala de mim.
 I Yes, you ___. | Sim, você é. | are | am: am só anda com I. Com you é are. | is: is é de ele e ela. Com you é are.
 @e-a1u2 | A1 | Ele, ela e a profissão
 D Com he, she e it o verbo é is. E profissão pede a na frente: she is a doctor, "ela é médica".
@@ -64,25 +64,25 @@ W artist = artista #artista
 W singer = cantor ~ cantora #cantor
 W engineer = engenheiro ~ engenheira
 W actor = ator
-W job = emprego ~ trabalho #mala
+W job = emprego ~ trabalho #trabalho
 W boy = menino ~ garoto #garoto
 W girl = menina ~ garota #garota
 W friend = amigo ~ amiga #abraco
 W our = nosso ~ nossa ; nossos ; nossas
-F She is a doctor. = Ela é médica. ~ Ela é doutora
-F He's a cook. = Ele é cozinheiro.
-F Is she your friend? = Ela é sua amiga?
-F Yes, she is. = Sim, ela é. ~ Sim, é ; É sim
-F He isn't a police officer. = Ele não é policial.
-F My friend is an artist. = Meu amigo é artista. ~ Minha amiga é artista ; Minha amiga é uma artista
-F She's an engineer. = Ela é engenheira.
-F What's his job? = Qual é o trabalho dele? ~ Qual é o emprego dele ; O que ele faz
-F Is he a singer or an actor? = Ele é cantor ou ator?
-F Who is that girl? = Quem é aquela menina? ~ Quem é aquela garota
+F She is a doctor. = Ela é médica. ~ Ela é doutora ; Ela é uma médica
+F He's a cook. = Ele é cozinheiro. ~ Ele é um cozinheiro
+F Is she your friend? = Ela é sua amiga? ~ Ela é a sua amiga
+F Yes, she is. = Sim, ela é. ~ Sim, é ; É sim ; Sim, ela está ; Sim, está ; Está, sim
+F He isn't a police officer. = Ele não é policial. ~ Ele não é um policial ^ He's not a police officer.
+F My friend is an artist. = Meu amigo é artista. ~ Minha amiga é artista ; Minha amiga é uma artista ; Meu amigo é um artista ; O meu amigo é artista ; A minha amiga é artista
+F She's an engineer. = Ela é engenheira. ~ Ela é uma engenheira
+F What's his job? = Qual é o trabalho dele? ~ Qual é o emprego dele ; O que ele faz ; Qual é a profissão dele ; Qual o trabalho dele ; Qual a profissão dele ; Com o que ele trabalha
+F Is he a singer or an actor? = Ele é cantor ou ator? ~ Ele é um cantor ou um ator
+F Who is that girl? = Quem é aquela menina? ~ Quem é aquela garota ; Quem é essa menina ; Quem é essa garota
 F She's our nurse. = Ela é a nossa enfermeira. ~ Ela é nossa enfermeira
 F He is tired. = Ele está cansado.
-F The boy is happy. = O menino está feliz. ~ O garoto está feliz ; O menino é feliz
-F No, he isn't. = Não, ele não é. ~ Não, não é ; Não, ele não está
+F The boy is happy. = O menino está feliz. ~ O garoto está feliz ; O menino é feliz ; O garoto é feliz
+F No, he isn't. = Não, ele não é. ~ Não, não é ; Não, ele não está ; Não, não está ; Não é, não ; Não está, não ^ No, he's not.
 G She ___ a nurse. = Ela é enfermeira. | is | are: are é de you. Com she é is. | am: am só anda com I. Com she é is.
 G He is ___ teacher. = Ele é professor. | a | an: an só entra antes de som de vogal. teacher começa com t. | the: the é "o" de um só, já conhecido. Pra dizer a profissão é a.
 G She is ___ artist. = Ela é artista. | an | a: artist começa com som de vogal, e aí a vira an. | the: Profissão se apresenta com a ou an, não com the.
@@ -92,14 +92,14 @@ P I [am] a doctor | eu sou médico | She [is] a doctor | ela é médica
 P You [are] tired | você está cansado | He [is] tired | ele está cansado
 P She is [a] cook | ela é cozinheira | She is [an] artist | ela é artista
 Q O que muda quando a frase fala dele ou dela?
-+ O verbo vira is, e a profissão ganha a ou an na frente
++ O verbo vira is. A profissão continua com a ou an na frente
 - O verbo vira are | are é de you. Com he e she apareceu is.
 - A profissão muda de homem pra mulher | doctor é igual pros dois. Quem mostra é he ou she.
 ? Olhe a palavra logo depois de he e she, e a palavrinha antes da profissão.
 R He, she e it pedem is. Profissão vem com a, ou com an antes de som de vogal.
 B A gente diz "ela é médica", sem "uma". Em inglês a palavrinha não pode faltar: she is a doctor.
 S Do que a frase fala? :: [He's] tired. | De um homem | De uma mulher | he é "ele". Pra mulher seria she's.
-S Você ouviu só isto. A profissão começa com que letra? :: She is [an]... | Com som de vogal, como engineer | Com som de consoante, como singer | an só aparece antes de som de vogal.
+S Você ouviu só isto. A profissão começa com que som? :: She is [an]... | Com som de vogal, como engineer | Com som de consoante, como singer | an só aparece antes de som de vogal.
 I My teacher ___ from Texas. | Minha professora é do Texas. | is | are: É uma pessoa só, "ela". Então é is. | am: am só anda com I.
 I He is ___ actor. | Ele é ator. | an | a: actor começa com som de vogal, então a vira an. | the: Pra dizer a profissão se usa a ou an.
 I ___ your friend a nurse? | Seu amigo é enfermeiro? | Is | Are: Uma pessoa só pede is. | Am: Am só anda com I.
@@ -123,20 +123,20 @@ W thirsty = com sede #agua
 W cold = frio ~ com frio ; fria #frio
 W hot = quente ~ com calor ; calor #calor
 W old = velho ~ velha ; antigo #idoso
-F I'm fifteen years old. = Eu tenho quinze anos. ~ Tenho quinze anos
-F How old are you? = Quantos anos você tem?
-F She is twenty. = Ela tem vinte anos. ~ Ela tem vinte
-F My friend is twelve. = Meu amigo tem doze anos. ~ Minha amiga tem doze anos ; Meu amigo tem doze
+F I'm fifteen years old. = Eu tenho quinze anos. ~ Tenho quinze anos ; Eu tenho 15 anos ; Tenho 15 anos ^ I'm fifteen.
+F How old are you? = Quantos anos você tem? ~ Qual é a sua idade ; Qual a sua idade ; Que idade você tem
+F She is twenty. = Ela tem vinte anos. ~ Ela tem vinte ; Ela tem 20 anos ^ She is twenty years old.
+F My friend is twelve. = Meu amigo tem doze anos. ~ Minha amiga tem doze anos ; Meu amigo tem doze ; O meu amigo tem doze anos ; A minha amiga tem doze anos ; Minha amiga tem doze ; Meu amigo tem 12 anos ^ My friend is twelve years old.
 F Are you hungry? = Você está com fome? ~ Você tá com fome ; Está com fome
-F I'm hungry and thirsty. = Estou com fome e com sede. ~ Eu estou com fome e com sede ; Estou com fome e sede
+F I'm hungry and thirsty. = Estou com fome e com sede. ~ Eu estou com fome e com sede ; Estou com fome e sede ; Eu estou com fome e sede
 F He's cold. = Ele está com frio.
-F I'm not cold, I'm hot. = Não estou com frio, estou com calor. ~ Eu não estou com frio, eu estou com calor
-F Is your teacher old? = Seu professor é velho? ~ Sua professora é velha
-F How old is he? = Quantos anos ele tem?
-F The boy is five years old. = O menino tem cinco anos. ~ O garoto tem cinco anos
-F You're right. = Você está certo. ~ Você tem razão ; Você está certa
-F I'm afraid of dogs. = Eu tenho medo de cachorro. ~ Tenho medo de cachorro ; Eu tenho medo de cachorros
-F She isn't thirsty. = Ela não está com sede.
+F I'm not cold, I'm hot. = Não estou com frio, estou com calor. ~ Eu não estou com frio, eu estou com calor ; Eu não estou com frio, estou com calor
+F Is your teacher old? = Seu professor é velho? ~ Sua professora é velha ; O seu professor é velho ; A sua professora é velha
+F How old is he? = Quantos anos ele tem? ~ Qual é a idade dele ; Qual a idade dele ; Que idade ele tem
+F The boy is five years old. = O menino tem cinco anos. ~ O garoto tem cinco anos ; O menino tem 5 anos ^ The boy is five.
+F You're right. = Você está certo. ~ Você tem razão ; Você está certa ; Você está correto
+F I'm afraid of dogs. = Eu tenho medo de cachorro. ~ Tenho medo de cachorro ; Eu tenho medo de cachorros ; Tenho medo de cachorros ; Eu tenho medo de cães ; Tenho medo de cães
+F She isn't thirsty. = Ela não está com sede. ^ She's not thirsty.
 G I ___ fifteen. = Eu tenho quinze anos. | am | have: Em inglês a gente "é" a idade, não "tem". | has: Idade não usa "ter". É am.
 G She ___ hungry. = Ela está com fome. | is | has: Fome não se "tem" em inglês: she is hungry. | are: are é de you. Com she é is.
 G How old ___ you? = Quantos anos você tem? | are | have: Idade se pergunta com "ser": how old are you. | do: Com "ser" o próprio verbo vai pra frente, sem do.
@@ -152,7 +152,7 @@ Q Onde o português diz "ter", o que o inglês usa nestas frases?
 ? Procure o verbo que está entre a pessoa e a idade.
 R Idade, fome, sede, frio, calor, medo e razão: em inglês a pessoa "é" ou "está", não "tem".
 B "Tenho quinze anos" vira "sou quinze": I'm fifteen. Se escapar I have fifteen, o americano entende que você tem quinze de alguma coisa.
-S O que a pessoa precisa? :: I'm [thirsty]. | De água | De um casaco | thirsty é "com sede". Com frio seria cold.
+S Do que a pessoa precisa? :: I'm [thirsty]. | De água | De um casaco | thirsty é "com sede". Com frio seria cold.
 S O que o Sam contou? :: I'm [twenty]. | A idade dele | Quantos amigos ele tem | I'm com número é a idade. Pra coisas seria I have.
 I My sister ___ nine. | Minha irmã tem nove anos. | is | has: Idade é com is: she is nine. | have: Idade não usa "ter" em inglês.
 I ___ you cold? | Você está com frio? | Are | Do: cold vem com "estar", e ele mesmo abre a pergunta. | Have: Frio não se "tem" em inglês.
@@ -177,20 +177,20 @@ W grandmother = avó ~ vó #idosa
 W grandfather = avô ~ vô #idoso
 W his = dele ~ seu ; sua
 W her = dela ~ seu ; sua
-F This is my family. = Esta é a minha família. ~ Essa é a minha família ; Esta é minha família
-F My mother is a doctor. = Minha mãe é médica. ~ A minha mãe é médica
-F What's your brother's name? = Qual é o nome do seu irmão? ~ Como é o nome do seu irmão ; Como seu irmão se chama
+F This is my family. = Esta é a minha família. ~ Essa é a minha família ; Esta é minha família ; Essa é minha família
+F My mother is a doctor. = Minha mãe é médica. ~ A minha mãe é médica ; Minha mãe é doutora ; Minha mãe é uma médica
+F What's your brother's name? = Qual é o nome do seu irmão? ~ Como é o nome do seu irmão ; Como seu irmão se chama ; Qual o nome do seu irmão ; Como o seu irmão se chama ; Como se chama o seu irmão ; Como se chama seu irmão
 F His name is Ben. = O nome dele é Ben. ~ Ele se chama Ben
 F Her name is Zoe. = O nome dela é Zoe. ~ Ela se chama Zoe
-F Ana's father is a cook. = O pai da Ana é cozinheiro.
+F Ana's father is a cook. = O pai da Ana é cozinheiro. ~ O pai de Ana é cozinheiro ; O pai da Ana é um cozinheiro
 F My parents are from Brazil. = Meus pais são do Brasil. ~ Os meus pais são do Brasil
-F Her brother is ten. = O irmão dela tem dez anos. ~ O irmão dela tem dez
-F Is that your sister? = Aquela é a sua irmã? ~ Aquela é sua irmã ; Essa é a sua irmã
-F His wife is an engineer. = A esposa dele é engenheira. ~ A mulher dele é engenheira
-F My grandmother is eighty years old. = Minha avó tem oitenta anos. ~ A minha avó tem oitenta anos ; Minha vó tem oitenta anos
-F Leo is my sister's son. = O Leo é filho da minha irmã. ~ O Leo é o filho da minha irmã
-F Their baby is cute. = O bebê deles é fofo. ~ O bebê deles é uma gracinha
-F Her husband isn't here. = O marido dela não está aqui.
+F Her brother is ten. = O irmão dela tem dez anos. ~ O irmão dela tem dez ; O irmão dela tem 10 anos ^ Her brother is ten years old.
+F Is that your sister? = Aquela é a sua irmã? ~ Aquela é sua irmã ; Essa é a sua irmã ; Essa é sua irmã
+F His wife is an engineer. = A esposa dele é engenheira. ~ A mulher dele é engenheira ; A esposa dele é uma engenheira
+F My grandmother is eighty years old. = Minha avó tem oitenta anos. ~ A minha avó tem oitenta anos ; Minha vó tem oitenta anos ; A minha vó tem oitenta anos ; Minha avó tem 80 anos ; A minha avó tem 80 anos ^ My grandmother is eighty.
+F Leo is my sister's son. = O Leo é filho da minha irmã. ~ O Leo é o filho da minha irmã ; Leo é filho da minha irmã ; Leo é o filho da minha irmã
+F Their baby is cute. = O bebê deles é fofo. ~ O bebê deles é uma gracinha ; O bebê deles é bonitinho ; O bebê deles é lindo
+F Her husband isn't here. = O marido dela não está aqui. ~ O esposo dela não está aqui
 G This is Ana. ___ brother is Leo. = Esta é a Ana. O irmão dela é o Leo. | Her | His: His é "dele". Ana é mulher: her. | She: She é "ela". "Dela" é her.
 G Ben is happy. ___ sister is here. = O Ben está feliz. A irmã dele está aqui. | His | Her: Her é "dela". Quem tem a irmã é o Ben. | He: He é "ele". "Dele" é his.
 G This is my ___ car. = Este é o carro do meu pai. | father's | father: Falta o "do". Em inglês ele é o 's. | father is: father is é "o pai é". O dono ganha só 's.
@@ -206,7 +206,7 @@ Q O que decide entre his e her?
 ? Veja quem tem a irmã e quem tem o irmão na primeira linha.
 R His é dele, her é dela. E pra dizer "do fulano", o nome ganha 's e vem antes: Ana's father.
 B "Sua" em português pode ser dele ou dela, e olha pra coisa. Em inglês a palavra olha pro dono, então nunca tem confusão.
-S Quem tem filho? :: Emma and [her] son are here. | A Emma | O Ben | her é "dela": o filho é da Emma.
+S De quem é o filho? :: Emma, Ben, and [her] son are here. | Da Emma | Do Ben | her é "dela": o filho é da Emma.
 S De quem é o cachorro? :: This is my [sister's] dog. | Da minha irmã | Meu | O 's marca o dono: sister's dog.
 I Jack is at home with ___ wife. | O Jack está em casa com a esposa dele. | his | her: her é "dela". O dono aqui é o Jack. | he: he é "ele". "Dele" é his.
 I ___ mother is a singer. | A mãe da Mia é cantora. | Mia's | Mia: Falta o "da", que é o 's. | Of Mia: Em inglês o dono vem antes, com 's.
@@ -232,23 +232,23 @@ W dog = cachorro ~ cão #cachorro
 W cat = gato #gato
 W egg = ovo #ovo
 F What's this? = O que é isto? ~ O que é isso
-F This is my phone. = Este é o meu telefone. ~ Este é meu celular ; Esse é o meu telefone ; Este é o meu celular
-F That is a big dog. = Aquele é um cachorro grande. ~ Aquilo é um cachorro grande
-F These are my keys. = Estas são as minhas chaves. ~ Estas são minhas chaves ; Essas são as minhas chaves
-F Those cars are old. = Aqueles carros são velhos. ~ Aqueles carros são antigos
-F Is this your bag? = Esta é a sua bolsa? ~ Esta bolsa é sua ; Essa é a sua bolsa
-F It's an egg. = É um ovo.
-F The books are on the table. = Os livros estão na mesa. ~ Os livros estão em cima da mesa
-F What are those? = O que são aqueles? ~ O que são aquelas ; O que é aquilo
+F This is my phone. = Este é o meu telefone. ~ Este é meu celular ; Esse é o meu telefone ; Este é o meu celular ; Esse é o meu celular ; Esse é meu celular ; Este é meu telefone ; Esse é meu telefone
+F That is a big dog. = Aquele é um cachorro grande. ~ Aquilo é um cachorro grande ; Esse é um cachorro grande
+F These are my keys. = Estas são as minhas chaves. ~ Estas são minhas chaves ; Essas são as minhas chaves ; Essas são minhas chaves
+F Those cars are old. = Aqueles carros são velhos. ~ Aqueles carros são antigos ; Esses carros são velhos ; Esses carros são antigos
+F Is this your bag? = Esta é a sua bolsa? ~ Esta bolsa é sua ; Essa é a sua bolsa ; Essa bolsa é sua ; Essa é sua bolsa ; Esta é sua bolsa
+F It's an egg. = É um ovo. ~ Isso é um ovo
+F The books are on the table. = Os livros estão na mesa. ~ Os livros estão em cima da mesa ; Os livros estão sobre a mesa
+F What are those? = O que são aqueles? ~ O que são aquelas ; O que é aquilo ; O que são aquelas coisas ; O que são esses ; O que são essas
 F These chairs are new. = Estas cadeiras são novas. ~ Essas cadeiras são novas
 F The door is open. = A porta está aberta.
-F Is that a cat or a dog? = Aquilo é um gato ou um cachorro? ~ Aquele é um gato ou um cachorro
+F Is that a cat or a dog? = Aquilo é um gato ou um cachorro? ~ Aquele é um gato ou um cachorro ; Aquilo é um gato ou cachorro ; Isso é um gato ou um cachorro ; Esse é um gato ou um cachorro
 F My cats are hungry. = Meus gatos estão com fome. ~ Os meus gatos estão com fome
-F This isn't my pen. = Esta não é a minha caneta. ~ Esta caneta não é minha ; Essa não é a minha caneta
+F This isn't my pen. = Esta não é a minha caneta. ~ Esta caneta não é minha ; Essa não é a minha caneta ; Essa não é minha caneta ; Esta não é minha caneta ; Essa caneta não é minha
 G ___ is my book. = Este é o meu livro. | This | These: These é pra mais de um. É um livro só. | Those: Those é "aqueles". É um só, e perto.
 G ___ are my keys. = Estas são as minhas chaves. | These | This: This é um só. keys são várias. | That: That é um só, e longe.
 G Two ___, please. = Dois livros, por favor. | books | book: Dois pede s: books. | bookes: O s entra direto em book: books.
-G It's ___ egg. = É um ovo. | an | a: egg começa com som de vogal: an. | one: one é o número. "Um ovo" qualquer é an egg.
+G It's ___ egg. = É um ovo. | an | a: egg começa com som de vogal: an. | the: the é "o". "Um ovo" qualquer é an egg.
 G ___ dogs over there are big. = Aqueles cachorros ali são grandes. | Those | That: That é um só. dogs são vários. | These: These é perto, e eles estão longe.
 P [this] book | este livro | [these] books | estes livros
 P [that] car | aquele carro | [those] cars | aqueles carros
@@ -261,7 +261,7 @@ Q O que muda quando passa de um pra vários?
 R This e that pra um, these e those pra vários. Perto é this e these, longe é that e those.
 B Em português tudo ganha s: "os carros velhos". Em inglês só a coisa ganha: the old cars. O adjetivo e o the não mudam.
 S Quantos livros são? :: [These] are my books. | Mais de um | Um só | these é o plural de this.
-S O carro está perto ou longe? :: [That] is my car. | Longe | Perto, na mão | that aponta pra longe. Perto seria this.
+S O carro está perto ou longe? :: [That] is my car. | Longe | Perto, aqui do lado | that aponta pra longe. Perto seria this.
 I ___ is my window. | Aquela é a minha janela. | That | Those: Those é pra várias. É uma só. | These: These é pra várias, e perto.
 I ___ pens are new. | Estas canetas são novas. | These | This: This é uma só. pens são várias. | That: That é uma só.
 I Three ___ are here. | Três gatos estão aqui. | cats | cat: Três pede s: cats. | cat's: O apóstrofo marca dono. Pra vários é só s.
@@ -285,24 +285,24 @@ W umbrella = guarda-chuva #guardachuva
 W big = grande #elefante
 W small = pequeno ~ pequena #rato
 W new = novo ~ nova
-F I have a bike. = Eu tenho uma bicicleta. ~ Tenho uma bicicleta ; Eu tenho uma bike
-F She has a big house. = Ela tem uma casa grande.
+F I have a bike. = Eu tenho uma bicicleta. ~ Tenho uma bicicleta ; Eu tenho uma bike ; Tenho uma bike
+F She has a big house. = Ela tem uma casa grande. ~ Ela tem uma grande casa
 F We have two cats. = Nós temos dois gatos. ~ A gente tem dois gatos ; Temos dois gatos
 F He has a new computer. = Ele tem um computador novo. ~ Ele tem um novo computador
-F Do you have a question? = Você tem uma pergunta? ~ Você tem alguma pergunta
-F I don't have money. = Eu não tenho dinheiro. ~ Não tenho dinheiro
+F Do you have a question? = Você tem uma pergunta? ~ Você tem alguma pergunta ; Você tem alguma dúvida ; Você tem uma dúvida ; Tem alguma pergunta
+F I don't have money. = Eu não tenho dinheiro. ~ Não tenho dinheiro ^ I don't have any money.
 F My room has a window. = Meu quarto tem uma janela. ~ O meu quarto tem uma janela
 F They have an idea. = Eles têm uma ideia. ~ Elas têm uma ideia
 F My sister has an umbrella. = Minha irmã tem um guarda-chuva. ~ A minha irmã tem um guarda-chuva
-F Do you have time now? = Você tem tempo agora?
-F The house has four rooms. = A casa tem quatro quartos. ~ A casa tem quatro cômodos
-F I have your ticket. = Eu tenho o seu bilhete. ~ Eu estou com o seu bilhete ; Eu tenho a sua passagem ; Estou com o seu bilhete
-F The dog has a small bed. = O cachorro tem uma cama pequena.
-F You have a nice family. = Você tem uma família legal. ~ Você tem uma boa família
+F Do you have time now? = Você tem tempo agora? ~ Tem tempo agora
+F The house has four rooms. = A casa tem quatro cômodos. ~ A casa tem quatro quartos
+F I have your ticket. = Eu tenho o seu bilhete. ~ Eu estou com o seu bilhete ; Eu tenho a sua passagem ; Estou com o seu bilhete ; Eu tenho seu bilhete ; Eu tenho o seu ingresso ; Estou com o seu ingresso ; Eu estou com a sua passagem ; Estou com a sua passagem
+F The dog has a small bed. = O cachorro tem uma cama pequena. ~ O cachorro tem uma caminha
+F You have a nice family. = Você tem uma família legal. ~ Você tem uma boa família ; Você tem uma bela família ; Você tem uma família boa ; Você tem uma família bonita
 G She ___ a new bike. = Ela tem uma bicicleta nova. | has | have: Com she é has. | haves: "Ter" muda diferente: has, não haves.
 G We ___ an idea. = Nós temos uma ideia. | have | has: has é de he, she e it. Com we é have. | are: are é "somos, estamos". "Temos" é have.
 G I ___ have time. = Eu não tenho tempo. | don't | not: Sozinho, not não nega have. Precisa de don't. | no: no é a resposta. Antes do verbo é don't.
-G ___ you have a dog? = Você tem cachorro? | Do | Are: Are é de "ser". Com have a pergunta abre com Do. | Have: No inglês americano quem abre é Do.
+G ___ you have a dog? = Você tem cachorro? | Do | Are: Are é de "ser". Com have a pergunta abre com Do. | Have: have já está na frase, depois de you. Quem abre a pergunta é Do.
 G My room ___ a big window. = Meu quarto tem uma janela grande. | has | have: Meu quarto é "it": has. | is: is é "é, está". Aqui é "tem".
 P I [have] a car | eu tenho um carro | She [has] a car | ela tem um carro
 P We [have] two dogs | nós temos dois cachorros | My brother [has] two dogs | meu irmão tem dois cachorros
@@ -345,14 +345,14 @@ F We need bread. = Nós precisamos de pão. ~ A gente precisa de pão ; Precisam
 F They want juice. = Eles querem suco. ~ Elas querem suco
 F I want water, please. = Eu quero água, por favor. ~ Quero água, por favor
 F You need help. = Você precisa de ajuda.
-F I like tea, but I don't like coffee. = Eu gosto de chá, mas não gosto de café. ~ Gosto de chá, mas não gosto de café
-F We like this music a lot. = Nós gostamos muito desta música. ~ A gente gosta muito dessa música ; Nós gostamos muito dessa música
+F I like tea, but I don't like coffee. = Eu gosto de chá, mas não gosto de café. ~ Gosto de chá, mas não gosto de café ; Eu gosto de chá, mas eu não gosto de café
+F We like this music a lot. = Nós gostamos muito desta música. ~ A gente gosta muito dessa música ; Nós gostamos muito dessa música ; Gostamos muito dessa música ; Gostamos muito desta música ; A gente gosta muito desta música
 F My friends want apples. = Meus amigos querem maçãs. ~ Os meus amigos querem maçãs
-F I need a new phone. = Eu preciso de um celular novo. ~ Preciso de um telefone novo ; Eu preciso de um telefone novo ; Preciso de um celular novo
+F I need a new phone. = Eu preciso de um celular novo. ~ Preciso de um telefone novo ; Eu preciso de um telefone novo ; Preciso de um celular novo ; Eu preciso de um novo celular ; Preciso de um novo celular ; Eu preciso de um novo telefone ; Preciso de um novo telefone
 F They don't have cheese. = Eles não têm queijo. ~ Elas não têm queijo
 F I want to go home. = Eu quero ir pra casa. ~ Quero ir para casa
 F We don't need money now. = Nós não precisamos de dinheiro agora. ~ A gente não precisa de dinheiro agora ; Não precisamos de dinheiro agora
-F I love dogs. = Eu amo cachorros. ~ Eu adoro cachorro ; Amo cachorros ; Eu adoro cachorros
+F I love dogs. = Eu amo cachorros. ~ Eu adoro cachorro ; Amo cachorros ; Eu adoro cachorros ; Eu amo cachorro ; Adoro cachorro ; Adoro cachorros
 G I ___ like tea. = Eu não gosto de chá. | don't | not: not sozinho não nega like. É don't like. | am not: am not é "não sou". Com like é don't.
 G We ___ bread. = Nós queremos pão. | want | wants: O s é de he, she e it. Com we é want. | are want: Um verbo só: we want.
 G I like ___. = Eu gosto de música. | music | of music: O "de" do português some: like music. | the music: Falando de música em geral, sem the.
@@ -394,14 +394,14 @@ W when = quando
 W here = aqui
 W every day = todo dia ~ todos os dias
 F Do you speak English? = Você fala inglês?
-F Yes, I do. = Falo, sim. ~ Sim, falo ; Sim
-F No, I don't. = Não, não falo. ~ Não falo, não ; Não
-F Where do you live? = Onde você mora?
-F I live in Brazil. = Eu moro no Brasil. ~ Moro no Brasil
+F Yes, I do. = Falo, sim. ~ Sim, falo ; Sim ; Sim, eu falo
+F No, I don't. = Não, não falo. ~ Não falo, não ; Não ; Não, eu não falo
+F Where do you live? = Onde você mora? ~ Onde você vive
+F I live in Brazil. = Eu moro no Brasil. ~ Moro no Brasil ; Eu vivo no Brasil
 F Do you work here? = Você trabalha aqui?
 F What do you want? = O que você quer?
-F We study English every day. = Nós estudamos inglês todo dia. ~ A gente estuda inglês todo dia ; Nós estudamos inglês todos os dias
-F Do they play soccer? = Eles jogam futebol? ~ Elas jogam futebol
+F We study English every day. = Nós estudamos inglês todo dia. ~ A gente estuda inglês todo dia ; Nós estudamos inglês todos os dias ; A gente estuda inglês todos os dias ; Estudamos inglês todo dia ; Estudamos inglês todos os dias ^ Every day we study English.
+F Do they play soccer? = Eles jogam futebol? ~ Elas jogam futebol ; Eles jogam bola
 F I don't understand. = Eu não entendo. ~ Não entendi ; Não entendo ; Eu não entendi
 F Do you know my brother? = Você conhece o meu irmão? ~ Você conhece meu irmão
 F When do you study? = Quando você estuda?
@@ -429,7 +429,7 @@ I What ___ they study? | O que eles estudam? | do | are: study pede do. | does: 
 I Do you ___ this word? | Você conhece esta palavra? | know | knows: Depois de do o verbo não ganha s. | to know: Depois de do vem o verbo puro, sem to.
 I Do you work here? No, I ___. | Você trabalha aqui? Não. | don't | am not: A pergunta veio com do. A resposta é don't. | not: Falta o do: I don't.
 I ___ do you read? | Quando você lê? | When | What: What é "o que". | Where: Where é "onde".
-I We ___ in a small house. | Nós moramos numa casa pequena. | live | lives: O s é de he, she e it. | do live: Afirmando, não precisa de do.
+I We ___ in a small house. | Nós moramos numa casa pequena. | live | lives: O s é de he, she e it. | are live: Um verbo só basta: we live.
 @e-a1u9 | A1 | Ela trabalha
 D Quando quem faz é ele, ela ou uma coisa, o verbo ganha s: I work, she works. Depois de sh, ch, s e o, ganha es.
 W works = trabalha
@@ -437,7 +437,7 @@ W lives = mora ~ vive
 W goes = vai
 W eats = come
 W drinks = bebe
-W watches TV = assiste à TV ~ vê TV #tv
+W watches TV = assiste à TV ~ assiste TV ; vê TV #tv
 W school = escola #escola
 W hospital = hospital #hospital
 W office = escritório #escritorio
@@ -447,19 +447,19 @@ W afternoon = tarde
 W evening = noite ~ fim da tarde
 W breakfast = café da manhã
 W lunch = almoço #sanduiche
-F My mother works in a hospital. = Minha mãe trabalha num hospital. ~ Minha mãe trabalha em um hospital ; A minha mãe trabalha num hospital
-F He lives in New York. = Ele mora em Nova York.
-F She goes to school in the morning. = Ela vai pra escola de manhã. ~ Ela vai à escola de manhã
-F My father drinks coffee every day. = Meu pai bebe café todo dia. ~ Meu pai toma café todo dia ; Meu pai toma café todos os dias
+F My mother works in a hospital. = Minha mãe trabalha num hospital. ~ Minha mãe trabalha em um hospital ; A minha mãe trabalha num hospital ; A minha mãe trabalha em um hospital ^ My mother works at a hospital.
+F He lives in New York. = Ele mora em Nova York. ~ Ele vive em Nova York ; Ele mora em Nova Iorque
+F She goes to school in the morning. = Ela vai pra escola de manhã. ~ Ela vai à escola de manhã ; Ela vai pra escola pela manhã ; Ela vai à escola pela manhã ^ In the morning she goes to school.
+F My father drinks coffee every day. = Meu pai bebe café todo dia. ~ Meu pai toma café todo dia ; Meu pai toma café todos os dias ; Meu pai bebe café todos os dias ; O meu pai toma café todo dia ; O meu pai toma café todos os dias ^ Every day my father drinks coffee.
 F The cat eats fish. = O gato come peixe.
-F Leo plays soccer in the afternoon. = O Leo joga futebol à tarde. ~ O Leo joga bola à tarde
-F She watches TV in the evening. = Ela assiste à TV à noite. ~ Ela vê TV à noite ; Ela vê TV de noite
-F My brother studies English. = Meu irmão estuda inglês.
-F He eats lunch at a restaurant. = Ele almoça num restaurante. ~ Ele almoça em um restaurante
-F Ana works in an office. = A Ana trabalha num escritório. ~ A Ana trabalha em um escritório
+F Leo plays soccer in the afternoon. = O Leo joga futebol à tarde. ~ O Leo joga bola à tarde ; Leo joga futebol à tarde ; O Leo joga futebol de tarde ; O Leo joga bola de tarde ^ In the afternoon Leo plays soccer.
+F She watches TV in the evening. = Ela assiste à TV à noite. ~ Ela vê TV à noite ; Ela vê TV de noite ; Ela assiste TV à noite ; Ela assiste TV de noite ; Ela assiste televisão à noite ^ She watches TV at night. ; In the evening she watches TV.
+F My brother studies English. = Meu irmão estuda inglês. ~ O meu irmão estuda inglês
+F He eats lunch at a restaurant. = Ele almoça num restaurante. ~ Ele almoça em um restaurante ^ He has lunch at a restaurant. ; He eats lunch in a restaurant.
+F Ana works in an office. = A Ana trabalha num escritório. ~ A Ana trabalha em um escritório ; Ana trabalha num escritório ; Ana trabalha em um escritório ^ Ana works at an office.
 F I work here, and my sister works there. = Eu trabalho aqui, e minha irmã trabalha lá. ~ Eu trabalho aqui e a minha irmã trabalha lá ; Eu trabalho aqui, e a minha irmã trabalha lá
-F Our teacher speaks three languages. = Nosso professor fala três línguas. ~ Nossa professora fala três idiomas ; Nosso professor fala três idiomas
-F She has breakfast at seven. = Ela toma café da manhã às sete.
+F Our teacher speaks three languages. = Nosso professor fala três línguas. ~ Nossa professora fala três idiomas ; Nosso professor fala três idiomas ; Nossa professora fala três línguas ; O nosso professor fala três línguas ; A nossa professora fala três línguas
+F She has breakfast at seven. = Ela toma café da manhã às sete. ~ Ela toma o café da manhã às sete ; Ela toma café às sete ; Ela toma café da manhã às sete horas ; Ela toma café da manhã às 7 ^ She eats breakfast at seven.
 F My dog likes water. = Meu cachorro gosta de água. ~ O meu cachorro gosta de água
 G She ___ in a school. = Ela trabalha numa escola. | works | work: Com she o verbo ganha s. | is work: Um verbo só: she works.
 G They ___ in Texas. = Eles moram no Texas. | live | lives: O s é de uma pessoa só. They são vários. | is live: Um verbo só: they live.
@@ -480,7 +480,7 @@ S Quantos cachorros são? :: The dog [likes] water. | Um | Vários | likes com s
 S Quem estuda? :: Ben [studies] every day. | O Ben | O Ben e a irmã | studies tem s: é uma pessoa só.
 I Emma ___ two languages. | A Emma fala duas línguas. | speaks | speak: Emma é "ela": speaks. | is speak: Um verbo só basta.
 I My parents ___ TV every evening. | Meus pais assistem à TV toda noite. | watch | watches: parents são dois: sem s. | watchs: Com they não tem s nenhum.
-I He ___ breakfast at home. | Ele come o café da manhã em casa. | eats | eat: Com he precisa do s. | eates: Depois de t é só s: eats.
+I He ___ breakfast at home. | Ele toma café da manhã em casa. | eats | eat: Com he precisa do s. | eates: Depois de t é só s: eats.
 I The restaurant ___ at ten. | O restaurante abre às dez. | opens | open: Uma coisa só também pede s. | is open: is open é "está aberto". Aqui é "abre".
 I You ___ my sister. | Você conhece minha irmã. | know | knows: Com you não tem s. | are know: Um verbo só basta.
 I Sam ___ the dishes every day. | O Sam lava a louça todo dia. | washes | washs: Depois de sh é es: washes. | wash: Sam é "ele": precisa do es.
@@ -500,20 +500,20 @@ W early = cedo
 W late = tarde ~ atrasado ; atrasada
 W always = sempre
 W never = nunca
-W weekend = fim de semana
+W weekend = fim de semana ~ final de semana
 F She doesn't like fish. = Ela não gosta de peixe.
 F Does he work here? = Ele trabalha aqui?
-F Yes, he does. = Trabalha, sim. ~ Sim, trabalha ; Sim
-F My brother doesn't eat meat. = Meu irmão não come carne.
+F Yes, he does. = Trabalha, sim. ~ Sim, trabalha ; Sim ; Sim, ele trabalha
+F My brother doesn't eat meat. = Meu irmão não come carne. ~ O meu irmão não come carne
 F What time does she wake up? = Que horas ela acorda? ~ A que horas ela acorda
 F He wakes up early. = Ele acorda cedo.
 F She never gets up late. = Ela nunca levanta tarde. ~ Ela nunca se levanta tarde
-F Does your father like cooking? = Seu pai gosta de cozinhar? ~ O seu pai gosta de cozinhar
-F Where does your friend live? = Onde o seu amigo mora? ~ Onde sua amiga mora ; Onde mora o seu amigo ; Onde a sua amiga mora
-F My son doesn't sleep a lot. = Meu filho não dorme muito.
-F The baby always sleeps in the afternoon. = O bebê sempre dorme à tarde. ~ O bebê sempre dorme de tarde
-F He doesn't work on weekends. = Ele não trabalha nos fins de semana. ~ Ele não trabalha no fim de semana ; Ele não trabalha de fim de semana
-F Does it have sugar? = Tem açúcar? ~ Isso tem açúcar ; Leva açúcar
+F Does your father like cooking? = Seu pai gosta de cozinhar? ~ O seu pai gosta de cozinhar ^ Does your father like to cook?
+F Where does your friend live? = Onde o seu amigo mora? ~ Onde sua amiga mora ; Onde mora o seu amigo ; Onde a sua amiga mora ; Onde seu amigo mora ; Onde mora seu amigo ; Onde mora a sua amiga ; Onde mora sua amiga
+F My son doesn't sleep a lot. = Meu filho não dorme muito. ~ O meu filho não dorme muito ^ My son doesn't sleep much.
+F The baby always sleeps in the afternoon. = O bebê sempre dorme à tarde. ~ O bebê sempre dorme de tarde ; O bebê dorme sempre à tarde ^ In the afternoon the baby always sleeps.
+F He doesn't work on weekends. = Ele não trabalha nos fins de semana. ~ Ele não trabalha no fim de semana ; Ele não trabalha de fim de semana ; Ele não trabalha no final de semana ; Ele não trabalha nos finais de semana ; Ele não trabalha aos finais de semana ; Ele não trabalha aos fins de semana ^ On weekends he doesn't work.
+F Does it have sugar? = Isso tem açúcar? ~ Tem açúcar ; Leva açúcar ; Isso leva açúcar ; Tem açúcar nisso ^ Does this have sugar? ; Does that have sugar?
 F Your cat doesn't like me. = Seu gato não gosta de mim. ~ O seu gato não gosta de mim
 G He ___ like rice. = Ele não gosta de arroz. | doesn't | don't: don't é de I, you, we e they. Com he é doesn't. | isn't: isn't nega "ser". Com like é doesn't.
 G Does she ___ early? = Ela acorda cedo? | wake up | wakes up: O s já está no does. O verbo fica puro. | waking up: Depois de does vem o verbo puro.
@@ -531,13 +531,13 @@ Q Pra onde vai o s quando a frase nega ou pergunta?
 R He, she, it: doesn't + verbo puro, does + pessoa + verbo puro. O s aparece uma vez só.
 B É como se o s fosse uma etiqueta "ele ou ela": quando chega o ajudante, a etiqueta passa pra ele.
 S Ela gosta de carne? :: She [doesn't] like meat. | Não | Sim | doesn't nega o que vem depois.
-S De quem é a pergunta? :: [Does] ... work here? | Dele ou dela | Deles, várias pessoas | does é de uma pessoa só. Várias seria do.
+S A pergunta é sobre quem? :: [Does] ... work here? | Sobre uma pessoa só | Sobre várias pessoas | does é de uma pessoa só. Várias seria do.
 I My sister ___ drink milk. | Minha irmã não bebe leite. | doesn't | don't: Minha irmã é "ela": doesn't. | isn't: drink é ação: quem nega é doesn't.
 I ___ Leo have a car? | O Leo tem carro? | Does | Do: Leo é "ele": does. | Is: "Ter" pede does na pergunta.
 I He doesn't ___ up early. | Ele não levanta cedo. | get | gets: O s já está no doesn't. | getting: Depois de doesn't, verbo puro.
 I ___ your parents cook? | Seus pais cozinham? | Do | Does: parents são dois: do. | Are: cook é ação: abre com do.
 I What ___ she want? | O que ela quer? | does | do: Com she é does. | is: want pede does.
-I It ___ have meat. | Não tem carne. | doesn't | don't: it pede doesn't. | isn't: "Ter" se nega com doesn't.
+I It ___ have meat. | Isso não tem carne. | doesn't | don't: it pede doesn't. | isn't: "Ter" se nega com doesn't.
 @e-a1u11 | A1 | No mercado
 D Coisas que se contam ganham s: two eggs. As que não se contam ficam iguais: some rice. Some é "um pouco", any vai com "não" e com pergunta.
 W supermarket = supermercado ~ mercado #compras
@@ -555,20 +555,20 @@ W salt = sal #sal
 W list = lista
 W buy = comprar #sacolas
 W bottle = garrafa
-F We need some tomatoes. = Precisamos de uns tomates. ~ Nós precisamos de alguns tomates ; A gente precisa de uns tomates ; Precisamos de alguns tomates
-F There isn't any milk. = Não tem leite. ~ Não há leite ; Não tem leite nenhum
-F Do we have any eggs? = Nós temos ovos? ~ A gente tem ovos ; Temos ovos
-F I want to buy some cheese. = Eu quero comprar queijo. ~ Quero comprar um pouco de queijo ; Quero comprar queijo ; Eu quero comprar um pouco de queijo
+F We need some tomatoes. = Precisamos de uns tomates. ~ Nós precisamos de alguns tomates ; A gente precisa de uns tomates ; Precisamos de alguns tomates ; Nós precisamos de uns tomates ; A gente precisa de alguns tomates ; Precisamos de tomates ; Nós precisamos de tomates ; A gente precisa de tomates
+F There isn't any milk. = Não tem leite. ~ Não há leite ; Não tem leite nenhum ; Não tem nenhum leite ; Não há leite nenhum ^ There is no milk. ; There's no milk.
+F Do we have any eggs? = Nós temos ovos? ~ A gente tem ovos ; Temos ovos ; Nós temos algum ovo ; Temos algum ovo ; A gente tem algum ovo ; A gente tem ovo ^ Do we have eggs?
+F I want to buy some cheese. = Eu quero comprar queijo. ~ Quero comprar um pouco de queijo ; Quero comprar queijo ; Eu quero comprar um pouco de queijo ^ I want to buy cheese.
 F She buys two bottles of water. = Ela compra duas garrafas de água.
-F I don't have any money. = Eu não tenho dinheiro nenhum. ~ Eu não tenho nenhum dinheiro ; Não tenho dinheiro ; Eu não tenho dinheiro
+F I don't have any money. = Eu não tenho dinheiro nenhum. ~ Eu não tenho nenhum dinheiro ; Não tenho dinheiro ; Eu não tenho dinheiro ; Não tenho dinheiro nenhum ; Não tenho nenhum dinheiro ^ I have no money. ; I don't have money.
 F The potatoes are here. = As batatas estão aqui.
-F Do you want some juice? = Você quer suco? ~ Você quer um pouco de suco
-F We don't need any onions. = Nós não precisamos de cebola. ~ Não precisamos de cebolas ; A gente não precisa de cebola
-F This chicken is good. = Este frango está bom. ~ Esse frango é bom ; Este frango é bom
+F Do you want some juice? = Você quer suco? ~ Você quer um pouco de suco ; Quer suco ; Quer um pouco de suco ; Você quer um suco ^ Do you want any juice? ; Do you want juice?
+F We don't need any onions. = Nós não precisamos de cebola. ~ Não precisamos de cebolas ; A gente não precisa de cebola ; Nós não precisamos de cebolas ; Não precisamos de cebola ; Nós não precisamos de nenhuma cebola ; A gente não precisa de cebolas ^ We don't need onions.
+F This chicken is good. = Este frango está bom. ~ Esse frango é bom ; Este frango é bom ; Esse frango está bom ; Este frango está gostoso ; Esse frango está gostoso
 F Where is the butter? = Onde está a manteiga? ~ Cadê a manteiga ; Onde fica a manteiga
-F I have the list on my phone. = Eu tenho a lista no celular. ~ A lista está no meu celular ; Tenho a lista no meu celular ; Eu tenho a lista no meu celular
+F I have the list on my phone. = Eu tenho a lista no celular. ~ A lista está no meu celular ; Tenho a lista no meu celular ; Eu tenho a lista no meu celular ; Eu tenho a lista no meu telefone ; Tenho a lista no celular ; Estou com a lista no celular
 F These oranges are from Florida. = Estas laranjas são da Flórida. ~ Essas laranjas são da Flórida
-F Can I have some bread? = Pode me dar um pouco de pão? ~ Posso comer pão ; Me dá um pouco de pão
+F Can I have some bread? = Pode me dar um pouco de pão? ~ Posso comer pão ; Me dá um pouco de pão ; Você pode me dar um pouco de pão ; Posso pegar um pouco de pão ; Posso comer um pouco de pão ^ Can you give me some bread?
 G I need ___ rice. = Eu preciso de um pouco de arroz. | some | a: Arroz não se conta: não dá pra dizer a rice. | any: any vai com "não" e com pergunta. Aqui a frase afirma.
 G We don't have ___ sugar. = Nós não temos açúcar. | any | some: Com don't a palavra é any. | a: Açúcar não se conta.
 G Two ___, please. = Dois tomates, por favor. | tomatoes | tomatos: tomato termina em o e ganha es. | tomato: São dois: precisa do plural.
@@ -582,7 +582,7 @@ Q Por que egg ganha s e milk não?
 - Porque ovo é comida e leite é bebida | Pão é comida e também ficou sem s.
 - Porque egg começa com vogal | Vogal só muda o a pra an. O s vem de poder contar.
 ? Tente dizer "um leite, dois leites" pensando no líquido, e não no copo.
-R Dá pra contar: a, an, ou s no plural. Não dá: sem a e sem s, com some. E com "não" e pergunta, any.
+R Dá pra contar: a, an, ou s no plural. Não dá: sem a e sem s, com some. E com "não" e pergunta, any. Oferecendo ou pedindo, a pergunta fica com some: Do you want some juice?
 B "Um pão, dois pães" existe em português, mas bread é a massa toda: some bread, ou a piece of bread, "um pedaço de pão".
 S Quantos ovos tem na geladeira? :: We don't have [any] eggs. | Nenhum | Alguns | not mais any é zero.
 S O que está na mesa? :: There is [some] chicken on the table. | Carne de frango | Uma galinha viva | Sem a, chicken é a carne. O bicho seria a chicken.
@@ -596,7 +596,7 @@ I We need ___ water. | Nós precisamos de água. | some | a: Água não se conta
 D At pra hora, on pra dia, in pra parte do dia, mês e ano: at seven, on Monday, in the morning, in July.
 W o'clock = em ponto ~ horas
 W half past = e meia
-W quarter = quarto ~ quinze minutos
+W quarter = quinze minutos ~ quarto ; um quarto
 W Monday = segunda-feira ~ segunda
 W Tuesday = terça-feira ~ terça
 W Wednesday = quarta-feira ~ quarta
@@ -610,19 +610,19 @@ W week = semana #calendario
 W party = festa #festa
 W class = aula ~ turma ; classe
 F What time is it? = Que horas são?
-F It's seven o'clock. = São sete horas. ~ São sete em ponto
-F It's half past nine. = São nove e meia.
-F My class is at eight. = Minha aula é às oito. ~ A minha aula é às oito
+F It's seven o'clock. = São sete horas. ~ São sete em ponto ; São sete horas em ponto ; São sete ; São 7 horas ^ It's seven.
+F It's half past nine. = São nove e meia. ~ São nove e trinta ; São 9 e meia ; São 9h30 ; São 9:30 ^ It's nine thirty.
+F My class is at eight. = Minha aula é às oito. ~ A minha aula é às oito ; Minha aula é às oito horas ; Minha aula é às 8
 F The party is on Saturday. = A festa é no sábado. ~ A festa é sábado
-F I work from Monday to Friday. = Eu trabalho de segunda a sexta. ~ Trabalho de segunda a sexta
-F She has English class on Tuesdays. = Ela tem aula de inglês às terças. ~ Ela tem aula de inglês na terça ; Ela tem aula de inglês nas terças
-F We eat dinner at seven thirty. = Nós jantamos às sete e meia. ~ A gente janta às sete e meia ; Jantamos às sete e meia
-F Today is Wednesday. = Hoje é quarta-feira. ~ Hoje é quarta
-F See you tomorrow! = Até amanhã!
-F My birthday is in July. = Meu aniversário é em julho. ~ O meu aniversário é em julho
-F It's a quarter to six. = São quinze pras seis. ~ São quinze para as seis ; São cinco e quarenta e cinco
-F I don't work on Sundays. = Eu não trabalho aos domingos. ~ Eu não trabalho no domingo ; Não trabalho aos domingos ; Eu não trabalho de domingo
-F The bus comes in ten minutes. = O ônibus vem em dez minutos. ~ O ônibus chega em dez minutos ; O ônibus vem daqui a dez minutos
+F I work from Monday to Friday. = Eu trabalho de segunda a sexta. ~ Trabalho de segunda a sexta ; Eu trabalho de segunda a sexta-feira ; Eu trabalho de segunda-feira a sexta-feira ; Trabalho de segunda a sexta-feira ^ I work Monday to Friday. ; I work Monday through Friday.
+F She has English class on Tuesdays. = Ela tem aula de inglês às terças. ~ Ela tem aula de inglês na terça ; Ela tem aula de inglês nas terças ; Ela tem aula de inglês toda terça ; Ela tem aula de inglês às terças-feiras ; Ela tem aula de inglês toda terça-feira ^ On Tuesdays she has English class.
+F We eat dinner at seven thirty. = Nós jantamos às sete e meia. ~ A gente janta às sete e meia ; Jantamos às sete e meia ; Nós jantamos às 7 e meia ; Nós jantamos às 7h30 ; Nós jantamos às 7:30 ^ We have dinner at seven thirty. ; We eat dinner at half past seven.
+F Today is Wednesday. = Hoje é quarta-feira. ~ Hoje é quarta ^ It's Wednesday today.
+F See you tomorrow! = Até amanhã! ~ Te vejo amanhã ; Vejo você amanhã ; A gente se vê amanhã ; Nos vemos amanhã
+F My birthday is in July. = Meu aniversário é em julho. ~ O meu aniversário é em julho ; Eu faço aniversário em julho ; Faço aniversário em julho
+F It's a quarter to six. = São quinze pras seis. ~ São cinco e quarenta e cinco ; Faltam quinze pras seis ; É quinze pras seis ; São 15 pras 6 ^ It's quarter to six. ; It's five forty-five.
+F I don't work on Sundays. = Eu não trabalho aos domingos. ~ Eu não trabalho no domingo ; Não trabalho aos domingos ; Eu não trabalho de domingo ; Eu não trabalho nos domingos ; Não trabalho no domingo ; Não trabalho de domingo ^ On Sundays I don't work.
+F The bus comes in ten minutes. = O ônibus vem em dez minutos. ~ O ônibus chega em dez minutos ; O ônibus vem daqui a dez minutos ; O ônibus chega daqui a dez minutos ; O ônibus passa em dez minutos ; O ônibus passa daqui a dez minutos ; O ônibus chega em 10 minutos
 G The class is ___ nine. = A aula é às nove. | at | on: on é pra dia. Hora é at. | in: in é pra parte do dia, mês e ano.
 G I play soccer ___ Sunday. = Eu jogo futebol no domingo. | on | in: Dia da semana é on. | at: at é pra hora.
 G She studies ___ the morning. = Ela estuda de manhã. | in | on: Parte do dia é in the morning. | at: at é pra hora. Só night usa at.
@@ -632,11 +632,11 @@ P [at] seven | às sete | [at] ten thirty | às dez e meia
 P [on] Monday | na segunda | [on] Saturday | no sábado
 P [in] the morning | de manhã | [in] July | em julho
 Q O que decide entre at, on e in?
-+ O tamanho do tempo: hora é at, dia é on, o que é maior é in
++ O tipo de tempo: hora é at, dia é on, e in é pra parte do dia, mês e ano
 - A palavra em português: "em" é in | "Na segunda" também é "em" e ficou on.
-- Se é passado ou futuro | Nenhuma linha fala disso. Só muda o tamanho do tempo.
+- Se é passado ou futuro | Nenhuma linha fala disso. Só muda o tipo de tempo.
 ? Ponha em ordem: uma hora, um dia, um mês. Qual palavra ficou com cada um?
-R At aponta um ponto (a hora), on pousa num dia, in fica dentro de algo maior (manhã, mês, ano). E at night.
+R At aponta um ponto (a hora), on pousa num dia, in fica dentro de um pedaço de tempo (a manhã, o mês, o ano). A exceção é at night.
 B Em português quase tudo é "em": na segunda, em julho. Pense no alvo: at é a mosca, on é a folha do calendário, in é a caixa.
 S Quando é a festa? :: The party is [on Friday]. | Num dia da semana | Numa hora certa | on vem com dia.
 S Ela falou de quê? :: It's [in] March. | De um mês | De um horário | in vem com mês. Horário seria at.

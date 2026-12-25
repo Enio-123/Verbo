@@ -16,20 +16,20 @@ W ticket = passagem ~ ingresso ; bilhete #bilhete
 W suitcase = mala #mala
 W map = mapa #mapa
 W California = Califórnia
-F I'm going to visit my parents tomorrow. = Eu vou visitar meus pais amanhã. ~ Vou visitar meus pais amanhã ; Amanhã eu vou visitar os meus pais
-F What are you going to do this weekend? = O que você vai fazer este fim de semana? ~ O que você vai fazer neste fim de semana ; O que você vai fazer no fim de semana
-F She's going to buy a new suitcase. = Ela vai comprar uma mala nova.
-F We're going to drive to California. = Nós vamos dirigir até a Califórnia. ~ A gente vai de carro pra Califórnia ; Vamos de carro até a Califórnia ; Nós vamos de carro pra Califórnia
+F I'm going to visit my parents tomorrow. = Eu vou visitar meus pais amanhã. ~ Vou visitar meus pais amanhã ; Amanhã eu vou visitar os meus pais ; Eu vou visitar os meus pais amanhã ; Amanhã eu vou visitar meus pais ; Amanhã vou visitar meus pais ; Vou visitar os meus pais amanhã
+F What are you going to do this weekend? = O que você vai fazer este fim de semana? ~ O que você vai fazer neste fim de semana ; O que você vai fazer no fim de semana ; O que você vai fazer esse fim de semana
+F She's going to buy a new suitcase. = Ela vai comprar uma mala nova. ~ Ela vai comprar uma nova mala
+F We're going to drive to California. = Nós vamos dirigir até a Califórnia. ~ A gente vai de carro pra Califórnia ; Vamos de carro até a Califórnia ; Nós vamos de carro pra Califórnia ; Vamos dirigir até a Califórnia ; Nós vamos dirigir pra Califórnia ; A gente vai dirigir até a Califórnia ; A gente vai dirigir pra Califórnia ; Vamos de carro pra Califórnia ; Vamos dirigir pra Califórnia
 F They aren't going to sell the house. = Eles não vão vender a casa.
-F Are you going to eat that? = Você vai comer isso? ~ Vai comer isso
+F Are you going to eat that? = Você vai comer isso? ~ Vai comer isso ; Você vai comer aquilo
 F It's going to rain. = Vai chover.
-F He's going to move next week. = Ele vai se mudar semana que vem. ~ Ele vai mudar na semana que vem ; Ele vai se mudar na próxima semana
+F He's going to move next week. = Ele vai se mudar semana que vem. ~ Ele vai mudar na semana que vem ; Ele vai se mudar na próxima semana ; Ele vai se mudar na semana que vem ; Ele vai mudar semana que vem
 F Where are they going to stay? = Onde eles vão ficar?
-F I'm not going to work on my vacation. = Eu não vou trabalhar nas minhas férias. ~ Não vou trabalhar nas férias ; Eu não vou trabalhar nas férias
+F I'm not going to work on my vacation. = Eu não vou trabalhar nas minhas férias. ~ Não vou trabalhar nas férias ; Eu não vou trabalhar nas férias ; Não vou trabalhar nas minhas férias
 F Is she going to call you? = Ela vai te ligar? ~ Ela vai ligar pra você
-F We're going to have a party on Saturday. = Nós vamos dar uma festa no sábado. ~ A gente vai fazer uma festa no sábado ; Vamos ter uma festa no sábado
-F Look at the clouds, there's going to be a storm. = Olha as nuvens, vai ter tempestade. ~ Olhe as nuvens, vai ter uma tempestade
-F When are you going to clean your room? = Quando você vai limpar o seu quarto? ~ Quando você vai arrumar o quarto ; Quando você vai limpar o quarto
+F We're going to have a party on Saturday. = Nós vamos dar uma festa no sábado. ~ A gente vai fazer uma festa no sábado ; Vamos ter uma festa no sábado ; Vamos dar uma festa no sábado ; Nós vamos fazer uma festa no sábado ; Vamos fazer uma festa no sábado ; A gente vai dar uma festa no sábado ; Nós vamos ter uma festa no sábado
+F Look at the clouds, there's going to be a storm. = Olha as nuvens, vai ter tempestade. ~ Olhe as nuvens, vai ter uma tempestade ; Olha as nuvens, vai ter uma tempestade ; Olhe as nuvens, vai ter tempestade ; Olhe para as nuvens, vai ter uma tempestade ; Olha pras nuvens, vai ter uma tempestade
+F When are you going to clean your room? = Quando você vai limpar o seu quarto? ~ Quando você vai arrumar o quarto ; Quando você vai limpar o quarto ; Quando você vai limpar seu quarto ; Quando você vai arrumar seu quarto ; Quando você vai arrumar o seu quarto
 G I'm ___ to travel. = Eu vou viajar. | going | go: Plano é I'm going to. Com I'm, o go leva -ing. | will: will anda sozinho, sem I'm e sem to.
 G She ___ going to cook. = Ela vai cozinhar. | is | does: Com going quem ajuda é is. | has: going to anda com is.
 G They're going to ___ a car. = Eles vão comprar um carro. | buy | buying: Depois de going to o verbo vem puro. | bought: O plano está na frente: verbo puro.
@@ -61,7 +61,7 @@ W less = menos
 W tall = alto ~ alta #girafa
 W strong = forte #braco
 W heavy = pesado ~ pesada #halter
-W slow = devagar ~ lento ; lenta #tartaruga
+W slow = lento ~ lenta ; devagar #tartaruga
 W easy = fácil
 W difficult = difícil
 W dangerous = perigoso ~ perigosa
@@ -70,20 +70,20 @@ W better = melhor
 W worse = pior
 W city = cidade #cidade
 W country = país ~ campo ; interior
-F My brother is taller than me. = Meu irmão é mais alto que eu. ~ Meu irmão é mais alto do que eu
-F This car is more expensive than that one. = Este carro é mais caro que aquele. ~ Este carro é mais caro do que aquele ; Esse carro é mais caro do que aquele
-F English is easier than Russian. = Inglês é mais fácil que russo. ~ Inglês é mais fácil do que russo ; O inglês é mais fácil que o russo
-F Is your house bigger than mine? = Sua casa é maior que a minha? ~ A sua casa é maior do que a minha
+F My brother is taller than me. = Meu irmão é mais alto que eu. ~ Meu irmão é mais alto do que eu ; O meu irmão é mais alto que eu ; O meu irmão é mais alto do que eu
+F This car is more expensive than that one. = Este carro é mais caro que aquele. ~ Este carro é mais caro do que aquele ; Esse carro é mais caro do que aquele ; Esse carro é mais caro que aquele
+F English is easier than Russian. = Inglês é mais fácil que russo. ~ Inglês é mais fácil do que russo ; O inglês é mais fácil que o russo ; O inglês é mais fácil do que o russo
+F Is your house bigger than mine? = Sua casa é maior que a minha? ~ A sua casa é maior do que a minha ; Sua casa é maior do que a minha ; A sua casa é maior que a minha
 F Today is hotter than yesterday. = Hoje está mais quente que ontem. ~ Hoje está mais quente do que ontem
 F The train is faster than the bus. = O trem é mais rápido que o ônibus. ~ O trem é mais rápido do que o ônibus
-F My coffee is better than yours. = Meu café é melhor que o seu. ~ O meu café é melhor do que o seu
-F This movie is worse than the book. = Este filme é pior que o livro. ~ Esse filme é pior do que o livro
-F She speaks more slowly than him. = Ela fala mais devagar que ele. ~ Ela fala mais devagar do que ele
+F My coffee is better than yours. = Meu café é melhor que o seu. ~ O meu café é melhor do que o seu ; Meu café é melhor do que o seu ; O meu café é melhor que o seu
+F This movie is worse than the book. = Este filme é pior que o livro. ~ Esse filme é pior do que o livro ; Este filme é pior do que o livro ; Esse filme é pior que o livro
+F She speaks more slowly than him. = Ela fala mais devagar que ele. ~ Ela fala mais devagar do que ele ; Ela fala mais lentamente que ele ; Ela fala mais lentamente do que ele
 F My bag is heavier today. = Minha bolsa está mais pesada hoje. ~ A minha bolsa está mais pesada hoje
 F I need a cheaper hotel. = Eu preciso de um hotel mais barato. ~ Preciso de um hotel mais barato
-F Is New York more dangerous than Chicago? = Nova York é mais perigosa que Chicago? ~ Nova York é mais perigosa do que Chicago
-F He's as tall as his father. = Ele é tão alto quanto o pai. ~ Ele é da altura do pai ; Ele é tão alto quanto o pai dele
-F The second test was less difficult. = A segunda prova foi menos difícil.
+F Is New York more dangerous than Chicago? = Nova York é mais perigosa que Chicago? ~ Nova York é mais perigosa do que Chicago ; Nova Iorque é mais perigosa que Chicago ; Nova Iorque é mais perigosa do que Chicago
+F He's as tall as his father. = Ele é tão alto quanto o pai. ~ Ele é da altura do pai ; Ele é tão alto quanto o pai dele ; Ele é tão alto quanto seu pai ; Ele é tão alto quanto o seu pai
+F The second test was less difficult. = A segunda prova foi menos difícil. ~ O segundo teste foi menos difícil
 G Leo is ___ than Ben. = O Leo é mais forte que o Ben. | stronger | more strong: Palavra curta ganha er: stronger. | strong: Falta o "mais": stronger.
 G This phone is ___ than mine. = Este celular é mais caro que o meu. | more expensive | expensiver: Palavra comprida usa more na frente. | expensive: Falta o "mais": more expensive.
 G A plane is faster ___ a car. = Um avião é mais rápido que um carro. | than | that: that é "aquele". O "que" da comparação é than. | then: then é "então". O "que" é than.
@@ -97,10 +97,10 @@ Q O que decide entre -er e more?
 - Se é coisa boa ou ruim | cold e important não têm nada com isso.
 - Se fala de gente ou de coisa | day, city e job são coisas, e os dois jeitos apareceram.
 ? Bata as sílabas: cold é uma, im-por-tant são três.
-R Uma batida, ou terminada em y: -er (tall, taller; easy, easier). Duas ou mais: more. Good vira better e bad vira worse.
+R Uma batida, ou terminada em y: -er (tall, taller; easy, easier). Duas ou mais: more. Slowly é exceção: more slowly. Good vira better e bad vira worse.
 B "Mais" em português serve pra tudo. More taller é "mais mais alto": um dos dois basta.
 S Quem é mais velho? :: Zoe is [older] than Emma. | A Zoe | A Emma | Quem vem antes do older ganha a comparação.
-S O segundo hotel é qual? :: The first hotel was good. The second was [worse]. | Pior que o primeiro | Melhor que o primeiro | worse é "pior".
+S Como era o segundo hotel? :: The first hotel was good. The second was [worse]. | Pior que o primeiro | Melhor que o primeiro | worse é "pior".
 I This road is ___ than the other. | Esta estrada é mais comprida que a outra. | longer | more long: long é curta: longer. | long: Falta o "mais".
 I Snow is more ___ than rain. | Neve é mais perigosa que chuva. | dangerous | dangerouser: Já tem more: um só basta. | danger: danger é "perigo".
 I My room is smaller ___ yours. | Meu quarto é menor que o seu. | than | that: O "que" da comparação é than. | from: Em inglês não se compara com "de".
@@ -125,17 +125,17 @@ W restaurant = restaurante #restaurante
 W player = jogador ~ jogadora
 W class = turma ~ aula ; classe
 F This is the best pizza in the city. = Esta é a melhor pizza da cidade. ~ Essa é a melhor pizza da cidade
-F He's the tallest player on the team. = Ele é o jogador mais alto do time.
-F What is the most expensive car in the world? = Qual é o carro mais caro do mundo?
+F He's the tallest player on the team. = Ele é o jogador mais alto do time. ~ Ele é o jogador mais alto da equipe
+F What is the most expensive car in the world? = Qual é o carro mais caro do mundo? ~ Qual o carro mais caro do mundo ^ What's the most expensive car in the world?
 F It was the worst day of my life. = Foi o pior dia da minha vida.
-F She's the youngest in the family. = Ela é a mais nova da família. ~ Ela é a caçula da família
-F Which is the biggest city in Brazil? = Qual é a maior cidade do Brasil?
+F She's the youngest in the family. = Ela é a mais nova da família. ~ Ela é a caçula da família ; Ela é a mais jovem da família
+F Which is the biggest city in Brazil? = Qual é a maior cidade do Brasil? ~ Qual a maior cidade do Brasil ^ What is the biggest city in Brazil? ; What's the biggest city in Brazil?
 F That was the most interesting class of the year. = Aquela foi a aula mais interessante do ano. ~ Essa foi a aula mais interessante do ano
-F My grandmother makes the most delicious cake. = Minha avó faz o bolo mais delicioso. ~ Minha avó faz o bolo mais gostoso
-F This is the oldest building on the street. = Este é o prédio mais antigo da rua. ~ Esse é o prédio mais velho da rua
-F January is the coldest month here. = Janeiro é o mês mais frio aqui.
-F You're my best friend. = Você é meu melhor amigo. ~ Você é minha melhor amiga ; Você é o meu melhor amigo
-F Which hotel is the cheapest? = Qual hotel é o mais barato?
+F My grandmother makes the most delicious cake. = Minha avó faz o bolo mais delicioso. ~ Minha avó faz o bolo mais gostoso ; Minha vó faz o bolo mais delicioso ; Minha vó faz o bolo mais gostoso
+F This is the oldest building on the street. = Este é o prédio mais antigo da rua. ~ Esse é o prédio mais velho da rua ; Esse é o prédio mais antigo da rua ; Este é o prédio mais velho da rua
+F January is the coldest month here. = Janeiro é o mês mais frio aqui. ~ Janeiro é o mês mais frio daqui
+F You're my best friend. = Você é meu melhor amigo. ~ Você é minha melhor amiga ; Você é o meu melhor amigo ; Você é a minha melhor amiga
+F Which hotel is the cheapest? = Qual hotel é o mais barato? ~ Qual é o hotel mais barato ; Qual o hotel mais barato ^ Which is the cheapest hotel?
 F It's the most famous road in America. = É a estrada mais famosa dos Estados Unidos. ~ É a estrada mais famosa da América
 F What was the happiest day of your life? = Qual foi o dia mais feliz da sua vida?
 G This is the ___ river in the world. = Este é o rio mais comprido do mundo. | longest | longer: longer compara dois. O maior de todos é longest. | most long: long é curta: longest.
@@ -152,7 +152,7 @@ Q Quando -er vira -est?
 - Quando a frase é no passado | Nenhuma linha está no passado.
 ? Procure o than. Do lado direito ele sumiu.
 R Um contra um: -er ou more, com than. Um contra todos: the + -est, ou the most. Good, better, the best. Bad, worse, the worst.
-B Em português "mais alto" serve pros dois, e o "o" na frente é que muda. Em inglês muda a palavra e o the entra sempre.
+B Em português "mais alto" serve pros dois, e o "o" na frente é que muda. Em inglês muda a palavra e entra o the. Com my ou your na frente, o the sai: my best friend.
 S Quantas pizzas ele já comparou? :: This is [the best] pizza! | Todas que conhece | Só duas | the best ganha de todas.
 S Quem é mais velho? :: Ben is [the oldest] of my three brothers. | O Ben | Um dos outros | the oldest é o primeiro da fila da idade.
 I What's the ___ mountain in Brazil? | Qual é a montanha mais alta do Brasil? | highest | higher: higher compara duas. | most high: high é curta: highest.
@@ -177,21 +177,21 @@ W noise = barulho #megafone
 W kid = criança #crianca
 W ice cream = sorvete #sorvete
 W all day = o dia todo ~ o dia inteiro
-W at that time = naquela hora ~ naquele momento
-F I was sleeping at eleven. = Eu estava dormindo às onze. ~ Às onze eu estava dormindo
+W at that time = naquela hora ~ naquele momento ; naquela época
+F I was sleeping at eleven. = Eu estava dormindo às onze. ~ Às onze eu estava dormindo ; Estava dormindo às onze
 F What were you doing at five o'clock? = O que você estava fazendo às cinco horas? ~ O que você estava fazendo às cinco
 F The sun was shining. = O sol estava brilhando.
-F They were watching the game. = Eles estavam assistindo ao jogo. ~ Eles estavam vendo o jogo ; Elas estavam assistindo ao jogo
+F They were watching the game. = Eles estavam assistindo ao jogo. ~ Eles estavam vendo o jogo ; Elas estavam assistindo ao jogo ; Eles estavam assistindo o jogo
 F She wasn't listening to me. = Ela não estava me escutando. ~ Ela não estava me ouvindo
 F Were you waiting for me? = Você estava me esperando? ~ Vocês estavam me esperando ; Você estava esperando por mim
-F It was raining all day. = Estava chovendo o dia todo. ~ Choveu o dia inteiro ; Ficou chovendo o dia todo
-F We were driving to the airport. = Nós estávamos indo de carro pro aeroporto. ~ A gente estava dirigindo pro aeroporto ; Estávamos indo pro aeroporto
+F It was raining all day. = Estava chovendo o dia todo. ~ Choveu o dia inteiro ; Ficou chovendo o dia todo ; Estava chovendo o dia inteiro ; Choveu o dia todo
+F We were driving to the airport. = Nós estávamos indo de carro pro aeroporto. ~ A gente estava dirigindo pro aeroporto ; Estávamos indo pro aeroporto ; Nós estávamos dirigindo pro aeroporto ; Estávamos dirigindo pro aeroporto ; Estávamos indo de carro pro aeroporto ; A gente estava indo de carro pro aeroporto ; Nós estávamos indo pro aeroporto de carro ; Estávamos indo pro aeroporto de carro
 F The kids were eating ice cream. = As crianças estavam tomando sorvete. ~ As crianças estavam comendo sorvete
-F Who were you talking to? = Com quem você estava falando? ~ Com quem você estava conversando
+F Who were you talking to? = Com quem você estava falando? ~ Com quem você estava conversando ; Você estava falando com quem
 F He was washing the car. = Ele estava lavando o carro.
-F I wasn't working last week. = Eu não estava trabalhando semana passada. ~ Eu não estava trabalhando na semana passada
-F People were crossing the street. = As pessoas estavam atravessando a rua. ~ Pessoas estavam atravessando a rua
-F At that time we were living in Texas. = Naquela época nós morávamos no Texas. ~ Naquele tempo a gente estava morando no Texas ; Naquela época nós estávamos morando no Texas
+F I wasn't working last week. = Eu não estava trabalhando semana passada. ~ Eu não estava trabalhando na semana passada ; Não estava trabalhando semana passada ; Não estava trabalhando na semana passada
+F People were crossing the street. = As pessoas estavam atravessando a rua. ~ Pessoas estavam atravessando a rua ; As pessoas estavam cruzando a rua
+F At that time we were living in Texas. = Naquela época nós morávamos no Texas. ~ Naquele tempo a gente estava morando no Texas ; Naquela época nós estávamos morando no Texas ; Naquela época a gente morava no Texas ; Naquela época morávamos no Texas ; Naquela época a gente estava morando no Texas ; Naquela época estávamos morando no Texas
 G I ___ working at ten. = Eu estava trabalhando às dez. | was | were: Com I é was. | am: Já passou: was.
 G They ___ dancing. = Eles estavam dançando. | were | was: They são vários: were. | did: Com -ing quem ajuda é were.
 G She was ___ a book. = Ela estava lendo um livro. | reading | read: Depois de was, no meio da ação, leva -ing. | reads: Depois de was vai o -ing.
@@ -208,7 +208,7 @@ Q O que I was cooking tem que I cooked não tem?
 R was, were + verbo com -ing: a ação estava aberta. Passado simples: a ação inteira, fechada.
 B "Estava cozinhando" e "cozinhei": a diferença é a mesma do português. Só não esqueça o was.
 S O livro acabou? :: Last night I [was reading] a book. | Não sei, eu estava no meio | Acabou | was reading mostra só o meio.
-S O livro acabou agora? :: Last night I [read] the book. | Acabou | Ficou no meio | O passado simples fecha a ação inteira.
+S O livro acabou? :: Last night I [read] the book. | Acabou | Ficou no meio | O passado simples fecha a ação inteira.
 I The baby ___ crying. | O bebê estava chorando. | was | were: É um bebê só. | did: Com -ing quem ajuda é was.
 I We ___ waiting for the bus. | Nós estávamos esperando o ônibus. | were | was: We pede were. | are: Já passou: were.
 I What was she ___? | O que ela estava vestindo? | wearing | wear: Depois de was, leva -ing. | wore: O was já é o passado.
@@ -232,20 +232,20 @@ W finger = dedo #dedos
 W leg = perna
 W glass = copo ~ vidro #refrigerante
 W thief = ladrão
-F I was sleeping when the phone rang. = Eu estava dormindo quando o telefone tocou.
-F She broke her leg while she was skiing. = Ela quebrou a perna enquanto esquiava. ~ Ela quebrou a perna enquanto estava esquiando
+F I was sleeping when the phone rang. = Eu estava dormindo quando o telefone tocou. ~ Estava dormindo quando o telefone tocou
+F She broke her leg while she was skiing. = Ela quebrou a perna enquanto esquiava. ~ Ela quebrou a perna enquanto estava esquiando ; Ela quebrou a perna enquanto ela estava esquiando ; Ela quebrou a perna esquiando
 F When I arrived, they were eating. = Quando eu cheguei, eles estavam comendo. ~ Quando cheguei, eles estavam comendo
-F What were you doing when I called? = O que você estava fazendo quando eu liguei?
-F He cut his finger while he was cooking. = Ele cortou o dedo enquanto cozinhava. ~ Ele cortou o dedo enquanto estava cozinhando ; Ele cortou o dedo cozinhando
-F I dropped the glass and it broke. = Eu derrubei o copo e ele quebrou. ~ Deixei o copo cair e ele quebrou
-F It started to rain while we were walking. = Começou a chover enquanto a gente andava. ~ Começou a chover enquanto nós estávamos andando ; Começou a chover enquanto a gente estava andando
+F What were you doing when I called? = O que você estava fazendo quando eu liguei? ~ O que você estava fazendo quando liguei ; O que você estava fazendo quando eu te liguei
+F He cut his finger while he was cooking. = Ele cortou o dedo enquanto cozinhava. ~ Ele cortou o dedo enquanto estava cozinhando ; Ele cortou o dedo cozinhando ; Ele cortou o dedo enquanto ele estava cozinhando
+F I dropped the glass and it broke. = Eu derrubei o copo e ele quebrou. ~ Deixei o copo cair e ele quebrou ; Derrubei o copo e ele quebrou ; Eu derrubei o copo e quebrou ; Eu deixei o copo cair e ele quebrou ; Eu deixei cair o copo e ele quebrou
+F It started to rain while we were walking. = Começou a chover enquanto a gente andava. ~ Começou a chover enquanto nós estávamos andando ; Começou a chover enquanto a gente estava andando ; Começou a chover enquanto estávamos andando ; Começou a chover enquanto nós estávamos caminhando ; Começou a chover enquanto a gente estava caminhando ; Começou a chover enquanto estávamos caminhando ^ It started raining while we were walking.
 F Suddenly somebody knocked on the door. = De repente alguém bateu na porta.
-F I fell asleep while I was watching TV. = Eu peguei no sono enquanto via TV. ~ Eu dormi enquanto assistia TV ; Eu peguei no sono enquanto assistia à TV
-F When she saw the dog, she started to run. = Quando ela viu o cachorro, começou a correr. ~ Quando viu o cachorro, ela começou a correr
-F The thief came in while we were sleeping. = O ladrão entrou enquanto a gente dormia. ~ O ladrão entrou enquanto nós estávamos dormindo ; O ladrão entrou enquanto a gente estava dormindo
-F Did you hurt your hand? = Você machucou a mão? ~ Machucou a mão
-F I met my wife when I was living in Chicago. = Eu conheci minha esposa quando morava em Chicago. ~ Conheci minha mulher quando estava morando em Chicago ; Eu conheci a minha esposa quando estava morando em Chicago
-F The lights went out while I was studying. = A luz acabou enquanto eu estudava. ~ As luzes se apagaram enquanto eu estava estudando ; A luz apagou enquanto eu estava estudando
+F I fell asleep while I was watching TV. = Eu peguei no sono enquanto via TV. ~ Eu dormi enquanto assistia TV ; Eu peguei no sono enquanto assistia à TV ; Eu peguei no sono enquanto assistia TV ; Peguei no sono enquanto via TV ; Eu peguei no sono enquanto estava vendo TV ; Eu dormi enquanto estava assistindo TV ; Eu dormi enquanto estava vendo TV ; Eu dormi vendo TV
+F When she saw the dog, she started to run. = Quando ela viu o cachorro, começou a correr. ~ Quando viu o cachorro, ela começou a correr ; Quando ela viu o cachorro, ela começou a correr ^ When she saw the dog, she started running.
+F The thief came in while we were sleeping. = O ladrão entrou enquanto a gente dormia. ~ O ladrão entrou enquanto nós estávamos dormindo ; O ladrão entrou enquanto a gente estava dormindo ; O ladrão entrou enquanto estávamos dormindo ; O ladrão entrou enquanto nós dormíamos
+F Did you hurt your hand? = Você machucou a mão? ~ Machucou a mão ; Você machucou sua mão ; Você machucou a sua mão
+F I met my wife when I was living in Chicago. = Eu conheci minha esposa quando morava em Chicago. ~ Conheci minha mulher quando estava morando em Chicago ; Eu conheci a minha esposa quando estava morando em Chicago ; Eu conheci minha esposa quando eu morava em Chicago ; Conheci minha esposa quando morava em Chicago ; Eu conheci minha esposa quando estava morando em Chicago ; Eu conheci minha esposa quando eu estava morando em Chicago ; Eu conheci minha mulher quando morava em Chicago
+F The lights went out while I was studying. = A luz acabou enquanto eu estudava. ~ As luzes se apagaram enquanto eu estava estudando ; A luz apagou enquanto eu estava estudando ; A luz acabou enquanto eu estava estudando ; A luz caiu enquanto eu estava estudando ; As luzes apagaram enquanto eu estava estudando
 G I was cooking ___ you called. = Eu estava cozinhando quando você ligou. | when | while: Ligar é um ponto, não um tempo longo: when. | because: because é "porque".
 G She fell ___ she was running. = Ela caiu enquanto estava correndo. | while | during: during pede uma coisa: during the game. Com frase é while. | until: until é "até".
 G I was sleeping when he ___. = Eu estava dormindo quando ele chegou. | arrived | was arriving: Quem interrompe é um ponto: passado simples. | arrives: A história é no passado.
@@ -259,12 +259,12 @@ Q O que as frases da esquerda têm em comum?
 - Aconteceram depois | O telefone tocou no meio da leitura.
 - Já tinham terminado | Se tivesse terminado, nada seria interrompido.
 ? Imagine um filme: o que já estava na tela quando a outra coisa entrou?
-R O fundo leva was, were + -ing. O que entra no meio leva passado simples. When abre o ponto, while abre o fundo.
-B "Eu estava dormindo quando o telefone tocou": as duas formas são as nossas. Só o when e o while não podem se trocar.
+R O fundo leva was, were + -ing. O que entra no meio leva passado simples. While só abre o fundo. When abre o ponto, e às vezes o fundo também: when I was living in Chicago.
+B "Eu estava dormindo quando o telefone tocou": as duas formas são as nossas. Só não ponha while antes de um ponto: é when he arrived, nunca while he arrived.
 S O que veio primeiro? :: When I arrived, she [was leaving]. | Ela já estava saindo | Eu cheguei e depois ela decidiu sair | was leaving já estava aberto quando eu cheguei.
-S O que veio primeiro agora? :: When I arrived, she [left]. | Eu cheguei, e aí ela saiu | Ela já estava saindo | Duas ações fechadas: uma depois da outra.
+S O que veio primeiro? :: When I arrived, she [left]. | Eu cheguei, e aí ela saiu | Ela já estava saindo | Duas ações fechadas: uma depois da outra.
 I He was driving ___ he saw the accident. | Ele estava dirigindo quando viu o acidente. | when | during: during pede uma coisa, não uma frase. | while: Ver foi um ponto: when.
-I I hurt my foot while I ___ soccer. | Eu machuquei o pé enquanto jogava futebol. | was playing | played: Com while, o fundo fica aberto: was playing. | am playing: Já passou.
+I I hurt my foot while I ___ soccer. | Eu machuquei o pé enquanto jogava futebol. | was playing | were playing: Com I é was. | am playing: Já passou: was playing.
 I She was crying when I ___ her. | Ela estava chorando quando eu vi ela. | saw | was seeing: Ver foi um ponto: saw. | see: A história é no passado.
 I ___ we were sleeping, it snowed. | Enquanto a gente dormia, nevou. | While | During: during pede uma coisa: during the night. | Until: until é "até".
 I What ___ you doing when the lights went out? | O que você estava fazendo quando a luz acabou? | were | did: Com doing quem ajuda é were. | was: Com you é were.
@@ -283,23 +283,23 @@ W believe = acreditar
 W hope = esperar ~ ter esperança ; esperança
 W borrow = pegar emprestado
 W send = mandar ~ enviar #envelope
-W message = mensagem #balao
+W message = mensagem #envelope
 W light = luz ~ leve #lampada
 W phone call = ligação ~ telefonema #ligar
-F I'll help you. = Eu te ajudo. ~ Eu vou te ajudar ; Vou te ajudar ; Eu ajudo você
+F I'll help you. = Eu te ajudo. ~ Eu vou te ajudar ; Vou te ajudar ; Eu ajudo você ; Te ajudo ; Eu vou ajudar você ; Vou ajudar você
 F I think it will rain. = Eu acho que vai chover. ~ Acho que vai chover
-F Don't worry, everything will be fine. = Não se preocupe, vai dar tudo certo. ~ Não se preocupa, vai ficar tudo bem ; Não se preocupe, tudo vai ficar bem
-F I won't tell anyone. = Eu não vou contar pra ninguém. ~ Não vou contar pra ninguém ; Não conto pra ninguém
-F Will you marry me? = Você quer se casar comigo? ~ Quer casar comigo ; Você quer casar comigo
-F She'll probably be late. = Ela provavelmente vai se atrasar. ~ Provavelmente ela vai chegar atrasada ; Ela provavelmente vai chegar tarde
-F The phone is ringing. I'll get it. = O telefone está tocando. Eu atendo. ~ O telefone está tocando. Deixa que eu atendo
-F We'll be there in ten minutes. = A gente chega em dez minutos. ~ Nós vamos estar aí em dez minutos ; Estaremos aí em dez minutos ; A gente vai estar aí em dez minutos
-F Who will win the game? = Quem vai ganhar o jogo?
-F I'll send you a message later. = Eu te mando uma mensagem mais tarde. ~ Vou te mandar uma mensagem depois ; Te mando mensagem mais tarde
+F Don't worry, everything will be fine. = Não se preocupe, vai dar tudo certo. ~ Não se preocupa, vai ficar tudo bem ; Não se preocupe, tudo vai ficar bem ; Não se preocupe, vai ficar tudo bem ; Não se preocupe, tudo vai dar certo ; Não se preocupa, vai dar tudo certo
+F I won't tell anyone. = Eu não vou contar pra ninguém. ~ Não vou contar pra ninguém ; Não conto pra ninguém ; Eu não conto pra ninguém ; Eu não vou falar pra ninguém ; Não vou falar pra ninguém
+F Will you marry me? = Você quer se casar comigo? ~ Quer casar comigo ; Você quer casar comigo ; Quer se casar comigo ; Casa comigo
+F She'll probably be late. = Ela provavelmente vai se atrasar. ~ Provavelmente ela vai chegar atrasada ; Ela provavelmente vai chegar tarde ; Provavelmente ela vai se atrasar ; Ela provavelmente vai chegar atrasada ; Ela provavelmente vai estar atrasada
+F The phone is ringing. I'll get it. = O telefone está tocando. Eu atendo. ~ O telefone está tocando. Deixa que eu atendo ; O telefone está tocando. Eu vou atender ; O telefone está tocando. Vou atender ; O celular está tocando. Eu atendo
+F We'll be there in ten minutes. = A gente chega em dez minutos. ~ Nós vamos estar aí em dez minutos ; Estaremos aí em dez minutos ; A gente vai estar aí em dez minutos ; Nós vamos estar lá em dez minutos ; Nós estaremos lá em dez minutos ; Estaremos lá em dez minutos ; A gente vai estar lá em dez minutos ; A gente chega aí em dez minutos ; Chegamos em dez minutos ; Vamos estar lá em dez minutos
+F Who will win the game? = Quem vai ganhar o jogo? ~ Quem vai vencer o jogo
+F I'll send you a message later. = Eu te mando uma mensagem mais tarde. ~ Vou te mandar uma mensagem depois ; Te mando mensagem mais tarde ; Te mando uma mensagem mais tarde ; Eu vou te mandar uma mensagem mais tarde ; Vou te mandar uma mensagem mais tarde ; Eu te mando uma mensagem depois ; Eu vou te enviar uma mensagem mais tarde ; Te mando uma mensagem depois
 F Maybe they won't come. = Talvez eles não venham. ~ Pode ser que eles não venham
-F I promise I'll call you. = Eu prometo que te ligo. ~ Prometo que vou te ligar ; Eu prometo que vou te ligar
-F In the future, cars will fly. = No futuro, os carros vão voar. ~ No futuro os carros voarão
-F I'll have a coffee, please. = Eu quero um café, por favor. ~ Vou querer um café, por favor ; Vou tomar um café, por favor
+F I promise I'll call you. = Eu prometo que te ligo. ~ Prometo que vou te ligar ; Eu prometo que vou te ligar ; Prometo que te ligo ; Eu prometo que vou ligar pra você ; Prometo que vou ligar pra você
+F In the future, cars will fly. = No futuro, os carros vão voar. ~ No futuro os carros voarão ; No futuro, carros vão voar ; No futuro, carros voarão
+F I'll have a coffee, please. = Eu quero um café, por favor. ~ Vou querer um café, por favor ; Vou tomar um café, por favor ; Quero um café, por favor ; Eu vou querer um café, por favor ; Eu vou tomar um café, por favor
 G I ___ call you later. = Eu te ligo mais tarde. | will | will to: will não leva to. | am: am pede going to ou -ing.
 G She ___ come. = Ela não vai vir. | won't | doesn't: doesn't é costume. "Não vai" é won't. | not will: A negação de will é won't.
 G ___ they win? = Eles vão ganhar? | Will | Do: Do pergunta o costume. | Are: Are pede going to win.
@@ -317,12 +317,12 @@ R Plano pronto ou coisa à vista: going to. Decisão na hora, oferta, promessa, 
 B Quando o telefone toca, o brasileiro diz "eu atendo", no presente. Em inglês é I'll get it. I get it quer dizer "entendi".
 S Quando ele decidiu? :: The bag is heavy. I['ll] help you. | Agora, vendo a bolsa | Ontem | 'll é a decisão da hora.
 S Ela vem? :: She [won't] come. | Não | Sim | won't é will not.
-I I'm hungry. I ___ a sandwich. | Estou com fome. Vou fazer um sanduíche. | 'll make | make: make é costume. A decisão é de agora: I'll. | 'll to make: will não leva to.
+I I'm hungry. ___ a sandwich. | Estou com fome. Vou fazer um sanduíche. | I'll make | I make: I make é costume. A decisão é de agora: I'll. | I'll to make: will não leva to.
 I Do you think he ___ win? | Você acha que ele vai ganhar? | will | is: is pede going to. | does: Palpite é will.
 I We ___ be late, I promise. | Nós não vamos nos atrasar, prometo. | won't | don't: Promessa é pra frente: won't. | aren't: be já está na frase. Quem nega é won't.
 I ___ you help me with this suitcase? | Você me ajuda com esta mala? | Will | Are: help sem -ing pede Will. | Did: É um pedido pra agora.
 I Someday people will ___ on Mars. | Um dia as pessoas vão morar em Marte. | live | lives: Depois de will não tem s. | living: Depois de will, verbo puro.
-I It's late. I ___ you home. | Está tarde. Eu te levo pra casa. | 'll take | take: Oferta de agora é I'll. | 'm take: Falta o going to. Na hora é I'll.
+I It's late. ___ you home. | Está tarde. Eu te levo pra casa. | I'll take | I take: Oferta de agora é I'll. | I'm take: Falta o going to. Na hora é I'll.
 @e-a2u7 | A2 | Você deveria dormir
 D Should é conselho: "deveria", "é bom". Não muda com a pessoa e o verbo vem puro: you should rest.
 W should = deveria ~ devia
@@ -342,29 +342,29 @@ W throat = garganta
 W dentist = dentista #dente
 F You should rest. = Você deveria descansar. ~ Você devia descansar ; É bom você descansar
 F You shouldn't work so much. = Você não deveria trabalhar tanto. ~ Você não devia trabalhar tanto
-F I have a headache. What should I do? = Estou com dor de cabeça. O que eu faço? ~ Eu estou com dor de cabeça. O que eu devo fazer ; Estou com dor de cabeça. O que eu deveria fazer
-F She should see a doctor. = Ela deveria ir ao médico. ~ Ela devia ir ao médico ; Ela devia ver um médico
-F Should we take a taxi? = A gente pega um táxi? ~ Será que a gente pega um táxi ; Devemos pegar um táxi ; A gente devia pegar um táxi
-F I think you should tell her the truth. = Eu acho que você deveria contar a verdade pra ela. ~ Acho que você devia dizer a verdade pra ela
-F He has a fever. He should stay in bed. = Ele está com febre. Ele deveria ficar na cama. ~ Ele está com febre. Devia ficar na cama
-F You should drink more water. = Você deveria beber mais água. ~ Você devia beber mais água
-F Kids shouldn't watch this movie. = Crianças não deveriam ver este filme. ~ Criança não devia ver esse filme ; Crianças não deviam ver esse filme
-F What time should I arrive? = Que horas eu devo chegar? ~ A que horas eu deveria chegar
-F Take this medicine twice a day. = Tome este remédio duas vezes por dia. ~ Tome este remédio duas vezes ao dia
-F My throat hurts. = Minha garganta está doendo. ~ Estou com dor de garganta ; Minha garganta dói
+F I have a headache. What should I do? = Estou com dor de cabeça. O que eu faço? ~ Eu estou com dor de cabeça. O que eu devo fazer ; Estou com dor de cabeça. O que eu deveria fazer ; Estou com dor de cabeça. O que eu devo fazer ; Estou com dor de cabeça. O que devo fazer ; Eu estou com dor de cabeça. O que eu faço ; Eu estou com dor de cabeça. O que eu deveria fazer
+F She should see a doctor. = Ela deveria ir ao médico. ~ Ela devia ir ao médico ; Ela devia ver um médico ; Ela deveria ver um médico ; Ela deveria ir no médico ; Ela deveria procurar um médico
+F Should we take a taxi? = A gente pega um táxi? ~ Será que a gente pega um táxi ; Devemos pegar um táxi ; A gente devia pegar um táxi ; A gente deveria pegar um táxi ; Nós deveríamos pegar um táxi ; Deveríamos pegar um táxi ; Nós devemos pegar um táxi
+F I think you should tell her the truth. = Eu acho que você deveria contar a verdade pra ela. ~ Acho que você devia dizer a verdade pra ela ; Acho que você deveria contar a verdade pra ela ; Eu acho que você devia contar a verdade pra ela ; Eu acho que você deveria dizer a verdade pra ela ; Eu acho que você deveria falar a verdade pra ela ; Acho que você deveria dizer a verdade pra ela ; Eu acho que você deveria contar pra ela a verdade
+F He has a fever. He should stay in bed. = Ele está com febre. Ele deveria ficar na cama. ~ Ele está com febre. Devia ficar na cama ; Ele está com febre. Ele devia ficar na cama ; Ele está com febre. Deveria ficar na cama
+F You should drink more water. = Você deveria beber mais água. ~ Você devia beber mais água ; Você deveria tomar mais água ; Você devia tomar mais água
+F Kids shouldn't watch this movie. = Crianças não deveriam ver este filme. ~ Criança não devia ver esse filme ; Crianças não deviam ver esse filme ; Crianças não deveriam ver esse filme ; Crianças não deveriam assistir este filme ; Crianças não deveriam assistir esse filme ; Crianças não deveriam assistir a este filme ; As crianças não deveriam ver este filme ; As crianças não deveriam assistir este filme
+F What time should I arrive? = Que horas eu devo chegar? ~ A que horas eu deveria chegar ; Que horas eu deveria chegar ; A que horas eu devo chegar ; Que horas devo chegar ; A que horas devo chegar
+F Take this medicine twice a day. = Tome este remédio duas vezes por dia. ~ Tome este remédio duas vezes ao dia ; Tome esse remédio duas vezes por dia ; Toma esse remédio duas vezes por dia ; Toma este remédio duas vezes por dia
+F My throat hurts. = Minha garganta está doendo. ~ Estou com dor de garganta ; Minha garganta dói ; A minha garganta está doendo ; Eu estou com dor de garganta
 F You should smile more. = Você deveria sorrir mais. ~ Você devia sorrir mais
-F Can you give me some advice? = Você pode me dar um conselho? ~ Pode me dar uns conselhos ; Você pode me dar uns conselhos
+F Can you give me some advice? = Você pode me dar um conselho? ~ Pode me dar uns conselhos ; Você pode me dar uns conselhos ; Pode me dar um conselho ; Você pode me dar alguns conselhos ; Você pode me dar algum conselho
 G You ___ eat more fruit. = Você deveria comer mais fruta. | should | should to: should não leva to. | are: Conselho é should.
 G He should ___ to bed early. = Ele deveria ir pra cama cedo. | go | goes: Depois de should não tem s. | to go: should não leva to.
 G You ___ drive so fast. = Você não deveria dirigir tão rápido. | shouldn't | don't should: should se nega sozinho: shouldn't. | not should: A negação fica depois: shouldn't.
-G ___ I call her? = Eu devo ligar pra ela? | Should | Do I should: should abre a pergunta sozinho. | Am: call é ação pura: Should I call.
+G ___ I call her? = Eu devo ligar pra ela? | Should | Does: Com I não é does. Conselho é should. | Am: call é ação pura: Should I call.
 G She ___ worry. = Ela não deveria se preocupar. | shouldn't | doesn't: doesn't é costume. Conselho é shouldn't. | isn't: worry é ação: shouldn't.
-P You [sleep] late | você dorme tarde | You [should sleep] early | você deveria dormir cedo
+P You [go] to bed late | você vai pra cama tarde | You [should go] to bed early | você deveria ir pra cama cedo
 P She [works] a lot | ela trabalha muito | She [should work] less | ela deveria trabalhar menos
 P They [don't] study | eles não estudam | They [should] study | eles deveriam estudar
 Q O que should faz com a frase?
 + Vira conselho: não diz o que acontece, diz o que seria bom
-- Vira passado | Nada já aconteceu.
+- Vira passado | Ainda não aconteceu nada.
 - Vira ordem | O outro pode não seguir.
 ? Na direita, a coisa já acontece ou alguém acha que seria bom?
 R Pessoa + should + verbo puro, igual pra todo mundo. Não deveria: shouldn't.
@@ -378,7 +378,7 @@ I You should ___ the dentist. | Você devia ir ao dentista. | see | to see: shou
 I What ___ I wear? | O que eu devo vestir? | should | am: Pra pedir opinião é should. | does: Com I não é does.
 I He should ___ more. | Ele devia se exercitar mais. | exercise | exercises: Depois de should não tem s. | to exercise: should não leva to.
 @e-a2u8 | A2 | Tenho que ir
-D "Ter que" é have to. Must é mais raro e mais forte. Don't have to é "não precisa", mustn't é "é proibido".
+D "Ter que" é have to. Must é mais raro e mais forte. Don't have to é "não precisa", must not é "é proibido".
 W have to = ter que ~ precisar
 W must = ter que ~ dever
 W rule = regra #regua
@@ -394,22 +394,22 @@ W trash = lixo #lixeira
 W dishes = louça ~ pratos
 W turn off = desligar
 W quiet = quieto ~ silencioso ; quieta #silencio
-F I have to go now. = Eu tenho que ir agora. ~ Tenho que ir agora ; Eu preciso ir agora
+F I have to go now. = Eu tenho que ir agora. ~ Tenho que ir agora ; Eu preciso ir agora ; Preciso ir agora
 F She has to wake up early. = Ela tem que acordar cedo. ~ Ela precisa acordar cedo
-F Do you have to wear a uniform? = Você tem que usar uniforme? ~ Você precisa usar uniforme
-F You don't have to pay. = Você não precisa pagar. ~ Não precisa pagar
-F You must not smoke here. = É proibido fumar aqui. ~ Você não pode fumar aqui ; Não pode fumar aqui
-F You must wear a seat belt. = Você tem que usar cinto de segurança. ~ É obrigatório usar cinto de segurança ; Você deve usar o cinto de segurança
+F Do you have to wear a uniform? = Você tem que usar uniforme? ~ Você precisa usar uniforme ; Você tem que usar um uniforme ; Você precisa usar um uniforme
+F You don't have to pay. = Você não precisa pagar. ~ Não precisa pagar ; Você não tem que pagar
+F You must not smoke here. = É proibido fumar aqui. ~ Você não pode fumar aqui ; Não pode fumar aqui ; Você não deve fumar aqui
+F You must wear a seat belt. = Você tem que usar cinto de segurança. ~ É obrigatório usar cinto de segurança ; Você deve usar o cinto de segurança ; Você tem que usar o cinto de segurança ; Você deve usar cinto de segurança
 F I had to work on Sunday. = Eu tive que trabalhar no domingo. ~ Tive que trabalhar no domingo
 F He doesn't have to come. = Ele não precisa vir. ~ Ele não tem que vir
-F What time do we have to be there? = Que horas a gente tem que estar lá? ~ A que horas nós temos que estar lá
-F I have to do the dishes. = Eu tenho que lavar a louça. ~ Tenho que lavar a louça
-F Did you have to wait long? = Você teve que esperar muito? ~ Teve que esperar muito
-F We have to take out the trash. = A gente tem que levar o lixo pra fora. ~ Nós temos que tirar o lixo ; Temos que pôr o lixo pra fora
-F Kids, you have to be quiet. = Crianças, vocês têm que ficar quietas. ~ Crianças, vocês precisam ficar quietas
-F My boss has a meeting at nine. = Meu chefe tem uma reunião às nove. ~ Minha chefe tem uma reunião às nove
-G I ___ to study. = Eu tenho que estudar. | have | must: must não leva to. | am: "Ter que" é have to.
-G She ___ to work today. = Ela tem que trabalhar hoje. | has | have: Com she é has. | is: "Ter que" é has to.
+F What time do we have to be there? = Que horas a gente tem que estar lá? ~ A que horas nós temos que estar lá ; Que horas nós temos que estar lá ; A que horas a gente tem que estar lá ; Que horas temos que estar lá ; A que horas temos que estar lá
+F I have to do the dishes. = Eu tenho que lavar a louça. ~ Tenho que lavar a louça ; Eu tenho que lavar os pratos ; Eu preciso lavar a louça
+F Did you have to wait long? = Você teve que esperar muito? ~ Teve que esperar muito ; Você teve que esperar muito tempo ; Teve que esperar muito tempo
+F We have to take out the trash. = A gente tem que levar o lixo pra fora. ~ Nós temos que tirar o lixo ; Temos que pôr o lixo pra fora ; Nós temos que levar o lixo pra fora ; Temos que levar o lixo pra fora ; A gente tem que tirar o lixo ; Temos que tirar o lixo ; Nós temos que colocar o lixo pra fora ; A gente tem que botar o lixo pra fora
+F Kids, you have to be quiet. = Crianças, vocês têm que ficar quietas. ~ Crianças, vocês precisam ficar quietas ; Crianças, vocês têm que ficar em silêncio ; Crianças, vocês têm que fazer silêncio
+F My boss has a meeting at nine. = Meu chefe tem uma reunião às nove. ~ Minha chefe tem uma reunião às nove ; O meu chefe tem uma reunião às nove ; Meu chefe tem reunião às nove
+G I ___ to study. = Eu tenho que estudar. | have | must: must não leva to. | has: Com I é have.
+G She ___ to work today. = Ela tem que trabalhar hoje. | has | have: Com she é has. | must: must não leva to.
 G You don't ___ to come. = Você não precisa vir. | have | must: must não anda com don't. | has: Depois de don't, verbo puro.
 G You ___ touch that! It's hot. = Você não pode tocar nisso! Está quente. | must not | don't have to: Isso seria "não precisa". Aqui é proibido. | must to not: must não leva to.
 G We ___ to wait for an hour. = Nós tivemos que esperar uma hora. | had | have: Já passou: had to. | must: must não tem passado e não leva to.
@@ -421,7 +421,7 @@ Q You don't have to go e You must not go dão no mesmo?
 - Sim, os dois negam | Leia a tradução: "mas pode" e "é proibido".
 - Não: um é passado | Os dois falam de agora.
 ? Em qual das duas a pessoa ainda pode ir, se quiser?
-R have to e has to são "ter que". don't have to é "não precisa". must not é proibição. No passado, tudo é had to.
+R have to e has to são "ter que". don't have to é "não precisa". must not é proibição. No passado, "tive que" é had to.
 B Em português "não tem que" fica no meio do caminho. Em inglês, don't have to nunca proíbe nada.
 S Posso ficar mais um pouco? :: You [don't have to] leave. | Pode | Não pode | don't have to deixa você escolher.
 S Posso entrar com comida? :: You [must not] eat here. | Não | Pode, se quiser | must not proíbe.
@@ -429,7 +429,7 @@ I Emma ___ to take the bus. | A Emma tem que pegar o ônibus. | has | have: Emma
 I ___ I have to sign here? | Eu tenho que assinar aqui? | Do | Must: Já tem have to: a pergunta abre com Do. | Am: have to pergunta com Do.
 I It's Saturday. You ___ wake up early. | É sábado. Você não precisa acordar cedo. | don't have to | must not: Isso proibiria acordar cedo. | haven't to: have to se nega com don't.
 I I ___ to cook last night. | Eu tive que cozinhar ontem à noite. | had | have: Ontem é had to. | must: must não tem passado.
-I Players ___ touch the ball with their hands. | Os jogadores não podem tocar a bola com as mãos. | must not | don't have to: É regra do jogo: proibido. | haven't to: Proibir é must not.
+I Players ___ touch the ball with their hands. | Os jogadores não podem tocar na bola com as mãos. | must not | don't have to: É regra do jogo: proibido. | haven't to: Proibir é must not.
 I He doesn't ___ to wear a tie. | Ele não precisa usar gravata. | have | has: Depois de doesn't, verbo puro. | must: must não anda com doesn't.
 @e-a2u9 | A2 | Muito, pouco, demais
 D Much com o que não se conta, many com o que se conta, e a lot of com os dois. Pouco: a little e a few.
@@ -449,18 +449,18 @@ W knife = faca
 W fork = garfo #garfo
 W spoon = colher #colher
 F I don't have much time. = Eu não tenho muito tempo. ~ Não tenho muito tempo
-F There were a lot of people. = Tinha muita gente. ~ Havia muitas pessoas ; Tinha muitas pessoas
-F Can I have a little salt? = Pode me dar um pouco de sal? ~ Eu posso pegar um pouco de sal ; Me dá um pouco de sal
-F I have a few questions. = Eu tenho algumas perguntas. ~ Tenho algumas perguntas ; Eu tenho umas perguntas
-F How much cheese do we need? = De quanto queijo a gente precisa? ~ Quanto queijo nós precisamos
+F There were a lot of people. = Tinha muita gente. ~ Havia muitas pessoas ; Tinha muitas pessoas ; Havia muita gente
+F Can I have a little salt? = Pode me dar um pouco de sal? ~ Eu posso pegar um pouco de sal ; Me dá um pouco de sal ; Posso pegar um pouco de sal ; Você pode me dar um pouco de sal
+F I have a few questions. = Eu tenho algumas perguntas. ~ Tenho algumas perguntas ; Eu tenho umas perguntas ; Tenho umas perguntas
+F How much cheese do we need? = De quanto queijo a gente precisa? ~ Quanto queijo nós precisamos ; De quanto queijo nós precisamos ; De quanto queijo precisamos ; Quanto queijo a gente precisa ; Quanto queijo precisamos
 F She doesn't have many friends here. = Ela não tem muitos amigos aqui.
-F There's too much salt in the soup. = Tem sal demais na sopa. ~ Tem muito sal na sopa
-F We don't have enough chairs. = Não temos cadeiras suficientes. ~ Nós não temos cadeira suficiente ; A gente não tem cadeira suficiente
-F He eats a lot of vegetables. = Ele come muita verdura. ~ Ele come muitos legumes ; Ele come muitos vegetais
+F There's too much salt in the soup. = Tem sal demais na sopa. ~ Há sal demais na sopa ; A sopa está com sal demais ; A sopa tem sal demais
+F We don't have enough chairs. = Não temos cadeiras suficientes. ~ Nós não temos cadeira suficiente ; A gente não tem cadeira suficiente ; Nós não temos cadeiras suficientes ; A gente não tem cadeiras suficientes
+F He eats a lot of vegetables. = Ele come muita verdura. ~ Ele come muitos legumes ; Ele come muitos vegetais ; Ele come muitas verduras ; Ele come bastante verdura
 F I speak a little English. = Eu falo um pouco de inglês. ~ Falo um pouco de inglês ; Eu falo um pouquinho de inglês
-F Cut two onions and a few potatoes. = Corte duas cebolas e algumas batatas. ~ Corta duas cebolas e umas batatas
-F There are too many cars in this city. = Tem carro demais nesta cidade. ~ Tem carros demais nesta cidade ; Há carros demais nesta cidade
-F Is there enough milk? = Tem leite suficiente? ~ O leite dá
+F Cut two onions and a few potatoes. = Corte duas cebolas e algumas batatas. ~ Corta duas cebolas e umas batatas ; Corta duas cebolas e algumas batatas ; Corte duas cebolas e umas batatas
+F There are too many cars in this city. = Tem carro demais nesta cidade. ~ Tem carros demais nesta cidade ; Há carros demais nesta cidade ; Tem carro demais nessa cidade ; Tem carros demais nessa cidade
+F Is there enough milk? = Tem leite suficiente? ~ O leite dá ; Há leite suficiente ; Tem leite o suficiente
 F She drinks too much coffee. = Ela bebe café demais. ~ Ela toma café demais
 G I don't have ___ money. = Eu não tenho muito dinheiro. | much | many: Dinheiro não se conta de um em um: much. | a few: a few é pra coisas que se contam.
 G She has a ___ friends. = Ela tem alguns amigos. | few | little: Amigo se conta: a few. | much: much não anda com a.
@@ -476,8 +476,8 @@ Q Como os pares se dividem?
 - À esquerda pouco, à direita muito | a few potatoes é pouco e está à direita.
 ? Tente dizer "um arroz, dois arrozes".
 R Não conta: much, a little. Conta: many, a few. Os dois: a lot of, enough. Nas frases afirmativas, a lot of é o mais natural.
-B "Muito tempo" virou much time nas perguntas e nas negações. Na afirmação, o americano diz a lot of time.
-S Ela está feliz com isso? :: She has [a few] friends. | Sim, tem alguns | Não, quase nenhum | a few é "alguns". Sem o a, few seria "quase nenhum".
+B "Muito tempo" vira much time nas perguntas e nas negações. Na afirmação, o americano diz a lot of time.
+S Ela tem amigos? :: She has [a few] friends. | Sim, tem alguns | Não, quase nenhum | a few é "alguns". Sem o a, few seria "quase nenhum".
 S Está bom de sal? :: There's [too much] salt. | Não, passou do ponto | Sim, tem bastante | too é "demais".
 I How ___ sugar do you want? | Quanto açúcar você quer? | much | many: Açúcar não se conta. | few: A pergunta é how much.
 I I need a ___ minutes. | Eu preciso de alguns minutos. | few | little: Minuto se conta. | much: much não anda com a.
@@ -502,28 +502,28 @@ W horse = cavalo #cavalo
 W sushi = sushi
 W ocean = oceano ~ mar #onda
 W contest = concurso ~ competição
-F Have you ever been to New York? = Você já foi a Nova York? ~ Você já foi pra Nova York ; Você já esteve em Nova York
+F Have you ever been to New York? = Você já foi a Nova York? ~ Você já foi pra Nova York ; Você já esteve em Nova York ; Você já foi em Nova York ; Você já foi a Nova Iorque ; Você já foi pra Nova Iorque
 F I have never seen snow. = Eu nunca vi neve. ~ Nunca vi neve
-F She has been to Japan twice. = Ela já foi ao Japão duas vezes. ~ Ela foi pro Japão duas vezes ; Ela já esteve no Japão duas vezes
-F Have you ever eaten sushi? = Você já comeu sushi? ~ Já comeu sushi
-F Yes, I have. = Já. ~ Sim ; Já comi ; Sim, já ; Já, sim
-F We've never flown before. = Nós nunca voamos antes. ~ A gente nunca andou de avião ; Nunca voamos antes ; Nunca andamos de avião
-F He has won three contests. = Ele já ganhou três concursos. ~ Ele ganhou três concursos
-F Has she ever ridden a horse? = Ela já andou a cavalo? ~ Ela já andou de cavalo
-F I've seen this movie three times. = Eu já vi este filme três vezes. ~ Já vi esse filme três vezes ; Eu já vi esse filme três vezes
-F They haven't tried Brazilian food. = Eles não experimentaram comida brasileira. ~ Eles nunca experimentaram comida brasileira ; Eles ainda não provaram comida brasileira
-F Have you ever broken your arm? = Você já quebrou o braço?
+F She has been to Japan twice. = Ela já foi ao Japão duas vezes. ~ Ela foi pro Japão duas vezes ; Ela já esteve no Japão duas vezes ; Ela já foi pro Japão duas vezes ; Ela foi ao Japão duas vezes ; Ela esteve no Japão duas vezes ; Ela já foi duas vezes ao Japão
+F Have you ever eaten sushi? = Você já comeu sushi? ~ Já comeu sushi ; Você já comeu sushi alguma vez
+F Yes, I have. = Sim, já. ~ Sim ; Já comi ; Já, sim ; Já ; Sim, eu já ; Sim, já comi ; Já fui ; Sim, já fui
+F We've never flown before. = Nós nunca voamos antes. ~ A gente nunca andou de avião ; Nunca voamos antes ; Nunca andamos de avião ; A gente nunca voou antes ; Nós nunca andamos de avião ; Nós nunca andamos de avião antes
+F He has won three contests. = Ele já ganhou três concursos. ~ Ele ganhou três concursos ; Ele já ganhou três competições ; Ele já venceu três concursos
+F Has she ever ridden a horse? = Ela já andou a cavalo? ~ Ela já andou de cavalo ; Ela já montou num cavalo ; Ela já montou a cavalo
+F I've seen this movie three times. = Eu já vi este filme três vezes. ~ Já vi esse filme três vezes ; Eu já vi esse filme três vezes ; Já vi este filme três vezes ; Eu vi este filme três vezes ; Eu vi esse filme três vezes ; Eu já assisti este filme três vezes ; Eu já assisti esse filme três vezes
+F They haven't tried Brazilian food. = Eles não experimentaram comida brasileira. ~ Eles nunca experimentaram comida brasileira ; Eles ainda não provaram comida brasileira ; Eles ainda não experimentaram comida brasileira ; Eles não provaram comida brasileira ; Eles nunca provaram comida brasileira
+F Have you ever broken your arm? = Você já quebrou o braço? ~ Você já quebrou seu braço ; Você já quebrou o seu braço ; Já quebrou o braço
 F It's the best book I've ever read. = É o melhor livro que eu já li. ~ É o melhor livro que já li
-F I've never been so happy. = Eu nunca estive tão feliz. ~ Nunca estive tão feliz ; Eu nunca fui tão feliz
-F Has he ever told you a lie? = Ele já mentiu pra você? ~ Ele já te contou uma mentira
-G ___ you ever seen a snake? = Você já viu uma cobra? | Have | Did: "Alguma vez na vida" pede Have. | Do: seen anda com Have.
+F I've never been so happy. = Eu nunca estive tão feliz. ~ Nunca estive tão feliz ; Eu nunca fui tão feliz ; Nunca fui tão feliz
+F Has he ever told you a lie? = Ele já mentiu pra você? ~ Ele já te contou uma mentira ; Ele já contou uma mentira pra você
+G ___ you ever seen a snake? = Você já viu uma cobra? | Have | Did: Com Did seria see. seen anda com Have. | Do: seen anda com Have.
 G She ___ never eaten sushi. = Ela nunca comeu sushi. | has | have: Com she é has. | is: eaten anda com has.
 G I have ___ to Texas. = Eu já fui ao Texas. | been | was: Depois de have vai a terceira forma: been. | went: went é passado simples. Com have é been.
 G Have you ever ___ a contest? = Você já ganhou um concurso? | won | win: Depois de have vai a terceira forma: won. | winned: win vira won.
 G He has ___ this movie. = Ele já viu este filme. | seen | saw: saw é passado simples. Com has é seen. | see: Com has vai a terceira forma: seen.
 P I [saw] him yesterday | eu vi ele ontem | I['ve seen] him before | eu já vi ele antes, alguma vez
 P She [went] in May | ela foi em maio | She['s been] there twice | ela já esteve lá duas vezes
-P [Did] you eat? | você comeu, hoje? | [Have] you ever eaten this? | você já comeu isso na vida?
+P [Did] you eat today? | você comeu hoje? | [Have] you ever eaten this? | você já comeu isso na vida?
 Q Quando entra have?
 + Quando o que conta é a experiência, e não o dia em que foi
 - Quando faz muito tempo | Pode ter sido semana passada: ninguém disse quando.
@@ -532,11 +532,11 @@ Q Quando entra have?
 R have, has + terceira forma. Sem data marcada: é da vida até hoje. Apareceu yesterday, last week, in 2010? Volta pro passado simples.
 B "Você já foi a Nova York?" não diz quando, e é aí que entra Have you ever been. O "já" do português é a pista.
 S Ela está no Japão agora? :: She has [been] to Japan. | Não, foi e voltou | Sim, está lá | been é foi e voltou. Quem ainda está lá has gone.
-S Dá pra perguntar "quando?" depois? :: [Have] you ever met a famous person? | Dá: quem perguntou não falou de data | Não, a data já foi dita | Have you ever deixa o tempo aberto.
+S A pergunta é sobre quando? :: [Have] you ever met a famous person? | Sobre a vida toda, sem data | Sobre ontem | Have you ever deixa o tempo aberto.
 I I have never ___ a horse. | Eu nunca andei a cavalo. | ridden | rode: rode é passado simples. Com have é ridden. | ride: Com have vai a terceira forma.
 I ___ your parents ever flown? | Seus pais já andaram de avião? | Have | Has: parents são dois. | Did: flown anda com Have.
 I It's the worst coffee I've ever ___. | É o pior café que eu já tomei. | had | have: Com 've vai a terceira forma: had. | haved: have vira had.
 I Zoe ___ been to California. | A Zoe nunca foi à Califórnia. | has never | never: Falta o has. | have never: Zoe é ela: has.
 I Have you ever ___ lost? | Você já se perdeu? | gotten | get: Depois de have vai a terceira forma: gotten. | getting: getting é a ação no meio. Com have é gotten.
-I We ___ that song before. | Nós já ouvimos esta música antes. | have heard | have hear: Falta a terceira forma: heard. | has heard: Com we é have.
+I We ___ that song before. | Nós já ouvimos essa música antes. | have heard | have hear: Falta a terceira forma: heard. | has heard: Com we é have.
 `;
