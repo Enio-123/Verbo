@@ -6,6 +6,10 @@ import a2 from './a2';
 import a2b from './a2b';
 import b1 from './b1';
 import b1b from './b1b';
+import b2 from './b2';
+import b2b from './b2b';
+import c1 from './c1';
+import c1b from './c1b';
 
 /** O curso de inglês americano. Cada unidade traz junto o texto do método, que só é lido quando alguém abre. */
-export const cursoIngles: Unidade[] = [a1, a1b, a2, a2b, b1, b1b].flatMap(lerCurso);
+export const cursoIngles: Unidade[] = [a1, a1b, a2, a2b, b1, b1b, b2, b2b, c1, c1b].flatMap(lerCurso);
