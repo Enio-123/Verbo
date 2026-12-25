@@ -96,7 +96,7 @@ const Parada = React.memo(function Parada({ u, estado, proxima, abrir, verRegra 
     <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, padding: 18, marginBottom: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Estação ${comAcento(p.nome)}. Ouvir`} hitSlop={8} onPress={() => falar(p.nome)} style={{ alignSelf: 'flex-start' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Estação ${comAcento(p.nome)}. Ouvir`} hitSlop={{ top: 16, bottom: 10, left: 16, right: 24 }} onPress={() => falar(p.nome)} style={{ alignSelf: 'flex-start' }}>
             <T tela v="mini" style={{ color: chegou ? cor.ambar : cor.mudo, fontFamily: fonte.s }}>{comAcento(p.nome)}{p.km !== undefined ? `, km ${p.km.toLocaleString('pt-BR')}` : ''}</T>
           </Pressable>
           <T v="sub">{u.titulo}</T>

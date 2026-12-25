@@ -1,12 +1,30 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable, isGlassEffectAPIAvailable } from 'expo-glass-effect';
 import { cor } from '../theme';
 
 // Vidro só na camada de navegação e controles (regra da Apple para Liquid Glass).
 // iOS 26+: GlassView nativo. Android 12+: desfoque real com BlurTargetView. Web: backdrop-filter.
-export const AlvoDesfoque = createContext<React.RefObject<React.ComponentRef<typeof View> | null> | null>(null);
+type Alvo = React.RefObject<React.ComponentRef<typeof View> | null>;
+const AlvoDesfoque = createContext<Alvo | null>(null);
+
+/**
+ * O conteúdo passa por baixo e as barras de vidro ficam por cima, fora dele.
+ * No Android, vidro dentro do que ele mesmo desfoca vira um laço sem fim no desenho e o app fecha.
+ * Por isso quem está dentro do conteúdo não recebe alvo nenhum.
+ */
+export function ComVidro({ barras, children }: { barras: React.ReactNode; children: React.ReactNode }) {
+  const alvo = useRef<React.ComponentRef<typeof View>>(null);
+  return (
+    <View style={{ flex: 1 }}>
+      <BlurTargetView ref={alvo} style={{ flex: 1 }}>
+        <AlvoDesfoque.Provider value={null}>{children}</AlvoDesfoque.Provider>
+      </BlurTargetView>
+      <AlvoDesfoque.Provider value={alvo}>{barras}</AlvoDesfoque.Provider>
+    </View>
+  );
+}
 
 const nativo = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 

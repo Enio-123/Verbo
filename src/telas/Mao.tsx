@@ -14,7 +14,6 @@ import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Caderno } from '../ui/Caderno';
-import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';

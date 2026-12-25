@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState, BackHandler, KeyboardAvoidingView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BlurTargetView } from 'expo-blur';
 import { MarckScript_400Regular } from '@expo-google-fonts/marck-script';
 import { useFonts } from 'expo-font';
 import { Dumbbell, Flame, Route, RotateCcw, User } from 'lucide-react-native';
@@ -13,7 +12,7 @@ import { ineditasLivres, regraDe } from './src/motor/progresso';
 import { NavCtx, sairDaTela, type Tela } from './src/nav';
 import { cor, fonte, raio } from './src/theme';
 import { Fundo } from './src/ui/Fundo';
-import { AlvoDesfoque, Vidro } from './src/ui/Vidro';
+import { ComVidro, Vidro } from './src/ui/Vidro';
 import { Botao } from './src/ui/Botao';
 import { Folha } from './src/ui/Folha';
 import { ProvedorRaioX } from './src/ui/RaioX';
@@ -50,7 +49,6 @@ const ABAS: { k: Aba; rot: string; I: any }[] = [
 
 function Raiz() {
   const ins = useSafeAreaInsets();
-  const alvo = useRef<React.ComponentRef<typeof View>>(null);
   const { estado, carregado, modo, registrar, concluirLicao, fazer, mudar, oferta, responderOferta } = useEstado();
   const [aba, setAba] = useState<Aba>('trilha');
   const [pilha, setPilha] = useState<Tela[]>([]);
@@ -106,48 +104,53 @@ function Raiz() {
     conteudo = <C key={`${pilha.length}-${aberta.k}`} {...aberta} />;
   } else conteudo = aba === 'trilha' ? <Trilha topo={topo} baixo={baixo} abrir={abrirLicao} /> : aba === 'praticar' ? <Praticar topo={topo} baixo={baixo} /> : aba === 'revisao' ? <Revisao topo={topo} baixo={baixo} comecar={() => abrirLicao(curso[0], 0)} /> : <Perfil topo={topo} baixo={baixo} />;
 
+  const barras = (
+    <>
+      <Topo barra={ins.top + 10} />
+      <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20 }}>
+        <T style={{ fontFamily: fonte.b, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, flex: 1 }}>Verbo</T>
+        <View accessible accessibilityLabel={`Ofensiva de ${of} ${of === 1 ? 'dia' : 'dias'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Flame size={22} color={of ? cor.ambar : cor.fraco} fill={of ? cor.ambar : 'transparent'} />
+          <T style={{ fontFamily: fonte.b, fontSize: 18, color: of ? cor.ambar : cor.fraco }}>{of}</T>
+        </View>
+      </Vidro>
+      <Vidro raio={raio.total} interativo style={{ position: 'absolute', bottom: ins.bottom + 14, left: 16, right: 16, maxWidth: 420, marginHorizontal: 'auto', height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
+        {ABAS.map(({ k, rot, I }) => {
+          const on = aba === k;
+          return (
+            <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rot} onPress={() => setAba(k)} style={{ flex: 1, height: 54, borderRadius: raio.total, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? 'rgba(255,255,255,0.10)' : 'transparent' }}>
+              <I size={22} color={on ? cor.ambar : cor.mudo} strokeWidth={on ? 2.4 : 2} />
+              <T style={{ fontFamily: on ? fonte.s : fonte.m, fontSize: 12, lineHeight: 16, color: on ? cor.ambar : cor.mudo }}>{rot}</T>
+            </Pressable>
+          );
+        })}
+      </Vidro>
+    </>
+  );
+  const dentro = <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{conteudo}</KeyboardAvoidingView>;
   return (
     <NavCtx.Provider value={nav}>
-      <AlvoDesfoque.Provider value={alvo}>
-        <ProvedorRaioX>
-          <View style={{ flex: 1, backgroundColor: cor.fundo }}>
-            <BlurTargetView ref={alvo} style={{ flex: 1 }}>
+      <ProvedorRaioX>
+        <View style={{ flex: 1, backgroundColor: cor.fundo }}>
+          {modo && !aberta ? (
+            <ComVidro barras={barras}>
               <Fundo />
-              <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{conteudo}</KeyboardAvoidingView>
-            </BlurTargetView>
-
-            {modo && !aberta ? (
-              <>
-                <Topo barra={ins.top + 10} />
-                <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20 }}>
-                  <T style={{ fontFamily: fonte.b, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, flex: 1 }}>Verbo</T>
-                  <View accessible accessibilityLabel={`Ofensiva de ${of} ${of === 1 ? 'dia' : 'dias'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Flame size={22} color={of ? cor.ambar : cor.fraco} fill={of ? cor.ambar : 'transparent'} />
-                    <T style={{ fontFamily: fonte.b, fontSize: 18, color: of ? cor.ambar : cor.fraco }}>{of}</T>
-                  </View>
-                </Vidro>
-                <Vidro raio={raio.total} interativo style={{ position: 'absolute', bottom: ins.bottom + 14, left: 16, right: 16, maxWidth: 420, marginHorizontal: 'auto', height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
-                  {ABAS.map(({ k, rot, I }) => {
-                    const on = aba === k;
-                    return (
-                      <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rot} onPress={() => setAba(k)} style={{ flex: 1, height: 54, borderRadius: raio.total, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? 'rgba(255,255,255,0.10)' : 'transparent' }}>
-                        <I size={22} color={on ? cor.ambar : cor.mudo} strokeWidth={on ? 2.4 : 2} />
-                        <T style={{ fontFamily: on ? fonte.s : fonte.m, fontSize: 12, lineHeight: 16, color: on ? cor.ambar : cor.mudo }}>{rot}</T>
-                      </Pressable>
-                    );
-                  })}
-                </Vidro>
-              </>
-            ) : null}
-            <Folha aberta={!!oferta && modo?.tipo === 'conta'} fechar={() => responderOferta(false)}>
-              <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Juntar com esta conta?</T>
-              <T style={{ color: cor.mudo }}>{`Este celular tem ${soltas === 1 ? '1 lição feita' : `${soltas} lições feitas`} sem conta. Dá pra levar pra conta de ${modo?.tipo === 'conta' ? modo.sessao.nome : ''}, junto com o que ela já tem.`}</T>
-              <Botao titulo="Juntar" onPress={() => responderOferta(true)} />
-              <Botao tipo="secundario" titulo="Deixar separado" onPress={() => responderOferta(false)} />
-            </Folha>
-          </View>
-        </ProvedorRaioX>
-      </AlvoDesfoque.Provider>
+              {dentro}
+            </ComVidro>
+          ) : (
+            <>
+              <Fundo />
+              {dentro}
+            </>
+          )}
+          <Folha aberta={!!oferta && modo?.tipo === 'conta'} fechar={() => responderOferta(false)}>
+            <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Juntar com esta conta?</T>
+            <T style={{ color: cor.mudo }}>{`Este celular tem ${soltas === 1 ? '1 lição feita' : `${soltas} lições feitas`} sem conta. Dá pra levar pra conta de ${modo?.tipo === 'conta' ? modo.sessao.nome : ''}, junto com o que ela já tem.`}</T>
+            <Botao titulo="Juntar" onPress={() => responderOferta(true)} />
+            <Botao tipo="secundario" titulo="Deixar separado" onPress={() => responderOferta(false)} />
+          </Folha>
+        </View>
+      </ProvedorRaioX>
     </NavCtx.Provider>
   );
 }

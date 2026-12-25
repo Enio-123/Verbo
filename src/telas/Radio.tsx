@@ -56,8 +56,8 @@ function LinhaKaraoke({ ru, pt, nome, dela, agora, w, trad, aoTocar, pausar }: {
     </Pressable>
   );
 }
-const BotaoTrad = ({ on, aoMudar }: { on: boolean; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={on ? 'Esconder a tradução' : 'Mostrar a tradução'} hitSlop={10} onPress={aoMudar}><Languages size={22} color={on ? cor.ambar : cor.mudo} /></Pressable>;
-const BotaoVel = ({ v, aoMudar }: { v: number; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={v === 1 ? 'Ouvir mais devagar' : 'Voltar à velocidade normal'} hitSlop={10} onPress={aoMudar}><T style={{ fontFamily: fonte.s, fontSize: 15, color: v === 1 ? cor.mudo : cor.ambar }}>{v === 1 ? '1x' : '0,8x'}</T></Pressable>;
+const BotaoTrad = ({ on, aoMudar }: { on: boolean; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={on ? 'Esconder a tradução' : 'Mostrar a tradução'} hitSlop={12} onPress={aoMudar}><Languages size={22} color={on ? cor.ambar : cor.mudo} /></Pressable>;
+const BotaoVel = ({ v, aoMudar }: { v: number; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={v === 1 ? 'Ouvir mais devagar' : 'Voltar à velocidade normal'} hitSlop={12} onPress={aoMudar} style={{ minWidth: 24, alignItems: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 15, color: v === 1 ? cor.mudo : cor.ambar }}>{v === 1 ? '1x' : '0,8x'}</T></Pressable>;
 
 export function TelaEpisodio({ id }: { id: string }) {
   const e = episodios().find(x => x.id === id)!, { voltar } = useNav(), { fazer } = useEstado();

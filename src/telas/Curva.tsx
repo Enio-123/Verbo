@@ -14,9 +14,8 @@ import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
-import { Gota } from '../ui/Gota';
 import { Melodia } from '../ui/Melodia';
-import { Quadro, TOM } from '../ui/Quadro';
+import { Quadro, TOM, type Rolagem } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
@@ -83,10 +82,13 @@ function Dizer({ t, sair, aoAcertar, proxima }: { t: Treino; sair: () => void; a
   };
   const v = res[g.k], feitos = t.jeitos.filter(x => res[x.k]?.ok).length, tudo = feitos === t.jeitos.length, marcou = useRef(false);
   useEffect(() => { if (tudo && !marcou.current) { marcou.current = true; aoAcertar(); } }, [tudo]);
+  // o resultado ocupa mais espaço embaixo: sobe a tela pra o desenho continuar à vista
+  const sv = useRef<Rolagem>(null);
+  useEffect(() => { if (!v) return; const q = setTimeout(() => sv.current?.scrollToEnd({ animated: true }), 120); return () => clearTimeout(q); }, [v]);
   const outro = t.jeitos.findIndex(x => !res[x.k]?.ok), foco = t.id[0] === 'o' ? focos.find(f => f.id === t.id)!.focos[j] : null;
   return (
     <Quadro
-      titulo="Desenho da voz" sair={sair} fechar chaveTopo={t.id} tomRodape={v ? (v.ok ? TOM.certo : TOM.quase) : undefined}
+      titulo="Desenho da voz" sair={sair} fechar chaveTopo={t.id} rolagem={sv} tomRodape={v ? (v.ok ? TOM.certo : TOM.quase) : undefined}
       rodape={
         <View style={{ gap: 10 }}>
           {v ? <View><T v="sub" style={{ color: v.ok ? cor.certo : '#FFD166' }}>{comAcento(v.txt)}</T>{v.dica ? <T>{comAcento(v.dica)}</T> : v.ok && foco ? <T>{`Agora a resposta é ${comAcento(foco.ru)} ${foco.respPt}`}</T> : null}</View> : null}

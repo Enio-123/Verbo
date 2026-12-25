@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Flame, Languages, Lightbulb } from 'lucide-react-native';
+import { Flame, Languages, Lightbulb, Volume2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { metodoDe } from '../metodo';
 import { Ex, outraDaMesmaRegra } from '../motor/gerador';
@@ -46,9 +46,10 @@ function Viraram({ itens }: { itens: { pt: string; ru: string }[] }) {
   return (
     <View style={{ alignSelf: 'stretch', padding: 16, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Languages size={21} color={cor.ambar} /><T v="rotulo" style={{ flex: 1 }}>Na sua tela, agora em russo</T></View>
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 2 }}>
         {mostra.map(i => (
-          <Pressable key={i.pt} accessibilityRole="button" accessibilityLabel={`Ouvir ${comAcento(i.ru)}, ${i.pt}`} onPress={() => falar(i.ru, { quem: 'gota' })} style={{ flexDirection: 'row', gap: 12 }}>
+          <Pressable key={i.pt} accessibilityRole="button" accessibilityLabel={`Ouvir ${comAcento(i.ru)}, ${i.pt}`} onPress={() => falar(i.ru, { quem: 'gota' })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }}>
+            <Volume2 size={17} color={cor.mudo} />
             <T tela={false} style={{ flex: 1, fontFamily: fonte.s }}>{comAcento(i.ru)}</T>
             <T tela={false} style={{ flex: 1, color: cor.mudo }}>{i.pt}</T>
           </Pressable>

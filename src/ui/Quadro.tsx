@@ -5,10 +5,11 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import { useSaida } from '../nav';
 import { usePosicao } from './posicao';
 import { cor, fonte, raio } from '../theme';
+import { Fundo } from './Fundo';
 import { T } from './Texto';
 import { Topo } from './Topo';
 import { Pressable } from './Toque';
-import { Vidro } from './Vidro';
+import { ComVidro, Vidro } from './Vidro';
 
 export function Barra({ valor }: { valor: number }) {
   const v = useRef(new Animated.Value(valor)).current;
@@ -42,25 +43,31 @@ export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRo
   useEffect(() => { sv.current?.scrollTo({ y: 0, animated: false }); }, [chaveTopo]);
   const topo = ins.top + 84, baixo = (rodape ? alt : 0) + ins.bottom + 28, Voltar = fechar ? X : ChevronLeft, lado = semMargem ? 0 : 20;
   return (
-    <View style={{ flex: 1 }}>
+    <ComVidro
+      barras={
+        <>
+          <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 6, paddingRight: 18, gap: 8 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={fechar ? 'Sair' : 'Voltar'} onPress={sair} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+              <Voltar size={25} color={cor.mudo} />
+            </Pressable>
+            {progresso === undefined ? <T tela numberOfLines={1} style={{ flex: 1, fontFamily: fonte.s, fontSize: 17 }}>{titulo}</T> : <Barra valor={progresso} />}
+            {direita}
+          </Vidro>
+          {rodape ? (
+            <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 16, right: 16, bottom: ins.bottom + 12 }}>
+              <Vidro raio={raio.g} tom={tomRodape} style={{ padding: 12 }}>{rodape}</Vidro>
+            </View>
+          ) : null}
+        </>
+      }
+    >
+      <Fundo />
       {rola ? (
         <ScrollView ref={sv} onContentSizeChange={segueFim ? () => sv.current?.scrollToEnd({ animated: true }) : undefined} {...posicao} contentContainerStyle={{ paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       ) : (
         <View style={{ flex: 1, paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
       )}
       {rola ? <Topo barra={ins.top + 10} /> : null}
-      <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 6, paddingRight: 18, gap: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={fechar ? 'Sair' : 'Voltar'} onPress={sair} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-          <Voltar size={25} color={cor.mudo} />
-        </Pressable>
-        {progresso === undefined ? <T tela numberOfLines={1} style={{ flex: 1, fontFamily: fonte.s, fontSize: 17 }}>{titulo}</T> : <Barra valor={progresso} />}
-        {direita}
-      </Vidro>
-      {rodape ? (
-        <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 16, right: 16, bottom: ins.bottom + 12 }}>
-          <Vidro raio={raio.g} tom={tomRodape} style={{ padding: 12 }}>{rodape}</Vidro>
-        </View>
-      ) : null}
-    </View>
+    </ComVidro>
   );
 }

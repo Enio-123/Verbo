@@ -22,8 +22,8 @@ export function Lista({ itens, titulo }: { itens: Linha[]; titulo?: string }) {
           return (
             <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${comAcento(i.titulo)}${i.feito ? ', feito' : ''}${sub ? `. ${sub}` : ''}`} disabled={!ok} onPress={() => { Haptics.selectionAsync().catch(() => {}); i.abrir(); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 68, borderTopWidth: k ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent' })}>
               {i.esquerda ? <View style={{ opacity: ok ? 1 : 0.4 }}>{i.esquerda}</View> : null}
-              <View style={{ flex: 1, gap: 2, opacity: ok ? 1 : 0.5 }}><T tela style={{ fontFamily: fonte.s, fontSize: 17, lineHeight: 23 }}>{comAcento(i.titulo)}</T>{sub ? <T tela={!(ok && i.traducao)} v="mini">{sub}</T> : null}</View>
-              {i.direita ?? (!ok ? <Lock size={18} color={cor.fraco} /> : i.feito ? <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><Check size={16} color={cor.ambarTexto} strokeWidth={3} /></View> : <ChevronRight size={20} color={cor.fraco} />)}
+              <View style={{ flex: 1, gap: 2 }}><T tela style={{ fontFamily: fonte.s, fontSize: 17, lineHeight: 23, color: ok ? cor.texto : cor.mudo }}>{comAcento(i.titulo)}</T>{sub ? <T tela={!(ok && i.traducao)} v="mini">{sub}</T> : null}</View>
+              {i.direita ?? (!ok ? <Lock size={18} color={cor.mudo} /> : i.feito ? <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><Check size={16} color={cor.ambarTexto} strokeWidth={3} /></View> : <ChevronRight size={20} color={cor.fraco} />)}
             </Pressable>
           );
         })}

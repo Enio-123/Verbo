@@ -69,7 +69,7 @@ function Miniatura({ c, tam, abrir }: { c: Coisa; tam: number; abrir: () => void
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${comAcento(c.ru)}, ${c.pt}`} onPress={abrir} style={({ pressed }) => ({ width: tam, gap: 6, opacity: pressed ? 0.8 : 1 })}>
       {f ? <Image source={{ uri: f }} style={{ width: tam, height: tam, borderRadius: raio.m, backgroundColor: cor.material }} /> : <View style={{ width: tam, height: tam, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, alignItems: 'center', justifyContent: 'center', padding: 6 }}><T tela={false} v="mini" style={{ textAlign: 'center' }}>{c.pt}</T></View>}
-      <T numberOfLines={1} style={{ fontFamily: fonte.s, fontSize: 14, lineHeight: 19, textAlign: 'center' }}>{comAcento(c.ru)}</T>
+      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonte.s, fontSize: 14, lineHeight: 19, textAlign: 'center' }}>{comAcento(c.ru)}</T>
     </Pressable>
   );
 }
@@ -248,7 +248,7 @@ function Rever({ itens, sair }: { itens: Achado[]; sair: () => void }) {
   return (
     <Quadro
       sair={sair} fechar progresso={i / rodadas.length} chaveTopo={i} tomRodape={sel ? (acertou ? TOM.certo : TOM.errado) : undefined}
-      rodape={sel ? <View style={{ gap: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><BotaoSom texto={certa} tam={48} /><View style={{ flex: 1 }}><T v="sub" style={{ color: acertou ? cor.certo : cor.errado }}>{comAcento(certa)}</T><T tela={false}>{r.a.c.pt}</T></View></View><Botao tipo={acertou ? 'certo' : 'errado'} titulo="Continuar" onPress={() => { setSel(null); setI(n => n + 1); }} /></View> : undefined}
+      rodape={sel ? <View style={{ gap: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><BotaoSom texto={certa} tam={48} /><View style={{ flex: 1 }}><T v="sub">{comAcento(certa)}</T><T tela={false}>{r.a.c.pt}</T></View></View><Botao tipo={acertou ? 'certo' : 'errado'} titulo="Continuar" onPress={() => { setSel(null); setI(n => n + 1); }} /></View> : undefined}
     >
       <T v="sub" style={{ marginBottom: 16 }}>{r.ouvir ? 'Qual é a foto?' : 'Como se chama?'}</T>
       {r.ouvir ? <View style={{ alignItems: 'center', marginBottom: 20 }}><BotaoSom texto={certa} tam={72} /></View> : r.a.foto ? <Image source={{ uri: r.a.foto }} style={{ width: lado, height: lado, borderRadius: raio.g, alignSelf: 'center', marginBottom: 20, backgroundColor: cor.material }} /> : <T tela={false} v="titulo" style={{ textAlign: 'center', marginVertical: 40 }}>{r.a.c.pt}</T>}

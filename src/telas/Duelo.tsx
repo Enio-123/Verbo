@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Swords } from 'lucide-react-native';
+import { Swords, UserMinus } from 'lucide-react-native';
 import { DURACAO, GRADE, ateOnde, perguntasDuelo, versaoDuelo, type Pergunta } from '../motor/duelo';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
@@ -32,7 +32,7 @@ export function TelaDuelo() {
   const { estado, modo, sairConta } = useEstado(), { voltar } = useNav();
   const token = modo?.tipo === 'conta' ? modo.sessao.token : null, ate = ateOnde(estado);
   const [sala, setSala] = useState<Sala | null>(null), [ini, setIni] = useState<{ parceiros: Pessoa[]; convite: Pessoa | null } | null>(null);
-  const [dizer, setDizer] = useState(false), [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false), viva = useRef(true);
+  const [dizer, setDizer] = useState(false), [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false), [tirar, setTirar] = useState<Pessoa | null>(null), viva = useRef(true);
   useEffect(() => { viva.current = true; return () => { viva.current = false; }; }, []);
   // enquanto a tela está aberta, olha se alguém está chamando
   useEffect(() => {
@@ -63,6 +63,7 @@ export function TelaDuelo() {
   if (sala) return <NaSala key={sala.id} token={token} primeira={sala} sair={motivo => { setSala(null); setErro(motivo ?? ''); }} fechar={voltar} deNovo={chamar} />;
   if (dizer) return <Digitar erro={erro} ocupado={ocupado} sair={() => { setErro(''); setDizer(false); }} enviar={c => abrir(() => nuvem.dueloEntrar(token, c, ate, versaoDuelo()))} />;
   const conv = ini?.convite;
+  const esquecer = (p: Pessoa) => { setTirar(null); setIni(x => x && { ...x, parceiros: x.parceiros.filter(y => y.usuario !== p.usuario) }); nuvem.dueloEsquecer(token, p.usuario).catch(() => {}); };
   return (
     <Quadro titulo="Duelo de um minuto" sair={voltar} rodape={<View style={{ gap: 10 }}><Botao titulo="Abrir uma sala" desativado={ocupado || !ini} onPress={() => abrir(() => nuvem.dueloCriar(token, ate, versaoDuelo()))} /><Botao tipo="secundario" titulo="Entrar numa sala" desativado={ocupado || !ini} onPress={() => setDizer(true)} /></View>}>
       <View style={{ alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 26 }}><Par /><T style={{ color: cor.mudo, textAlign: 'center' }}>Os dois respondem as mesmas perguntas ao mesmo tempo, só com o que os dois já estudaram.</T></View>
@@ -73,8 +74,9 @@ export function TelaDuelo() {
         <View style={{ gap: 10, marginBottom: 18 }}>
           <T v="rotulo" style={{ color: cor.mudo, marginLeft: 4 }}>Quem já jogou com você</T>
           {ini.parceiros.map(p => (
-            <View key={p.usuario} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-              <View style={{ flex: 1 }}><T tela={false} style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T><Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${p.nome} da lista`} hitSlop={8} onPress={() => { setIni(x => x && { ...x, parceiros: x.parceiros.filter(y => y.usuario !== p.usuario) }); nuvem.dueloEsquecer(token, p.usuario).catch(() => {}); }}><T tela v="mini">@{p.usuario}. Tirar da lista</T></Pressable></View>
+            <View key={p.usuario} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12 }}>
+              <View style={{ flex: 1 }}><T tela={false} numberOfLines={1} style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T><T tela={false} numberOfLines={1} v="mini">@{p.usuario}</T></View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${p.nome} da lista`} onPress={() => setTirar(p)} style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><UserMinus size={20} color={cor.mudo} /></Pressable>
               <Botao titulo="Chamar" desativado={ocupado} onPress={() => chamar(p)} style={{ minHeight: 46 }} />
             </View>
           ))}
@@ -82,6 +84,12 @@ export function TelaDuelo() {
       ) : null}
       {!ini && !erro ? <ActivityIndicator color={cor.ambar} /> : null}
       {erro ? <T accessibilityLiveRegion="polite" style={{ color: cor.errado, textAlign: 'center' }}>{erro}</T> : null}
+      <Folha aberta={!!tirar} fechar={() => setTirar(null)}>
+        <T tela={false} v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Tirar {primeiro(tirar?.nome ?? '')} da lista?</T>
+        <T tela={false} style={{ color: cor.mudo }}>Um deixa de aparecer na lista do outro. Pra jogar de novo, é só um abrir uma sala e o outro entrar com as três palavras.</T>
+        <Botao titulo="Deixar na lista" onPress={() => setTirar(null)} />
+        <Botao tipo="secundario" titulo="Tirar da lista" onPress={() => tirar && esquecer(tirar)} />
+      </Folha>
     </Quadro>
   );
 }

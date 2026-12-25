@@ -14,8 +14,19 @@ permissions:
 
 jobs:
   abrir:
+    name: ${{ matrix.parte }} no Android API ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { parte: licoes, api: 35 }
+          - { parte: telas, api: 35 }
+          - { parte: fala, api: 35 }
+          - { parte: som, api: 35 }
+          - { parte: licoes, api: 29 }
+          - { parte: telas, api: 29 }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -38,8 +49,8 @@ jobs:
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true
-          "$SDK/sdkmanager" --install "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" > /dev/null
-          echo no | "$SDK/avdmanager" create avd -n teste -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force
+          "$SDK/sdkmanager" --install "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n teste -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
           printf 'hw.ramSize=4096\nhw.lcd.density=420\nhw.camera.back=virtualscene\nhw.audioInput=yes\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/teste.avd/config.ini"
           nohup "$ANDROID_HOME/emulator/emulator" -avd teste -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene -no-metrics > emulador.log 2>&1 &
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -50,11 +61,11 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           pip install --quiet --break-system-packages pillow
-          python3 testes/android/roda.py apk/*.apk
+          python3 testes/android/roda.py apk/*.apk ${{ matrix.parte }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: telas
+          name: telas-${{ matrix.parte }}-${{ matrix.api }}
           path: |
             telas
             emulador.log

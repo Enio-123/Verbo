@@ -222,7 +222,7 @@ function RevisaoTexto({ t, r, audio }: { t: TextoProva; r: Respostas; audio?: bo
               <I size={20} color={certo ? cor.certo : cor.errado} strokeWidth={2.6} style={{ marginTop: 3 }} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Ru texto={q.q} tam={17} />
-                {certo ? null : <T style={{ color: cor.fraco, textDecorationLine: 'line-through' }}>{comAcento(q.op[r[n]])}</T>}
+                {certo ? null : <T style={{ color: cor.mudo, textDecorationLine: 'line-through' }}>{comAcento(q.op[r[n]])}</T>}
                 <Ru texto={q.op[0]} tam={17} cor={cor.certo} cores="nao" />
               </View>
             </View>
@@ -310,7 +310,7 @@ function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave:
   return (
     <Quadro
       titulo="Escrita" sair={sair} fechar direita={<T v="mini" style={{ fontVariant: ['tabular-nums'], color: n >= p.min ? cor.certo : cor.mudo }}>{n} de {p.min} palavras</T>}
-      rodape={<View style={{ gap: 10 }}>{proprio ? <TecladoRu texto onTecla={tecla} onApagar={apaga} maiuscula={/(^|[.!?]\s+)$/.test(antes)} /> : null}<Botao titulo="Entregar" desativado={n < 3} onPress={entrega} /></View>}
+      rodape={<View style={{ gap: 10 }}>{proprio ? <TecladoRu texto avanca={7} onTecla={tecla} onApagar={apaga} maiuscula={/(^|[.!?]\s+)$/.test(antes)} /> : null}<Botao titulo="Entregar" desativado={n < 3} onPress={entrega} /></View>}
     >
       <T style={{ fontFamily: fonte.m, fontSize: 18, lineHeight: 26, marginBottom: 14 }}>{p.pt}</T>
       <TextInput
@@ -365,7 +365,7 @@ function Falada({ nivel, sair, acabar }: PropsParte) {
       sair={sair} fechar progresso={i / qs.length} chaveTopo={i} direita={<T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{i + 1} de {qs.length}</T>}
       rodape={
         <View style={{ gap: 10 }}>
-          <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={tomadas.length ? 'Fale mais ou siga em frente' : OFICIAL[nivel].palavras > 4 ? 'Responda com frases inteiras. Dá pra falar em pedaços.' : 'Responda com uma frase inteira'} semMic={semMic} aoMic={() => { setFala(false); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(); }} aoEscrever={t => mais([t])} />
+          <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={tomadas.length ? 'Fale mais ou siga em frente' : OFICIAL[nivel].palavras > 4 ? 'Responda com frases inteiras. Dá pra falar em pedaços.' : 'Responda com uma frase inteira'} semMic={semMic} discreto={tomadas.length > 0 && !aviso} aoMic={() => { setFala(false); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(); }} aoEscrever={t => mais([t])} />
           {tomadas.length ? <Botao tipo={aviso ? 'secundario' : 'principal'} titulo={aviso ? 'Seguir assim mesmo' : i + 1 < qs.length ? 'Próxima pergunta' : 'Entregar'} desativado={ouv.ouvindo} onPress={seguir} /> : null}
         </View>
       }
@@ -392,7 +392,7 @@ function RevisaoFala({ rs }: { rs: ReturnType<typeof avaliarFalaProva>[] }) {
     <View style={{ gap: 12 }}>
       {rs.map((r, k) => (
         <View key={k} style={{ ...caixa, gap: 8 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1, gap: 2 }}><Ru texto={r.ru} tam={18} /><T tela={false} v="mini">{r.pt}</T></View><T style={{ fontFamily: fonte.b, fontSize: 17, color: tomDaNota(r.nota) }}>{r.nota}%</T></View>
+          <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1, gap: 2 }}><Ru texto={r.ru} tam={18} cores="nao" /><T tela={false} v="mini">{r.pt}</T></View><T style={{ fontFamily: fonte.b, fontSize: 17, color: tomDaNota(r.nota) }}>{r.nota}%</T></View>
           {r.a ? <FalaCorrigida a={r.a} tam={18} /> : null}
           {!r.assunto ? <T>O app não achou a resposta pra esta pergunta no que ouviu.</T> : null}
           {r.erros.map((e, n) => <T key={n} v="mini" style={{ color: cor.texto }}>{comAcento(e.porque)}</T>)}
