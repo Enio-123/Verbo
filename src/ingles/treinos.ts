@@ -47,6 +47,14 @@ export const todosItens = () => (Object.keys(PRE) as IdTreino[]).flatMap(t => bl
 const lado = (s: string) => { const [ru, pt] = s.split('='); return { ru: ru.trim(), pt: pt.trim() }; };
 const duas = (s: string) => { const k = s.indexOf(' = '); return { ru: s.slice(0, k).trim(), pt: s.slice(k + 3).trim() }; };
 const Grande = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Linha do tempo: a explicação de cada desenho, pra quando a regra do grupo fala de outro. */
+const EXPLICA: Record<Desenho, string> = {
+  rotina: 'Presente comum (work, works) é rotina: se repete.', agora: 'am, is ou are + -ing: está acontecendo neste momento.', ponto: 'Passado simples: aconteceu num dia certo e acabou.',
+  durante: 'Sem have, a faixa já terminou: durou um tempo e acabou.', cortado: 'was ou were + -ing é a faixa que estava correndo. A outra ação é o ponto que caiu no meio.',
+  quando: 'have + particípio, sem dizer quando: aconteceu algum dia.', ate: 'have + particípio com since ou for: começou no passado e vem até hoje.', antes: 'had + particípio é o que veio antes do outro passado.',
+  costume: 'used to é o que a pessoa fazia sempre e não faz mais.', depois: 'will + verbo: ainda vai acontecer.', plano: 'going to é plano que já existe.', marcado: '-ing com data é compromisso marcado.',
+  prazo: 'will have + particípio: naquele dia, já vai estar pronto.',
+};
 
 /** O texto em inglês do item, pra lista de revisão. */
 export function textoDoTreino(id: string): string | undefined {
@@ -97,7 +105,7 @@ export function exDoTreino(id: string, vez = Math.random()): Ex | null {
     }
     case 'tempos': {
       const [ru, pt, certa, erradas] = it;
-      return { t: 'tempo', id, ru, pt, certa: certa as Desenho, ops: embaralhar([certa, ...erradas.split(' ')]) as Desenho[], regra: b.resto[0] };
+      return { t: 'tempo', id, ru, pt, certa: certa as Desenho, ops: embaralhar([certa, ...erradas.split(' ')]) as Desenho[], regra: b.resto[1].split(' ').includes(certa) ? b.resto[0] : EXPLICA[certa as Desenho] };
     }
     case 'traduzido': {
       const [errada, certa, pt, porque, alt] = it, aceitas = [certa, ...(alt ? alt.split(' ; ') : [])];

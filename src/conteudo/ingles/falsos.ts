@@ -45,7 +45,7 @@ expert | esperto | especialista | He is a computer expert. = Ele é especialista
 sympathetic | simpático | compreensivo | My boss was sympathetic. = Meu chefe foi compreensivo. | nice | Simpático é nice, friendly.
 
 @trabalho e-a2u13 No trabalho
-actually | atualmente | na verdade | Actually, I'm Brazilian. = Na verdade, eu sou brasileiro. | currently | Atualmente é currently, ou nowadays.
+actually | atualmente | na verdade | Actually, I'm Brazilian. = Na verdade, eu sou do Brasil. | currently | Atualmente é currently, ou nowadays.
 appointment | apontamento | hora marcada | I have an appointment at two. = Tenho hora marcada às duas. | note | Apontamento é note.
 notice | notícia | aviso | Read the notice on the door. = Leia o aviso na porta. | news | Notícia é news, sempre com -s.
 agenda | agenda | pauta | What's on the agenda? = O que está na pauta? | planner | A agenda de anotar é planner.

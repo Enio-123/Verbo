@@ -108,7 +108,7 @@ Can I make a question? | Can I ask a question? | Posso fazer uma pergunta? | Per
 I want to take a coffee. | I want to have a coffee. | Quero tomar um café. | Tomar café é have, ou drink. | I want to drink a coffee.
 She wins a lot of money. | She makes a lot of money. | Ela ganha muito dinheiro. | Ganhar salário é make ou earn. Win é ganhar jogo. | She earns a lot of money.
 The party was very funny. | The party was very fun. | A festa foi muito divertida. | Funny faz rir. Fun é divertido.
-I am boring at home. | I am bored at home. | Estou entediado em casa. | Bored é como você está. Boring é o que dá tédio.
+I am boring at home. | I am bored at home. | Estou com tédio em casa. | Bored é como você está. Boring é o que dá tédio.
 I knew her in 2010. | I met her in 2010. | Eu a conheci em 2010. | Conhecer pela primeira vez é meet. Know é já conhecer.
 I passed my vacation in Texas. | I spent my vacation in Texas. | Passei as férias no Texas. | Passar o tempo é spend.
 
