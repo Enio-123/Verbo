@@ -49,7 +49,7 @@ export function TelaFone() {
         <View style={{ alignItems: 'center', marginVertical: 22 }}><Gota tam={150} fone /></View>
         <T v="titulo" style={{ marginBottom: 8 }}>Dez minutos, sem olhar pra tela</T>
         <T style={{ fontSize: 17, lineHeight: 25, color: cor.mudo, marginBottom: 20 }}>Eu pergunto em português. Você responde em russo, em voz alta, antes de ouvir a resposta. Dá pra fazer andando ou lavando louça, até com a tela apagada.</T>
-        {itens.length < 4 ? <T style={{ color: '#FFD166' }}>Faça a primeira lição da trilha. A aula usa as frases que você já viu.</T> : <T v="mini">{itens.length} frases da sua trilha, {itens.filter(x => !x.nova).length ? `${itens.filter(x => !x.nova).length} de revisão` : 'todas que você ainda não ouviu no fone'}</T>}
+        {itens.length < 4 ? <T style={{ color: cor.quase }}>Faça a primeira lição da trilha. A aula usa as frases que você já viu.</T> : <T v="mini">{itens.length} frases da sua trilha, {itens.filter(x => !x.nova).length ? `${itens.filter(x => !x.nova).length} de revisão` : 'todas que você ainda não ouviu no fone'}</T>}
         {erro ? <T style={{ color: cor.errado, marginTop: 10 }}>{erro}</T> : null}
       </Quadro>
     );
@@ -61,7 +61,7 @@ export function TelaFone() {
         <T style={{ color: cor.mudo, marginBottom: 14 }}>Toque nas que você não lembrou a tempo. Elas voltam antes na revisão.</T>
         <View style={{ gap: 8 }}>
           {aula.itens.map((x, i) => { const e = esqueci.has(i), trocar = () => { Haptics.selectionAsync().catch(() => {}); setEsqueci(s => { const n = new Set(s); if (e) n.delete(i); else n.add(i); return n; }); }; return (
-            <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: !e }} accessibilityLabel={`${x.pt}. ${e ? 'Não lembrei' : 'Lembrei'}`} onPress={trocar} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, borderWidth: 1, borderColor: e ? cor.errado : cor.linha, backgroundColor: e ? cor.erradoFundo : cor.material }}>
+            <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: !e }} accessibilityLabel={`${x.pt}. ${e ? 'Não lembrei' : 'Lembrei'}`} onPress={trocar} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, borderWidth: 1, borderColor: e ? cor.errado : cor.linha, backgroundColor: e ? cor.erradoFundo : cor.cartao }}>
               <View style={{ flex: 1 }}><Ru texto={x.ru} tam={18} aoTocar={trocar} cores="nao" /><T tela={false} v="mini">{x.pt}</T></View>
               {e ? <X size={20} color={cor.errado} /> : <Check size={20} color={cor.certo} />}
             </Pressable>

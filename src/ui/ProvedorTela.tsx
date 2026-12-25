@@ -2,14 +2,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Volume2 } from 'lucide-react-native';
 import { curso } from '../curso';
 import { unidadeFeita } from '../motor/progresso';
 import { comNomes, linhasDaTela, virar, type Virou } from '../motor/tela';
 import { useEstado, type Estado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca } from '../theme';
 import { falar } from '../voz';
 import { TelaCtx, type Tela } from './telaCtx';
+import { Redondo } from './Redondo';
+import { Glifo } from './Simbolo';
 import { T } from './Texto';
 
 const paradasFeitas = (e: Estado) => curso.flatMap((u, i) => (unidadeFeita(e, u) ? [i] : []));
@@ -23,12 +24,12 @@ function Balao({ itens, y, fechar }: { itens: Virou[]; y: number; fechar: () => 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={fechar} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel="Fechar" onPress={fechar} style={{ flex: 1 }}>
-        <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 24, right: 24, top: topo, opacity: alt ? 1 : 0, borderRadius: raio.g, backgroundColor: '#1E1A16', borderWidth: 1, borderColor: 'rgba(255,176,32,0.45)', padding: 16, gap: 14 }}>
+        <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 24, right: 24, top: topo, opacity: alt ? 1 : 0, ...peca({ fundo: cor.cartao2, borda: cor.ambarBeira }), padding: 16, gap: 14 }}>
           {itens.map((i, k) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ flex: 1, gap: 2 }}><T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25 }}>{i.ru}</T><T tela={false} style={{ color: cor.mudo }}>{i.pt}</T></View>
               {i.fala ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="Ouvir" onPress={() => falar(i.fala!, { quem: 'gota' })} style={{ width: 44, height: 44, borderRadius: 16, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><Volume2 size={20} color={cor.ambarTexto} strokeWidth={2.2} /></Pressable>
+                <Redondo rot="Ouvir" tam={48} tipo="principal" onPress={() => falar(i.fala!, { quem: 'gota' })}><Glifo nome="som" cor={cor.ambarTexto} tam={25} /></Redondo>
               ) : null}
             </View>
           ))}

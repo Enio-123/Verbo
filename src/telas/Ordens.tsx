@@ -86,7 +86,7 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
           <View style={{ gap: 8 }}>
             <T tela v="mini" style={{ textAlign: 'center', color: aviso ? cor.ambar : cor.mudo }}>{aviso || (mao ? `Agora toque onde vai ${objeto(mao).pt}` : faltam.length < o.passos.length ? 'Falta mais uma coisa' : 'Toque na coisa e depois no lugar')}</T>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
-              {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={{ flex: 1, height: 62, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', backgroundColor: mao === b ? cor.ambarEscuro : cor.material, borderWidth: 1.5, borderColor: mao === b ? cor.ambar : 'transparent' }}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
+              {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={{ flex: 1, height: 62, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', backgroundColor: mao === b ? cor.ambarEscuro : cor.cartao, borderWidth: 2, borderColor: mao === b ? cor.ambar : cor.borda }}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
             </View>
           </View>
         )
@@ -135,7 +135,7 @@ function ComCorpo({ desde, sair, aoFim }: { desde: string; sair: () => void; aoF
     >
       <View style={{ gap: 20, alignItems: 'center', paddingTop: 8 }}>
         <View style={{ width: 176, height: 176, alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={176} height={176} style={{ position: 'absolute' }}><Circle cx={88} cy={88} r={r} stroke="rgba(255,255,255,0.10)" strokeWidth={8} fill="none" />{p > 0.01 ? <Circle cx={88} cy={88} r={r} stroke={fase === 'errado' ? cor.errado : fase === 'certo' ? cor.certo : cor.ambar} strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray={`${c * Math.min(1, p)} ${c}`} transform="rotate(-90 88 88)" /> : null}</Svg>
+          <Svg width={176} height={176} style={{ position: 'absolute' }}><Circle cx={88} cy={88} r={r} stroke={cor.desligado} strokeWidth={12} fill="none" />{p > 0.01 ? <Circle cx={88} cy={88} r={r} stroke={fase === 'errado' ? cor.errado : fase === 'certo' ? cor.certo : cor.ambar} strokeWidth={12} fill="none" strokeLinecap="round" strokeDasharray={`${c * Math.min(1, p)} ${c}`} transform="rotate(-90 88 88)" /> : null}</Svg>
           <Gota tam={104} humor={fase === 'certo' ? 'feliz' : fase === 'errado' ? 'triste' : 'normal'} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, alignSelf: 'stretch', justifyContent: 'center', minHeight: 60 }}>

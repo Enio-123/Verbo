@@ -7,13 +7,16 @@ import { ordemVale, palavraPorPalavra, porqueMontar } from '../motor/porque';
 import { tenta } from '../motor/tenta';
 import { comAcento, normalizar, normalizarPt } from '../motor/texto';
 import type { Papel } from '../metodo/tipos';
-import { cor, fonte, raio } from '../theme';
+import { afunda, cor, fonte, raio } from '../theme';
+import { Balao } from '../ui/Balao';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
 import { useRaioX } from '../ui/raioxCtx';
 import { Ru } from '../ui/Ru';
 import { falar, type Fala } from '../voz';
-import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
+import { BotaoSom, Enunciado, Linha, PropsEx, tinta } from './comum';
+
+const ALTO = 50, VAO = 9;
 
 function Ficha({ texto, onPress, vazia, ru }: { texto: string; onPress?: () => void; vazia?: boolean; ru?: boolean }) {
   const raiox = useRaioX();
@@ -25,9 +28,9 @@ function Ficha({ texto, onPress, vazia, ru }: { texto: string; onPress?: () => v
       delayLongPress={320}
       onLongPress={ru ? () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); raiox(texto); } : undefined}
       onPress={() => { Haptics.selectionAsync().catch(() => {}); if (onPress) onPress(); else falar(texto); }}
-      style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center', borderRadius: raio.p, borderWidth: 1, borderColor: vazia ? 'transparent' : cor.linha, backgroundColor: vazia ? 'rgba(255,255,255,0.04)' : cor.materialForte, opacity: pressed ? 0.8 : 1 })}
+      style={({ pressed }) => [{ paddingHorizontal: 14, minHeight: ALTO, justifyContent: 'center', borderRadius: raio.p }, vazia ? { margin: 2, minHeight: ALTO - 4, paddingHorizontal: 14, backgroundColor: cor.desligadoBeira } : tinta(), afunda(pressed && !!onPress)]}
     >
-      <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, color: vazia ? 'transparent' : cor.texto }}>{comAcento(texto)}</T>
+      <T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25, color: vazia ? 'transparent' : cor.texto }}>{comAcento(texto)}</T>
     </Pressable>
   );
 }
@@ -36,6 +39,7 @@ export const papeisDe = (ru: string) => [...new Set(analisar(ru).filter(t => t.p
 
 export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'montar' }>>) {
   const [usadas, setUsadas] = useState<number[]>([]);
+  const [linhas, setLinhas] = useState(2);
   const quem = ex.voz as Fala['quem'];
   useEffect(() => {
     if (!ex.audio) return;
@@ -61,16 +65,20 @@ export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mont
   return (
     <View>
       <Enunciado>{ex.para === 'ru' ? 'Monte a frase em russo' : 'Monte a frase em português'}</Enunciado>
-      <Linha style={{ marginBottom: 18, alignItems: 'flex-start' }}>
-        {ex.audio ? <BotaoSom texto={ex.audio} tam={52} quem={quem} /> : null}
-        {ex.para === 'pt' ? <Ru texto={ex.mostrar} style={{ flex: 1 }} /> : <T tela={false} v="sub" style={{ flex: 1, fontFamily: fonte.m }}>{ex.mostrar}</T>}
-      </Linha>
-      <View style={{ minHeight: 120, borderTopWidth: 1, borderBottomWidth: 1, borderColor: cor.linha, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignContent: 'flex-start' }}>
+      <Balao>
+        <Linha style={{ alignItems: 'center' }}>
+          {ex.audio ? <BotaoSom texto={ex.audio} tam={46} quem={quem} /> : null}
+          {ex.para === 'pt' ? <Ru texto={ex.mostrar} tam={21} style={{ flex: 1 }} /> : <T tela={false} style={{ flex: 1, fontFamily: fonte.s, fontSize: 19, lineHeight: 26 }}>{ex.mostrar}</T>}
+        </Linha>
+      </Balao>
+      {/* a resposta vai em cima de linhas de caderno */}
+      <View onLayout={e => setLinhas(Math.max(2, Math.round((e.nativeEvent.layout.height + VAO) / (ALTO + VAO))))} style={{ minHeight: 2 * ALTO + VAO, flexDirection: 'row', flexWrap: 'wrap', gap: VAO, alignContent: 'flex-start' }}>
+        {Array.from({ length: linhas }, (_, k) => <View key={`l${k}`} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: (k + 1) * ALTO + k * VAO + 3, height: 2, borderRadius: 1, backgroundColor: cor.linha }} />)}
         {usadas.map((i, k) => (
           <Ficha key={k} texto={ex.fichas[i]} ru={ex.para === 'ru'} onPress={travado ? undefined : () => setUsadas(u => u.filter((_, j) => j !== k))} />
         ))}
       </View>
-      <View style={{ marginTop: 22, flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+      <View style={{ marginTop: 26, flexDirection: 'row', flexWrap: 'wrap', gap: VAO, justifyContent: 'center' }}>
         {ex.fichas.map((f, i) => (
           <Ficha key={i} texto={f} ru={ex.para === 'ru'} vazia={usadas.includes(i)} onPress={travado ? undefined : () => { setUsadas(u => [...u, i]); if (ex.para === 'ru') falar(f); }} />
         ))}

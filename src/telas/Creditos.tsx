@@ -6,7 +6,7 @@ import { cancoes } from '../conteudo/radio';
 import { PESSOAS, VIDEOS } from '../conteudo/reais';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca } from '../theme';
 import { Quadro } from '../ui/Quadro';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
@@ -34,8 +34,9 @@ const GRUPOS: { titulo: string; itens: () => Item[] }[] = [
     { nome: 'chess.js', sobre: 'Jeff Hlywa. As regras do jogo. BSD.', link: 'https://github.com/jhlywa/chess.js' },
   ] },
   { titulo: 'Letras e ícones', itens: () => [
-    { nome: 'Inter Tight', sobre: 'The Inter Project Authors. SIL Open Font License, com encaixe pro acento russo acrescentado aqui.', link: 'https://github.com/rsms/inter-tight' },
+    { nome: 'Nunito', sobre: 'The Nunito Project Authors. SIL Open Font License, com encaixe pro acento russo acrescentado aqui.', link: 'https://github.com/googlefonts/nunito' },
     { nome: 'Marck Script', sobre: 'Denis Masharov e Marck Fogel. SIL Open Font License.', link: 'https://fonts.google.com/specimen/Marck+Script' },
+    { nome: 'Fluent Emoji', sobre: 'Microsoft. Os desenhos coloridos, alguns com a cor trocada. MIT.', link: 'https://github.com/microsoft/fluentui-emoji' },
     { nome: 'Lucide', sobre: 'Lucide Icons. ISC.', link: 'https://lucide.dev' },
   ] },
 ];
@@ -47,16 +48,16 @@ export function TelaCreditos() {
       <T style={{ color: cor.mudo, marginBottom: 18 }}>O curso, as histórias, as conversas e a Gota foram feitos pro Verbo. Isto aqui veio de outras pessoas.</T>
       {GRUPOS.map(g => (
         <View key={g.titulo} style={{ marginBottom: 20 }}>
-          <T v="rotulo" style={{ color: cor.mudo, marginBottom: 8, marginLeft: 4 }}>{g.titulo}</T>
-          <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
+          <T v="sub" style={{ marginBottom: 10 }}>{g.titulo}</T>
+          <View style={{ ...peca(), overflow: 'hidden' }}>
             {g.itens().map((i, k) => (
               <Pressable
                 key={i.nome} disabled={!i.link} accessibilityRole={i.link ? 'link' : undefined} accessibilityLabel={`${i.nome}. ${i.sobre}`}
                 onPress={() => { Linking.openURL(i.link!).catch(() => {}); }}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: k ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent' })}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: k ? 2 : 0, borderColor: cor.linha, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}
               >
                 <View style={{ flex: 1, gap: 2 }}><T tela={false} style={{ fontFamily: fonte.s, fontSize: 17, lineHeight: 23 }}>{i.nome}</T><T tela={false} v="mini">{i.sobre}</T></View>
-                {i.link ? <ExternalLink size={18} color={cor.fraco} /> : null}
+                {i.link ? <ExternalLink size={20} color={cor.fraco} strokeWidth={2.4} /> : null}
               </Pressable>
             ))}
           </View>

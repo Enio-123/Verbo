@@ -1,8 +1,10 @@
-Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+Nunito
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+O encaixe do acento nas vogais russas foi acrescentado pro Verbo.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
+http://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

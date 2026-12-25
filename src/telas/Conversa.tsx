@@ -15,7 +15,7 @@ import { useNav } from '../nav';
 import { estadoIA, falaDaGota, prepararIA, traduzirIA, type Dito, type EstadoIA } from '../ia';
 import { useOuvinte, podeOuvir } from '../ouvinte';
 import { useEstado, type FalaErrada } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, raio, peca } from '../theme';
 import { Botao } from '../ui/Botao';
 import { BalaoGota, BalaoMeu, Entrada } from '../ui/Chat';
 import { ComoFala } from '../ui/ComoFala';
@@ -54,7 +54,7 @@ export function paraAmanha(x: { erros: Erro[]; porque: string }, dito: string, m
 /** Respostas que servem, para quem travou. */
 export function Ajuda({ ramos, fem }: { ramos: Ramo[]; fem: boolean }) {
   return (
-    <View style={{ gap: 10, marginBottom: 14, padding: 14, borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, backgroundColor: cor.material }}>
+    <View style={{ gap: 10, marginBottom: 14, padding: 14, borderRadius: raio.m, borderWidth: 2, borderColor: cor.borda, backgroundColor: cor.cartao }}>
       <T v="mini">Diga uma destas, ou do seu jeito</T>
       {ramos.slice(0, 3).map((r, i) => {
         const ru = comGenero(r.ru, fem);
@@ -234,7 +234,7 @@ export function TelaConversas() {
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><Phone size={22} color={cor.ambarTexto} fill={cor.ambarTexto} /></View>
       </Pressable>
       {ia === 'pronta' || ia === 'baixar' || ia === 'baixando' ? (
-        <Pressable accessibilityRole="button" disabled={ia === 'baixando'} onPress={() => (ia === 'pronta' ? ir({ k: 'livre' }) : (setIa('baixando'), prepararIA().then(ok => setIa(ok ? 'pronta' : 'baixar'))))} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, marginBottom: 14, opacity: pressed ? 0.85 : 1 })}>
+        <Pressable accessibilityRole="button" disabled={ia === 'baixando'} onPress={() => (ia === 'pronta' ? ir({ k: 'livre' }) : (setIa('baixando'), prepararIA().then(ok => setIa(ok ? 'pronta' : 'baixar'))))} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, ...peca(), marginBottom: 14, opacity: pressed ? 0.85 : 1 })}>
           <Sparkles size={24} color={cor.ambar} />
           <View style={{ flex: 1, gap: 2 }}><T v="sub">Conversa livre</T><T v="mini">{ia === 'pronta' ? 'Sem roteiro, com a IA do seu celular' : ia === 'baixar' ? 'Toque pra ligar a IA que já vem no seu celular' : 'O celular está preparando a IA. Pode sair desta tela.'}</T></View>
           {ia === 'baixando' ? <ActivityIndicator color={cor.ambar} /> : null}

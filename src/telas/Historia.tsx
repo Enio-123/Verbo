@@ -12,7 +12,7 @@ import { palavrasSabidas } from '../motor/progresso';
 import { comAcento, embaralhar, normalizar } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, raio, peca } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 import { Quadro, type Rolagem } from '../ui/Quadro';
@@ -23,6 +23,7 @@ import { pararFala } from '../voz';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { Lista } from './Lista';
 import { falarAteOFim } from './papo';
+import { Redondo } from '../ui/Redondo';
 
 const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 export function TelaHistorias() {
@@ -118,10 +119,10 @@ export function TelaHistoria({ id }: { id: string }) {
   return (
     <Quadro
       titulo={h.pt} sair={voltar} rolagem={sv}
-      direita={<Pressable accessibilityRole="button" accessibilityLabel={trad ? 'Esconder tradução' : 'Mostrar tradução'} accessibilityState={{ selected: trad }} hitSlop={10} onPress={() => setTrad(t => !t)}><Languages size={23} color={trad ? cor.ambar : cor.mudo} /></Pressable>}
+      direita={<Pressable accessibilityRole="button" accessibilityLabel={trad ? 'Esconder tradução' : 'Mostrar tradução'} accessibilityState={{ selected: trad }} hitSlop={10} onPress={() => setTrad(t => !t)}><Languages size={26} color={trad ? cor.destaque : cor.mudo} strokeWidth={2.4} /></Pressable>}
       rodape={
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={tocando ? 'Pausar' : 'Ouvir a história'} onPress={() => (tocando ? pausar() : tocar(ativa?.l ?? 0))} style={({ pressed }) => ({ width: 58, height: 54, borderRadius: 27, backgroundColor: cor.materialForte, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>{tocando ? <Pause size={24} color={cor.texto} fill={cor.texto} /> : <Play size={24} color={cor.texto} fill={cor.texto} />}</Pressable>
+          <Redondo rot={tocando ? 'Pausar' : 'Ouvir a história'} tam={56} onPress={() => (tocando ? pausar() : tocar(ativa?.l ?? 0))}>{tocando ? <Pause size={24} color={cor.texto} fill={cor.texto} /> : <Play size={24} color={cor.texto} fill={cor.texto} strokeLinejoin="round" />}</Redondo>
           <Botao titulo="Responder as perguntas" style={{ flex: 1 }} onPress={() => { pausar(); setFase(0); }} />
         </View>
       }
@@ -133,7 +134,7 @@ export function TelaHistoria({ id }: { id: string }) {
         {h.linhas.map((l, k) => {
           const on = ativa?.l === k;
           return (
-            <View key={k} onLayout={e => { ys.current[k] = e.nativeEvent.layout.y; }} style={{ flexDirection: 'row', gap: 6, paddingVertical: 8, paddingRight: 8, borderRadius: raio.p, backgroundColor: on ? 'rgba(255,255,255,0.05)' : 'transparent' }}>
+            <View key={k} onLayout={e => { ys.current[k] = e.nativeEvent.layout.y; }} style={{ flexDirection: 'row', gap: 6, paddingVertical: 8, paddingRight: 8, borderRadius: raio.p, backgroundColor: on ? cor.cartao2 : 'transparent' }}>
               <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir a partir da frase ${k + 1}`} onPress={() => { pausar(); tocar(k); }} hitSlop={6} style={{ width: 30, paddingTop: 8, alignItems: 'center' }}><Play size={13} color={on ? cor.ambar : cor.fraco} fill={on ? cor.ambar : cor.fraco} /></Pressable>
               <View style={{ flex: 1, gap: 2 }}>
                 <Ru texto={l.ru} tam={21} ativa={on && ativa!.i >= 0 ? ativa!.i : undefined} destaque={destaques[k]} />
@@ -151,9 +152,9 @@ export function Novas({ novas }: { novas: { ru: string; pt: string }[] }) {
   return (
     <View style={{ gap: 8 }}>
       {novas.map(n => (
-        <View key={n.ru} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, paddingRight: 14, borderRadius: raio.m, backgroundColor: 'rgba(255,176,32,0.10)' }}>
-          <BotaoSom texto={n.ru} tam={42} />
-          <View style={{ flex: 1 }}><Ru texto={n.ru} tam={19} peso="s" cor={cor.ambar} /><T tela={false} v="mini" style={{ color: cor.texto }}>{n.pt}</T></View>
+        <View key={n.ru} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, paddingRight: 14, ...peca({ raio: raio.m, fundo: cor.ambarEscuro, borda: cor.ambarBeira }) }}>
+          <BotaoSom texto={n.ru} tam={46} />
+          <View style={{ flex: 1 }}><Ru texto={n.ru} tam={19} peso="s" cor={cor.destaque} /><T tela={false} v="mini" style={{ color: cor.texto }}>{n.pt}</T></View>
         </View>
       ))}
     </View>
@@ -163,14 +164,14 @@ export function Novas({ novas }: { novas: { ru: string; pt: string }[] }) {
 function Outras({ ps }: { ps: PalavraNova[] }) {
   const [abre, setAbre] = useState(false), Seta = abre ? ChevronUp : ChevronDown;
   return (
-    <View style={{ borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: abre }} onPress={() => setAbre(a => !a)} style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pressed ? cor.materialForte : cor.material })}>
+    <View style={{ ...peca({ raio: raio.m }), overflow: 'hidden' }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: abre }} onPress={() => setAbre(a => !a)} style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pressed ? cor.cartao2 : cor.cartao })}>
         <T style={{ flex: 1 }}>{ps.length === 1 ? 'Mais uma palavra que a trilha ainda não mostrou' : `Mais ${ps.length} palavras que a trilha ainda não mostrou`}</T>
         <Seta size={20} color={cor.mudo} />
       </Pressable>
       {abre ? (
         <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 12, gap: 6 }}>
-          {ps.map(x => <View key={x.ru} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10 }}><Ru texto={x.ru} tam={18} peso="s" cor={cor.ambar} /><T tela={false} v="mini" style={{ flexShrink: 1, color: cor.texto }}>{x.pt}</T></View>)}
+          {ps.map(x => <View key={x.ru} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10 }}><Ru texto={x.ru} tam={18} peso="s" cor={cor.destaque} /><T tela={false} v="mini" style={{ flexShrink: 1, color: cor.texto }}>{x.pt}</T></View>)}
         </View>
       ) : null}
     </View>

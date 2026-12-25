@@ -37,10 +37,10 @@ export function Melodia({ curva, linha, vivo, ms = -1, largura, altura = 210, ti
   const c = curva.sil[curva.alvo], bola = ms >= 0 ? (() => { const i = Math.min(n - 1, Math.floor(ms / PASSO)); for (let d = 0; d < 6; d++) for (const j of [i - d, i + d]) if (j >= 0 && j < n && curva.st[j] === curva.st[j]) return [x(ms / PASSO - 0.5), y(curva.st[j])]; return null; })() : null;
   return (
     <View accessible accessibilityLabel={`Desenho da melodia. Sílaba principal: ${c[0].replace('`', '')}`}>
-      <View style={{ width: largura, height: altura, borderRadius: 22, backgroundColor: cor.fundo2, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
+      <View style={{ width: largura, height: altura, borderRadius: 24, backgroundColor: cor.fundo2, borderWidth: 2, borderColor: cor.borda, overflow: 'hidden' }}>
         <Svg width={largura} height={altura}>
           <Path d={`M${x(c[1] / PASSO - 0.5)} 0H${x(c[2] / PASSO - 0.5)}V${altura}H${x(c[1] / PASSO - 0.5)}Z`} fill="rgba(255,176,32,0.09)" />
-          <Line x1={14} x2={largura - 14} y1={y(0)} y2={y(0)} stroke="rgba(255,255,255,0.10)" strokeWidth={1} strokeDasharray="4 6" />
+          <Line x1={14} x2={largura - 14} y1={y(0)} y2={y(0)} stroke={cor.borda} strokeWidth={2} strokeDasharray="4 7" />
           <Path d={certa} stroke="rgba(245,241,234,0.24)" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           {aoVivo ? <Path d={aoVivo} stroke={cor.ambar} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
           {voce ? <Path d={voce} stroke={tinta} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}

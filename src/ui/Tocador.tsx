@@ -3,7 +3,8 @@ import { ActivityIndicator, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Pause, Play, RotateCcw, RotateCw } from 'lucide-react-native';
 import { relogio, type Som } from '../audio/som';
-import { cor } from '../theme';
+import { cor, fonte } from '../theme';
+import { Redondo } from './Redondo';
 import { T } from './Texto';
 import { Pressable } from './Toque';
 
@@ -11,12 +12,12 @@ import { Pressable } from './Toque';
 export function Tocador({ som, compacto }: { som: Som; compacto?: boolean }) {
   const [larg, setLarg] = useState(1);
   const [arrasta, setArrasta] = useState<number | null>(null);
-  const x0 = useRef(0), g = compacto ? 58 : 76;
+  const x0 = useRef(0), g = compacto ? 64 : 88;
   const f = arrasta ?? (som.ms ? Math.min(1, som.pos / som.ms) : 0);
   const pulo = (s: number) => (
     <Pressable accessibilityRole="button" accessibilityLabel={s < 0 ? 'Voltar 10 segundos' : 'Avançar 10 segundos'} hitSlop={10} onPress={() => { Haptics.selectionAsync().catch(() => {}); som.ir(som.pos + s * 1000); }} style={({ pressed }) => ({ width: 52, height: 52, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-      {s < 0 ? <RotateCcw size={28} color={cor.texto} /> : <RotateCw size={28} color={cor.texto} />}
-      <T style={{ position: 'absolute', fontSize: 9, lineHeight: 11, color: cor.texto }}>10</T>
+      {s < 0 ? <RotateCcw size={32} color={cor.texto} strokeWidth={2.4} /> : <RotateCw size={32} color={cor.texto} strokeWidth={2.4} />}
+      <T style={{ position: 'absolute', fontFamily: fonte.b, fontSize: 10, lineHeight: 12, color: cor.texto }}>10</T>
     </Pressable>
   );
   return (
@@ -31,15 +32,15 @@ export function Tocador({ som, compacto }: { som: Som; compacto?: boolean }) {
         onResponderRelease={() => { if (arrasta !== null) som.ir(arrasta * som.ms); setArrasta(null); }}
         style={{ height: 30, justifyContent: 'center' }}
       >
-        <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.12)' }}><View style={{ width: `${f * 100}%`, height: 6, borderRadius: 3, backgroundColor: cor.ambar }} /></View>
-        <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, f * larg - 8), width: 16, height: 16, borderRadius: 8, backgroundColor: cor.ambar }} />
+        <View pointerEvents="none" style={{ height: 12, borderRadius: 6, backgroundColor: cor.desligado }}><View style={{ width: `${f * 100}%`, height: 12, borderRadius: 6, backgroundColor: cor.ambar }} /></View>
+        <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(larg - 24, f * larg - 12)), width: 24, height: 24, borderRadius: 12, backgroundColor: cor.ambar, borderWidth: 4, borderColor: cor.texto }} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: compacto ? -8 : -10 }}><T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{relogio(arrasta === null ? som.pos : arrasta * som.ms)}</T><T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{relogio(som.ms)}</T></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 26, marginTop: compacto ? -20 : 0 }}>
         {pulo(-10)}
-        <Pressable accessibilityRole="button" accessibilityLabel={som.tocando ? 'Pausar' : 'Tocar'} disabled={!som.pronto} onPress={() => { Haptics.selectionAsync().catch(() => {}); if (som.tocando) som.pausar(); else som.tocar(); }} style={({ pressed }) => ({ width: g, height: g, borderRadius: g / 2, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
-          {!som.pronto ? <ActivityIndicator color={cor.ambarTexto} /> : som.tocando ? <Pause size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} /> : <Play size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} style={{ marginLeft: 4 }} />}
-        </Pressable>
+        <Redondo rot={som.tocando ? 'Pausar' : 'Tocar'} tam={g} tipo="principal" onPress={() => { if (!som.pronto) return; if (som.tocando) som.pausar(); else som.tocar(); }}>
+          {!som.pronto ? <ActivityIndicator color={cor.ambarTexto} /> : som.tocando ? <Pause size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} /> : <Play size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} strokeLinejoin="round" style={{ marginLeft: 4 }} />}
+        </Redondo>
         {pulo(10)}
       </View>
     </View>

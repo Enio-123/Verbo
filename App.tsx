@@ -4,22 +4,21 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MarckScript_400Regular } from '@expo-google-fonts/marck-script';
 import { useFonts } from 'expo-font';
-import { Dumbbell, Flame, Route, RotateCcw, User } from 'lucide-react-native';
 import { prepararVozes } from './src/audio/tocar';
 import { curso } from './src/curso';
 import { gerarLicao, regraId } from './src/motor/gerador';
-import { ineditasLivres, regraDe } from './src/motor/progresso';
+import { ineditasLivres, regraDe, unidadeAtual } from './src/motor/progresso';
 import { NavCtx, sairDaTela, type Tela } from './src/nav';
-import { cor, fonte, raio } from './src/theme';
-import { Fundo } from './src/ui/Fundo';
-import { ComVidro, Vidro } from './src/ui/Vidro';
+import { cor, fonte, LETRAS } from './src/theme';
+import { Bandeira } from './src/ui/Bandeira';
 import { Botao } from './src/ui/Botao';
 import { Folha } from './src/ui/Folha';
+import { Gota } from './src/ui/Gota';
 import { ProvedorRaioX } from './src/ui/RaioX';
 import { ProvedorTela } from './src/ui/ProvedorTela';
 import { Rede } from './src/ui/Rede';
+import { Glifo, Simbolo, type NomeSimbolo } from './src/ui/Simbolo';
 import { T } from './src/ui/Texto';
-import { Base, Topo } from './src/ui/Topo';
 import { Pressable } from './src/ui/Toque';
 import { ProvedorEstado, hojeLocal, ofensivaAtual, ofensivaAoConcluir, useEstado } from './src/store';
 import { Trilha } from './src/telas/Trilha';
@@ -31,26 +30,19 @@ import { Entrar } from './src/telas/Entrar';
 import { TELAS } from './src/telas';
 import { pararFala } from './src/voz';
 
-// Inter Tight com âncoras de acento nas vogais russas, para o sinal da sílaba forte ficar no meio da letra e solto da maiúscula (ferramentas-ru/scripts/fontes.py).
-const INTER = {
-  InterTight_400Regular: require('./assets/fontes/InterTight_400Regular.ttf'),
-  InterTight_500Medium: require('./assets/fontes/InterTight_500Medium.ttf'),
-  InterTight_600SemiBold: require('./assets/fontes/InterTight_600SemiBold.ttf'),
-  InterTight_700Bold: require('./assets/fontes/InterTight_700Bold.ttf'),
-};
-
 type Aba = 'trilha' | 'praticar' | 'revisao' | 'perfil';
-const ABAS: { k: Aba; rot: string; I: any }[] = [
-  { k: 'trilha', rot: 'Trilha', I: Route },
-  { k: 'praticar', rot: 'Praticar', I: Dumbbell },
-  { k: 'revisao', rot: 'Revisão', I: RotateCcw },
-  { k: 'perfil', rot: 'Perfil', I: User },
+const ABAS: { k: Aba; rot: string; nome?: NomeSimbolo }[] = [
+  { k: 'trilha', rot: 'Trilha', nome: 'casa' },
+  { k: 'praticar', rot: 'Praticar', nome: 'peca' },
+  { k: 'revisao', rot: 'Revisão', nome: 'cerebro' },
+  { k: 'perfil', rot: 'Perfil' },
 ];
 
 function Raiz() {
   const ins = useSafeAreaInsets();
   const { estado, carregado, modo, registrar, concluirLicao, fazer, mudar, oferta, responderOferta } = useEstado();
   const [aba, setAba] = useState<Aba>('trilha');
+  const [niveis, setNiveis] = useState(false);
   const [pilha, setPilha] = useState<Tela[]>([]);
   const aberta = pilha[pilha.length - 1];
   const of = ofensivaAtual(estado);
@@ -76,13 +68,13 @@ function Raiz() {
     });
     return () => s.remove();
   }, [aberta, aba, modo]);
-  const topo = ins.top + 72, baixo = ins.bottom + 92;
   const abrirLicao = useCallback((u: Parameters<typeof gerarLicao>[0], n: number) => {
     const l = gerarLicao(u, n, { revisao: montarRevisao(itensVencidos(estado.cartoes).filter(id => id !== regraId(u.id)), uid => regraDe(estado, uid).vistas, 3), inedita: uid => ineditasLivres(estado, uid), visto: id => !!estado.cartoes[id] });
     nav.ir({ k: 'licao', id: l.id, titulo: `${u.titulo}, ${l.titulo.toLowerCase()}`, ex: l.ex, ouvido: true });
   }, [estado]);
 
   const soltas = Object.keys(oferta?.feitas ?? {}).length;
+  const vencidos = useMemo(() => itensVencidos(estado.cartoes).length, [estado.cartoes, aberta, aba]);
   if (!carregado) return <View style={{ flex: 1, backgroundColor: cor.fundo }} />;
 
   let conteudo: React.ReactNode;
@@ -102,50 +94,47 @@ function Raiz() {
   } else if (aberta) {
     const C = TELAS[aberta.k];
     conteudo = <C key={`${pilha.length}-${aberta.k}`} {...aberta} />;
-  } else conteudo = aba === 'trilha' ? <Trilha topo={topo} baixo={baixo} abrir={abrirLicao} /> : aba === 'praticar' ? <Praticar topo={topo} baixo={baixo} /> : aba === 'revisao' ? <Revisao topo={topo} baixo={baixo} comecar={() => abrirLicao(curso[0], 0)} /> : <Perfil topo={topo} baixo={baixo} />;
+  } else conteudo = aba === 'trilha' ? <Trilha abrir={abrirLicao} niveis={niveis} fecharNiveis={() => setNiveis(false)} /> : aba === 'praticar' ? <Praticar /> : aba === 'revisao' ? <Revisao comecar={() => abrirLicao(curso[0], 0)} /> : <Perfil />;
 
-  const barras = (
-    <>
-      <Topo barra={ins.top + 10} />
-      <Base margem={ins.bottom} />
-      <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20 }}>
-        <T style={{ fontFamily: fonte.b, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, flex: 1 }}>Verbo</T>
-        <View accessible accessibilityLabel={`Ofensiva de ${of} ${of === 1 ? 'dia' : 'dias'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Flame size={22} color={of ? cor.ambar : cor.fraco} fill={of ? cor.ambar : 'transparent'} />
-          <T style={{ fontFamily: fonte.b, fontSize: 18, color: of ? cor.ambar : cor.fraco }}>{of}</T>
+  const nivel = curso[unidadeAtual(estado)].nivel;
+  const cima = (
+    <View style={{ paddingTop: ins.top, backgroundColor: cor.fundo, zIndex: 2 }}>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Níveis do curso. Você está no ${nivel === 'Alfabeto' ? 'alfabeto' : nivel}`} onPress={() => { setAba('trilha'); setNiveis(true); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 9, height: 46, paddingHorizontal: 8, borderRadius: 14, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}>
+          <Bandeira pais="ru" />
+          <T style={{ fontFamily: fonte.b, fontSize: 18 }}>{nivel}</T>
+          <Glifo nome="seta" cor={cor.mudo} tam={22} />
+        </Pressable>
+        <View accessible accessibilityLabel={`Ofensiva de ${of} ${of === 1 ? 'dia' : 'dias'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 46, paddingHorizontal: 8 }}>
+          <Simbolo nome="fogo" tam={29} apagado={!of} />
+          <T style={{ fontFamily: fonte.b, fontSize: 18, color: of ? cor.destaque : cor.fraco }}>{of}</T>
         </View>
-      </Vidro>
-      <Vidro raio={raio.total} interativo style={{ position: 'absolute', bottom: ins.bottom + 14, left: 16, right: 16, maxWidth: 420, marginHorizontal: 'auto', height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
-        {ABAS.map(({ k, rot, I }) => {
-          const on = aba === k;
-          return (
-            <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={rot} onPress={() => setAba(k)} style={{ flex: 1, height: 54, borderRadius: raio.total, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? 'rgba(255,255,255,0.10)' : 'transparent' }}>
-              <I size={22} color={on ? cor.ambar : cor.mudo} strokeWidth={on ? 2.4 : 2} />
-              <T style={{ fontFamily: on ? fonte.s : fonte.m, fontSize: 12, lineHeight: 16, color: on ? cor.ambar : cor.mudo }}>{rot}</T>
-            </Pressable>
-          );
-        })}
-      </Vidro>
-    </>
+      </View>
+    </View>
+  );
+  const abas = (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingTop: 8, paddingBottom: ins.bottom + 8, paddingHorizontal: 10, borderTopWidth: 2, borderColor: cor.linha, backgroundColor: cor.fundo }}>
+      {ABAS.map(({ k, rot, nome }) => {
+        const on = aba === k;
+        return (
+          <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={k === 'revisao' && vencidos ? `${rot}, ${vencidos} pra revisar` : rot} onPress={() => setAba(k)} style={{ flex: 1, alignItems: 'center' }}>
+            <View style={{ width: 62, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on ? cor.ambarBeira : 'transparent', backgroundColor: on ? cor.ambarEscuro : 'transparent' }}>
+              {nome ? <Simbolo nome={nome} tam={34} /> : <Gota tam={38} parada chapeu={null} />}
+              {k === 'revisao' && vencidos ? <View style={{ position: 'absolute', right: 9, top: 6, width: 13, height: 13, borderRadius: 7, backgroundColor: cor.errado, borderWidth: 2, borderColor: on ? cor.ambarEscuro : cor.fundo }} /> : null}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
   );
   const dentro = <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{conteudo}</KeyboardAvoidingView>;
   return (
     <NavCtx.Provider value={nav}>
       <ProvedorRaioX>
         <View style={{ flex: 1, backgroundColor: cor.fundo }}>
-          {modo && !aberta ? (
-            <ComVidro barras={barras}>
-              <Fundo />
-              {dentro}
-            </ComVidro>
-          ) : (
-            <>
-              <Fundo />
-              {dentro}
-            </>
-          )}
+          {modo && !aberta ? <>{cima}{dentro}{abas}</> : dentro}
           <Folha aberta={!!oferta && modo?.tipo === 'conta'} fechar={() => responderOferta(false)}>
-            <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Juntar com esta conta?</T>
+            <T v="sub">Juntar com esta conta?</T>
             <T style={{ color: cor.mudo }}>{`Este celular tem ${soltas === 1 ? '1 lição feita' : `${soltas} lições feitas`} sem conta. Dá pra levar pra conta de ${modo?.tipo === 'conta' ? modo.sessao.nome : ''}, junto com o que ela já tem.`}</T>
             <Botao titulo="Juntar" onPress={() => responderOferta(true)} />
             <Botao tipo="secundario" titulo="Deixar separado" onPress={() => responderOferta(false)} />
@@ -157,7 +146,7 @@ function Raiz() {
 }
 
 export default function App() {
-  const [ok] = useFonts({ ...INTER, MarckScript_400Regular });
+  const [ok] = useFonts({ ...LETRAS, MarckScript_400Regular });
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />

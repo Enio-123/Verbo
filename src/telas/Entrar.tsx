@@ -1,21 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca, raio } from '../theme';
 import { T } from '../ui/Texto';
 import { Botao } from '../ui/Botao';
+import { Gota } from '../ui/Gota';
 import { useEstado } from '../store';
 import * as nuvem from '../nuvem';
 
 function Campo({ rotulo, ...p }: React.ComponentProps<typeof TextInput> & { rotulo: string }) {
   return (
     <View style={{ gap: 6 }}>
-      <T v="mini" style={{ color: cor.texto }}>{rotulo}</T>
+      <T v="rotulo">{rotulo}</T>
       <TextInput
         {...p}
         accessibilityLabel={rotulo}
         placeholderTextColor={cor.fraco}
-        style={{ minHeight: 54, borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, backgroundColor: cor.material, color: cor.texto, fontFamily: fonte.m, fontSize: 17, paddingHorizontal: 16 }}
+        style={{ minHeight: 56, borderRadius: raio.m, borderWidth: 2, borderColor: cor.borda, backgroundColor: cor.cartao, color: cor.texto, fontFamily: fonte.m, fontSize: 17, paddingHorizontal: 16 }}
       />
     </View>
   );
@@ -59,17 +60,18 @@ export function Entrar() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: ins.top + 56, paddingBottom: ins.bottom + 24, paddingHorizontal: 24, justifyContent: 'space-between', gap: 32 }} keyboardShouldPersistTaps="handled">
-        <View style={{ gap: 8 }}>
-          <T style={{ fontFamily: fonte.b, fontSize: 48, lineHeight: 52, letterSpacing: -1.2 }}>Verbo</T>
-          <T style={{ color: cor.mudo, fontSize: 18 }}>Russo do alfabeto à fluência.</T>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: ins.top + 28, paddingBottom: ins.bottom + 20, paddingHorizontal: 22, justifyContent: 'space-between', gap: 24 }} keyboardShouldPersistTaps="handled">
+        <View style={{ alignItems: 'center' }}>
+          <Gota tam={150} />
+          <T style={{ fontFamily: fonte.b, fontSize: 44, lineHeight: 54, color: cor.destaque }}>Verbo</T>
+          <T style={{ color: cor.mudo, fontSize: 18, textAlign: 'center' }}>Russo do alfabeto à fluência.</T>
         </View>
 
         <View style={{ gap: 16 }}>
-          <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: cor.material, borderRadius: raio.total, padding: 4, borderWidth: 1, borderColor: cor.linha }}>
+          <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: cor.desligado, borderRadius: 20, padding: 4 }}>
             {[['Entrar', false], ['Criar conta', true]].map(([r, v]) => (
-              <Pressable key={String(r)} accessibilityRole="tab" accessibilityState={{ selected: criar === v }} onPress={() => { setCriar(v as boolean); setErro(''); }} style={{ flex: 1, height: 44, borderRadius: raio.total, alignItems: 'center', justifyContent: 'center', backgroundColor: criar === v ? 'rgba(255,255,255,0.10)' : 'transparent' }}>
-                <T style={{ fontFamily: fonte.s, color: criar === v ? cor.ambar : cor.mudo }}>{r as string}</T>
+              <Pressable key={String(r)} accessibilityRole="tab" accessibilityState={{ selected: criar === v }} onPress={() => { setCriar(v as boolean); setErro(''); }} style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center', ...(criar === v ? peca({ raio: 16 }) : null) }}>
+                <T style={{ fontFamily: fonte.s, color: criar === v ? cor.destaque : cor.mudo }}>{r as string}</T>
               </Pressable>
             ))}
           </View>

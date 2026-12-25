@@ -29,14 +29,14 @@ export function Escolha({ ex, travado, onPronto }: PropsEx<E>) {
     <View>
       <Enunciado>{comAcento(ex.enunciado)}</Enunciado>
       {ex.t === 'escolha' && ex.grande ? (
-        <Linha style={{ marginBottom: 28 }}>
-          {ex.audio ? <BotaoSom texto={ex.audio} tam={52} quem={quem} /> : null}
+        <Linha style={{ marginBottom: 24, gap: 14 }}>
+          {ex.audio ? <BotaoSom texto={ex.audio} tam={58} quem={quem} /> : null}
           {ex.grande.length <= 2
-            ? <T style={{ fontFamily: fonte.s, fontSize: 72, lineHeight: 84, color: cor.texto }}>{ex.grande}</T>
+            ? <T style={{ fontFamily: fonte.b, fontSize: 72, lineHeight: 92, color: cor.texto }}>{ex.grande}</T>
             : <Ru texto={ex.grande} tam={34} peso="s" style={{ flex: 1 }} voz={{ quem }} />}
         </Linha>
       ) : ex.t === 'escolha' && ex.audio ? (
-        <Linha style={{ justifyContent: 'center', marginBottom: 26 }}><BotaoSom texto={ex.audio} tam={84} quem={quem} /><BotaoSom texto={ex.audio} tam={56} lento quem={quem} /></Linha>
+        <Linha style={{ justifyContent: 'center', marginBottom: 26 }}><BotaoSom texto={ex.audio} tam={104} quem={quem} /><BotaoSom texto={ex.audio} tam={64} lento quem={quem} /></Linha>
       ) : null}
       {ex.t === 'escolha' && !ex.grande && ex.audio && travado ? <Ru texto={ex.audio} centro style={{ marginBottom: 18 }} voz={{ quem }} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -50,10 +50,10 @@ export function Escolha({ ex, travado, onPronto }: PropsEx<E>) {
               estado={travado ? (i === ex.certa ? 'certo' : i === sel ? 'errado' : undefined) : undefined}
               raiox={ru && o.texto.length > 2 && travado ? o.texto : undefined}
               onPress={travado ? undefined : () => { setSel(i); if (o.audio) falar(o.audio); }}
-              style={imagem ? { width: '47%', flexGrow: 1, alignItems: 'center', paddingVertical: 22, gap: 14 } : { width: '100%' }}
+              style={imagem ? { width: '46%', flexGrow: 1, alignItems: 'center', paddingTop: 18, paddingBottom: 12, paddingHorizontal: 8, gap: 10 } : { width: '100%' }}
             >
-              {imagem ? <Ilustracao nome={o.img} tam={60} /> : null}
-              <T tela={false} style={{ fontFamily: fonte.m, fontSize: ru && o.texto.length <= 2 ? 32 : ru ? 20 : 18, textAlign: imagem ? 'center' : 'left' }}>{comAcento(o.texto)}</T>
+              {imagem ? <Ilustracao nome={o.img} tam={88} /> : null}
+              <T tela={false} style={{ fontFamily: fonte.s, fontSize: ru && o.texto.length <= 2 ? 32 : ru ? 20 : 18, lineHeight: ru && o.texto.length <= 2 ? 42 : 27, textAlign: imagem ? 'center' : 'left' }}>{comAcento(o.texto)}</T>
             </Cartao>
           );
         })}

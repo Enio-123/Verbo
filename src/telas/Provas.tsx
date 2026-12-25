@@ -14,14 +14,14 @@ import { comAcento, embaralhar } from '../motor/texto';
 import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, raio, peca } from '../theme';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { FraseComBuraco } from '../exercicios/Lacuna';
 import { Botao } from '../ui/Botao';
 import { BalaoMeu, Entrada } from '../ui/Chat';
 import { ComoFala } from '../ui/ComoFala';
 import { ListaConsertos } from '../ui/Consertos';
-import { caixa, Folha } from '../ui/Folha';
+import { Folha, caixa } from '../ui/Folha';
 import { Gota } from '../ui/Gota';
 import { FalaCorrigida } from '../ui/Microfone';
 import { Barra, Quadro } from '../ui/Quadro';
@@ -43,14 +43,14 @@ const PARTES = [
   { nome: 'Escrita', I: PenLine, sub: (n: string) => `Um texto de pelo menos ${prova(n)!.escrever.min} palavras` },
   { nome: 'Fala', I: Mic, sub: (n: string) => `${prova(n)!.falar.length} perguntas pra responder em voz alta` },
 ];
-const tomDaNota = (x: number) => (x >= PASSA ? cor.certo : x >= TOLERA ? '#FFD166' : cor.errado);
+const tomDaNota = (x: number) => (x >= PASSA ? cor.certo : x >= TOLERA ? cor.quase : cor.errado);
 const frase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Barra da nota com o risco dos 66%. */
 function Nota({ valor }: { valor: number }) {
   return (
     <View accessible accessibilityLabel={`${valor}%. Passa com ${PASSA}%`} style={{ height: 14, justifyContent: 'center' }}>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}><View style={{ width: `${valor}%`, height: 6, backgroundColor: tomDaNota(valor) }} /></View>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: cor.desligado, overflow: 'hidden' }}><View style={{ width: `${valor}%`, height: 6, backgroundColor: tomDaNota(valor) }} /></View>
       <View style={{ position: 'absolute', left: `${PASSA}%`, width: 2, height: 14, borderRadius: 1, backgroundColor: cor.texto }} />
     </View>
   );
@@ -129,11 +129,11 @@ export function TelaProva({ nivel }: { nivel: string }) {
           <T style={{ color: cor.mudo }}>As mesmas cinco partes da prova oficial, em tamanho menor. Você faz uma de cada vez e a correção aparece quando entrega. Passa com {PASSA}% em cada uma, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</T>
         </View>
       )}
-      <View style={{ borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden', marginBottom: 14 }}>
+      <View style={{ ...peca(), overflow: 'hidden', marginBottom: 14 }}>
         {PARTES.map((p, i) => {
           const n = notas[i];
           return (
-            <Pressable key={p.nome} accessibilityRole="button" accessibilityLabel={`${p.nome}. ${n === null ? p.sub(nivel) : `${n}%`}`} onPress={() => abrir(i)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 74, borderTopWidth: i ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent' })}>
+            <Pressable key={p.nome} accessibilityRole="button" accessibilityLabel={`${p.nome}. ${n === null ? p.sub(nivel) : `${n}%`}`} onPress={() => abrir(i)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 74, borderTopWidth: i ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}>
               <p.I size={24} color={cor.ambar} strokeWidth={2} />
               <View style={{ flex: 1, gap: 3 }}><T style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T>{n === null ? <T v="mini">{p.sub(nivel)}</T> : <Nota valor={n} />}</View>
               {n === null ? null : <T style={{ fontFamily: fonte.b, fontSize: 18, minWidth: 52, textAlign: 'right', color: tomDaNota(n) }}>{n}%</T>}
@@ -178,7 +178,7 @@ function ErrosGramatica({ erros, total }: { erros: { q: Questao; dada: string }[
         {erros.map(({ q, dada }) => {
           const cheia = q.ru.replace('___', q.certa);
           return (
-            <View key={q.uid + q.item} style={{ ...caixa, flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+            <View key={q.uid + q.item} style={{ ...caixa(), flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <View style={{ flex: 1, gap: 4 }}>
                 <FraseComBuraco ru={q.ru} sel={q.certa} tam={19} />
                 <T tela={false} v="mini">{q.pt}</T>
@@ -218,7 +218,7 @@ function RevisaoTexto({ t, r, audio }: { t: TextoProva; r: Respostas; audio?: bo
         {t.perguntas.map((q, n) => {
           const certo = r[n] === 0, I = certo ? Check : X;
           return (
-            <View key={n} style={{ ...caixa, flexDirection: 'row', gap: 12 }}>
+            <View key={n} style={{ ...caixa(), flexDirection: 'row', gap: 12 }}>
               <I size={20} color={certo ? cor.certo : cor.errado} strokeWidth={2.6} style={{ marginTop: 3 }} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Ru texto={q.q} tam={17} />
@@ -272,8 +272,8 @@ function Escuta({ nivel, sair, acabar }: PropsParte) {
   return (
     <Quadro titulo="Escuta" sair={sair} fechar rodape={<Botao titulo={!vezes ? 'Ouça primeiro' : entregar(falta)} desativado={falta > 0 || !vezes || tocando} onPress={() => acabar(notaDas(t, r), <RevisaoTexto t={t} r={r} audio />)} />}>
       <T v="titulo" style={{ marginBottom: 14 }}>{comAcento(t.titulo)}</T>
-      <View style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Ouvir o áudio da prova" disabled={tocando || !resta} onPress={tocar} style={({ pressed }) => ({ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: tocando || !resta ? cor.materialForte : cor.ambar, opacity: pressed ? 0.85 : 1 })}><Volume2 size={27} color={tocando ? cor.ambar : resta ? cor.ambarTexto : cor.fraco} /></Pressable>
+      <View style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Ouvir o áudio da prova" disabled={tocando || !resta} onPress={tocar} style={({ pressed }) => ({ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: tocando || !resta ? cor.cartao2 : cor.ambar, opacity: pressed ? 0.85 : 1 })}><Volume2 size={27} color={tocando ? cor.ambar : resta ? cor.ambarTexto : cor.fraco} /></Pressable>
         <View style={{ flex: 1, gap: 8 }}>
           {tocando ? <><T style={{ fontFamily: fonte.s }}>Ouvindo</T><View style={{ height: 10, flexDirection: 'row' }}><Barra valor={(linha + 1) / t.linhas.length} /></View></> : <T>{!vezes ? `Leia as perguntas antes. O áudio toca ${max === 1 ? 'uma vez só' : 'duas vezes'}, como na prova oficial.` : resta ? 'Dá pra ouvir mais uma vez.' : 'O áudio acabou. Responda com o que você lembra.'}</T>}
         </View>
@@ -317,7 +317,7 @@ function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave:
         ref={caixaTxt} value={txt} multiline autoFocus showSoftInputOnFocus={!proprio} autoCorrect={false} spellCheck={false} selection={proprio ? sel : undefined}
         onChangeText={por} onSelectionChange={e => andar(e.nativeEvent.selection)}
         placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} accessibilityLabel="Seu texto em russo" textAlignVertical="top"
-        style={{ minHeight: 190, borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, backgroundColor: cor.material, color: cor.texto, fontFamily: fonte.m, fontSize: 19, lineHeight: 28, padding: 16 }}
+        style={{ minHeight: 190, borderRadius: raio.m, borderWidth: 2, borderColor: cor.borda, backgroundColor: cor.cartao, color: cor.texto, fontFamily: fonte.m, fontSize: 19, lineHeight: 28, padding: 16 }}
       />
       <Pressable accessibilityRole="button" onPress={() => { caixaTxt.current?.blur(); setProprio(x => !x); setTimeout(() => caixaTxt.current?.focus(), 120); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14 }}><Keyboard size={19} color={cor.mudo} /><T v="mini">{proprio ? 'Usar o teclado do celular' : 'Usar o teclado russo do app'}</T></Pressable>
     </Quadro>
@@ -328,7 +328,7 @@ function RevisaoEscrita({ e, txt }: { e: ReturnType<typeof avaliarEscrita>; txt:
     <View style={{ gap: 24 }}>
       <View style={{ gap: 10 }}>
         <T v="rotulo">O que o enunciado pediu</T>
-        <View style={{ ...caixa, gap: 10 }}>
+        <View style={{ ...caixa(), gap: 10 }}>
           {e.assuntos.map(a => { const I = a.ok ? Check : X; return <View key={a.nome} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><I size={19} color={a.ok ? cor.certo : cor.errado} strokeWidth={2.6} /><T style={{ flex: 1 }}>{frase(a.nome)}</T></View>; })}
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>{e.palavras >= e.min ? <Check size={19} color={cor.certo} strokeWidth={2.6} /> : <X size={19} color={cor.errado} strokeWidth={2.6} />}<T style={{ flex: 1 }}>{e.palavras} palavras, de {e.min} pedidas</T></View>
         </View>
@@ -391,7 +391,7 @@ function RevisaoFala({ rs }: { rs: ReturnType<typeof avaliarFalaProva>[] }) {
   return (
     <View style={{ gap: 12 }}>
       {rs.map((r, k) => (
-        <View key={k} style={{ ...caixa, gap: 8 }}>
+        <View key={k} style={{ ...caixa(), gap: 8 }}>
           <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1, gap: 2 }}><Ru texto={r.ru} tam={18} cores="nao" /><T tela={false} v="mini">{r.pt}</T></View><T style={{ fontFamily: fonte.b, fontSize: 17, color: tomDaNota(r.nota) }}>{r.nota}%</T></View>
           {r.a ? <FalaCorrigida a={r.a} tam={18} /> : null}
           {!r.assunto ? <T>O app não achou a resposta pra esta pergunta no que ouviu.</T> : null}

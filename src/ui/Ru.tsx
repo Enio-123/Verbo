@@ -20,7 +20,7 @@ export function partes(w: string, fim: number): [string, string, string] {
 }
 export const RUSSA = /[А-Яа-яЁё]/;
 export type Marca = 'certo' | 'quase' | 'errado' | 'apagado';
-const COR_MARCA: Record<Marca, string> = { certo: cor.certo, quase: '#FFD166', errado: cor.errado, apagado: cor.fraco };
+const COR_MARCA: Record<Marca, string> = { certo: cor.certo, quase: cor.quase, errado: cor.errado, apagado: cor.fraco };
 
 type Props = {
   texto: string; tam?: number; peso?: keyof typeof fonte; cor?: string; centro?: boolean; style?: StyleProp<ViewStyle>;
@@ -36,7 +36,7 @@ export function Palavra({ ru, frase, i = 0, onPress, children, style }: { ru: st
     <Pressable accessibilityRole="button" accessibilityLabel={comAcento(nucleo(ru) || ru)} accessibilityHint="Toque pra ouvir, segure pra ver o raio-x" hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }} delayLongPress={320}
       onPress={onPress ?? (() => falar(nucleo(ru).toLowerCase()))}
       onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); raiox(frase ?? nucleo(ru), frase ? i : 0); }}
-      style={({ pressed }) => [{ borderRadius: 6, backgroundColor: pressed ? 'rgba(255,255,255,0.12)' : 'transparent' }, style]}>
+      style={({ pressed }) => [{ borderRadius: 6, backgroundColor: pressed ? cor.cartao2 : 'transparent' }, style]}>
       {children}
     </Pressable>
   );
@@ -74,7 +74,7 @@ export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: bas
             delayLongPress={320}
             onPress={() => (aoTocar ? aoTocar(i, t) : falar(nucleo(w).toLowerCase(), voz))}
             onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); antesDoRaioX?.(); raiox(texto, i); }}
-            style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? 'rgba(255,255,255,0.12)' : destaque?.has(i) ? 'rgba(255,176,32,0.2)' : 'transparent' })}
+            style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? cor.desligado : destaque?.has(i) ? cor.ambarEscuro : 'transparent' })}
           >
             {txt}
           </Pressable>

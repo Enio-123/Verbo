@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { avaliarFala } from '../motor/fala';
 import { nucleo, simples } from '../motor/lexico';
 import { comAcento } from '../motor/texto';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, raio, peca } from '../theme';
 import { BotaoSom } from '../exercicios/comum';
 import { temClipe } from '../voz';
 import { Palavra, RUSSA } from './Ru';
@@ -47,7 +47,7 @@ export function ListaConsertos({ itens, titulo, comum }: { itens: ItemConserto[]
     <View style={{ alignSelf: 'stretch', gap: 10 }}>
       <T v="rotulo">{titulo ?? `${quantas(itens.length)} pra consertar na fala`}</T>
       {itens.map((f, i) => (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha }}>
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, ...peca({ raio: raio.m }) }}>
             <View style={{ flex: 1, gap: 4 }}>
               {f.dito ? <T tela={false} style={{ color: cor.mudo, textDecorationLine: 'line-through', fontFamily: fonte.m }}>{f.dito}</T> : null}
               <FraseCerta ru={f.ru} dito={f.dito} />

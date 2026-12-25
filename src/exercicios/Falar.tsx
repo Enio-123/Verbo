@@ -7,6 +7,7 @@ import { nucleo } from '../motor/lexico';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
 import { cor } from '../theme';
+import { Balao } from '../ui/Balao';
 import { Botao } from '../ui/Botao';
 import { FalaCorrigida, Microfone } from '../ui/Microfone';
 import { Ru } from '../ui/Ru';
@@ -24,7 +25,7 @@ function avaliar(alternativas: string[], ru: string, falo: Falo): Avaliacao {
 /** A primeira frase em que faz diferença pergunta como a pessoa fala de si. */
 function QuemFala() {
   const { mudar } = useEstado();
-  const op = (falo: 'm' | 'f', t: string) => <Botao tipo="secundario" titulo={t} style={{ flex: 1, minHeight: 46, paddingHorizontal: 8 }} onPress={() => mudar(e => ({ ...e, ajustes: { ...e.ajustes, falo } }))} />;
+  const op = (falo: 'm' | 'f', t: string) => <Botao tipo="secundario" titulo={t} baixo style={{ flex: 1 }} onPress={() => mudar(e => ({ ...e, ajustes: { ...e.ajustes, falo } }))} />;
   return (
     <View style={{ marginTop: 20, gap: 10 }}>
       <T v="mini">Aqui o final muda conforme quem fala. Como você fala de você?</T>
@@ -51,13 +52,15 @@ export function Falar({ ex, travado, onPronto, onPular }: PropsEx<Extract<Ex, { 
   return (
     <View>
       <Enunciado>Fale esta frase</Enunciado>
-      <Linha style={{ alignItems: 'flex-start' }}>
-        <BotaoSom texto={ex.ru} tam={52} quem={quem} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Ru texto={ex.ru} marcas={a && !mic.ouvindo ? a.marcas : undefined} />
-          {ex.pt ? <T tela={false} v="mini">{ex.pt}</T> : null}
-        </View>
-      </Linha>
+      <Balao humor={mic.ouvindo ? 'pensa' : 'normal'}>
+        <Linha>
+          <BotaoSom texto={ex.ru} tam={46} quem={quem} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Ru texto={ex.ru} tam={21} marcas={a && !mic.ouvindo ? a.marcas : undefined} />
+            {ex.pt ? <T tela={false} v="mini">{ex.pt}</T> : null}
+          </View>
+        </Linha>
+      </Balao>
       {!estado.ajustes.falo && mudaComQuemFala(ex.ru) ? <QuemFala /> : null}
       {a && !mic.ouvindo ? (
         <View style={{ marginTop: 22, gap: 4 }}>

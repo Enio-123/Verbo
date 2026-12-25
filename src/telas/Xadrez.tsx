@@ -9,7 +9,7 @@ import { aberta } from '../motor/progresso';
 import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
@@ -93,7 +93,7 @@ function Ler({ itens, titulo, pt }: { itens: Leitura[]; titulo?: string; pt: str
         if (x.t === 't') return <T key={k} style={{ fontSize: 17, lineHeight: 25, marginVertical: 6 }}>{comAcento(x.pt)}</T>;
         const pc = x.t === 'v' ? pecaDe(x.ru) : undefined;
         return (
-          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha }}>
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, ...peca({ raio: raio.m }) }}>
             {pc ? <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center' }}><PecaX tipo={pc} tam={46} /></View> : null}
             <View style={{ flex: 1 }}><Ru texto={x.ru} tam={20} peso="s" /><T tela={false} v="mini">{x.pt}</T></View>
             <BotaoSom texto={x.ru} tam={46} />
@@ -301,7 +301,7 @@ export function TelaJogo() {
       titulo={fim ? fim.t : dela ? 'Mova a peça dela' : minhaVez ? 'Sua vez' : 'Vez da Gota'} sair={voltar} fechar
       direita={<Gota tam={34} humor={fim ? (fim.venceu ? 'triste' : 'feliz') : pensa ? 'pensa' : dela ? 'fala' : 'normal'} />}
       rodape={fim ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Outra partida" style={{ flex: 1 }} onPress={() => setEu(0)} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : minhaVez && mic ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.ambarEscuro : cor.materialForte, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.ambar : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.ambar} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.ambarEscuro : cor.cartao2, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.ambar : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.ambar} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
       ) : undefined}
     >
       <Faixa alta>
@@ -313,7 +313,7 @@ export function TelaJogo() {
         ) : (
           <View style={{ gap: 4 }}>
             {dito ? <FalaCorrigida a={dito} /> : null}
-            {aviso || ouv.erro ? <T style={{ color: '#FFD166' }}>{aviso || ouv.erro}</T> : dito ? null : <T tela style={{ color: cor.mudo }}>{pensa ? 'Думаю...' : sans.length ? comAcento(lanceRu(sans[sans.length - 1])) : 'Toque numa peça pra ver aonde ela vai'}</T>}
+            {aviso || ouv.erro ? <T style={{ color: cor.quase }}>{aviso || ouv.erro}</T> : dito ? null : <T tela style={{ color: cor.mudo }}>{pensa ? 'Думаю...' : sans.length ? comAcento(lanceRu(sans[sans.length - 1])) : 'Toque numa peça pra ver aonde ela vai'}</T>}
           </View>
         )}
       </Faixa>

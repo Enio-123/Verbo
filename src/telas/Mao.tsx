@@ -113,7 +113,7 @@ function Escrever({ p, progresso, sair, seguir }: { p: Extract<Passo, { t: 'escr
       sair={sair} fechar progresso={progresso} chaveTopo={p.alvo + p.modo} rola={false} tomRodape={res ? (res.ok ? TOM.certo : TOM.quase) : undefined}
       rodape={
         <View style={{ gap: 10 }}>
-          {res ? <View><T tela v="sub" style={{ color: res.ok ? cor.certo : '#FFD166' }}>{res.txt}</T>{res.sub ? <T>{res.sub}</T> : null}</View> : null}
+          {res ? <View><T tela v="sub" style={{ color: res.ok ? cor.certo : cor.quase }}>{res.txt}</T>{res.sub ? <T>{res.sub}</T> : null}</View> : null}
           {res && !res.ok ? <View style={{ flexDirection: 'row', gap: 10 }}>{tentou.current > 1 ? <Botao tipo="secundario" titulo="Seguir" style={{ flex: 1 }} onPress={seguir} /> : null}<Botao titulo="Tentar de novo" style={{ flex: 2 }} onPress={apagar} /></View> : <Botao titulo={res ? 'Continuar' : 'Conferir'} tipo={res ? 'certo' : 'principal'} desativado={!res && !tem} onPress={res ? seguir : conferir} />}
         </View>
       }
@@ -158,7 +158,7 @@ function Papel({ b, aoResponder }: { b: Escrito; aoResponder: (ok: boolean, txt:
       <View accessible accessibilityLabel={`${ONDE[b.onde]} escrito à mão`} style={{ alignSelf: 'center', width: '96%', minHeight: 170, justifyContent: 'center', padding: 24, borderRadius: b.onde === 'quadro' ? 14 : 6, backgroundColor: k.fundo, borderWidth: b.onde === 'quadro' ? 6 : 0, borderColor: '#6B4A2B', transform: [{ rotate: k.gira }], marginTop: 10 }}>
         {linhas.map((l, i) => <T key={i} style={{ fontFamily: 'MarckScript_400Regular', fontSize: 30, lineHeight: 42, color: k.tinta }}>{l}</T>)}
       </View>
-      {sel ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, backgroundColor: cor.material }}><BotaoSom texto={b.ru} tam={46} /><View style={{ flex: 1 }}><Ru texto={b.ru} tam={19} /></View></View> : <T v="sub">O que está escrito?</T>}
+      {sel ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, backgroundColor: cor.cartao }}><BotaoSom texto={b.ru} tam={46} /><View style={{ flex: 1 }}><Ru texto={b.ru} tam={19} /></View></View> : <T v="sub">O que está escrito?</T>}
       <View style={{ gap: 10 }}>
         {ops.map(o => <Cartao key={o} rotulo={o} estado={sel ? (o === b.pt ? 'certo' : o === sel ? 'errado' : undefined) : undefined} onPress={sel ? undefined : () => { setSel(o); falar(b.ru); aoResponder(o === b.pt, o === b.pt ? 'Você leu certo' : 'Não é isso', o === b.pt ? undefined : b.pt); }}><T style={{ fontSize: 17, lineHeight: 24 }}>{o}</T></Cartao>)}
       </View>

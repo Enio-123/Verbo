@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Lightbulb } from 'lucide-react-native';
 import { Ex } from '../motor/gerador';
 import { explicaForca, vogaisDe } from '../motor/som';
 import { META_REGRA, regraDe } from '../motor/progresso';
@@ -11,7 +10,7 @@ import { metodoDe } from '../metodo';
 import { textoLiso } from '../metodo/ler';
 import type { Papel, Pedaco } from '../metodo/tipos';
 import { useEstado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, raio, peca } from '../theme';
 import { Cena, descreveCena } from '../ui/Cena';
 import { COR_PAPEL } from '../ui/cores';
 import { T } from '../ui/Texto';
@@ -20,7 +19,8 @@ import { Palavra, Ru, RUSSA } from '../ui/Ru';
 import { falar } from '../voz';
 import { FraseComBuraco } from './Lacuna';
 import { papeisDe } from './Montar';
-import { BotaoSom, Cartao, Enunciado, Linha, PropsEx } from './comum';
+import { Glifo } from '../ui/Simbolo';
+import { BotaoSom, Cartao, Enunciado, Linha, PropsEx, Selo, tinta } from './comum';
 
 /** Frase com os pedaços marcados pintados: pela cor do papel, ou âmbar quando não é um final. */
 export function Pedacos({ ps, tam = 21, pintar = true, aoTocar }: { ps: Pedaco[]; tam?: number; pintar?: boolean; /** no lugar de ouvir só a palavra tocada */ aoTocar?: () => void }) {
@@ -47,8 +47,8 @@ export function Pontos({ uid, extra = 0 }: { uid: string; extra?: number }) {
   const r = regraDe(estado, uid), n = Math.min(META_REGRA, (r.acesa ? META_REGRA : r.certas.length) + extra);
   return (
     <View accessible accessibilityLabel={`${n} de ${META_REGRA} acertos em frase inédita`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Lightbulb size={17} color={n >= META_REGRA ? cor.ambar : cor.fraco} fill={n >= META_REGRA ? cor.ambar : 'transparent'} />
-      {[0, 1, 2].map(k => <View key={k} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k < n ? cor.ambar : 'rgba(255,255,255,0.14)' }} />)}
+      <Glifo nome="lampada" tam={20} cor={n >= META_REGRA ? cor.ambar : cor.fraco} />
+      {[0, 1, 2].map(k => <View key={k} style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: k < n ? cor.ambar : cor.desligado }} />)}
     </View>
   );
 }
@@ -67,13 +67,13 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
   }, [sel, erro]);
   return (
     <View>
-      <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s, marginBottom: 8 }}>Descubra antes de alguém explicar</T>
+      <Selo nome="lupa">Descubra antes de alguém explicar</Selo>
       <Enunciado conteudo>{comAcento(m.pergunta)}</Enunciado>
       <View style={{ gap: 8, marginBottom: 20 }}>
         {m.pares.map((p, i) => (
-          <View key={i} style={{ flexDirection: 'row', borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
+          <View key={i} style={{ ...peca({ raio: raio.m }), flexDirection: 'row', overflow: 'hidden' }}>
             {([[p.a, p.aPt], [p.b, p.bPt]] as [Pedaco[], string][]).map(([ps, pt], k) => (
-              <Pressable key={k} accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(textoLiso(ps))}`} onPress={() => falar(textoLiso(ps))} style={({ pressed }) => ({ flex: 1, padding: 12, gap: 3, borderLeftWidth: k ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? 'rgba(255,255,255,0.06)' : 'transparent' })}>
+              <Pressable key={k} accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(textoLiso(ps))}`} onPress={() => falar(textoLiso(ps))} style={({ pressed }) => ({ flex: 1, padding: 12, gap: 3, borderLeftWidth: k ? 2 : 0, borderColor: cor.linha, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}>
                 <Pedacos ps={ps} tam={18} aoTocar={() => falar(textoLiso(ps))} />
                 <T tela={false} v="mini">{comAcento(pt)}</T>
               </Pressable>
@@ -89,8 +89,8 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
         ))}
       </View>
       {erro !== null && !travado ? (
-        <View style={{ marginTop: 14, padding: 16, borderRadius: raio.m, backgroundColor: cor.ambarEscuro, gap: 4 }}>
-          <T v="rotulo" style={{ color: cor.ambar }}>Dica</T>
+        <View style={{ ...peca({ fundo: cor.ambarEscuro, borda: cor.ambarBeira, raio: raio.m }), marginTop: 14, padding: 14, gap: 4 }}>
+          <Selo nome="lampada">Dica</Selo>
           <T>{comAcento(`${ops[erro].porque} ${m.dica}`)}</T>
         </View>
       ) : null}
@@ -144,8 +144,8 @@ export function Inedita({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ine
   useEffect(() => { if (travado) falar(ru); }, [travado]);
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>{ler ? 'Leia sem ouvir' : ex.nova ? 'Você nunca viu esta frase' : 'Prove de novo'}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Selo nome="brilho" tom={cor.novo}>{ler ? 'Leia sem ouvir' : ex.nova ? 'Você nunca viu esta frase' : 'Prove de novo'}</Selo>
         <Pontos uid={ex.unidade} />
       </View>
       <Enunciado conteudo={!ler}>{ler ? 'O que está escrito?' : x.pt}</Enunciado>
@@ -178,9 +178,8 @@ export function Acento({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'acen
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 3 }}>
         {ls.map((l, i) => {
           if (!VOG.includes(l.c)) return <T key={i} style={{ fontFamily: fonte.s, fontSize: tam, lineHeight: tam * 1.4, color: cor.texto }}>{l.c}</T>;
-          const c = travado ? (i === forte ? cor.certo : i === sel ? cor.errado : cor.linha) : sel === i ? cor.ambar : 'rgba(255,255,255,0.22)';
           return (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${l.c}, letra ${i + 1}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setSel(i); }} style={{ minWidth: 46, height: 60, borderRadius: 14, borderWidth: 1.5, borderColor: c, alignItems: 'center', justifyContent: 'center', backgroundColor: sel === i && !travado ? 'rgba(255,176,32,0.12)' : 'transparent' }}>
+            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${l.c}, letra ${i + 1}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setSel(i); }} style={{ minWidth: 48, height: 68, borderRadius: 16, ...tinta(travado ? (i === forte ? 'certo' : i === sel ? 'errado' : undefined) : undefined, sel === i && !travado), alignItems: 'center', justifyContent: 'center' }}>
               <T style={{ fontFamily: fonte.s, fontSize: tam, lineHeight: tam * 1.4, color: travado && i === forte ? cor.certo : cor.texto }}>{l.c}{travado && i === forte ? '\u0301' : ''}</T>
             </Pressable>
           );

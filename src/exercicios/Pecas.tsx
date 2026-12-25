@@ -9,7 +9,7 @@ import { familias } from '../conteudo/pecas';
 import { Ex } from '../motor/gerador';
 import { simples } from '../motor/lexico';
 import { comAcento, embaralhar, semAcento } from '../motor/texto';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca, raio } from '../theme';
 import { FundoMapa } from '../ui/Cena';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
@@ -22,7 +22,7 @@ const AREIA = '#D9C08F';
 /** Placa azul de rua, como as da Rússia. */
 export function Placa({ texto, vazia }: { texto: string; vazia?: boolean }) {
   return (
-    <View style={{ alignSelf: 'center', minWidth: 190, paddingHorizontal: 26, paddingVertical: 16, borderRadius: 12, borderWidth: 3, borderColor: vazia ? 'rgba(255,255,255,0.25)' : '#F5F1EA', borderStyle: vazia ? 'dashed' : 'solid', backgroundColor: vazia ? 'transparent' : '#1F5FBF', marginVertical: 18 }}>
+    <View style={{ alignSelf: 'center', minWidth: 190, paddingHorizontal: 26, paddingVertical: 16, borderRadius: 16, borderWidth: 3, borderColor: vazia ? cor.borda : '#FFFFFF', borderStyle: vazia ? 'dashed' : 'solid', backgroundColor: vazia ? 'transparent' : '#1F5FBF', marginVertical: 18 }}>
       <T style={{ fontFamily: fonte.b, fontSize: 28, lineHeight: 38, textAlign: 'center', letterSpacing: 1, color: vazia ? cor.fraco : '#FFFFFF' }}>{texto}</T>
     </View>
   );
@@ -101,7 +101,7 @@ export function MapaAnimado({ c, vez = 0, carro }: { c: Caminho | null; vez?: nu
   const faixa = pts.length > 1 ? dist.map(d => d / fim) : [0, 1];
   const eixo = (k: 0 | 1) => v.interpolate({ inputRange: faixa, outputRange: (pts.length > 1 ? pts : [pts[0], pts[0]]).map(p => (p[k] - 13) * e) });
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="Mapa com uma casa, a calçada e a rua" onLayout={x => setLarg(x.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 320 / 212, borderRadius: raio.m, overflow: 'hidden', backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha }}>
+    <View accessible accessibilityRole="image" accessibilityLabel="Mapa com uma casa, a calçada e a rua" onLayout={x => setLarg(x.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 320 / 212, borderRadius: raio.g, overflow: 'hidden', backgroundColor: cor.cartao, borderWidth: 2, borderColor: cor.borda }}>
       <Svg viewBox="0 0 320 212" width="100%" height="100%">
         <FundoMapa />
         {c ? <Path d={`M${pts.map(p => p.join(' ')).join('L')}`} stroke={cor.ambar} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 9" fill="none" /> : null}
@@ -136,7 +136,7 @@ export function Mapa({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mapa' 
     <View>
       <Enunciado>{`O que ${it.meio === 'carro' ? 'o carro' : 'ele'} ${it.verbo.endsWith('т') ? 'faz' : 'fez'}?`}</Enunciado>
       <MapaAnimado c={it.c} vez={vez} carro={it.meio === 'carro'} />
-      <Pressable accessibilityRole="button" onPress={() => setVez(v => v + 1)} style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><T v="rotulo" style={{ color: cor.ambar }}>Ver o caminho de novo</T></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => setVez(v => v + 1)} style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><T v="rotulo" style={{ color: cor.destaque }}>Ver o caminho de novo</T></Pressable>
       <View style={{ gap: 10, marginTop: 4 }}>
         {ops.map((o, i) => (
           <Cartao key={i} rotulo={comAcento(o.verbo)} raiox={travado ? o.verbo : undefined} selecionado={sel === i} estado={travado ? (o === it ? 'certo' : i === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => { setSel(i); falar(o.verbo); }}>
@@ -159,7 +159,7 @@ export function MapaVivo({ gs }: { gs: Grupo[] }) {
       {gs.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
           {gs.map(x => (
-            <Pressable key={x.id} accessibilityRole="tab" accessibilityState={{ selected: x === g }} accessibilityLabel={x.titulo} onPress={() => { setId(x.id); setIt(null); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4, marginRight: 10, borderBottomWidth: 2, borderColor: x === g ? cor.ambar : 'transparent' }}>
+            <Pressable key={x.id} accessibilityRole="tab" accessibilityState={{ selected: x === g }} accessibilityLabel={x.titulo} onPress={() => { setId(x.id); setIt(null); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4, marginRight: 10, borderBottomWidth: 4, borderColor: x === g ? cor.ambar : 'transparent' }}>
               <T style={{ fontFamily: fonte.s, color: x === g ? cor.texto : cor.mudo }}>{comAcento(x.curto)}</T>
             </Pressable>
           ))}
@@ -185,10 +185,10 @@ const ZONAS: { q: Quando; rot: string; x: number }[] = [{ q: 'antes', rot: 'Ante
 const GRAOS = Array.from({ length: 34 }, (_, i) => { const a = (i * 137.5 * Math.PI) / 180, r = Math.sqrt(i / 34); return [Math.cos(a) * r * 40, -Math.abs(Math.sin(a)) * r * 26 - 3] as const; });
 export function LinhaDoTempo({ p, q, tocar }: { p: 'pedra' | 'areia' | null; q: Quando | null; tocar?: (q: Quando) => void }) {
   return (
-    <View style={{ borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
+    <View style={{ ...peca({ raio: raio.m }), overflow: 'hidden' }}>
       <Svg viewBox="0 0 320 120" width="100%" height={130}>
-        <Path d="M12 84h296" stroke="rgba(255,255,255,0.25)" strokeWidth={2} /><Path d="M300 78l10 6-10 6" stroke="rgba(255,255,255,0.25)" strokeWidth={2} fill="none" />
-        <Path d="M110 72v24M210 72v24" stroke="rgba(255,255,255,0.18)" strokeWidth={2} strokeDasharray="3 4" />
+        <Path d="M12 84h296" stroke={cor.fraco} strokeWidth={4} strokeLinecap="round" /><Path d="M300 76l9 8-9 8" stroke={cor.fraco} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d="M110 72v24M210 72v24" stroke={cor.borda} strokeWidth={3} strokeDasharray="3 5" />
         {p && q ? (() => {
           const x = ZONAS.find(z => z.q === q)!.x;
           return p === 'pedra' ? <Path d={`M${x - 24} 84l6-26 16-10 18 4 10 16 -4 16z`} fill={cor.ambar} stroke="#1A1203" strokeWidth={1.5} strokeLinejoin="round" /> : <>{GRAOS.map(([a, b], i) => <Circle key={i} cx={x + a} cy={81 + b} r={2.4} fill={AREIA} />)}</>;
@@ -196,8 +196,8 @@ export function LinhaDoTempo({ p, q, tocar }: { p: 'pedra' | 'areia' | null; q: 
       </Svg>
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row' }}>
         {ZONAS.map(z => (
-          <Pressable key={z.q} accessibilityRole="button" accessibilityLabel={`Colocar em «${z.rot}»`} accessibilityState={{ selected: q === z.q }} disabled={!tocar} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar?.(z.q); }} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 8, backgroundColor: q === z.q ? 'rgba(255,176,32,0.07)' : 'transparent' }}>
-            <T v="mini" style={{ color: q === z.q ? cor.ambar : cor.mudo, fontFamily: fonte.s }}>{z.rot}</T>
+          <Pressable key={z.q} accessibilityRole="button" accessibilityLabel={`Colocar em «${z.rot}»`} accessibilityState={{ selected: q === z.q }} disabled={!tocar} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar?.(z.q); }} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 8, backgroundColor: q === z.q ? 'rgba(255,176,32,0.1)' : 'transparent' }}>
+            <T v="mini" style={{ color: q === z.q ? cor.destaque : cor.mudo, fontFamily: fonte.b }}>{z.rot}</T>
           </Pressable>
         ))}
       </View>

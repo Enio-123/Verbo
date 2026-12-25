@@ -25,9 +25,9 @@ function Tecla({ r, onPress, flex = 1, children, ligada, segura }: { r: string; 
       onLongPress={segura ? repetir : undefined}
       onPressOut={segura ? soltar : undefined}
       onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }}
-      style={({ pressed }) => ({ flex, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: ligada ? 'rgba(255,176,32,0.22)' : pressed ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.10)' })}
+      style={({ pressed }) => ({ flex, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderBottomWidth: pressed ? 0 : 3, borderColor: ligada ? cor.ambarBeira : cor.borda, backgroundColor: ligada ? cor.ambarEscuro : cor.cartao2, transform: [{ translateY: pressed ? 2 : 0 }] })}
     >
-      {children ?? <T style={{ fontFamily: fonte.m, fontSize: 18 }}>{r}</T>}
+      {children ?? <T style={{ fontFamily: fonte.s, fontSize: 19, lineHeight: 26 }}>{r}</T>}
     </Pressable>
   );
 }

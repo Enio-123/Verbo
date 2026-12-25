@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Flame, Languages, Lightbulb, Volume2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { metodoDe } from '../metodo';
 import { Ex, outraDaMesmaRegra } from '../motor/gerador';
@@ -11,12 +10,13 @@ import { novosNaTela } from '../motor/tela';
 import { comAcento } from '../motor/texto';
 import { Saida } from '../nav';
 import { useEstado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca, raio, tons, type NomeTom } from '../theme';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
+import { Glifo, Simbolo, type NomeSimbolo } from '../ui/Simbolo';
 import { ListaConsertos } from '../ui/Consertos';
 import { Ru } from '../ui/Ru';
 import { Resultado } from '../exercicios/comum';
@@ -44,12 +44,12 @@ type Props = { /** só as lições da trilha têm */ id?: string; titulo: string
 function Viraram({ itens }: { itens: { pt: string; ru: string }[] }) {
   const mostra = itens.slice(0, 5), resto = itens.length - mostra.length;
   return (
-    <View style={{ alignSelf: 'stretch', padding: 16, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Languages size={21} color={cor.ambar} /><T v="rotulo" style={{ flex: 1 }}>Na sua tela, agora em russo</T></View>
+    <View style={{ ...peca(), alignSelf: 'stretch', padding: 16, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Simbolo nome="telefone" tam={36} /><T v="sub" style={{ flex: 1 }}>Na sua tela, agora em russo</T></View>
       <View style={{ gap: 2 }}>
         {mostra.map(i => (
           <Pressable key={i.pt} accessibilityRole="button" accessibilityLabel={`Ouvir ${comAcento(i.ru)}, ${i.pt}`} onPress={() => falar(i.ru, { quem: 'gota' })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }}>
-            <Volume2 size={17} color={cor.mudo} />
+            <Glifo nome="som" cor={cor.mudo} tam={19} />
             <T tela={false} style={{ flex: 1, fontFamily: fonte.s }}>{comAcento(i.ru)}</T>
             <T tela={false} style={{ flex: 1, color: cor.mudo }}>{i.pt}</T>
           </Pressable>
@@ -143,24 +143,28 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair,
 
   if (fim) {
     const pct = Math.round((acertos.current / Math.max(1, avaliados.current)) * 100);
-    const quadradinho = (rot: string, valor: React.ReactNode) => (
-      <View style={{ flex: 1, padding: 18, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, alignItems: 'center' }}><T v="mini">{rot}</T>{valor}</View>
+    // placar: o nome na faixa colorida e o número no cartão de dentro
+    const placar = (rot: string, nome: NomeSimbolo, tom: NomeTom, valor: string) => (
+      <View accessible accessibilityLabel={`${rot}: ${valor}`} style={{ flex: 1, padding: 3, paddingTop: 0, borderRadius: raio.g, backgroundColor: tons[tom][0] }}>
+        <T style={{ textAlign: 'center', fontFamily: fonte.b, fontSize: 15, lineHeight: 32, color: tons[tom][2] }}>{rot}</T>
+        <View style={{ height: 82, borderRadius: raio.g - 3, backgroundColor: cor.fundo, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Simbolo nome={nome} tam={38} /><T style={{ fontFamily: fonte.b, fontSize: 28, lineHeight: 36 }}>{valor}</T></View>
+      </View>
     );
     return (
       <View style={{ flex: 1, paddingTop: ins.top + 12, paddingBottom: ins.bottom + 16, paddingHorizontal: 20 }}>
         <Saida sair={onFechar} />
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingVertical: 24 }}>
-          <Gota tam={132} humor="feliz" />
+          <Gota tam={164} humor="feliz" />
           <T v="titulo" style={{ textAlign: 'center' }}>Lição concluída</T>
           <T tela style={{ color: cor.mudo, textAlign: 'center' }}>{titulo}</T>
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 10, alignSelf: 'stretch' }}>
-            {quadradinho('Acertos', <T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{pct}%</T>)}
-            {quadradinho('Ofensiva', <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Flame size={24} color={cor.ambar} fill={cor.ambar} /><T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{ofensiva}</T></View>)}
+            {placar('Acertos', 'alvo', 'menta', `${pct}%`)}
+            {placar('Ofensiva', 'fogo', 'ambar', `${ofensiva}`)}
           </View>
           {acendeu.map(u => (
-            <View key={u} style={{ alignSelf: 'stretch', padding: 16, borderRadius: raio.m, backgroundColor: cor.ambarEscuro, flexDirection: 'row', gap: 12 }}>
-              <Lightbulb size={24} color={cor.ambar} fill={cor.ambar} />
-              <View style={{ flex: 1, gap: 2 }}><T v="rotulo" style={{ color: cor.ambar }}>Uma regra acendeu</T><T>{comAcento(metodoDe(u)?.regra ?? '')}</T></View>
+            <View key={u} style={{ ...peca({ fundo: cor.ambarEscuro, borda: cor.ambarBeira }), alignSelf: 'stretch', padding: 16, flexDirection: 'row', gap: 12 }}>
+              <Simbolo nome="lampada" tam={44} />
+              <View style={{ flex: 1, gap: 2 }}><T v="sub" style={{ color: cor.destaque }}>Uma regra acendeu</T><T>{comAcento(metodoDe(u)?.regra ?? '')}</T></View>
             </View>
           ))}
           {viraram.length ? <Viraram itens={viraram} /> : null}
@@ -174,14 +178,17 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair,
   const Comp = EXERCICIO[ex.t], errado = res?.v === 'errado', mostraCerta = res && !res.esconderCerta && res.certa && (res.v !== 'certo' || ['montar', 'ouvir', 'inedita', 'mapa', 'peca', 'acento'].includes(ex.t));
   const rodape = res ? (
     <Animated.View style={{ transform: [{ translateY: sobe }] }}>
-      <ScrollView style={{ maxHeight: 300 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 8, paddingTop: 8 }}>
-        <T accessibilityLiveRegion="polite" v="sub" style={{ color: errado ? cor.errado : res.v === 'quase' ? '#FFD166' : cor.certo, fontFamily: fonte.b }}>{res.titulo ?? (errado ? 'Por que não é essa' : res.v === 'quase' ? 'Quase' : ELOGIOS[pos % ELOGIOS.length])}</T>
+      <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 }}>
+          <Gota tam={60} humor={errado ? 'triste' : 'feliz'} />
+          <T accessibilityLiveRegion="polite" style={{ flex: 1, color: errado ? cor.errado : res.v === 'quase' ? cor.quase : cor.certo, fontFamily: fonte.b, fontSize: 23, lineHeight: 29 }}>{res.titulo ?? (errado ? 'Por que não é essa' : res.v === 'quase' ? 'Quase' : ELOGIOS[pos % ELOGIOS.length])}</T>
+        </View>
         {mostraCerta ? (RUSSO.test(res.certa) ? <Ru texto={res.certa} tam={20} cores="cheia" /> : <T style={{ fontFamily: fonte.m, fontSize: 19, lineHeight: 26 }}>{res.certa}</T>) : null}
         {res.aviso ? <T v="mini">{comAcento(res.aviso)}</T> : null}
         {res.porque ? <T>{comAcento(res.porque)}</T> : null}
-        {res.ponte ? <View style={{ marginTop: 6, gap: 2 }}><T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>Você já faz isso em português</T><T>{comAcento(res.ponte)}</T></View> : null}
+        {res.ponte ? <View style={{ marginTop: 6, gap: 2 }}><T v="mini" style={{ color: cor.destaque, fontFamily: fonte.b }}>Você já faz isso em português</T><T>{comAcento(res.ponte)}</T></View> : null}
       </ScrollView>
-      <Botao titulo={errado && prova ? 'Provar em outra frase' : 'Continuar'} tipo={errado ? 'errado' : 'certo'} onPress={avancar} style={{ marginTop: 14 }} />
+      <Botao titulo={errado && prova ? 'Provar em outra frase' : 'Continuar'} tipo={errado ? 'errado' : res.v === 'quase' ? 'quase' : 'certo'} onPress={avancar} style={{ marginTop: 14 }} />
     </Animated.View>
   ) : ex.t === 'pares' ? undefined : (
     <Botao titulo={ex.t === 'nova' ? 'Continuar' : 'Verificar'} desativado={!pronto} onPress={() => { if (ex.t === 'nova') { avancar(); return; } const r = verificar.current?.(); if (r) aplicar(r); }} />

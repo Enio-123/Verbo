@@ -46,11 +46,11 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
           const y = dir[k];
           return (
             <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
-              <Cartao rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ flex: 1, minHeight: 60 }}>
-                <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{comAcento(x.txt)}</T>
+              <Cartao rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ flex: 1, minHeight: 66, paddingHorizontal: 10 }}>
+                <T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25, textAlign: 'center' }}>{comAcento(x.txt)}</T>
               </Cartao>
-              <Cartao rotulo={y.txt} selecionado={b === y.i} estado={estado(y.i, 'b')} onPress={() => { setB(y.i); tentar(a, y.i); }} style={{ flex: 1, minHeight: 60 }}>
-                <T tela={false} style={{ fontFamily: fonte.m, fontSize: 18, textAlign: 'center' }}>{y.txt}</T>
+              <Cartao rotulo={y.txt} selecionado={b === y.i} estado={estado(y.i, 'b')} onPress={() => { setB(y.i); tentar(a, y.i); }} style={{ flex: 1, minHeight: 66, paddingHorizontal: 10 }}>
+                <T tela={false} style={{ fontFamily: fonte.s, fontSize: 17, lineHeight: 24, textAlign: 'center' }}>{y.txt}</T>
               </Cartao>
             </View>
           );

@@ -12,8 +12,8 @@ export function Fim({ quadro, titulo = 'Pronto', texto, humor = 'feliz', sair, g
   useEffect(() => { guardar?.(); }, []);
   return (
     <Quadro titulo={quadro} sair={sair} fechar chaveTopo="fim" rodape={<Botao titulo="Terminar" onPress={sair} />}>
-      <View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}>
-        <Gota tam={130} humor={humor} />
+      <View style={{ alignItems: 'center', gap: 14, paddingTop: 56 }}>
+        <Gota tam={164} humor={humor} />
         <T tela v="titulo" style={{ textAlign: 'center' }}>{titulo}</T>
         <T tela style={{ color: cor.mudo, textAlign: 'center' }}>{texto}</T>
       </View>

@@ -1,17 +1,17 @@
 import React, { useContext, useEffect } from 'react';
-import { Text, TextProps } from 'react-native';
+import { Text, TextProps, TextStyle } from 'react-native';
 import { cor, fonte } from '../theme';
 import { TelaCtx, ToqueCtx } from './telaCtx';
 
 type V = 'titulo' | 'sub' | 'corpo' | 'rotulo' | 'mini' | 'ru';
-const est: Record<V, any> = {
-  titulo: { fontFamily: fonte.b, fontSize: 30, lineHeight: 34, color: cor.texto, letterSpacing: -0.5 },
-  sub: { fontFamily: fonte.s, fontSize: 20, lineHeight: 26, color: cor.texto },
-  corpo: { fontFamily: fonte.r, fontSize: 16, lineHeight: 23, color: cor.texto },
-  rotulo: { fontFamily: fonte.s, fontSize: 15, lineHeight: 20, color: cor.texto },
+const est = (): Record<V, TextStyle> => ({
+  titulo: { fontFamily: fonte.b, fontSize: 28, lineHeight: 36, color: cor.texto },
+  sub: { fontFamily: fonte.b, fontSize: 20, lineHeight: 27, color: cor.texto },
+  corpo: { fontFamily: fonte.r, fontSize: 16.5, lineHeight: 24, color: cor.texto },
+  rotulo: { fontFamily: fonte.s, fontSize: 16, lineHeight: 22, color: cor.texto },
   mini: { fontFamily: fonte.m, fontSize: 14, lineHeight: 19, color: cor.mudo },
-  ru: { fontFamily: fonte.m, fontSize: 24, lineHeight: 32, color: cor.texto },
-};
+  ru: { fontFamily: fonte.m, fontSize: 24, lineHeight: 34, color: cor.texto },
+});
 
 /** O texto puro de um T. Com outro T no meio não dá pra trocar, então devolve null. */
 function textoDe(c: React.ReactNode): string | null {
@@ -34,5 +34,5 @@ export function T({ v = 'corpo', style, tela, children, onLongPress, ...p }: Pro
   const r = vale ? ctx!.vira(pt!, tela) : null;
   useEffect(() => (r && avisar ? avisar(r) : undefined), [r?.ru, avisar]);
   const segura: TextProps['onLongPress'] = r && !avisar ? e => ctx!.espiar([r], e.nativeEvent.pageY) : undefined;
-  return <Text {...p} onLongPress={onLongPress ?? segura} style={[est[v], style]}>{r ? r.ru : vale && pt!.includes('«') ? ctx!.nomes(pt!) : children}</Text>;
+  return <Text {...p} onLongPress={onLongPress ?? segura} style={[est()[v], style]}>{r ? r.ru : vale && pt!.includes('«') ? ctx!.nomes(pt!) : children}</Text>;
 }

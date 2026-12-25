@@ -45,14 +45,14 @@ export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tin
   return (
     <View
       accessible accessibilityLabel={modo === 'ver' ? 'Letra de mão' : 'Folha para escrever com o dedo'}
-      style={{ width: largura, height: g.alt, borderRadius: 22, backgroundColor: cor.fundo2, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}
+      style={{ width: largura, height: g.alt, borderRadius: 24, backgroundColor: cor.fundo2, borderWidth: 2, borderColor: cor.borda, overflow: 'hidden' }}
       onStartShouldSetResponder={() => escreve} onMoveShouldSetResponder={() => escreve} onResponderTerminationRequest={() => false}
       onResponderGrant={e => { atual.current = [pega(e)]; pinta(); }}
       onResponderMove={e => { const t = atual.current; if (!t) return; const p = pega(e), u = t[t.length - 1]; if (Math.hypot(p[0] - u[0], p[1] - u[1]) > 2) { t.push(p); pinta(); } }}
       onResponderRelease={() => { const t = atual.current; atual.current = null; if (t) { if (t.length === 1) t.push([t[0][0] + 1, t[0][1] - 1]); feitos.current = [...feitos.current, t]; aoMudar?.(feitos.current); } pinta(); }}
     >
       <Svg width={largura} height={g.alt} pointerEvents="none">
-        <Path d={`M0 ${by}H${largura}`} stroke="rgba(255,255,255,0.22)" strokeWidth={1.2} /><Path d={`M0 ${ty}H${largura}`} stroke="rgba(255,255,255,0.12)" strokeWidth={1.2} strokeDasharray="5 6" />
+        <Path d={`M0 ${by}H${largura}`} stroke={cor.fraco} strokeWidth={2} /><Path d={`M0 ${ty}H${largura}`} stroke={cor.borda} strokeWidth={2} strokeDasharray="5 7" />
         {modo === 'guia' || cobre ? guia.map((d, i) => <Path key={i} d={d} stroke={cobre ? 'rgba(92,172,255,0.72)' : 'rgba(245,241,234,0.20)'} strokeWidth={espessura * 1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
         {modo === 'ver' ? guia.map((d, i) => <Path key={i} d={d} stroke={cor.texto} strokeWidth={espessura * 0.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
         {(modo === 'guia' || modo === 'pontos') && !cobre ? modelo.map((t, i) => { const [x, y] = g.px(t[0]); return <Circle key={`c${i}`} cx={x} cy={y} r={Math.max(4.5, 7 * Math.min(1, g.s * 1.3))} fill={i === 0 ? cor.ambar : 'transparent'} stroke={cor.ambar} strokeWidth={2.4} />; }) : null}

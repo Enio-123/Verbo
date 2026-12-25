@@ -25,7 +25,7 @@ export function FraseComBuraco({ ru, sel, tam = 26, certa }: { ru: string; sel: 
         }
         k += certa ? quantas(certa) : 1;
         const [antes, depois] = w.split('___'), junta = sel && j === 0 && !antes ? sel[0].toUpperCase() + sel.slice(1) : sel;
-        const dentro = <T v="ru" style={est}>{antes}<T v="ru" style={{ ...est, color: sel ? cor.ambar : cor.fraco, textDecorationLine: 'underline' }}>{junta ? comAcento(junta) : '\u2003\u2003\u2003'}</T>{depois}</T>;
+        const dentro = <T v="ru" style={est}>{antes}<T v="ru" style={{ ...est, color: sel ? cor.destaque : cor.fraco, textDecorationLine: 'underline' }}>{junta ? comAcento(junta) : '\u2003\u2003\u2003'}</T>{depois}</T>;
         // depois de errar, o buraco mostra a resposta da pessoa: o raio-x dela é o da palavra solta
         return sel ? <Palavra key={j} ru={sel} frase={sel === certa ? frase : undefined} i={i}>{dentro}</Palavra> : <View key={j}>{dentro}</View>;
       })}
@@ -47,11 +47,11 @@ export function Lacuna({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'lacu
     <View>
       <Enunciado>Complete a frase</Enunciado>
       <FraseComBuraco ru={ex.ru} sel={sel} certa={travado ? ex.certa : undefined} />
-      <T tela={false} v="mini" style={{ marginTop: 8, marginBottom: 26 }}>{ex.pt}</T>
+      <T tela={false} style={{ marginTop: 8, marginBottom: 24, color: cor.mudo }}>{ex.pt}</T>
       <View style={{ gap: 10 }}>
         {ex.opcoes.map(({ texto: o }) => (
           <Cartao key={o} rotulo={comAcento(o)} selecionado={sel === o} raiox={travado ? o : undefined} estado={travado ? (o === ex.certa ? 'certo' : o === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => { setSel(o); falar(o); }}>
-            <T style={{ fontFamily: fonte.m, fontSize: 20 }}>{comAcento(o)}</T>
+            <T style={{ fontFamily: fonte.s, fontSize: 20, lineHeight: 28 }}>{comAcento(o)}</T>
           </Cartao>
         ))}
       </View>

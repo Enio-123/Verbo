@@ -5,7 +5,7 @@ import { gruposReais, PESSOAS, VIDEOS } from '../conteudo/reais';
 import { licaoReal } from '../motor/gerador';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
-import { cor, raio } from '../theme';
+import { cor, raio, peca } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -34,7 +34,7 @@ export function TelaReal({ id }: { id: string }) {
     <Quadro titulo={g.titulo} sair={voltar} rodape={<Botao titulo="Treinar estas frases" onPress={() => ir({ k: 'licao', titulo: g.titulo, ex: licaoReal(g.id, i => !!estado.cartoes[i]), atividade: `real:${g.id}` })} />}>
       <View style={{ gap: 10 }}>
         {g.itens.map((p, i) => (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha }}>
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, ...peca({ raio: raio.m }) }}>
             <BotaoSom texto={p.ru} tam={46} quem={p.v === 'dmi' ? 'm' : p.normal ? 'r' : undefined} />
             <View style={{ flex: 1, gap: 2 }}>
               <Ru texto={p.ru} tam={19} voz={{ quem: p.normal ? 'real' : undefined }} />

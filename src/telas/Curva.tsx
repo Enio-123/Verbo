@@ -91,7 +91,7 @@ function Dizer({ t, sair, aoAcertar, proxima }: { t: Treino; sair: () => void; a
       titulo="Desenho da voz" sair={sair} fechar chaveTopo={t.id} rolagem={sv} tomRodape={v ? (v.ok ? TOM.certo : TOM.quase) : undefined}
       rodape={
         <View style={{ gap: 10 }}>
-          {v ? <View><T v="sub" style={{ color: v.ok ? cor.certo : '#FFD166' }}>{comAcento(v.txt)}</T>{v.dica ? <T>{comAcento(v.dica)}</T> : v.ok && foco ? <T>{`Agora a resposta é ${comAcento(foco.ru)} ${foco.respPt}`}</T> : null}</View> : null}
+          {v ? <View><T v="sub" style={{ color: v.ok ? cor.certo : cor.quase }}>{comAcento(v.txt)}</T>{v.dica ? <T>{comAcento(v.dica)}</T> : v.ok && foco ? <T>{`Agora a resposta é ${comAcento(foco.ru)} ${foco.respPt}`}</T> : null}</View> : null}
           {v?.ok ? (tudo ? <Botao tipo="certo" titulo={proxima ? 'Próxima frase' : 'Terminar'} onPress={proxima ?? sair} /> : <Botao tipo="certo" titulo={t.escolha ? 'Perguntar outra coisa' : `Agora ${t.jeitos[outro].nome.toLowerCase()}`} onPress={() => setJ(outro)} />) : <Botao titulo={grav.gravando ? 'Parar' : v ? 'Tentar de novo' : 'Falar'} onPress={gravar} />}
         </View>
       }
@@ -104,7 +104,7 @@ function Dizer({ t, sair, aoAcertar, proxima }: { t: Treino; sair: () => void; a
         {t.jeitos.length > 1 ? (
           <View style={{ gap: 8 }}>
             {t.escolha ? <T v="mini">{t.escolha}</T> : null}
-            <View style={{ flexDirection: t.escolha ? 'column' : 'row', gap: 6, padding: 4, borderRadius: t.escolha ? raio.m + 4 : raio.total, backgroundColor: cor.material }}>
+            <View style={{ flexDirection: t.escolha ? 'column' : 'row', gap: 6, padding: 4, borderRadius: t.escolha ? raio.m + 4 : raio.total, backgroundColor: cor.cartao }}>
               {t.jeitos.map((x, i) => (
                 <Pressable key={x.k} accessibilityRole="tab" accessibilityState={{ selected: i === j }} accessibilityLabel={`${x.nome}${res[x.k]?.ok ? ', feito' : ''}`} onPress={() => { if (!grav.gravando) { Haptics.selectionAsync().catch(() => {}); if (i === j) tocar(); else setJ(i); } }} style={{ flex: t.escolha ? undefined : 1, minHeight: 46, paddingHorizontal: 14, borderRadius: t.escolha ? raio.m : raio.total, alignItems: 'center', justifyContent: 'center', backgroundColor: i === j ? cor.ambarEscuro : 'transparent' }}>
                   <T style={{ fontFamily: fonte.s, color: res[x.k]?.ok ? cor.certo : i === j ? cor.ambar : cor.mudo }}>{x.nome}</T>

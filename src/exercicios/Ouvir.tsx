@@ -24,8 +24,8 @@ export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir
     <View>
       <Enunciado>{quem === 'real' ? 'Escute uma pessoa de verdade e escreva' : 'Escute e escreva'}</Enunciado>
       <Linha style={{ justifyContent: 'center', marginBottom: 22 }}>
-        <BotaoSom texto={ex.ru} tam={72} quem={quem} />
-        <BotaoSom texto={ex.ru} tam={52} lento quem={quem} />
+        <BotaoSom texto={ex.ru} tam={96} quem={quem} />
+        <BotaoSom texto={ex.ru} tam={60} lento quem={quem} />
       </Linha>
       <TextInput
         value={txt}
@@ -37,7 +37,7 @@ export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir
         autoCorrect={false}
         autoCapitalize="none"
         accessibilityLabel="Resposta em russo"
-        style={{ minHeight: 64, borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, backgroundColor: cor.material, color: cor.texto, fontFamily: fonte.m, fontSize: 20, paddingHorizontal: 16, marginBottom: 16 }}
+        style={{ minHeight: 64, borderRadius: raio.m, borderWidth: 2, borderColor: txt ? cor.ambarBeira : cor.borda, backgroundColor: cor.cartao, color: cor.texto, fontFamily: fonte.m, fontSize: 20, paddingHorizontal: 16, marginBottom: 16 }}
       />
       {!travado ? <TecladoRu onTecla={c => setTxt(t => t + c)} onApagar={() => setTxt(t => t.slice(0, -1))} /> : null}
     </View>

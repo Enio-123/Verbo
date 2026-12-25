@@ -15,7 +15,7 @@ import { cor, fonte, raio } from '../theme';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { FraseComBuraco } from '../exercicios/Lacuna';
 import { Botao } from '../ui/Botao';
-import { caixa, Folha } from '../ui/Folha';
+import { Folha, caixa } from '../ui/Folha';
 import { Gota, type Humor } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -74,7 +74,7 @@ export function TelaDuelo() {
         <View style={{ gap: 10, marginBottom: 18 }}>
           <T v="rotulo" style={{ color: cor.mudo, marginLeft: 4 }}>Quem já jogou com você</T>
           {ini.parceiros.map(p => (
-            <View key={p.usuario} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12 }}>
+            <View key={p.usuario} style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12 }}>
               <View style={{ flex: 1 }}><T tela={false} numberOfLines={1} style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T><T tela={false} numberOfLines={1} v="mini">@{p.usuario}</T></View>
               <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${p.nome} da lista`} onPress={() => setTirar(p)} style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><UserMinus size={20} color={cor.mudo} /></Pressable>
               <Botao titulo="Chamar" desativado={ocupado} onPress={() => chamar(p)} style={{ minHeight: 46 }} />
@@ -116,7 +116,7 @@ function Digitar({ sair, enviar, erro, ocupado }: { sair: () => void; enviar: (c
         {GRADE.map((g, i) => {
           const k = sel.indexOf(i);
           return (
-            <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => ({ width: '22%', flexGrow: 1, height: 64, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', borderWidth: k >= 0 ? 1.5 : 1, borderColor: k >= 0 ? cor.ambar : cor.linha, backgroundColor: k >= 0 ? 'rgba(255,176,32,0.12)' : cor.material, opacity: pressed ? 0.8 : 1 })}>
+            <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => ({ width: '22%', flexGrow: 1, height: 64, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', borderWidth: k >= 0 ? 1.5 : 1, borderColor: k >= 0 ? cor.ambar : cor.linha, backgroundColor: k >= 0 ? cor.ambarEscuro : cor.cartao, opacity: pressed ? 0.8 : 1 })}>
               <T style={{ fontFamily: fonte.m, fontSize: 17 }}>{comAcento(g.ru)}</T>
               {k >= 0 ? <T style={{ position: 'absolute', top: 4, right: 9, fontFamily: fonte.b, fontSize: 13, lineHeight: 17, color: cor.ambar }}>{k + 1}</T> : null}
             </Pressable>
@@ -134,7 +134,7 @@ function Cabo({ d, nome, eu, outro }: { d: number; nome: string; eu: Humor; outr
   useEffect(() => { Animated.spring(x, { toValue: Math.max(-1, Math.min(1, -d / 6)), friction: 7, tension: 50, useNativeDriver: true }).start(); }, [d]);
   return (
     <View accessible accessibilityLabel={d > 0 ? 'Você está puxando mais' : d < 0 ? `${nome} está puxando mais` : 'Empatado'} onLayout={e => setL(e.nativeEvent.layout.width)} style={{ height: 104, marginBottom: 14 }}>
-      <View style={{ position: 'absolute', left: l / 2 - 1, top: 6, width: 2, height: 62, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+      <View style={{ position: 'absolute', left: l / 2 - 1, top: 6, width: 2, height: 62, borderRadius: 1, backgroundColor: cor.borda }} />
       <Animated.View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x.interpolate({ inputRange: [-1, 1], outputRange: [-folga, folga] }) }] }}>
         <View style={{ alignItems: 'center' }}><Gota tam={64} humor={eu} /><T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>Você</T></View>
         <View style={{ width: 108, height: 5, borderRadius: 3, backgroundColor: '#8C7752', marginHorizontal: -6, marginBottom: 14, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 13, height: 22, borderRadius: 4, backgroundColor: cor.texto }} /></View>
@@ -214,7 +214,7 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
           <View style={{ gap: 22 }}>
             <View style={{ gap: 6 }}><T v="sub">Diga estas três palavras em voz alta</T><T style={{ color: cor.mudo }}>No outro celular, abra o duelo e entre numa sala. Lá é só tocar nas palavras que ouvir, na ordem.</T></View>
             {ps.map((p, k) => (
-              <View key={k} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              <View key={k} style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 16 }}>
                 <T style={{ fontFamily: fonte.b, fontSize: 17, color: cor.ambar, width: 14 }}>{k + 1}</T>
                 <View style={{ flex: 1 }}><Ru texto={p.ru} tam={30} peso="s" /><T tela={false} v="mini">{p.pt}</T></View>
                 <BotaoSom texto={p.ru} tam={52} />
@@ -284,7 +284,7 @@ function Fim({ qs, minhas, dele, outro, token, sair, fechar, deNovo }: { qs: Per
   const lote = (titulo: string, is: number[], sub?: string) => (!is.length ? null : (
     <View style={{ gap: 10, marginBottom: 24 }}>
       <View style={{ gap: 2 }}><T tela v="sub">{titulo}</T>{sub ? <T tela v="mini">{sub}</T> : null}</View>
-      {is.slice(0, 5).map(i => <View key={i} style={{ ...caixa, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><BotaoSom texto={qs[i].ru} tam={42} /><View style={{ flex: 1 }}><Ru texto={qs[i].ru} tam={19} /><T tela={false} v="mini">{comAcento(qs[i].pt)}</T></View></View>)}
+      {is.slice(0, 5).map(i => <View key={i} style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><BotaoSom texto={qs[i].ru} tam={42} /><View style={{ flex: 1 }}><Ru texto={qs[i].ru} tam={19} /><T tela={false} v="mini">{comAcento(qs[i].pt)}</T></View></View>)}
     </View>
   ));
   return (

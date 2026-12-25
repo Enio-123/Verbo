@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Phone, PhoneOff, Captions, CaptionsOff, Lightbulb } from 'lucide-react-native';
+import { Phone, PhoneOff, Captions, CaptionsOff } from 'lucide-react-native';
 import { comGenero, conversas, type Turno } from '../conteudo/conversas';
 import { reconhecer } from '../motor/conversa';
 import { aberta, guardarFala } from '../motor/progresso';
@@ -19,10 +19,11 @@ import { FalaCorrigida } from '../ui/Microfone';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
-import { Pressable } from '../ui/Toque';
 import { pararFala } from '../voz';
 import { Ajuda, analisarResposta, FimDaConversa, paraAmanha, type Erro } from './Conversa';
 import { esperar, falarAteOFim } from './papo';
+import { Redondo } from '../ui/Redondo';
+import { Glifo } from '../ui/Simbolo';
 
 const MINUTO = 60;
 type Fase = 'antes' | 'chamando' | 'gota' | 'eu' | 'fim';
@@ -126,7 +127,6 @@ export function TelaLigacao() {
   }
   const falando = fase === 'gota' || fase === 'eu', mic = podeOuvir(), comTexto = falando && (ver || (ajuda && fase === 'eu'));
   const desligar = () => { if (falando) encerrar(ligada.current, false); else { ligada.current = 0; pararFala(); setFase('antes'); } };
-  const redondo = (fundo: string) => ({ width: 76, height: 76, borderRadius: 38, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: fundo });
   return (
     <View style={{ flex: 1, paddingTop: ins.top + (comTexto ? 24 : 56), paddingBottom: ins.bottom + 28, paddingHorizontal: 24 }}>
       <Saida sair={fase === 'antes' ? voltar : desligar} />
@@ -136,7 +136,7 @@ export function TelaLigacao() {
       </View>
       <ScrollView style={{ flex: 1, marginVertical: 12 }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: comTexto ? 14 : 22 }}>
         <Gota tam={Math.min(comTexto ? 104 : 196, height * 0.26)} humor={fase === 'gota' ? 'fala' : 'normal'} />
-        {falando ? <T style={{ fontFamily: fonte.s, color: fase === 'eu' ? cor.ambar : cor.mudo, textAlign: 'center' }}>{fase === 'gota' ? 'Ela está falando' : ouv.ouvindo ? ouv.parcial || 'Sua vez, pode falar' : ouv.erro || 'Sua vez'}</T> : null}
+        {falando ? <T style={{ fontFamily: fonte.s, color: fase === 'eu' ? cor.destaque : cor.mudo, textAlign: 'center' }}>{fase === 'gota' ? 'Ela está falando' : ouv.ouvindo ? ouv.parcial || 'Sua vez, pode falar' : ouv.erro || 'Sua vez'}</T> : null}
         {ver && minha && falando ? <View style={{ gap: 4, alignItems: 'center', alignSelf: 'stretch', padding: 12, borderRadius: raio.m, backgroundColor: cor.ambarEscuro }}><FalaCorrigida a={minha.a} tam={18} />{minha.porque ? <T v="mini" style={{ color: cor.texto, textAlign: 'center' }}>{comAcento(minha.porque)}</T> : null}</View> : null}
         {ver && texto && falando ? <View style={{ gap: 4, alignItems: 'center' }}><Ru texto={texto.ru} tam={22} ativa={ativa} centro /><T tela={false} v="mini" style={{ textAlign: 'center' }}>{texto.pt}</T></View> : null}
         {ajuda && turno && fase === 'eu' ? <Ajuda ramos={turno.ramos.slice(0, 2)} fem={fem} /> : null}
@@ -144,17 +144,17 @@ export function TelaLigacao() {
       </ScrollView>
       {fase === 'antes' ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' }}>
-          <View style={{ alignItems: 'center', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={voltar} style={redondo(cor.materialForte)}><PhoneOff size={28} color={cor.texto} /></Pressable><T v="mini">Agora não</T></View>
-          <View style={{ alignItems: 'center', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Ligar" disabled={!mic} onPress={ligar} style={redondo(mic ? cor.certo : cor.materialForte)}><Phone size={30} color={mic ? cor.ambarTexto : cor.fraco} fill={mic ? cor.ambarTexto : 'none'} /></Pressable><T v="mini">Ligar</T></View>
+          <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Voltar" tam={76} onPress={voltar}><PhoneOff size={29} color={cor.texto} strokeWidth={2.4} /></Redondo><T v="mini">Agora não</T></View>
+          <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Ligar" tam={76} tipo="certo" disabled={!mic} onPress={ligar}><Phone size={31} color={mic ? cor.certoTexto : cor.fraco} fill={mic ? cor.certoTexto : 'none'} strokeLinejoin="round" /></Redondo><T v="mini">Ligar</T></View>
         </View>
       ) : (
         <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' }}>
-          <View style={{ alignItems: 'center', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel={ver ? 'Esconder texto' : 'Mostrar texto'} onPress={() => setVer(v => !v)} style={redondo(ver ? 'rgba(255,176,32,0.18)' : cor.materialForte)}>{ver ? <Captions size={27} color={cor.ambar} /> : <CaptionsOff size={27} color={cor.texto} />}</Pressable><T v="mini">Texto</T></View>
-          <View style={{ alignItems: 'center', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Desligar" onPress={desligar} style={redondo(cor.errado)}><PhoneOff size={30} color={cor.ambarTexto} /></Pressable><T v="mini">Desligar</T></View>
+          <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot={ver ? 'Esconder texto' : 'Mostrar texto'} tam={76} tipo={ver ? 'ligado' : 'claro'} onPress={() => setVer(v => !v)}>{ver ? <Captions size={29} color={cor.destaque} strokeWidth={2.4} /> : <CaptionsOff size={29} color={cor.texto} strokeWidth={2.4} />}</Redondo><T v="mini">Texto</T></View>
+          <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Desligar" tam={76} tipo="errado" onPress={desligar}><PhoneOff size={31} color={cor.erradoTexto} strokeWidth={2.4} /></Redondo><T v="mini">Desligar</T></View>
           {fase === 'eu' && !ouv.ouvindo ? (
-            <View style={{ alignItems: 'center', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Falar de novo" onPress={() => escutar(ligada.current)} style={redondo(cor.ambar)}><Phone size={27} color={cor.ambarTexto} /></Pressable><T v="mini">Falar</T></View>
+            <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Falar de novo" tam={76} tipo="principal" onPress={() => escutar(ligada.current)}><Glifo nome="mic" cor={cor.ambarTexto} tam={33} /></Redondo><T v="mini">Falar</T></View>
           ) : (
-            <View style={{ alignItems: 'center', gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel="Ver respostas possíveis" onPress={() => setAjuda(a => !a)} style={redondo(ajuda ? 'rgba(255,176,32,0.18)' : cor.materialForte)}><Lightbulb size={27} color={ajuda ? cor.ambar : cor.texto} /></Pressable><T v="mini">Ajuda</T></View>
+            <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Ver respostas possíveis" tam={76} tipo={ajuda ? 'ligado' : 'claro'} onPress={() => setAjuda(a => !a)}><Glifo nome="lampada" cor={ajuda ? cor.destaque : cor.texto} tam={32} /></Redondo><T v="mini">Ajuda</T></View>
           )}
         </View>
       )}

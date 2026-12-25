@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
-import { Snail, Users, Volume2 } from 'lucide-react-native';
+import { Snail, Users } from 'lucide-react-native';
 import { familias } from '../conteudo/pecas';
 import { temGenteDeVerdade } from '../audio/indice';
 import { analisar, foraDoDicionario, nucleo, simples, type Lema, type Token } from '../motor/lexico';
@@ -11,11 +11,13 @@ import type { Papel } from '../metodo/tipos';
 import { cor, fonte, raio } from '../theme';
 import { falar } from '../voz';
 import { COR_PAPEL } from './cores';
-import { caixa, Folha } from './Folha';
+import { Folha, caixa } from './Folha';
 import { RaioXCtx, useRaioX } from './raioxCtx';
 import { Ru } from './Ru';
 import { T } from './Texto';
 import { Pressable } from './Toque';
+import { Redondo } from './Redondo';
+import { Glifo } from './Simbolo';
 
 type Alvo = { texto: string; k: number } | null;
 
@@ -105,11 +107,9 @@ function Tabela({ b, forma }: { b: Bloco; forma?: number }) {
   );
 }
 
-function BotaoVoz({ I, rot, onPress, forte }: { I: any; rot: string; onPress: () => void; forte?: boolean }) {
+function BotaoVoz({ I, rot, onPress, forte }: { /** sem desenho: o alto-falante */ I?: any; rot: string; onPress: () => void; forte?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={rot} onPress={onPress} style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: forte ? cor.ambar : cor.materialForte, opacity: pressed ? 0.8 : 1 })}>
-      <I size={21} color={forte ? cor.ambarTexto : cor.texto} strokeWidth={2.2} />
-    </Pressable>
+    <Redondo rot={rot} tam={50} tipo={forte ? 'principal' : 'claro'} onPress={onPress}>{I ? <I size={23} color={cor.texto} strokeWidth={2.4} /> : <Glifo nome="som" cor={cor.ambarTexto} tam={27} />}</Redondo>
   );
 }
 
@@ -129,7 +129,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 8 }}>
         <T accessibilityRole="header" style={{ flexGrow: 1, maxWidth: '100%', fontFamily: fonte.b, fontSize: simples(w).length > 15 ? 25 : 32, lineHeight: 42 }}>{comAcento(w)}</T>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <BotaoVoz I={Volume2} rot="Ouvir" forte onPress={() => falar(w)} />
+          <BotaoVoz rot="Ouvir" forte onPress={() => falar(w)} />
           <BotaoVoz I={Snail} rot="Ouvir devagar" onPress={() => falar(w, true)} />
           {temGenteDeVerdade(w) ? <BotaoVoz I={Users} rot="Ouvir uma pessoa de verdade" onPress={() => falar(w, { quem: 'real' })} /> : null}
         </View>
@@ -139,10 +139,10 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
         <T v="mini">{l && (l.cl === 'o' || l.cl === 'd' || l.naoMuda) ? resumoClasse(l) : `${simples(dic) !== simples(w) ? `vem de ${comAcento(dic)}` : 'é a forma de dicionário'}${l ? `, ${resumoClasse(l)}` : ''}`}</T>
       </View>
       {porque ? (
-        <View style={{ ...caixa, gap: 8 }}>
+        <View style={{ ...caixa(), gap: 8 }}>
           {t.papel ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: COR_PAPEL[t.papel] }} />
+              <View style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: COR_PAPEL[t.papel] }} />
               <T v="rotulo" style={{ color: COR_PAPEL[t.papel] }}>{PAPEL[t.papel].nome}</T>
               <T v="mini">{PAPEL[t.papel].caso}</T>
             </View>
@@ -152,16 +152,16 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
           <Ru texto={texto} tam={17} cores="cheia" destaque={new Set([k])} aoTocar={i => abrir(texto, i)} style={{ marginTop: 4 }} />
         </View>
       ) : null}
-      <View style={{ ...caixa, gap: 6 }}>
+      <View style={{ ...caixa(), gap: 6 }}>
         <T v="rotulo">Como soa</T>
         <T>{explicaForca(w)}</T>
       </View>
       {peca ? (
-        <View style={{ ...caixa, gap: 10 }}>
+        <View style={{ ...caixa(), gap: 10 }}>
           <T tela v="rotulo">Peças de {comAcento(peca.palavra)}</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {peca.p.map((p, i) => (
-              <View key={i} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: raio.p, backgroundColor: cor.materialForte }}>
+              <View key={i} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: raio.p, backgroundColor: cor.cartao2 }}>
                 <T style={{ fontFamily: fonte.b, fontSize: 18 }}>{comAcento(p.t)}</T>
                 {p.s ? <T v="mini">{p.s}</T> : null}
               </View>
@@ -171,13 +171,13 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
         </View>
       ) : null}
       {l?.cl === 'v' && l.par ? (
-        <View style={{ ...caixa, gap: 6 }}>
+        <View style={{ ...caixa(), gap: 6 }}>
           <T v="rotulo">Par do verbo</T>
           <T>{comAcento(l.aspecto === 'p' ? `${l.dic} é a ação terminada. Correndo ou repetida é ${l.par}.` : `${l.dic} é a ação correndo ou repetida. Terminada é ${l.par}.`)}</T>
         </View>
       ) : null}
       {tab.length ? (
-        <View style={{ ...caixa, gap: 14 }}>
+        <View style={{ ...caixa(), gap: 14 }}>
           <T v="rotulo">Todas as formas</T>
           {(todas ? tab : tab.slice(0, 1)).map((b, i) => (
             <View key={i} style={{ gap: 6 }}>
@@ -187,7 +187,7 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
           ))}
           {tab.length > 1 ? (
             <Pressable accessibilityRole="button" onPress={() => setTodas(x => !x)} style={{ minHeight: 44, justifyContent: 'center' }}>
-              <T v="rotulo" style={{ color: cor.ambar }}>{todas ? 'Mostrar menos' : l?.cl === 'v' ? 'Passado e pedidos' : 'Forma curta e comparação'}</T>
+              <T v="rotulo" style={{ color: cor.destaque }}>{todas ? 'Mostrar menos' : l?.cl === 'v' ? 'Passado e pedidos' : 'Forma curta e comparação'}</T>
             </Pressable>
           ) : null}
         </View>

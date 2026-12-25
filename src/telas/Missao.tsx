@@ -146,14 +146,14 @@ export function TelaMissao({ id }: { id: string }) {
       <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 10, minHeight: 30 }}>
         {efeitos.map((e, k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 5, borderRadius: raio.total, backgroundColor: e.torto ? 'rgba(255,209,102,0.14)' : cor.certoFundo }}>
-            {e.torto ? <ArrowRight size={14} color="#FFD166" /> : <Check size={14} color={cor.certo} strokeWidth={3} />}
-            <T v="mini" style={{ color: e.torto ? '#FFD166' : cor.certo }}>{e.txt}</T>
+            {e.torto ? <ArrowRight size={14} color={cor.quase} /> : <Check size={14} color={cor.certo} strokeWidth={3} />}
+            <T v="mini" style={{ color: e.torto ? cor.quase : cor.certo }}>{e.txt}</T>
           </View>
         ))}
       </View>
       <ScrollView ref={sv} style={{ flex: 1, marginBottom: -14 }} contentContainerStyle={{ paddingBottom: 14 }} onContentSizeChange={() => sv.current?.scrollToEnd({ animated: true })} onLayout={() => sv.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled">
         {papo.ms.map(x => x.de === 'gota' ? <BalaoGota key={x.id} m={x} quem={voz} ativa={papo.ativa?.id === x.id ? papo.ativa.i : undefined} avatar={<View />} />
-          : x.de === 'nota' ? <View key={x.id} style={{ borderLeftWidth: 3, borderColor: '#FFD166', paddingLeft: 12, marginBottom: 14, gap: 2 }}><T v="mini" style={{ color: '#FFD166', fontFamily: fonte.s }}>Por que {HOMEM.has(quem) ? 'ele' : 'ela'} entendeu isso</T><T>{comAcento(x.pt ?? '')}</T></View>
+          : x.de === 'nota' ? <View key={x.id} style={{ borderLeftWidth: 3, borderColor: cor.quase, paddingLeft: 12, marginBottom: 14, gap: 2 }}><T v="mini" style={{ color: cor.quase, fontFamily: fonte.s }}>Por que {HOMEM.has(quem) ? 'ele' : 'ela'} entendeu isso</T><T>{comAcento(x.pt ?? '')}</T></View>
             : <BalaoMeu key={x.id} m={x} />)}
         {ops && minha ? <Opcoes falas={falas} dizer={k => responder([semAcento(falas[k])])} /> : null}
       </ScrollView>
