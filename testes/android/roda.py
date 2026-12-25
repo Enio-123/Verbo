@@ -417,6 +417,21 @@ def parte_macaco():
     print('toques ao acaso no total:', total, flush=True)
 
 
+def servidor():
+    """O app fala com o servidor de verdade? Um usuário que não existe tem de voltar com a recusa dele. Não cria nada."""
+    for k, texto in enumerate(('robo.que.nao.existe', 'senha-errada')):
+        ed = sorted([n for n in nos() if n.escreve], key=lambda n: n.y)
+        if len(ed) < 2:
+            return conta(False, 'acha os campos de entrar', tudo()[:300])
+        bate(ed[k], 1); sh(f'input text "{texto}"'); time.sleep(0.6)
+        if 'isVisible=true' in sh('dumpsys window InputMethod'):
+            volta()
+    b = sorted([n for n in nos() if n.texto == 'Entrar' and n.toca], key=lambda n: n.y)
+    if b: bate(b[-1], 0.5)
+    x = acha(r'Usuário ou senha errados', 20); foto('01-entrar-errado')
+    return conta(bool(x), 'fala com o servidor de verdade', '' if x else tudo()[:300])
+
+
 def parte_fala():
     com_estado(); aba('Praticar')
     # conversa com o teclado do Android por cima
@@ -519,7 +534,9 @@ adb('logcat', '-b', 'all', '-c'); print('abriu em', abrir(), 'ms', flush=True)
 if not conta(bool(acha(r'Continuar sem conta', 60)), 'abre na tela de entrar'):
     foto('01-entrar'); print('--- o que o Android anotou da queda'); print('\n'.join(l[:260] for l in adb('logcat', '-b', 'crash', '-d', '-v', 'brief', t=60).splitlines()[-90:]))
     print('--- o resto'); print('\n'.join([l[:260] for l in adb('logcat', '-d', '-v', 'brief', t=60).splitlines() if re.search(r'AndroidRuntime|DEBUG|libc |linker|nativeloader|ndk_translation|UnsatisfiedLink|com\.enio|ReactNative|SoLoader|FATAL|am_crash|Zygote|has died', l)][-120:])); sys.exit(1)
-foto('01-entrar'); toca(r'Continuar sem conta')
+foto('01-entrar')
+if parte == 'fala': servidor()
+toca(r'Continuar sem conta')
 conta(bool(acha(r'Transiberiana|^Alfabeto cirílico', 20)), 'entra sem conta e mostra a trilha'); foto('02-trilha')
 try:
     globals()['parte_' + parte]()
