@@ -1,11 +1,12 @@
 // Compara o que a pessoa falou com a frase certa, palavra por palavra, e explica o que mudou.
+import { grafia } from '../ingles/corretor';
 import * as somEn from '../ingles/som';
 import { cortar, expandir, porExtenso as porExtensoEn } from '../ingles/texto';
 import { ingles } from '../lingua';
-import { analisar, nucleo, procurar, simples } from './lexico';
+import { analisar, nucleo, procurar, simples, type Token } from './lexico';
 import { explicaForma, significado } from './porque';
 import { letras, soa } from './som';
-import { comAcento, distancia, normalizar } from './texto';
+import { comAcento, distancia, maiuscula, normalizar } from './texto';
 
 export type MarcaFala = 'certo' | 'quase' | 'errado' | 'apagado';
 /** Um pedaço da fala: o que saiu, o que era pra sair, ou os dois. */
@@ -120,14 +121,18 @@ export function avaliarFala(alternativas: string[], alvo: string): Avaliacao {
   const fala = alts[melhor], emOutra = (w: string) => alts.some((a, k) => k !== melhor && a.some(d => d.w === w || mesmoNumero(d, w)));
   const notaSub: MarcaFala[] = alvoW.map(() => 'errado'), ouvida: (string | undefined)[] = alvoW.map(() => undefined);
   const trechos: Trecho[] = [];
+  // o balão mostra a fala da pessoa: a maiúscula do começo da frase certa não pode aparecer no meio da dela
+  const comeca = (i: number) => i === 0 || /[.!?…]["”»)]*$/.test(ts[i - 1].w), nome = (t: Token) => /^\p{Lu}/u.test(t.lema?.dic ?? (ingles() ? '' : 'А'));
+  const escrita = (i: number, w: string) => { const f = nucleo(ts[i].w); if (normalizar(f) !== w) return ingles() ? grafia(w) : w; return comeca(i) && !nome(ts[i]) ? f[0].toLowerCase() + f.slice(1) : f; };
   for (const p of enc.pares) {
-    if (p.a === undefined) { trechos.push({ dito: fala[p.d!].w, marca: 'apagado' }); continue; }
+    if (p.a === undefined) { const w = fala[p.d!].w; trechos.push({ dito: ingles() ? grafia(w) : w, marca: 'apagado' }); continue; }
     const w = alvoW[p.a], d = p.d === undefined ? undefined : fala[p.d], c = d ? custo(w, d) : 1;
     const marca: MarcaFala = c === 0 ? 'certo' : emOutra(w) || (c === 0.6 && !lemas(d!.w).length) ? 'quase' : 'errado';
     notaSub[p.a] = marca; ouvida[p.a] = d?.w;
-    const forma = nucleo(ts[subs[p.a].i].w);
-    trechos.push(c === 0 ? { dito: normalizar(forma) === w ? forma : w, marca } : { dito: d?.w, certo: normalizar(forma) === w ? forma : w, marca });
+    const certa = escrita(subs[p.a].i, w);
+    trechos.push(c === 0 ? { dito: certa, marca } : { dito: d && (ingles() ? grafia(d.w) : d.w), certo: certa, marca });
   }
+  if (trechos.length) { const t = trechos[0]; trechos[0] = { ...t, dito: t.dito && maiuscula(t.dito), certo: t.certo && maiuscula(t.certo) }; }
   const peso = { certo: 0, quase: 1, errado: 2, apagado: 0 };
   const marcas = ts.map((_, i) => subs.reduce<MarcaFala>((m, s, k) => (s.i === i && peso[notaSub[k]] > peso[m] ? notaSub[k] : m), 'certo'));
   const vale = notaSub.filter(m => m !== 'errado').length, taxa = vale / alvoW.length;

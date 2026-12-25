@@ -72,3 +72,4 @@ export function embaralhar<T>(a: T[]): T[] {
   for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
   return b;
 }
+export const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

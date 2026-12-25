@@ -266,7 +266,8 @@ v И́менно так. Выздора'вливайте! | Exatamente. Melhoras
 `;
 
 export type Errada = { ru: string; pt?: string; efeito: string; reacao: string; reacaoPt: string; porque: string; conserto: string; consertoPt: string };
-export type Passo = { fala: string; falaPt: string; quer: string; certa: string; certaPt: string; efeito: string; erradas: Errada[] };
+/** `outras` são outros jeitos certos de dizer a mesma coisa. Com ^ na frente, só vale se a resposta inteira for aquilo. */
+export type Passo = { fala: string; falaPt: string; quer: string; certa: string; certaPt: string; outras: string[]; efeito: string; erradas: Errada[] };
 export type Missao = { id: string; desde: string; lugar: string; titulo: string; objetivo: string; passos: Passo[]; fim: string; fimPt: string };
 
 export const missoes = porLingua((): Missao[] => {
@@ -281,9 +282,10 @@ export const missoes = porLingua((): Missao[] => {
       const [cab, titulo, objetivo] = l.slice(1).split(' | ');
       const [id, desde, lugar] = cab.split(' ');
       m = { id, desde, lugar, titulo, objetivo, passos: [], fim: '', fimPt: '' }; lidas.push(m);
-    } else if (l[0] === 'n') { const [a, b] = par(resto); p = { fala: a, falaPt: b, quer: '', certa: '', certaPt: '', efeito: '', erradas: [] }; m!.passos.push(p); }
+    } else if (l[0] === 'n') { const [a, b] = par(resto); p = { fala: a, falaPt: b, quer: '', certa: '', certaPt: '', outras: [], efeito: '', erradas: [] }; m!.passos.push(p); }
     else if (l[0] === 'q') p!.quer = resto;
     else if (l[0] === '+') { const [a, b = ''] = resto.split(' => '); [p!.certa, p!.certaPt] = par(a); p!.efeito = b.trim(); }
+    else if (l[0] === '=') p!.outras = resto.split(' ; ').map(x => x.trim());
     else if (l[0] === '-') {
       const [ini, reac, porque, cons] = resto.split(' :: ');
       const [ru, efeito] = ini.split(' => ');

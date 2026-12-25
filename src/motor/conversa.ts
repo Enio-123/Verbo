@@ -5,7 +5,7 @@ import { ingles } from '../lingua';
 import { corrigir, ehNome, type Conserto } from './corretor';
 import { ditas, type Avaliacao, type MarcaFala, type Trecho } from './fala';
 import { foraDoDicionario, procurar, simples } from './lexico';
-import { normalizar } from './texto';
+import { distancia, maiuscula, normalizar } from './texto';
 
 const regex = new Map<string, RegExp>();
 /** зовут ... = "зовут" e mais alguma coisa; хорош* = qualquer final; ^ no começo = a resposta é só isso; o resto é palavra inteira. */
@@ -38,7 +38,6 @@ export function acentuar(w: string): string {
   const fs = new Set(procurar(w).map(x => x.lema.formas[x.forma]).filter(f => f && simples(f) === simples(w)));
   return fs.size === 1 ? [...fs][0].toLowerCase() : w;
 }
-const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Fala livre: verde o que está certo, amarelo o que ele ouviu com dúvida, vermelho o que mudou o sentido, com o conserto. */
 export function avaliarLivre(alternativas: string[], fem: boolean, texto = alternativas[0] ?? ''): Avaliacao & { consertos: Conserto[]; certa: string } {
@@ -58,17 +57,43 @@ export function avaliarLivre(alternativas: string[], fem: boolean, texto = alter
   return { marcas, trechos, consertos: cs, certa: certas.length ? `${maiuscula(certas.join(' '))}.` : '', taxa: ws.length ? marcas.filter(m => m !== 'errado').length / ws.length : 0, ok: !cs.length, limpa: marcas.every(m => m === 'certo'), porque: cs[0]?.porque ?? '', dito: ws.map(d => d.w).join(' ') };
 }
 
+const mesmoLema = (a: string, b: string) => { const l = procurar(a).map(x => x.lema.i); return l.length > 0 && procurar(b).some(x => l.includes(x.lema.i)); };
+/** Palavras que a pessoa põe em volta da resposta sem mudar o que ela quer dizer. */
+const EDUCACAO = new Set('please thanks thank you yes yeah oh okay ok well hi hello sorry um uh so and'.split(' '));
+/** Palavras que aparecem em quase todo pedido em inglês e, sozinhas, não dizem o que a pessoa quer. */
+const APOIO = new Set(`${[...EDUCACAO].join(' ')} i me my you your he him his she her it its we us our they them their this that there here a an the some any of to for from with on in at by up
+is are am was were be been do does did have has had can could will would should may might must want need like get go going got let too also just but if or then what how much`.split(/\s+/));
+const NUMEROS = new Set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand'.split(' '));
 /**
  * Numa missão há poucas falas possíveis, e o que importa é a palavra que separa uma da outra (pão ou arroz).
+ * Uma opção pode ter vários jeitos de dizer, e `frase` volta com o mais parecido com o que a pessoa falou.
  * Devolve qual delas a pessoa disse, ou -1 quando não dá pra saber.
  */
-export function qualFala(alternativas: string[], opcoes: string[]): { k: number; texto: string } {
-  const ops = opcoes.map(o => ditas(o).map(d => d.w)), em = (w: string) => ops.filter(o => o.includes(w)).length;
-  const peso = (w: string) => (ops.length > 1 && em(w) === ops.length ? 0.25 : em(w) > 1 ? 0.6 : 1);
-  let melhor = { k: -1, texto: alternativas[0] ?? '', nota: 0 };
+export function qualFala(alternativas: string[], opcoes: (string | string[])[]): { k: number; texto: string; frase: string } {
+  const jeitos = opcoes.map(o => (Array.isArray(o) ? o : [o]).map(f => ({ frase: f.replace(/^\^ */, ''), so: f[0] === '^' })).map(f => ({ ...f, ws: ditas(f.frase).map(d => d.w) })));
+  const ops = jeitos.map(js => js.flatMap(j => j.ws)), em = (w: string) => ops.filter(o => o.includes(w)).length;
+  const base = new Set(jeitos.flatMap(js => js[0].ws)), en = ingles();
+  const peso = (w: string) => (ops.length > 1 && em(w) === ops.length ? 0.25 : en && !base.has(w) && APOIO.has(w) ? 0.25 : em(w) > 1 ? 0.6 : 1);
+  let melhor = { k: -1, texto: alternativas[0] ?? '', frase: '', nota: 0 };
   alternativas.forEach((texto, ordem) => {
     const ws = ditas(texto), lemas = ws.map(w => procurar(w.w).map(x => x.lema.i));
-    ops.forEach((o, k) => {
+    jeitos.forEach((js, k) => js.forEach(({ frase, so, ws: o }) => {
+      if (so && ws.some(x => !o.includes(x.w) && !EDUCACAO.has(x.w))) return;
+      if (en) {
+        const disse = (w: string) => ws.some(x => x.w === w || mesmoLema(x.w, w));
+        // número trocado muda o pedido
+        const ns = ops[k].filter(w => NUMEROS.has(w)), ditos = ws.filter(x => NUMEROS.has(x.w));
+        if (ns.length && ditos.length && (ditos.some(x => !ns.includes(x.w)) || o.some(w => NUMEROS.has(w) && !ditos.some(x => x.w === w)))) return;
+        // laranja no lugar de maçã é outro pedido, a não ser que uma soe quase igual à outra
+        const falta = o.filter(w => !APOIO.has(w) && !disse(w)), sobra = ws.filter(x => !APOIO.has(x.w) && !ops[k].includes(x.w) && procurar(x.w).length);
+        if (falta.length && sobra.length && !falta.some(w => sobra.some(x => distancia(w, x.w) <= Math.max(1, Math.floor(w.length / 3))))) return;
+        // é preciso ter dito a maior parte do que importa, e algo que separe esta das outras opções
+        const conta = o.filter(w => !APOIO.has(w) && em(w) < ops.length);
+        const cheias = o.filter(w => !APOIO.has(w));
+        if ((conta.length && conta.filter(disse).length / conta.length < 0.6) || (cheias.length && cheias.filter(disse).length / cheias.length < 0.5)) return;
+        const naoSepara = (y: { ws: string[] }) => { const so1 = conta.filter(w => !y.ws.includes(w)); return so1.length > 0 && !so1.some(w => ws.some(x => x.w === w || (!y.ws.includes(x.w) && mesmoLema(x.w, w)))); };
+        if (jeitos.some((x, j) => j !== k && x.every(naoSepara))) return;
+      }
       let tem = 0, total = 0;
       for (const w of o) {
         const p = peso(w); total += p;
@@ -76,10 +101,10 @@ export function qualFala(alternativas: string[], opcoes: string[]): { k: number;
         else { const l = procurar(w).map(x => x.lema.i); if (l.length && lemas.some(y => y.some(i => l.includes(i)))) tem += p * 0.7; }
       }
       // palavra que só existe em outra opção pesa contra
-      const contra = ws.filter(x => !o.includes(x.w) && em(x.w) > 0 && em(x.w) < ops.length).length;
-      const nota = tem / (total || 1) - contra * 0.2 - ordem * 0.02;
-      if (nota > melhor.nota + 1e-9) melhor = { k, texto, nota };
-    });
+      const contra = ws.filter(x => !ops[k].includes(x.w) && em(x.w) > 0).length;
+      const nota = tem / (total || 1) - contra * 0.2 - ordem * 0.02 + (en && o.join(' ') === ws.map(x => x.w).join(' ') ? 0.05 : 0);
+      if (nota > melhor.nota + 1e-9) melhor = { k, texto, frase, nota };
+    }));
   });
-  return melhor.nota >= 0.5 ? melhor : { k: -1, texto: alternativas[0] ?? '' };
+  return melhor.nota >= 0.5 ? melhor : { k: -1, texto: alternativas[0] ?? '', frase: '' };
 }

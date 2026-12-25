@@ -80,21 +80,22 @@ export function TelaMissao({ id }: { id: string }) {
     if (papo.vivo.current) setMinha(true);
   }
   /** A lição de amanhã mostra a tradução da frase, e não o objetivo da missão. */
-  const anotar = (ru: string, pt: string, dito: string, porque: string) => { setErros(e => [...e, { ru, dito, porque }]); mudar(e => guardarFala(e, { ru, pt, dito, porque, em: Date.now() })); };
+  const anotar = (ru: string, pt: string | undefined, dito: string, porque: string) => { setErros(e => [...e, { ru, dito, porque }]); if (pt) mudar(e => guardarFala(e, { ru, pt, dito, porque, em: Date.now() })); };
 
   async function responder(alts: string[]) {
-    const certa = g(p.certa), lista = torta ? [g(torta.conserto), certa, g(torta.ru)] : [certa, ...p.erradas.map(e => g(e.ru))];
+    const certa = g(p.certa), certas = [certa, ...p.outras.map(g)], lista = torta ? [g(torta.conserto), certas, g(torta.ru)] : [certas, ...p.erradas.map(e => g(e.ru))];
     const r = qualFala(alts, lista);
     setMinha(false);
     if (r.k < 0) {
-      const a = avaliarFala([r.texto], torta ? lista[0] : certa);
+      const a = avaliarFala([r.texto], torta ? g(torta.conserto) : certa);
       papo.por({ de: 'eu', ru: r.texto, a: { ...a, trechos: r.texto.split(/\s+/).map(w => ({ dito: w, marca: 'quase' as const })) } });
       setFalhas(f => f + 1);
       const d = gotaDiz(HOMEM.has(quem) ? 'perdaoEle' : 'perdaoEla'); await papo.dizer(d.ru, d.pt, voz);
       if (papo.vivo.current) { setMinha(true); setOps(true); }
       return;
     }
-    const alvo = lista[r.k], alvoPt = g(torta && r.k === 0 ? torta.consertoPt : p.certaPt), a = avaliarFala([r.texto, ...alts.filter(x => x !== r.texto)], alvo);
+    // dito de outro jeito certo, a frase não tem tradução guardada e fica só na lista do fim
+    const alvo = r.frase, alvoPt = torta && r.k === 0 ? g(torta.consertoPt) : alvo === certa ? g(p.certaPt) : undefined, a = avaliarFala([r.texto, ...alts.filter(x => x !== r.texto)], alvo);
     papo.por({ de: 'eu', ru: r.texto, a, porque: a.limpa ? undefined : a.porque });
     if (torta && r.k === 2) { // repetiu a mesma fala: quem atende continua entendendo a mesma coisa
       setFalhas(f => f + 1);
