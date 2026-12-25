@@ -6,6 +6,7 @@ import { useSaida } from '../nav';
 import { usePosicao } from './posicao';
 import { cor, fonte, raio } from '../theme';
 import { T } from './Texto';
+import { Topo } from './Topo';
 import { Pressable } from './Toque';
 import { Vidro } from './Vidro';
 
@@ -30,10 +31,10 @@ type Props = {
   /** Lista: na volta, abre onde a pessoa estava. */
   guarda?: boolean;
 };
-/** Moldura das atividades: barra de vidro em cima, conteúdo rolando e botões de vidro embaixo. */
 /** Fundo do rodapé depois de responder. */
 export const TOM = { certo: 'rgba(20,66,45,0.72)', quase: 'rgba(84,66,20,0.72)', errado: 'rgba(88,34,28,0.72)' };
 
+/** Moldura das atividades: barra de vidro em cima, conteúdo rolando e botões de vidro embaixo. */
 export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem, segueFim, guarda }: Props) {
   const ins = useSafeAreaInsets(), [alt, setAlt] = useState(0), dentro = useRef<Rolagem>(null), sv = rolagem ?? dentro;
   useSaida(sair);
@@ -47,6 +48,7 @@ export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRo
       ) : (
         <View style={{ flex: 1, paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
       )}
+      {rola ? <Topo barra={ins.top + 10} /> : null}
       <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 6, paddingRight: 18, gap: 8 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={fechar ? 'Sair' : 'Voltar'} onPress={sair} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Voltar size={25} color={cor.mudo} />

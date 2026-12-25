@@ -49,6 +49,7 @@ jobs:
       - name: Passar pelo app
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          pip install --quiet --break-system-packages pillow
           python3 testes/android/roda.py apk/*.apk
       - uses: actions/upload-artifact@v4
         if: always()

@@ -20,6 +20,7 @@ import { ProvedorRaioX } from './src/ui/RaioX';
 import { ProvedorTela } from './src/ui/ProvedorTela';
 import { Rede } from './src/ui/Rede';
 import { T } from './src/ui/Texto';
+import { Topo } from './src/ui/Topo';
 import { Pressable } from './src/ui/Toque';
 import { ProvedorEstado, hojeLocal, ofensivaAtual, ofensivaAoConcluir, useEstado } from './src/store';
 import { Trilha } from './src/telas/Trilha';
@@ -117,6 +118,7 @@ function Raiz() {
 
             {modo && !aberta ? (
               <>
+                <Topo barra={ins.top + 10} />
                 <Vidro raio={raio.total} style={{ position: 'absolute', top: ins.top + 10, left: 16, right: 16, height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20 }}>
                   <T style={{ fontFamily: fonte.b, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, flex: 1 }}>Verbo</T>
                   <View accessible accessibilityLabel={`Ofensiva de ${of} ${of === 1 ? 'dia' : 'dias'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

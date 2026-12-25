@@ -54,19 +54,21 @@ export function Entrada({ ouvindo, parcial, erro, pedido, semMic, aoMic, aoEscre
   const [txt, setTxt] = useState('');
   const mandar = () => { const t = txt.trim(); if (!t) return; setTxt(''); aoEscrever(t); };
   const redondo = (on?: boolean) => ({ width: 52, height: 52, borderRadius: 26, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: on ? 'rgba(255,176,32,0.16)' : cor.materialForte });
+  const verAjuda = aoAjuda ? <Pressable accessibilityRole="button" accessibilityLabel="Ver respostas possíveis" accessibilityState={{ expanded: !!ajuda }} onPress={aoAjuda} style={redondo(ajuda)}><Lightbulb size={23} color={cor.ambar} /></Pressable> : null;
+  const pede = <T style={{ flex: escreve ? 1 : undefined, textAlign: 'center', fontFamily: fonte.m, color: ouvindo ? cor.ambar : cor.texto }}>{ouvindo ? parcial || 'Pode falar' : erro || pedido || ''}</T>;
   return (
     <View style={{ gap: 10 }}>
-      <T style={{ textAlign: 'center', fontFamily: fonte.m, color: ouvindo ? cor.ambar : cor.texto }}>{ouvindo ? parcial || 'Pode falar' : erro || pedido || ''}</T>
+      {/* escrevendo, o campo precisa da largura toda: a ajuda e o microfone sobem pra linha do pedido */}
+      {escreve ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>{verAjuda}{pede}{!semMic ? <Pressable accessibilityRole="button" accessibilityLabel="Usar o microfone" onPress={() => trocar(false)} style={redondo()}><Mic size={22} color={cor.texto} /></Pressable> : null}</View> : pede}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        {aoAjuda ? <Pressable accessibilityRole="button" accessibilityLabel="Ver respostas possíveis" accessibilityState={{ expanded: !!ajuda }} onPress={aoAjuda} style={redondo(ajuda)}><Lightbulb size={23} color={cor.ambar} /></Pressable> : null}
         {escreve ? (
           <>
-            <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={mandar} placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} autoCapitalize="none" returnKeyType="send" style={{ flex: 1, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: cor.materialForte, color: cor.texto, fontFamily: fonte.m, fontSize: 17 }} />
+            <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={mandar} placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} autoCapitalize="none" returnKeyType="send" style={{ flex: 1, minWidth: 0, height: 52, borderRadius: 26, paddingHorizontal: 18, backgroundColor: cor.materialForte, color: cor.texto, fontFamily: fonte.m, fontSize: 17 }} />
             <Pressable accessibilityRole="button" accessibilityLabel="Enviar" onPress={mandar} style={{ ...redondo(), backgroundColor: txt.trim() ? cor.ambar : cor.materialForte }}><Send size={21} color={txt.trim() ? cor.ambarTexto : cor.fraco} /></Pressable>
-            {!semMic ? <Pressable accessibilityRole="button" accessibilityLabel="Usar o microfone" onPress={() => trocar(false)} style={redondo()}><Mic size={22} color={cor.texto} /></Pressable> : null}
           </>
         ) : (
           <>
+            {verAjuda}
             <Pressable accessibilityRole="button" accessibilityLabel={ouvindo ? 'Parar de ouvir' : 'Falar'} onPress={aoMic} style={({ pressed }) => ({ flex: 1, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, backgroundColor: ouvindo ? cor.ambarEscuro : cor.ambar, borderWidth: ouvindo ? 2 : 0, borderColor: cor.ambar, opacity: pressed ? 0.85 : 1 })}>
               <Mic size={24} color={ouvindo ? cor.ambar : cor.ambarTexto} strokeWidth={2.3} /><T style={{ fontFamily: fonte.b, fontSize: 17, color: ouvindo ? cor.ambar : cor.ambarTexto }}>{ouvindo ? 'Ouvindo' : 'Falar'}</T>
             </Pressable>

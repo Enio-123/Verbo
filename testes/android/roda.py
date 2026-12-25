@@ -1,13 +1,15 @@
 """Passa pelas telas do Verbo num Android virtual e conta o que funcionou.
 
 Uso: roda.py app.apk   (com um Android virtual já ligado; precisa ser imagem google_apis, por causa do adb root)
-As imagens das telas vão para telas/. Cada linha do resultado começa com PASSOU ou FALHOU.
+As imagens das telas vão para telas/ e, pequenas, para o registro (linhas "IMG nome parte dados"). Cada linha do
+resultado começa com PASSOU ou FALHOU.
 """
-import json, os, re, sqlite3, subprocess, sys, time
+import base64, io, json, os, re, sqlite3, subprocess, sys, time
 import xml.etree.ElementTree as ET
+from PIL import Image
 
 APP, AQUI = 'com.enio.verbo', os.path.dirname(os.path.abspath(__file__))
-falhas = []
+falhas, INICIO, LIMITE = [], time.time(), 36 * 60
 os.makedirs('telas', exist_ok=True)
 
 
@@ -33,12 +35,23 @@ def conta(ok, nome, extra=''):
 def foto(nome):
     b = adb('exec-out', 'screencap', '-p', bruto=True)
     open(f'telas/{nome}.png', 'wb').write(b)
+    try:
+        i = Image.open(io.BytesIO(b)).convert('RGB')
+        i = i.resize((400, round(i.height * 400 / i.width)), Image.LANCZOS)
+        o = io.BytesIO(); i.save(o, 'JPEG', quality=62)
+        t = base64.b64encode(o.getvalue()).decode()
+        for k in range(0, len(t), 6000):
+            print('IMG', nome, k // 6000, t[k:k + 6000], flush=True)
+    except Exception as e:
+        print('sem imagem de', nome, e, flush=True)
 
 
 def nos():
     """Tudo o que o leitor de tela enxergaria agora: (texto, x, y, ligado, caixa)."""
-    for _ in range(6):
+    for _ in range(3):
         x = adb('exec-out', 'uiautomator', 'dump', '/dev/tty', t=40)
+        if 'idle state' in x:
+            print('  (a tela não para quieta, não deu pra ler)', flush=True)
         i, f = x.find('<?xml'), x.rfind('</hierarchy>')
         if i >= 0 and f > 0:
             r = []
@@ -144,8 +157,26 @@ def aba(nome):
     return True
 
 
+def sobra(minutos=0):
+    return LIMITE - (time.time() - INICIO) > minutos * 60
+
+
+def ao_praticar():
+    """Volta até a lista do Praticar, de onde estiver."""
+    for _ in range(4):
+        if acha(r'^Conversar com a Gota\.|^Ligar pra Gota\.|^Letra de mão\.|^Provas de nível\.'):
+            return True
+        volta()
+        if 'mCurrentFocus' in (f := sh('dumpsys window | grep mCurrentFocus')) and APP not in f:
+            abrir(); aba('Praticar')
+    abrir(); return aba('Praticar')
+
+
 # ------------------------------------------------------------------ começo
 apk = sys.argv[1]
+# a Gota respira o tempo todo, e o uiautomator só lê tela parada: liga o "remover animações" do Android, que o app respeita
+for k in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
+    sh(f'settings put global {k} 0')
 print('tamanho do APK de teste:', round(os.path.getsize(apk) / 1e6), 'MB', flush=True)
 m = re.search(r'(\d+)x(\d+)', sh('wm size'))
 ALT[0] = int(m.group(2)) if m else 2400
@@ -159,8 +190,8 @@ if not conta(bool(n), 'abre na tela de entrar', '' if n else tudo()[:400]):
     sys.exit(1)
 toca(r'Continuar sem conta')
 conta(bool(acha(r'Transiberiana', 20)), 'entra sem conta e mostra a trilha'); foto('02-trilha')
-toca(r'^Lição 1$'); conta(bool(acha(r'^Sair$', 15)), 'abre a primeira lição'); time.sleep(1.5); foto('03-licao')
-volta(); conta(bool(acha(r'Transiberiana', 8)), 'voltar do Android sai da lição'); foto('04-volta')
+n = toca(r'^Lição 1$'); ok = bool(acha(r'^Sair$', 15)); time.sleep(1.5); foto('03-licao'); conta(bool(n) and ok, 'abre a primeira lição', '' if ok else tudo()[:300])
+volta(); ok = bool(acha(r'Transiberiana', 8)); foto('04-volta'); conta(ok, 'voltar do Android sai da lição', '' if ok else tudo()[:300])
 
 # ------------------------------------------------------------------ com tudo aberto
 estado = json.load(open(os.path.join(AQUI, 'estado.json')))
@@ -176,37 +207,56 @@ TELAS = [('Conversar com a Gota', 'conversas'), ('Ligar pra Gota', 'ligacao'), (
 for rot, nome in TELAS:
     ok = toca('^' + re.escape(rot) + r'\.', rola=5)
     time.sleep(0.8); x = tudo(); foto(f'10-{nome}')
-    conta(bool(ok) and bool(x) and 'travou' not in x and 'Praticar |' not in x[:12], f'abre {rot}', '' if ok else 'não achei o botão')
+    conta(bool(ok) and bool(x) and 'travou' not in x and 'Praticar |' not in x[:12], f'abre {rot}', x[:300] if ok else f'não achei o botão. Na tela: {x[:300]}')
     if ok:
         volta()
         if not conta(bool(acha(r'^Praticar$', 6)), f'voltar de {rot}'):
-            abrir(); aba('Praticar')
+            foto(f'10-{nome}-volta'); abrir(); aba('Praticar')
+    if not sobra(12):
+        print('faltou tempo para as telas depois de', rot, flush=True); break
 
 
 def entrar(rot):
+    ao_praticar()
     if not acha(r'^' + re.escape(rot) + r'\.'):
-        aba('Trilha'); aba('Praticar'); sh(f'input swipe 500 700 500 {ALT[0]} 200'); time.sleep(0.6)
+        for _ in range(5): sh(f'input swipe 500 {int(ALT[0] * .3)} 500 {int(ALT[0] * .8)} 150')
+        time.sleep(0.6)
     return toca('^' + re.escape(rot) + r'\.', rola=6)
+
+
+# ------------------------------------------------------------------ conversa: teclado do Android por cima
+if entrar('Conversar com a Gota') and toca(r'^No café', rola=3):
+    toca(r'^Escrever em vez de falar$', espera=25); time.sleep(0.6); foto('11-conversa')
+    toca(r'^Escreva em russo$'); time.sleep(1.5); foto('12-conversa-teclado')
+    sh('input text "chay"'); time.sleep(0.8); n = acha(r'^Enviar$'); foto('13-conversa-escrita')
+    conta(bool(n) and n[4][2] <= int(m.group(1)), 'dá pra escrever e enviar com o teclado aberto', '' if n else tudo()[:300])
+    toca(r'^Enviar$'); time.sleep(6); foto('14-conversa-resposta')
+else:
+    conta(False, 'abre a conversa No café', tudo()[:300])
+
+# ------------------------------------------------------------------ letra de mão: o dedo desenha de verdade
+if entrar('Letra de mão') and toca(r'^а\s+к'):
+    time.sleep(3); L = int(m.group(1)); foto('15-mao')
+    for a in ((.62, .33, .40, .40), (.40, .40, .40, .56), (.40, .56, .62, .40), (.62, .33, .62, .58)):
+        sh(f'input swipe {int(L * a[0])} {int(ALT[0] * a[1])} {int(L * a[2])} {int(ALT[0] * a[3])} 400')
+    time.sleep(0.5); n = acha(r'^Conferir$'); foto('16-mao-riscada'); conta(bool(n) and n[3], 'o dedo escreve na folha', '' if n else tudo()[:300])
+    toca(r'^Conferir$'); time.sleep(0.8); foto('17-mao-conferida')
+
+# ------------------------------------------------------------------ microfone: aqui ninguém fala, então o app tem de dizer isso sem travar
+if entrar('Ligar pra Gota') and toca(r'^Ligar'):
+    time.sleep(9); foto('18-ligacao'); x = tudo(); conta('travou' not in x, 'a ligação abre com o microfone do Android', x[:300])
 
 
 # ------------------------------------------------------------------ som
 entrar('Frases com gente de verdade'); time.sleep(0.6)
 toca(r'frases|Cumprimentos|Conversa|Oi'); time.sleep(0.8); foto('20-reais'); toca(r'^Ouvir'); conta(ouviu(), 'toca a voz de gente de verdade')
-for _ in range(3):
-    if acha(r'^Transiberiana|^Falar$'): break
-    volta()
 entrar('Aula no fone'); toca(r'Montar a aula'); t = time.time(); n = acha(r'^Tocar$', 60)
 conta(bool(n), 'monta a aula de 10 minutos no fone', f'{time.time() - t:.1f} s')
-toca(r'^Tocar$'); conta(ouviu(6), 'a aula toca'); foto('21-fone')
+onde = toca(r'^Tocar$'); conta(ouviu(6), 'a aula toca'); foto('21-fone')
 sh('input keyevent 26'); time.sleep(6); conta(tocando(), 'a aula continua com a tela apagada'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); time.sleep(1.5); foto('22-fone-volta')
-if toca(r'^Pausar$', espera=4): conta(not tocando() or not ouviu(0.5), 'pausar para o som')
-for _ in range(3):
-    if acha(r'^Falar$'): break
-    volta()
-entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); toca(r'(мин|min|\d:\d\d)', rola=1); time.sleep(1); toca(r'^Tocar$'); conta(ouviu(6), 'a rádio toca'); foto('24-radio')
-for _ in range(4):
-    if acha(r'^Falar$'): break
-    volta()
+if onde:
+    sh(f'input tap {onde[1]} {onde[2]}'); time.sleep(1.5); conta(not tocando(), 'pausar para o som')
+entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); toca(r'^1\. ', rola=1); time.sleep(1); toca(r'^Tocar$'); conta(ouviu(6), 'a rádio toca'); foto('24-radio')
 
 # ------------------------------------------------------------------ câmera com o reconhecedor de verdade
 entrar('Câmera'); toca(r'^Apontar a câmera$'); n = acha(r'Reconhecer o que está', 25); time.sleep(3); foto('30-camera')
@@ -214,16 +264,10 @@ conta(bool(n), 'a câmera abre e o reconhecedor carrega', '' if n else tudo()[:3
 if n:
     t = time.time(); toca(r'Reconhecer o que está'); x = acha(r'Nenhum destes|Não é isso|Tentar de novo', 40)
     conta(bool(x), 'reconhece uma foto dentro do aparelho', f'{time.time() - t:.1f} s: {tudo()[:200]}'); foto('31-camera-achou')
-for _ in range(4):
-    if acha(r'^Falar$'): break
-    volta()
 
 # ------------------------------------------------------------------ xadrez: quanto a Gota demora pra pensar
 entrar('Xadrez em russo'); toca(r'Jogar com a Gota'); toca(r'^Pra valer'); t = time.time(); toca(r'^De pretas$', pausa=0.1)
 x = acha(r'^Mova a peça dela$', 60); conta(bool(x), 'a Gota joga xadrez no nível forte', f'{time.time() - t:.1f} s'); foto('40-xadrez')
-for _ in range(4):
-    if acha(r'^Falar$'): break
-    volta()
 
 # ------------------------------------------------------------------ o app inteiro parado na mão do sistema
 sh('input keyevent 3'); time.sleep(2); abrir(); conta(bool(acha(r'Praticar', 10)), 'volta do segundo plano')
