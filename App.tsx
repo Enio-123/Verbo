@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, BackHandler, KeyboardAvoidingView, View } from 'react-native';
+import { AppState, BackHandler, KeyboardAvoidingView, useColorScheme, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MarckScript_400Regular } from '@expo-google-fonts/marck-script';
 import { useFonts } from 'expo-font';
@@ -9,7 +10,8 @@ import { curso } from './src/curso';
 import { gerarLicao, regraId } from './src/motor/gerador';
 import { ineditasLivres, regraDe, unidadeAtual } from './src/motor/progresso';
 import { NavCtx, sairDaTela, type Tela } from './src/nav';
-import { cor, fonte, LETRAS } from './src/theme';
+import { jeito, linguaDoId, trocarLingua } from './src/lingua';
+import { anel, cor, fonte, LETRAS, mistura, tema } from './src/theme';
 import { Bandeira } from './src/ui/Bandeira';
 import { Botao } from './src/ui/Botao';
 import { Folha } from './src/ui/Folha';
@@ -27,6 +29,7 @@ import { Revisao, itensVencidos, montarRevisao } from './src/telas/Revisao';
 import { Perfil } from './src/telas/Perfil';
 import { Licao } from './src/telas/Licao';
 import { Entrar } from './src/telas/Entrar';
+import { Comeco, PrimeiraVez } from './src/telas/Comeco';
 import { TELAS } from './src/telas';
 import { pararFala } from './src/voz';
 
@@ -38,13 +41,15 @@ const ABAS: { k: Aba; rot: string; nome?: NomeSimbolo }[] = [
   { k: 'perfil', rot: 'Perfil' },
 ];
 
-function Raiz() {
+/** `ocupado`: avisa se tem atividade aberta, porque trocar a cor do app no meio dela faria a pessoa perder a lição. */
+function Raiz({ ocupado }: { ocupado: (sim: boolean) => void }) {
   const ins = useSafeAreaInsets();
   const { estado, carregado, modo, registrar, concluirLicao, fazer, mudar, oferta, responderOferta } = useEstado();
   const [aba, setAba] = useState<Aba>('trilha');
   const [niveis, setNiveis] = useState(false);
   const [pilha, setPilha] = useState<Tela[]>([]);
   const aberta = pilha[pilha.length - 1];
+  useEffect(() => { ocupado(!!aberta); return () => ocupado(false); }, [!!aberta]);
   const of = ofensivaAtual(estado);
   const nav = useMemo(() => ({
     ir: (t: Tela) => setPilha(p => [...p, t]),
@@ -79,6 +84,8 @@ function Raiz() {
 
   let conteudo: React.ReactNode;
   if (!modo) conteudo = <Entrar />;
+  else if (!aberta && !estado.ajustes.lingua && !Object.keys(estado.feitas).length) conteudo = <PrimeiraVez />;
+  else if (!aberta && tema.lingua === 'en' && !estado.ajustes.comecou && !Object.keys(estado.feitas).some(k => linguaDoId(k) === 'en')) conteudo = <Comeco />;
   else if (aberta?.k === 'licao') {
     const l = aberta;
     conteudo = (
@@ -96,17 +103,16 @@ function Raiz() {
     conteudo = <C key={`${pilha.length}-${aberta.k}`} {...aberta} />;
   } else conteudo = aba === 'trilha' ? <Trilha abrir={abrirLicao} niveis={niveis} fecharNiveis={() => setNiveis(false)} /> : aba === 'praticar' ? <Praticar /> : aba === 'revisao' ? <Revisao comecar={() => abrirLicao(curso[0], 0)} /> : <Perfil />;
 
-  const nivel = curso[unidadeAtual(estado)].nivel;
+  const nivel = curso[unidadeAtual(estado)].nivel, inteira = !modo || !!aberta || (conteudo as React.ReactElement).type === PrimeiraVez || (conteudo as React.ReactElement).type === Comeco;
   const cima = (
     <View style={{ paddingTop: ins.top, backgroundColor: cor.fundo, zIndex: 2 }}>
       <View style={{ height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Níveis do curso. Você está no ${nivel === 'Alfabeto' ? 'alfabeto' : nivel}`} onPress={() => { setAba('trilha'); setNiveis(true); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 9, height: 46, paddingHorizontal: 8, borderRadius: 14, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}>
-          <Bandeira pais="ru" />
-          <T style={{ fontFamily: fonte.b, fontSize: 18 }}>{nivel}</T>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Idiomas e níveis. Você está no ${jeito().nome}, ${nivel === 'Alfabeto' ? 'alfabeto' : `nível ${nivel}`}`} onPress={() => { setAba('trilha'); setNiveis(true); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 9, height: 46, paddingHorizontal: 8, borderRadius: 14, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}>
+          <Bandeira pais={jeito().chapeu} tam={40} />
           <Glifo nome="seta" cor={cor.mudo} tam={22} />
         </Pressable>
         <View accessible accessibilityLabel={`Ofensiva de ${of} ${of === 1 ? 'dia' : 'dias'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 46, paddingHorizontal: 8 }}>
-          <Simbolo nome="fogo" tam={29} apagado={!of} />
+          <Simbolo nome="fogo" tam={32} apagado={!of} />
           <T style={{ fontFamily: fonte.b, fontSize: 18, color: of ? cor.destaque : cor.fraco }}>{of}</T>
         </View>
       </View>
@@ -118,9 +124,9 @@ function Raiz() {
         const on = aba === k;
         return (
           <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={k === 'revisao' && vencidos ? `${rot}, ${vencidos} pra revisar` : rot} onPress={() => setAba(k)} style={{ flex: 1, alignItems: 'center' }}>
-            <View style={{ width: 62, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on ? cor.ambarBeira : 'transparent', backgroundColor: on ? cor.ambarEscuro : 'transparent' }}>
-              {nome ? <Simbolo nome={nome} tam={34} /> : <Gota tam={38} parada chapeu={null} />}
-              {k === 'revisao' && vencidos ? <View style={{ position: 'absolute', right: 9, top: 6, width: 13, height: 13, borderRadius: 7, backgroundColor: cor.errado, borderWidth: 2, borderColor: on ? cor.ambarEscuro : cor.fundo }} /> : null}
+            <View style={{ width: 64, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? mistura(cor.marca, cor.fundo, 0.18) : 'transparent', ...(on ? anel(cor.marca, 2.5) : null) }}>
+              {nome ? <Simbolo nome={nome} tam={36} /> : <Gota tam={40} parada chapeu={null} />}
+              {k === 'revisao' && vencidos ? <View style={{ position: 'absolute', right: 9, top: 6, width: 13, height: 13, borderRadius: 7, backgroundColor: cor.errado, borderWidth: 2, borderColor: cor.fundo }} /> : null}
             </View>
           </Pressable>
         );
@@ -132,7 +138,7 @@ function Raiz() {
     <NavCtx.Provider value={nav}>
       <ProvedorRaioX>
         <View style={{ flex: 1, backgroundColor: cor.fundo }}>
-          {modo && !aberta ? <>{cima}{dentro}{abas}</> : dentro}
+          {inteira ? dentro : <>{cima}{dentro}{abas}</>}
           <Folha aberta={!!oferta && modo?.tipo === 'conta'} fechar={() => responderOferta(false)}>
             <T v="sub">Juntar com esta conta?</T>
             <T style={{ color: cor.mudo }}>{`Este celular tem ${soltas === 1 ? '1 lição feita' : `${soltas} lições feitas`} sem conta. Dá pra levar pra conta de ${modo?.tipo === 'conta' ? modo.sessao.nome : ''}, junto com o que ela já tem.`}</T>
@@ -145,12 +151,29 @@ function Raiz() {
   );
 }
 
-export default function App() {
-  const [ok] = useFonts({ ...LETRAS, MarckScript_400Regular });
+/** Veste o app com a língua que a pessoa estuda e com o fundo do celular. Cada troca desenha tudo de novo, e espera a atividade aberta terminar. */
+function Vestido() {
+  const { estado, carregado } = useEstado(), celular = useColorScheme(), { lingua = 'ru', fundo } = estado.ajustes;
+  const claro = fundo ? fundo === 'claro' : celular === 'light', quer = `${claro ? 'claro' : 'escuro'}-${lingua}`;
+  const [roupa, setRoupa] = useState(''), [ocupada, setOcupada] = useState(false);
+  useEffect(() => {
+    if (!carregado || roupa === quer || (ocupada && roupa.endsWith(lingua))) return;
+    trocarLingua(claro, lingua); setRoupa(quer);
+    SystemUI.setBackgroundColorAsync(cor.fundo).catch(() => {});
+  }, [quer, carregado, ocupada]);
   return (
-    <SafeAreaProvider>
-      <StatusBar style="light" />
-      <Rede><ProvedorEstado><ProvedorTela>{ok ? <Rede><Raiz /></Rede> : <View style={{ flex: 1, backgroundColor: cor.fundo }} />}</ProvedorTela></ProvedorEstado></Rede>
+    <>
+      <StatusBar style={tema.claro ? 'dark' : 'light'} />
+      {roupa ? <ProvedorTela key={roupa}><Rede><Raiz ocupado={setOcupada} /></Rede></ProvedorTela> : null}
+    </>
+  );
+}
+
+export default function App() {
+  const [ok] = useFonts({ ...LETRAS, MarckScript_400Regular }), claro = useColorScheme() === 'light';
+  return (
+    <SafeAreaProvider style={{ backgroundColor: claro ? '#FFFFFF' : '#1B1410' }}>
+      <Rede><ProvedorEstado>{ok ? <Vestido /> : null}</ProvedorEstado></Rede>
     </SafeAreaProvider>
   );
 }

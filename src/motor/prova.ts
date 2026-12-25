@@ -1,6 +1,7 @@
 // Prova de nível: sorteio das questões e correção da escrita e da fala.
 import { prova, type Prova } from '../conteudo/provas';
 import { curso } from '../curso';
+import { ingles } from '../lingua';
 import { metodoDe } from '../metodo';
 import type { Papel } from '../metodo/tipos';
 import type { Estado } from '../store';
@@ -18,6 +19,8 @@ export const OFICIAL: Record<string, { sigla: string; nome: string; vezes: numbe
   B2: { sigla: 'ТРКИ-2', nome: 'segundo nível', vezes: 1, palavras: 12 },
   C1: { sigla: 'ТРКИ-3', nome: 'terceiro nível', vezes: 1, palavras: 14 },
 };
+/** Onde a nota de cada nível fica guardada: a do inglês não se mistura com a do russo. */
+export const chaveProva = (nivel: string) => (ingles() ? `e-${nivel}` : nivel);
 /** A prova abre quando todas as paradas do nível estão feitas. */
 export const provaAberta = (e: Estado, nivel: string) => e.liberarTudo || curso.filter(u => u.nivel === nivel).every(u => unidadeFeita(e, u));
 

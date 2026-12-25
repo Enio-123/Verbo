@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Keyboard, Languages, Send } from 'lucide-react-native';
 import type { Quem } from '../audio/indice';
+import { jeito } from '../lingua';
 import type { Avaliacao } from '../motor/fala';
 import { comAcento } from '../motor/texto';
-import { BEIRA, cor, fonte, raio } from '../theme';
+import { anel, cor, fonte, mistura, peca, pecaCheia, pecaFunda, raio } from '../theme';
 import { falar } from '../voz';
 import { FalaCorrigida } from './Microfone';
 import { Gota, type Humor } from './Gota';
@@ -25,7 +26,7 @@ export function BalaoGota({ m, ativa, humor = 'normal', nome, avatar, quem = 'go
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end', marginBottom: 14, paddingRight: 26 }}>
       {avatar ?? <Gota tam={56} humor={humor} parada={humor === 'normal'} />}
-      <View style={{ flexShrink: 1, borderRadius: raio.m, borderBottomLeftRadius: 5, backgroundColor: cor.cartao, borderWidth: 2, borderColor: cor.borda, paddingHorizontal: 14, paddingVertical: 10, gap: 6 }}>
+      <View style={{ ...peca({ raio: raio.m }), flexShrink: 1, borderBottomLeftRadius: 7, paddingHorizontal: 16, paddingVertical: 12, gap: 6 }}>
         {nome ? <T v="mini" style={{ color: cor.destaque, fontFamily: fonte.b }}>{nome}</T> : null}
         <Ru texto={m.ru} tam={19} ativa={ativa} />
         {pt && trad ? <T tela={trad === 'Traduzindo' ? undefined : false} v="mini">{trad}</T> : null}
@@ -40,7 +41,7 @@ export function BalaoGota({ m, ativa, humor = 'normal', nome, avatar, quem = 'go
 /** Fala da pessoa, com a cor de cada palavra e o conserto escrito em cima. */
 export function BalaoMeu({ m }: { m: Mensagem }) {
   return (
-    <View style={{ alignSelf: 'flex-end', maxWidth: '86%', borderRadius: raio.m, borderBottomRightRadius: 5, backgroundColor: cor.ambarEscuro, borderWidth: 2, borderColor: cor.ambarBeira, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 14, gap: 4 }}>
+    <View style={{ ...peca({ fundo: mistura(cor.marca, cor.cartao, 0.2), raio: raio.m }), alignSelf: 'flex-end', maxWidth: '86%', borderBottomRightRadius: 7, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 14, gap: 4 }}>
       {m.a ? <FalaCorrigida a={m.a} tam={19} /> : <T style={{ fontFamily: fonte.m, fontSize: 19, lineHeight: 26 }}>{comAcento(m.ru)}</T>}
       {m.porque ? <T v="mini" style={{ color: cor.texto }}>{comAcento(m.porque)}</T> : null}
     </View>
@@ -64,21 +65,14 @@ export function Entrada({ ouvindo, parcial, erro, pedido, semMic, discreto, aoMi
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {escreve ? (
           <>
-            <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={mandar} placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} autoCapitalize="none" returnKeyType="send" style={{ flex: 1, minWidth: 0, height: 54, borderRadius: 20, paddingHorizontal: 16, backgroundColor: cor.cartao, borderWidth: 2, borderColor: cor.borda, color: cor.texto, fontFamily: fonte.m, fontSize: 17 }} />
-            <Redondo rot="Enviar" tipo={txt.trim() ? 'principal' : 'claro'} onPress={mandar}><Send size={22} color={txt.trim() ? cor.ambarTexto : cor.fraco} strokeWidth={2.5} /></Redondo>
+            <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={mandar} placeholder={vira(`Escreva em ${jeito().nome}`)} autoCorrect={false} spellCheck={false} placeholderTextColor={cor.fraco} autoCapitalize="none" returnKeyType="send" style={{ ...pecaFunda({ raio: 27 }), flex: 1, minWidth: 0, height: 56, paddingHorizontal: 18, color: cor.texto, fontFamily: fonte.s, fontSize: 17 }} />
+            <Redondo rot="Enviar" tipo={txt.trim() ? 'principal' : 'claro'} onPress={mandar}><Send size={22} color={txt.trim() ? cor.marcaTexto : cor.fraco} strokeWidth={2.5} /></Redondo>
           </>
         ) : (
           <>
             {verAjuda}
-            <Pressable accessibilityRole="button" accessibilityLabel={ouvindo ? 'Parar de ouvir' : 'Falar'} onPress={aoMic} style={{ flex: 1, height: 60 }}>
-              {({ pressed }) => (
-                <>
-                  <View style={{ position: 'absolute', left: 0, right: 0, top: BEIRA + 6, bottom: 0, borderRadius: 22, backgroundColor: discreto && !ouvindo ? cor.borda : cor.ambarBeira }} />
-                  <View style={{ height: 60 - BEIRA, borderRadius: 22, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouvindo ? cor.ambarEscuro : discreto ? cor.cartao : cor.ambar, borderWidth: ouvindo || discreto ? 2 : 0, borderColor: ouvindo ? cor.ambarBeira : cor.borda, transform: [{ translateY: pressed ? BEIRA : 0 }] }}>
-                    <Glifo nome="mic" cor={ouvindo ? cor.destaque : discreto ? cor.texto : cor.ambarTexto} tam={26} /><T style={{ fontFamily: fonte.b, fontSize: 18, color: ouvindo ? cor.destaque : discreto ? cor.texto : cor.ambarTexto }}>{ouvindo ? 'Ouvindo' : 'Falar'}</T>
-                  </View>
-                </>
-              )}
+            <Pressable massa={0.955} accessibilityRole="button" accessibilityLabel={ouvindo ? 'Parar de ouvir' : 'Falar'} onPress={aoMic} style={[ouvindo ? { ...peca({ fundo: mistura(cor.marca, cor.cartao, 0.2), raio: 30 }), ...anel(cor.marca) } : discreto ? peca({ raio: 30 }) : pecaCheia({ raio: 30 }), { flex: 1, height: 60, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' }]}>
+              <Glifo nome="mic" cor={ouvindo ? cor.destaque : discreto ? cor.texto : cor.marcaTexto} tam={26} /><T style={{ fontFamily: fonte.b, fontSize: 18, color: ouvindo ? cor.destaque : discreto ? cor.texto : cor.marcaTexto }}>{ouvindo ? 'Ouvindo' : 'Falar'}</T>
             </Pressable>
             <Redondo rot="Escrever em vez de falar" tam={56} onPress={() => trocar(true)}><Keyboard size={25} color={cor.texto} strokeWidth={2.4} /></Redondo>
           </>

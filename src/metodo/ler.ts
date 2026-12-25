@@ -46,6 +46,7 @@ export function lerMetodo(id: string, texto: string): Metodo {
     } else if (tipo === 'I') { const [ru, pt, certa, ...es] = campos(resto); m.ineditas.push({ ru, pt, certa, erradas: es.map(errada) }); }
     else if (tipo === 'L') { const [ru, certa, ...es] = campos(resto); m.leituras.push({ ru, certa, erradas: es.map(errada) }); }
     else if (/^W\d+$/.test(tipo)) m.porques[Number(tipo.slice(1))] = campos(resto);
+    else if (tipo === 'G') m.porques.push(campos(resto).slice(2).map(o => errada(o).porque)); // inglês: o motivo vem junto da lacuna
   }
   return m;
 }

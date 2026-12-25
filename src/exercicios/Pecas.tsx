@@ -72,7 +72,7 @@ export function Peca({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'peca' 
           {pool.map((p, i) => {
             const on = usadas.includes(i), certa = item.p.some(x => x.t === p.t), est = !travado ? undefined : certa ? 'certo' : on ? 'errado' : undefined;
             return (
-              <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${comAcento(p.t)}${p.s ? `, ${p.s}` : ''}`} accessibilityState={{ selected: on }} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setUsadas(u => (on ? u.filter(x => x !== i) : [...u, i])); }} style={{ minWidth: 92, paddingHorizontal: 14, paddingVertical: 12, borderRadius: raio.m, ...tinta(est, on), alignItems: 'center' }}>
+              <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${comAcento(p.t)}${p.s ? `, ${p.s}` : ''}`} accessibilityState={{ selected: on }} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setUsadas(u => (on ? u.filter(x => x !== i) : [...u, i])); }} massa={0.94} style={{ ...tinta(est, on), minWidth: 96, paddingHorizontal: 15, paddingVertical: 13, alignItems: 'center' }}>
                 <T style={{ fontFamily: fonte.b, fontSize: 21, lineHeight: 28 }}>{comAcento(p.t)}</T>
                 {p.s ? <T v="mini" style={{ textAlign: 'center' }}>{p.s}</T> : null}
               </Pressable>
@@ -101,17 +101,17 @@ export function MapaAnimado({ c, vez = 0, carro }: { c: Caminho | null; vez?: nu
   const faixa = pts.length > 1 ? dist.map(d => d / fim) : [0, 1];
   const eixo = (k: 0 | 1) => v.interpolate({ inputRange: faixa, outputRange: (pts.length > 1 ? pts : [pts[0], pts[0]]).map(p => (p[k] - 13) * e) });
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="Mapa com uma casa, a calçada e a rua" onLayout={x => setLarg(x.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 320 / 212, borderRadius: raio.g, overflow: 'hidden', backgroundColor: cor.cartao, borderWidth: 2, borderColor: cor.borda }}>
+    <View accessible accessibilityRole="image" accessibilityLabel="Mapa com uma casa, a calçada e a rua" onLayout={x => setLarg(x.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 320 / 212, borderRadius: raio.g, overflow: 'hidden', backgroundColor: cor.cartao }}>
       <Svg viewBox="0 0 320 212" width="100%" height="100%">
         <FundoMapa />
-        {c ? <Path d={`M${pts.map(p => p.join(' ')).join('L')}`} stroke={cor.ambar} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 9" fill="none" /> : null}
+        {c ? <Path d={`M${pts.map(p => p.join(' ')).join('L')}`} stroke={cor.marca} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 9" fill="none" /> : null}
       </Svg>
       {larg ? (
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: 26 * e, height: 26 * e, transform: [{ translateX: eixo(0) }, { translateY: eixo(1) }] }}>
           <Svg viewBox="0 0 26 26" width="100%" height="100%">
             {carro
-              ? <><Path d="M2 13h3l3-6h10l3 6h3v7H2z" fill={cor.ambar} stroke="#110F0D" strokeWidth={2} /><Circle cx={8} cy={20} r={3} fill="#1A1203" /><Circle cx={19} cy={20} r={3} fill="#1A1203" /></>
-              : <><Circle cx={13} cy={13} r={11} fill={cor.ambar} stroke="#110F0D" strokeWidth={3} /><Circle cx={13} cy={10.5} r={3.5} fill="#1A1203" /><Path d="M8 18.5a5 4 0 0 1 10 0z" fill="#1A1203" /></>}
+              ? <><Path d="M2 13h3l3-6h10l3 6h3v7H2z" fill={cor.marca} stroke="#110F0D" strokeWidth={2} /><Circle cx={8} cy={20} r={3} fill="#1A1203" /><Circle cx={19} cy={20} r={3} fill="#1A1203" /></>
+              : <><Circle cx={13} cy={13} r={11} fill={cor.marca} stroke="#110F0D" strokeWidth={3} /><Circle cx={13} cy={10.5} r={3.5} fill="#1A1203" /><Path d="M8 18.5a5 4 0 0 1 10 0z" fill="#1A1203" /></>}
           </Svg>
         </Animated.View>
       ) : null}
@@ -140,7 +140,7 @@ export function Mapa({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mapa' 
       <View style={{ gap: 10, marginTop: 4 }}>
         {ops.map((o, i) => (
           <Cartao key={i} rotulo={comAcento(o.verbo)} raiox={travado ? o.verbo : undefined} selecionado={sel === i} estado={travado ? (o === it ? 'certo' : i === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => { setSel(i); falar(o.verbo); }}>
-            <T style={{ fontFamily: fonte.m, fontSize: 20 }}><T style={{ fontFamily: fonte.b, fontSize: 20, color: cor.ambar }}>{comAcento(o.peca)}</T>{comAcento(o.verbo.slice(o.peca.length))}</T>
+            <T style={{ fontFamily: fonte.m, fontSize: 20 }}><T style={{ fontFamily: fonte.b, fontSize: 20, color: cor.destaque }}>{comAcento(o.peca)}</T>{comAcento(o.verbo.slice(o.peca.length))}</T>
           </Cartao>
         ))}
       </View>
@@ -153,14 +153,14 @@ export function MapaVivo({ gs }: { gs: Grupo[] }) {
   const [id, setId] = useState(gs[0].id), [it, setIt] = useState<Movimento | null>(null), [vez, setVez] = useState(0);
   const g = gs.find(x => x.id === id) ?? gs[0];
   const ver = (x: Movimento) => { Haptics.selectionAsync().catch(() => {}); setIt(x); setVez(v => v + 1); falar(x.frase); };
-  const ficha = (on: boolean) => ({ minHeight: 46, paddingHorizontal: 14, justifyContent: 'center' as const, borderRadius: raio.p, ...tinta(undefined, on) });
+  const ficha = (on: boolean) => ({ ...tinta(undefined, on, raio.p), minHeight: 48, paddingHorizontal: 15, justifyContent: 'center' as const });
   return (
     <View style={{ gap: 14, marginBottom: 28 }}>
       {gs.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 14 }}>
           {gs.map(x => (
-            <Pressable key={x.id} accessibilityRole="tab" accessibilityState={{ selected: x === g }} accessibilityLabel={x.titulo} onPress={() => { setId(x.id); setIt(null); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4, marginRight: 10, borderBottomWidth: 4, borderColor: x === g ? cor.ambar : 'transparent' }}>
-              <T style={{ fontFamily: fonte.s, color: x === g ? cor.texto : cor.mudo }}>{comAcento(x.curto)}</T>
+            <Pressable key={x.id} accessibilityRole="tab" accessibilityState={{ selected: x === g }} accessibilityLabel={x.titulo} onPress={() => { setId(x.id); setIt(null); }} style={ficha(x === g)}>
+              <T style={{ fontFamily: fonte.s, color: x === g ? cor.destaque : cor.texto }}>{comAcento(x.curto)}</T>
             </Pressable>
           ))}
         </ScrollView>
@@ -172,7 +172,7 @@ export function MapaVivo({ gs }: { gs: Grupo[] }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {g.itens.map(x => (
           <Pressable key={x.verbo} accessibilityRole="button" accessibilityState={{ selected: it === x }} accessibilityLabel={comAcento(x.verbo)} onPress={() => ver(x)} style={ficha(it === x)}>
-            <T style={{ fontFamily: fonte.m, fontSize: 18 }}><T style={{ fontFamily: fonte.b, fontSize: 18, color: cor.ambar }}>{comAcento(x.peca)}</T>{comAcento(x.verbo.slice(x.peca.length))}</T>
+            <T style={{ fontFamily: fonte.m, fontSize: 18 }}><T style={{ fontFamily: fonte.b, fontSize: 18, color: cor.destaque }}>{comAcento(x.peca)}</T>{comAcento(x.verbo.slice(x.peca.length))}</T>
           </Pressable>
         ))}
       </View>
@@ -191,7 +191,7 @@ export function LinhaDoTempo({ p, q, tocar }: { p: 'pedra' | 'areia' | null; q: 
         <Path d="M110 72v24M210 72v24" stroke={cor.borda} strokeWidth={3} strokeDasharray="3 5" />
         {p && q ? (() => {
           const x = ZONAS.find(z => z.q === q)!.x;
-          return p === 'pedra' ? <Path d={`M${x - 24} 84l6-26 16-10 18 4 10 16 -4 16z`} fill={cor.ambar} stroke="#1A1203" strokeWidth={1.5} strokeLinejoin="round" /> : <>{GRAOS.map(([a, b], i) => <Circle key={i} cx={x + a} cy={81 + b} r={2.4} fill={AREIA} />)}</>;
+          return p === 'pedra' ? <Path d={`M${x - 24} 84l6-26 16-10 18 4 10 16 -4 16z`} fill={cor.marca} stroke="#1A1203" strokeWidth={1.5} strokeLinejoin="round" /> : <>{GRAOS.map(([a, b], i) => <Circle key={i} cx={x + a} cy={81 + b} r={2.4} fill={AREIA} />)}</>;
         })() : null}
       </Svg>
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row' }}>
@@ -218,8 +218,8 @@ export function Aspecto({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'asp
     });
   }, [p, q]);
   const escolha = (k: 'pedra' | 'areia', nome: string, d: string) => (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: p === k }} accessibilityLabel={`${nome}, ${d}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setP(k); }} style={{ flex: 1, borderRadius: raio.m, ...tinta(!travado ? undefined : k === it.p ? 'certo' : p === k ? 'errado' : undefined, p === k), padding: 14, alignItems: 'center', gap: 4 }}>
-      <Svg viewBox="0 0 80 44" width={80} height={44}>{k === 'pedra' ? <Path d="M16 42l6-26 16-10 18 4 10 16-4 16z" fill={cor.ambar} /> : <>{GRAOS.map(([a, b], i) => <Circle key={i} cx={40 + a * 0.8} cy={40 + b} r={2.3} fill={AREIA} />)}</>}</Svg>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: p === k }} accessibilityLabel={`${nome}, ${d}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setP(k); }} massa={0.95} style={{ ...tinta(!travado ? undefined : k === it.p ? 'certo' : p === k ? 'errado' : undefined, p === k), flex: 1, padding: 15, alignItems: 'center', gap: 4 }}>
+      <Svg viewBox="0 0 80 44" width={80} height={44}>{k === 'pedra' ? <Path d="M16 42l6-26 16-10 18 4 10 16-4 16z" fill={cor.marca} /> : <>{GRAOS.map(([a, b], i) => <Circle key={i} cx={40 + a * 0.8} cy={40 + b} r={2.3} fill={AREIA} />)}</>}</Svg>
       <T v="rotulo">{nome}</T>
       <T v="mini" style={{ textAlign: 'center' }}>{d}</T>
     </Pressable>

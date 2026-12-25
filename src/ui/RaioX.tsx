@@ -10,7 +10,7 @@ import { comAcento } from '../motor/texto';
 import type { Papel } from '../metodo/tipos';
 import { cor, fonte, raio } from '../theme';
 import { falar } from '../voz';
-import { COR_PAPEL } from './cores';
+import { corCheia } from './cores';
 import { Folha, caixa } from './Folha';
 import { RaioXCtx, useRaioX } from './raioxCtx';
 import { Ru } from './Ru';
@@ -84,7 +84,7 @@ function Tabela({ b, forma }: { b: Bloco; forma?: number }) {
             const aqui = marca(x);
             return (
               <Pressable key={j} disabled={!x.t} accessibilityRole="button" accessibilityLabel={x.t ? `Ouvir ${comAcento(x.t)}` : undefined} onPress={() => falar(x.t)} style={{ width: larg, justifyContent: 'center' }}>
-                <T numberOfLines={1} style={{ fontFamily: aqui ? fonte.b : fonte.m, fontSize: 17, color: aqui ? cor.ambar : cor.texto }}>{x.t ? comAcento(x.t) : ''}</T>
+                <T numberOfLines={1} style={{ fontFamily: aqui ? fonte.b : fonte.m, fontSize: 17, color: aqui ? cor.marca : cor.texto }}>{x.t ? comAcento(x.t) : ''}</T>
               </Pressable>
             );
           })}
@@ -98,7 +98,7 @@ function Tabela({ b, forma }: { b: Bloco; forma?: number }) {
         {b.cols && n > 1 ? <View style={{ height: 26 }} /> : null}
         {b.linhas.map((r, i) => (
           <View key={i} style={{ height: ALTURA, justifyContent: 'center', borderTopWidth: 1, borderColor: cor.linha, paddingRight: 8 }}>
-            <T v="mini" numberOfLines={2} style={{ lineHeight: 17, color: r.papel ? COR_PAPEL[r.papel] : cor.mudo }}>{comAcento(r.rot)}</T>
+            <T v="mini" numberOfLines={2} style={{ lineHeight: 17, color: r.papel ? corCheia(r.papel) : cor.mudo }}>{comAcento(r.rot)}</T>
           </View>
         ))}
       </View>
@@ -109,7 +109,7 @@ function Tabela({ b, forma }: { b: Bloco; forma?: number }) {
 
 function BotaoVoz({ I, rot, onPress, forte }: { /** sem desenho: o alto-falante */ I?: any; rot: string; onPress: () => void; forte?: boolean }) {
   return (
-    <Redondo rot={rot} tam={50} tipo={forte ? 'principal' : 'claro'} onPress={onPress}>{I ? <I size={23} color={cor.texto} strokeWidth={2.4} /> : <Glifo nome="som" cor={cor.ambarTexto} tam={27} />}</Redondo>
+    <Redondo rot={rot} tam={50} tipo={forte ? 'principal' : 'claro'} onPress={onPress}>{I ? <I size={23} color={cor.texto} strokeWidth={2.4} /> : <Glifo nome="som" cor={cor.marcaTexto} tam={27} />}</Redondo>
   );
 }
 
@@ -142,8 +142,8 @@ function Conteudo({ texto, k }: { texto: string; k: number }) {
         <View style={{ ...caixa(), gap: 8 }}>
           {t.papel ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: COR_PAPEL[t.papel] }} />
-              <T v="rotulo" style={{ color: COR_PAPEL[t.papel] }}>{PAPEL[t.papel].nome}</T>
+              <View style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: corCheia(t.papel) }} />
+              <T v="rotulo" style={{ color: corCheia(t.papel) }}>{PAPEL[t.papel].nome}</T>
               <T v="mini">{PAPEL[t.papel].caso}</T>
             </View>
           ) : <T v="rotulo">Nesta frase</T>}

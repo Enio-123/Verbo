@@ -4,6 +4,7 @@ import a2 from './textos/a2';
 import b1 from './textos/b1';
 import b2 from './textos/b2';
 import c1 from './textos/c1';
+import { METODO_EN } from '../curso/ingles/ler';
 import { lerMetodo } from './ler';
 import { Metodo } from './tipos';
 
@@ -13,6 +14,8 @@ const lidos = new Map<string, Metodo | null>();
 export function metodoDe(id: string): Metodo | null {
   const pronto = lidos.get(id);
   if (pronto !== undefined) return pronto;
+  const en = METODO_EN.get(id);
+  if (en !== undefined) { const m = lerMetodo(id, en); lidos.set(id, m); return m; }
   const texto = textos.find(([r]) => r.test(id))?.[1] ?? '';
   const i = texto.indexOf(`\n@${id}\n`);
   let m: Metodo | null = null;

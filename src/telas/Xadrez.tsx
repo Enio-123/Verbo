@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Captions, Lightbulb, Mic, Volume2 } from 'lucide-react-native';
+import { Captions, Lightbulb, Mic } from 'lucide-react-native';
 import { casaRu, lanceRu, licoesXadrez, notacaoRu, partidas, PECA, PECA_PT, type PassoX } from '../conteudo/xadrez';
 import { comAcento, embaralhar } from '../motor/texto';
 import { aberta } from '../motor/progresso';
@@ -10,6 +10,9 @@ import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
 import { cor, fonte, peca, raio } from '../theme';
+import { Cartaz } from '../ui/Cartaz';
+import { desenho } from '../ui/desenhos';
+import { Som } from '../ui/Som';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
@@ -36,12 +39,9 @@ export function TelaXadrez() {
   const pode = aberta(estado, 'a1u6');
   return (
     <Quadro titulo="Xadrez em russo" sair={voltar} guarda>
-      <Pressable accessibilityRole="button" disabled={!pode} onPress={() => ir({ k: 'jogo' })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: raio.g, backgroundColor: cor.ambarEscuro, marginBottom: 22, opacity: !pode ? 0.5 : pressed ? 0.85 : 1 })}>
-        <View style={{ width: 60, height: 60, borderRadius: 14, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center' }}><PecaX tipo="N" preta tam={54} /></View>
-        <View style={{ flex: 1, gap: 2 }}><T v="sub">Jogar com a Gota</T><T v="mini" style={{ color: cor.texto }}>{pode ? 'Ela diz o lance em russo e você move a peça dela' : 'Abre depois da unidade dos números'}</T></View>
-      </Pressable>
-      <Lista titulo="Lições" itens={ls.map(l => ({ id: l.id, desde: l.desde, titulo: `${l.n}. ${l.titulo}`, sub: l.pt, traducao: true, feito: !!estado.feito[`xadrez:${l.id}`], abrir: () => ir({ k: 'licaox', id: l.id }) }))} />
-      <Lista titulo="Partidas ditadas" itens={partidas.map(p => ({ id: p.id, desde: p.desde, titulo: p.titulo, sub: `${p.pt}. ${p.quem}, ${Math.ceil(p.lances.split(' ').length / 2)} lances`, feito: !!estado.feito[`xadrez:${p.id}`], abrir: () => ir({ k: 'partida', id: p.id }) }))} />
+      <View style={{ marginBottom: 24 }}><Cartaz titulo="Jogar com a Gota" sub={pode ? 'Ela diz o lance em russo e você move a peça dela' : 'Abre depois da unidade dos números'} fechado={!pode} onPress={() => ir({ k: 'jogo' })}><View style={{ width: 70, height: 70, borderRadius: 22, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center' }}><PecaX tipo="N" preta tam={62} /></View></Cartaz></View>
+      <Lista titulo="Lições" itens={ls.map(l => ({ id: l.id, nome: desenho('licaox', l.id), desde: l.desde, titulo: `${l.n}. ${l.titulo}`, sub: l.pt, traducao: true, feito: !!estado.feito[`xadrez:${l.id}`], abrir: () => ir({ k: 'licaox', id: l.id }) }))} />
+      <Lista titulo="Partidas ditadas" itens={partidas.map(p => ({ id: p.id, nome: desenho('partida', p.id), desde: p.desde, titulo: p.titulo, sub: `${p.pt}. ${p.quem}, ${Math.ceil(p.lances.split(' ').length / 2)} lances`, feito: !!estado.feito[`xadrez:${p.id}`], abrir: () => ir({ k: 'partida', id: p.id }) }))} />
     </Quadro>
   );
 }
@@ -163,7 +163,7 @@ function Folha({ sans, altura = 96, inteira }: { sans: string[]; altura?: number
   const sv = useRef<Rolagem>(null);
   const lances = (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2 }}>
-        {sans.map((s, i) => <T key={i} style={{ fontFamily: i === sans.length - 1 ? fonte.b : fonte.m, fontSize: 15, color: i === sans.length - 1 ? cor.ambar : cor.mudo }}>{i % 2 === 0 ? `${i / 2 + 1}. ` : ''}{notacaoRu(s)}</T>)}
+        {sans.map((s, i) => <T key={i} style={{ fontFamily: i === sans.length - 1 ? fonte.b : fonte.m, fontSize: 15, color: i === sans.length - 1 ? cor.marca : cor.mudo }}>{i % 2 === 0 ? `${i / 2 + 1}. ` : ''}{notacaoRu(s)}</T>)}
       </View>
   );
   if (inteira) return <View style={{ marginTop: 12 }}>{lances}</View>;
@@ -177,7 +177,7 @@ function Faixa({ children, alta }: { children: React.ReactNode; alta?: boolean }
 function Dito({ san, ver, ativa, repetir }: { san: string; ver: boolean; ativa?: number; repetir: () => void }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Ouvir o lance de novo" onPress={repetir} style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 18, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={26} color={cor.ambarTexto} /></Pressable>
+      <Som rot="Ouvir o lance de novo" onPress={repetir} />
       <View style={{ flex: 1 }}>{ver ? <><Ru texto={textoLance(san)} tam={20} peso="s" cores="nao" ativa={ativa} /><T v="mini">{notacaoRu(san)}</T></> : <T style={{ color: cor.mudo }}>Ouça e faça o lance que ela disse</T>}</View>
     </View>
   );
@@ -211,7 +211,7 @@ export function TelaPartida({ id }: { id: string }) {
   return (
     <Quadro
       sair={voltar} fechar progresso={n / sans.length}
-      direita={<Pressable accessibilityRole="button" accessibilityLabel={ver ? 'Esconder o texto dos lances' : 'Mostrar o texto dos lances'} hitSlop={10} onPress={() => setVer(v => !v)}><Captions size={24} color={ver ? cor.ambar : cor.mudo} /></Pressable>}
+      direita={<Pressable accessibilityRole="button" accessibilityLabel={ver ? 'Esconder o texto dos lances' : 'Mostrar o texto dos lances'} hitSlop={10} onPress={() => setVer(v => !v)}><Captions size={24} color={ver ? cor.marca : cor.mudo} /></Pressable>}
       rodape={!san ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="De novo" style={{ flex: 1 }} onPress={recomecar} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : undefined}
     >
       {san ? <Faixa><Dito san={san} ver={ver || erros > 0} ativa={ativa} repetir={dizer} /></Faixa> : <View style={{ marginBottom: 14, gap: 2 }}><T v="titulo">{comAcento(g.titulo)}</T><T tela style={{ color: cor.mudo }}>{g.quem}. {total === 0 ? 'Você moveu tudo só de ouvido.' : `${total} ${total === 1 ? 'erro' : 'erros'} pelo caminho.`}</T></View>}
@@ -301,7 +301,7 @@ export function TelaJogo() {
       titulo={fim ? fim.t : dela ? 'Mova a peça dela' : minhaVez ? 'Sua vez' : 'Vez da Gota'} sair={voltar} fechar
       direita={<Gota tam={34} humor={fim ? (fim.venceu ? 'triste' : 'feliz') : pensa ? 'pensa' : dela ? 'fala' : 'normal'} />}
       rodape={fim ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Outra partida" style={{ flex: 1 }} onPress={() => setEu(0)} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : minhaVez && mic ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.ambarEscuro : cor.cartao2, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.ambar : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.ambar} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.marcaFundo : cor.cartao2, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.marca : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.destaque} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
       ) : undefined}
     >
       <Faixa alta>

@@ -137,7 +137,7 @@ export function TelaLigacao() {
       <ScrollView style={{ flex: 1, marginVertical: 12 }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: comTexto ? 14 : 22 }}>
         <Gota tam={Math.min(comTexto ? 104 : 196, height * 0.26)} humor={fase === 'gota' ? 'fala' : 'normal'} />
         {falando ? <T style={{ fontFamily: fonte.s, color: fase === 'eu' ? cor.destaque : cor.mudo, textAlign: 'center' }}>{fase === 'gota' ? 'Ela está falando' : ouv.ouvindo ? ouv.parcial || 'Sua vez, pode falar' : ouv.erro || 'Sua vez'}</T> : null}
-        {ver && minha && falando ? <View style={{ gap: 4, alignItems: 'center', alignSelf: 'stretch', padding: 12, borderRadius: raio.m, backgroundColor: cor.ambarEscuro }}><FalaCorrigida a={minha.a} tam={18} />{minha.porque ? <T v="mini" style={{ color: cor.texto, textAlign: 'center' }}>{comAcento(minha.porque)}</T> : null}</View> : null}
+        {ver && minha && falando ? <View style={{ gap: 4, alignItems: 'center', alignSelf: 'stretch', padding: 12, borderRadius: raio.m, backgroundColor: cor.marcaFundo }}><FalaCorrigida a={minha.a} tam={18} />{minha.porque ? <T v="mini" style={{ color: cor.texto, textAlign: 'center' }}>{comAcento(minha.porque)}</T> : null}</View> : null}
         {ver && texto && falando ? <View style={{ gap: 4, alignItems: 'center' }}><Ru texto={texto.ru} tam={22} ativa={ativa} centro /><T tela={false} v="mini" style={{ textAlign: 'center' }}>{texto.pt}</T></View> : null}
         {ajuda && turno && fase === 'eu' ? <Ajuda ramos={turno.ramos.slice(0, 2)} fem={fem} /> : null}
         {fase === 'antes' ? <T style={{ color: cor.mudo, textAlign: 'center', maxWidth: 320 }}>{mic ? 'Ela atende, pergunta e espera você responder falando. Não precisa tocar em nada durante a ligação.' : 'Este aparelho não tem reconhecimento de voz, então a ligação não funciona aqui. As conversas por escrito funcionam.'}</T> : null}
@@ -152,7 +152,7 @@ export function TelaLigacao() {
           <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot={ver ? 'Esconder texto' : 'Mostrar texto'} tam={76} tipo={ver ? 'ligado' : 'claro'} onPress={() => setVer(v => !v)}>{ver ? <Captions size={29} color={cor.destaque} strokeWidth={2.4} /> : <CaptionsOff size={29} color={cor.texto} strokeWidth={2.4} />}</Redondo><T v="mini">Texto</T></View>
           <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Desligar" tam={76} tipo="errado" onPress={desligar}><PhoneOff size={31} color={cor.erradoTexto} strokeWidth={2.4} /></Redondo><T v="mini">Desligar</T></View>
           {fase === 'eu' && !ouv.ouvindo ? (
-            <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Falar de novo" tam={76} tipo="principal" onPress={() => escutar(ligada.current)}><Glifo nome="mic" cor={cor.ambarTexto} tam={33} /></Redondo><T v="mini">Falar</T></View>
+            <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Falar de novo" tam={76} tipo="principal" onPress={() => escutar(ligada.current)}><Glifo nome="mic" cor={cor.marcaTexto} tam={33} /></Redondo><T v="mini">Falar</T></View>
           ) : (
             <View style={{ alignItems: 'center', gap: 8 }}><Redondo rot="Ver respostas possíveis" tam={76} tipo={ajuda ? 'ligado' : 'claro'} onPress={() => setAjuda(a => !a)}><Glifo nome="lampada" cor={ajuda ? cor.destaque : cor.texto} tam={32} /></Redondo><T v="mini">Ajuda</T></View>
           )}

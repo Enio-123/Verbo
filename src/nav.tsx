@@ -1,5 +1,6 @@
 // Navegação: as abas ficam embaixo e cada atividade abre por cima, em pilha.
 import { createContext, useContext, useEffect, useRef } from 'react';
+import type { IdTreino } from './conteudo/ingles/treinos';
 import type { Ex } from './motor/gerador';
 
 export type Telas = {
@@ -11,6 +12,8 @@ export type Telas = {
   fone: {}; radio: {}; episodio: { id: string }; cancao: { id: string };
   ouvido: {}; curva: {};
   metodo: { qual: 'pecas' | 'mapa' | 'aspecto' };
+  /** inglês: os seis treinos do que brasileiro erra */ treino: { qual: IdTreino };
+  /** inglês: por onde começar, com o teste rápido */ comeco: {};
   mao: {}; camera: {};
   xadrez: {}; licaox: { id: string }; partida: { id: string }; jogo: {};
   ordens: {}; duelo: {};

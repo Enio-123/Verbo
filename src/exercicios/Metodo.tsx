@@ -10,17 +10,18 @@ import { metodoDe } from '../metodo';
 import { textoLiso } from '../metodo/ler';
 import type { Papel, Pedaco } from '../metodo/tipos';
 import { useEstado } from '../store';
-import { cor, fonte, raio, peca } from '../theme';
+import { anel, cor, fonte, mistura, raio, peca } from '../theme';
 import { Cena, descreveCena } from '../ui/Cena';
-import { COR_PAPEL } from '../ui/cores';
+import { corDoPapel } from '../ui/cores';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
-import { Palavra, Ru, RUSSA } from '../ui/Ru';
+import { Palavra, Ru, temPalavra } from '../ui/Ru';
 import { falar } from '../voz';
 import { FraseComBuraco } from './Lacuna';
 import { papeisDe } from './Montar';
 import { Glifo } from '../ui/Simbolo';
-import { BotaoSom, Cartao, Enunciado, Linha, PropsEx, Selo, tinta } from './comum';
+import { Balao } from '../ui/Balao';
+import { BotaoSom, Cartao, Enunciado, Linha, PropsEx, Selo, tinta, useMedida } from './comum';
 
 /** Frase com os pedaços marcados pintados: pela cor do papel, ou âmbar quando não é um final. */
 export function Pedacos({ ps, tam = 21, pintar = true, aoTocar }: { ps: Pedaco[]; tam?: number; pintar?: boolean; /** no lugar de ouvir só a palavra tocada */ aoTocar?: () => void }) {
@@ -34,8 +35,8 @@ export function Pedacos({ ps, tam = 21, pintar = true, aoTocar }: { ps: Pedaco[]
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Math.round(tam * 0.26) }}>
       {palavras.map((w, j) => {
         const liso = w.map(p => p.t).join('');
-        const txt = <T style={{ ...est, fontFamily: fonte.m }}>{w.map((p, i) => <T key={i} style={{ ...est, fontFamily: p.destaque && pintar ? fonte.b : fonte.m, color: p.destaque && pintar ? (p.papel ? COR_PAPEL[p.papel] : cor.ambar) : cor.texto }}>{comAcento(p.t)}</T>)}</T>;
-        return RUSSA.test(liso) ? <Palavra key={j} ru={liso} frase={frase} i={k++} onPress={aoTocar}>{txt}</Palavra> : <View key={j}>{txt}</View>;
+        const txt = <T style={{ ...est, fontFamily: fonte.m }}>{w.map((p, i) => <T key={i} style={{ ...est, fontFamily: p.destaque && pintar ? fonte.b : fonte.m, color: p.destaque && pintar ? (p.papel ? corDoPapel(p.papel, 1, cor.texto) : cor.destaque) : cor.texto }}>{comAcento(p.t)}</T>)}</T>;
+        return temPalavra(liso) ? <Palavra key={j} ru={liso} frase={frase} i={k++} onPress={aoTocar}>{txt}</Palavra> : <View key={j}>{txt}</View>;
       })}
     </View>
   );
@@ -47,8 +48,8 @@ export function Pontos({ uid, extra = 0 }: { uid: string; extra?: number }) {
   const r = regraDe(estado, uid), n = Math.min(META_REGRA, (r.acesa ? META_REGRA : r.certas.length) + extra);
   return (
     <View accessible accessibilityLabel={`${n} de ${META_REGRA} acertos em frase inédita`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Glifo nome="lampada" tam={20} cor={n >= META_REGRA ? cor.ambar : cor.fraco} />
-      {[0, 1, 2].map(k => <View key={k} style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: k < n ? cor.ambar : cor.desligado }} />)}
+      <Glifo nome="lampada" tam={20} cor={n >= META_REGRA ? cor.marca : cor.fraco} />
+      {[0, 1, 2].map(k => <View key={k} style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: k < n ? cor.marca : cor.desligado }} />)}
     </View>
   );
 }
@@ -89,7 +90,7 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
         ))}
       </View>
       {erro !== null && !travado ? (
-        <View style={{ ...peca({ fundo: cor.ambarEscuro, borda: cor.ambarBeira, raio: raio.m }), marginTop: 14, padding: 14, gap: 4 }}>
+        <View style={{ ...peca({ fundo: mistura(cor.marca, cor.cartao, 0.14), raio: raio.m }), ...anel(cor.marca, 2), marginTop: 16, padding: 16, gap: 4 }}>
           <Selo nome="lampada">Dica</Selo>
           <T>{comAcento(`${ops[erro].porque} ${m.dica}`)}</T>
         </View>
@@ -100,7 +101,7 @@ export function Decifrar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'de
 
 export function Sentido({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'sentido' }>>) {
   const s = metodoDe(ex.unidade)!.sentidos[ex.i], ru = textoLiso(s.ru);
-  const ops = useMemo(() => embaralhar([0, 1]), [ex]); // 0 é a certa
+  const ops = useMemo(() => embaralhar([0, 1]), [ex]), { vao, respiro } = useMedida(); // 0 é a certa
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => { const t = setTimeout(() => falar(ru), 300); return () => clearTimeout(t); }, [ex]);
   useEffect(() => {
@@ -109,11 +110,11 @@ export function Sentido({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'sen
   return (
     <View>
       <Enunciado conteudo>{comAcento(s.q)}</Enunciado>
-      <Linha style={{ marginBottom: 20 }}>
-        <BotaoSom texto={ru} tam={52} />
-        <View style={{ flex: 1 }}>{travado ? <Pedacos ps={s.ru} tam={24} /> : <Ru texto={ru} cores="nao" />}</View>
-      </Linha>
-      <View style={{ gap: 12 }}>
+      <View style={{ marginBottom: respiro - 10 }}><Balao><Linha>
+        <BotaoSom texto={ru} tam={48} />
+        <View style={{ flex: 1 }}>{travado ? <Pedacos ps={s.ru} tam={22} /> : <Ru texto={ru} tam={22} cores="nao" />}</View>
+      </Linha></Balao></View>
+      <View style={{ gap: vao }}>
         {ops.map(k => {
           const txt = k === 0 ? s.certo : s.errado, cena = s.cenas?.[k];
           return (
@@ -131,7 +132,7 @@ export function Sentido({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'sen
 export function Inedita({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'inedita' }>>) {
   const m = metodoDe(ex.unidade)!, n = Number(ex.item.slice(1)), ler = ex.item[0] === 'q';
   const x: { ru: string; pt?: string; certa: string; erradas: { op: string; porque: string }[] } = ler ? m.leituras[n] : m.ineditas[n];
-  const ru = ler ? x.ru : x.ru.replace('___', x.certa);
+  const ru = ler ? x.ru : x.ru.replace('___', x.certa), { vao, respiro } = useMedida();
   const ops = useMemo(() => embaralhar([{ op: x.certa, porque: '' }, ...x.erradas]), [ex]);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => {
@@ -149,10 +150,10 @@ export function Inedita({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ine
         <Pontos uid={ex.unidade} />
       </View>
       <Enunciado conteudo={!ler}>{ler ? 'O que está escrito?' : x.pt}</Enunciado>
-      <View style={{ marginBottom: 24 }}>
+      <View style={{ marginBottom: respiro + 4 }}>
         {!ler ? <FraseComBuraco ru={x.ru} sel={sel === null ? null : ops[sel].op} certa={travado ? x.certa : undefined} /> : travado ? <Ru texto={x.ru} tam={40} peso="s" /> : <T style={{ fontFamily: fonte.s, fontSize: 40, lineHeight: 55 }}>{comAcento(x.ru)}</T>}
       </View>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: vao }}>
         {ops.map((o, i) => (
           <Cartao key={i} rotulo={comAcento(o.op)} raiox={travado && !ler ? o.op : undefined} selecionado={sel === i} estado={travado ? (o.op === x.certa ? 'certo' : i === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => setSel(i)}>
             <T tela={false} style={{ fontFamily: fonte.m, fontSize: ler ? 18 : 20 }}>{comAcento(o.op)}</T>
@@ -179,7 +180,7 @@ export function Acento({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'acen
         {ls.map((l, i) => {
           if (!VOG.includes(l.c)) return <T key={i} style={{ fontFamily: fonte.s, fontSize: tam, lineHeight: tam * 1.4, color: cor.texto }}>{l.c}</T>;
           return (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${l.c}, letra ${i + 1}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setSel(i); }} style={{ minWidth: 48, height: 68, borderRadius: 16, ...tinta(travado ? (i === forte ? 'certo' : i === sel ? 'errado' : undefined) : undefined, sel === i && !travado), alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${l.c}, letra ${i + 1}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setSel(i); }} massa={0.92} style={{ ...tinta(travado ? (i === forte ? 'certo' : i === sel ? 'errado' : undefined) : undefined, sel === i && !travado, 18), minWidth: 52, height: 76, alignItems: 'center', justifyContent: 'center' }}>
               <T style={{ fontFamily: fonte.s, fontSize: tam, lineHeight: tam * 1.4, color: travado && i === forte ? cor.certo : cor.texto }}>{l.c}{travado && i === forte ? '\u0301' : ''}</T>
             </Pressable>
           );

@@ -24,12 +24,12 @@ function Balao({ itens, y, fechar }: { itens: Virou[]; y: number; fechar: () => 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={fechar} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel="Fechar" onPress={fechar} style={{ flex: 1 }}>
-        <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 24, right: 24, top: topo, opacity: alt ? 1 : 0, ...peca({ fundo: cor.cartao2, borda: cor.ambarBeira }), padding: 16, gap: 14 }}>
+        <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 24, right: 24, top: topo, opacity: alt ? 1 : 0, ...peca({ fundo: cor.cartao2 }), padding: 18, gap: 14 }}>
           {itens.map((i, k) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ flex: 1, gap: 2 }}><T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25 }}>{i.ru}</T><T tela={false} style={{ color: cor.mudo }}>{i.pt}</T></View>
               {i.fala ? (
-                <Redondo rot="Ouvir" tam={48} tipo="principal" onPress={() => falar(i.fala!, { quem: 'gota' })}><Glifo nome="som" cor={cor.ambarTexto} tam={25} /></Redondo>
+                <Redondo rot="Ouvir" tam={48} tipo="principal" onPress={() => falar(i.fala!, { quem: 'gota' })}><Glifo nome="som" cor={cor.marcaTexto} tam={25} /></Redondo>
               ) : null}
             </View>
           ))}

@@ -47,6 +47,7 @@ function mesclarMetodo(a: Estado, b: Estado) {
     ouvido: porChave(a.ouvido, b.ouvido, maisVisto),
     papeis: porChave(a.papeis as Record<string, { ok: number; n: number }>, b.papeis as Record<string, { ok: number; n: number }>, maisVisto) as Estado['papeis'],
     ajustes: { ...b.ajustes, ...a.ajustes },
+    pulou: porChave(a.pulou as Record<string, number>, b.pulou as Record<string, number>, (x, y) => Math.max(x, y)) as Estado['pulou'],
   };
 }
 

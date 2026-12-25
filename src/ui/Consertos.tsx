@@ -24,7 +24,7 @@ function Mudou({ dito = '', certo }: { dito?: string; certo: string }) {
   while (i < corpo.length && c < k) { if (corpo[i] !== '`') c++; i++; }
   while (corpo[i] === '`') i++;
   const est = { fontSize: 19, lineHeight: 27 };
-  return <T style={{ ...est, fontFamily: fonte.s }}>{comAcento(certo.slice(0, ini) + corpo.slice(0, i))}<T style={{ ...est, fontFamily: fonte.b, color: cor.ambar }}>{comAcento(corpo.slice(i))}</T>{certo.slice(ini + corpo.length)}</T>;
+  return <T style={{ ...est, fontFamily: fonte.s }}>{comAcento(certo.slice(0, ini) + corpo.slice(0, i))}<T style={{ ...est, fontFamily: fonte.b, color: cor.destaque }}>{comAcento(corpo.slice(i))}</T>{certo.slice(ini + corpo.length)}</T>;
 }
 /** A frase certa, palavra por palavra: segurar uma abre o raio-x dela nesta frase. */
 function FraseCerta({ ru, dito }: { ru: string; dito: string }) {

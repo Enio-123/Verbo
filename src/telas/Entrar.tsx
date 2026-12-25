@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cor, fonte, peca, raio } from '../theme';
+import { cor, fonte, peca, pecaFunda } from '../theme';
 import { T } from '../ui/Texto';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
@@ -16,7 +16,7 @@ function Campo({ rotulo, ...p }: React.ComponentProps<typeof TextInput> & { rotu
         {...p}
         accessibilityLabel={rotulo}
         placeholderTextColor={cor.fraco}
-        style={{ minHeight: 56, borderRadius: raio.m, borderWidth: 2, borderColor: cor.borda, backgroundColor: cor.cartao, color: cor.texto, fontFamily: fonte.m, fontSize: 17, paddingHorizontal: 16 }}
+        style={{ minHeight: 56, ...pecaFunda(), color: cor.texto, fontFamily: fonte.m, fontSize: 17, paddingHorizontal: 16 }}
       />
     </View>
   );
@@ -80,7 +80,7 @@ export function Entrar() {
           <Campo rotulo="Senha" value={senha} onChangeText={setSenha} placeholder="Pelo menos 6 caracteres" secureTextEntry autoComplete={criar ? 'new-password' : 'current-password'} onSubmitEditing={enviar} />
           {erro ? <T style={{ color: cor.errado }} accessibilityLiveRegion="polite">{erro}</T> : null}
           <Botao titulo={ocupado ? 'Aguarde...' : criar ? 'Criar conta' : 'Entrar'} desativado={!valido || ocupado} onPress={enviar} />
-          {ocupado ? <ActivityIndicator color={cor.ambar} /> : null}
+          {ocupado ? <ActivityIndicator color={cor.destaque} /> : null}
         </View>
 
         <View style={{ gap: 6, alignItems: 'center' }}>

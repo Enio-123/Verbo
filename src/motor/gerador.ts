@@ -6,6 +6,7 @@ import { historias } from '../conteudo/historias';
 import { grupos } from '../conteudo/mapa';
 import { familias } from '../conteudo/pecas';
 import { gruposReais, palavrasReais } from '../conteudo/reais';
+import { ingles, porLingua } from '../lingua';
 import { metodoDe } from '../metodo';
 import { itemDaForma } from './genero';
 import { analisar, foraDoDicionario, nucleo, procurar, simples } from './lexico';
@@ -17,8 +18,8 @@ export type Opcao = { texto: string; img?: string; audio?: string; porque?: stri
 export type Ex =
   | { t: 'nova'; id: string; letra: Letra }
   | { t: 'decifrar'; id: string; unidade: string }
-  | { t: 'escolha'; id: string; enunciado: string; grande?: string; audio?: string; opcoes: Opcao[]; certa: number; ru?: boolean; voz?: string }
-  | { t: 'imagem'; id: string; enunciado: string; opcoes: Opcao[]; certa: number }
+  | { t: 'escolha'; id: string; enunciado: string; grande?: string; audio?: string; opcoes: Opcao[]; certa: number; ru?: boolean; voz?: string; /** primeira vez que a palavra aparece */ nova?: boolean }
+  | { t: 'imagem'; id: string; enunciado: string; opcoes: Opcao[]; certa: number; nova?: boolean }
   | { t: 'pares'; id: string; itens: { id: string; ru: string; pt: string }[] }
   | { t: 'montar'; id: string; para: 'ru' | 'pt'; mostrar: string; audio?: string; ru: string; aceitas: string[]; fichas: string[]; voz?: string }
   | { t: 'ouvir'; id: string; ru: string; pt: string; aceitas: string[]; voz?: string }
@@ -39,24 +40,28 @@ const fid = (u: string, i: number) => `${u}:f${i}`;
 const lid = (u: string, i: number) => `${u}:l${i}`;
 const did = (u: string, i: number) => `${u}:d${i}`;
 export const regraId = (u: string) => `${u}:r0`;
-const posicao = new Map(curso.map((u, i) => [u.id, i]));
+const posicao = porLingua(() => new Map(curso.map((u, i) => [u.id, i])));
 
 export function licoesDaUnidade(u: Unidade) {
   const base = Math.max(u.letras ? Math.ceil(u.letras.length / 3) : 0, Math.ceil(u.palavras.length / 4), Math.ceil(u.frases.length / 5));
   return Math.max(3, base) + 1; // +1 lição final de revisão da unidade
 }
+/** O que cada lição da parada treina mais, além do que toda lição tem. É o desenho da pedra na trilha. */
+export type Foco = 'regra' | 'ouvir' | 'escrever' | 'falar' | 'ler' | 'revisar';
+const FOCOS: Foco[] = ['regra', 'ouvir', 'escrever', 'falar', 'ler', 'ouvir', 'falar'];
+export const focoDa = (n: number, total: number): Foco => (n === total - 1 ? 'revisar' : FOCOS[n % FOCOS.length]);
 // Divide por igual (13 em 4 vira 3,3,3,4 em vez de 4,4,4,1).
 const fatiar = <T,>(a: T[], partes: number, i: number) => (partes <= 0 ? [] : a.slice(Math.floor((i * a.length) / partes), Math.floor(((i + 1) * a.length) / partes)));
 
 // ---------- opções erradas: vêm das unidades vizinhas, de preferência do mesmo tipo de palavra ----------
-const vizinhas = new Map<number, Palavra[]>();
+const vizinhas = porLingua(() => new Map<number, Palavra[]>());
 function palavrasPerto(ui: number): Palavra[] {
-  let v = vizinhas.get(ui);
+  let v = vizinhas().get(ui);
   if (!v) {
     let ini = Math.max(0, ui - 12);
     v = curso.slice(ini, ui + 1).flatMap(u => u.palavras);
     if (v.length < 24) v = curso.slice(0, ui + 3).flatMap(u => u.palavras);
-    vizinhas.set(ui, v);
+    vizinhas().set(ui, v);
   }
   return v;
 }
@@ -92,11 +97,11 @@ const exOuvirPalavra = (id: string, p: Palavra, voz?: string): Ex => ({ t: 'ouvi
 
 // ---------- montar frase ----------
 const palavrasRu = (s: string) => analisar(s).map((t, i) => { const w = nucleo(t.w); return i === 0 && t.lema && t.lema.dic[0] === t.lema.dic[0].toLowerCase() ? w[0].toLowerCase() + w.slice(1) : w; });
-let minusculas: Set<string> | null = null; // palavras em português que aparecem no meio de frases, em minúscula
 const semPonto = (s: string) => s.replace(/[.,!?;:"“”]/g, '').split(/\s+/).filter(w => w && !/^[—–-]+$/.test(w));
+/** palavras em português que aparecem no meio de frases, em minúscula */
+const minusculas = porLingua(() => new Set(curso.flatMap(u => u.frases.flatMap(f => semPonto(f.pt).slice(1).filter(w => w === w.toLowerCase())))));
 function palavrasPt(s: string) {
-  minusculas ??= new Set(curso.flatMap(u => u.frases.flatMap(f => semPonto(f.pt).slice(1).filter(w => w === w.toLowerCase()))));
-  return semPonto(s).map((w, i) => (i === 0 && (minusculas!.has(w.toLowerCase()) || w.length <= 3) ? w.toLowerCase() : w));
+  return semPonto(s).map((w, i) => (i === 0 && (minusculas().has(w.toLowerCase()) || w.length <= 3) ? w.toLowerCase() : w));
 }
 /** Fichas que enganam de verdade: a mesma palavra com outro final. */
 function iscas(f: Frase, max: number): string[] {
@@ -157,14 +162,11 @@ function exPares(id: string, ps: { id: string; p: Palavra }[]): Ex | null {
 export const temVogalFraca = (ru: string) => /`/.test(ru) && !/[\sё-]/i.test(ru) && vogaisDe(ru).vogais.length >= 2;
 
 // ---------- peças, mapa e pedra e areia dentro das lições ----------
-let atividades: { id: string; u: number }[] | null = null;
-function todasAtividades() {
-  return (atividades ??= [
-    ...familias().flatMap(f => f.itens.map((_, i) => ({ id: `pe:${f.id}.${i}`, u: posicao.get(f.desde) ?? 0 }))),
-    ...grupos.flatMap(g => g.itens.map((_, i) => ({ id: `mp:${g.id}.${i}`, u: posicao.get(g.desde) ?? 0 }))),
-    ...blocosAspecto.flatMap((b, k) => b.itens.map((_, i) => ({ id: `as:${k}.${i}`, u: posicao.get(b.desde) ?? 0 }))),
-  ]);
-}
+const todasAtividades = porLingua((): { id: string; u: number }[] => (ingles() ? [] : [
+    ...familias().flatMap(f => f.itens.map((_, i) => ({ id: `pe:${f.id}.${i}`, u: posicao().get(f.desde) ?? 0 }))),
+    ...grupos.flatMap(g => g.itens.map((_, i) => ({ id: `mp:${g.id}.${i}`, u: posicao().get(g.desde) ?? 0 }))),
+    ...blocosAspecto.flatMap((b, k) => b.itens.map((_, i) => ({ id: `as:${k}.${i}`, u: posicao().get(b.desde) ?? 0 }))),
+  ]));
 function atividade(ui: number, n: number, visto: (id: string) => boolean, usados: Set<string>): Ex | null {
   const livres = todasAtividades().filter(a => a.u <= ui && !usados.has(a.id));
   const daqui = livres.filter(a => a.u === ui && !visto(a.id)), novas = livres.filter(a => !visto(a.id) && a.u >= ui - 6);
@@ -189,7 +191,7 @@ function cortar(lista: Ex[], limite: number) {
 }
 
 export function gerarLicao(u: Unidade, n: number, op: Opcoes = {}): Licao {
-  const total = licoesDaUnidade(u), final = n === total - 1, partes = total - 1, ui = posicao.get(u.id) ?? 0, m = metodoDe(u.id);
+  const total = licoesDaUnidade(u), final = n === total - 1, partes = total - 1, ui = posicao().get(u.id) ?? 0, m = metodoDe(u.id);
   const ls = u.letras ?? [], lacs = u.lacunas ?? [];
   const letras = final ? embaralhar(ls).slice(0, 4) : fatiar(ls, partes, n);
   const palavras = final ? embaralhar(u.palavras).slice(0, 6) : fatiar(u.palavras, partes, n);
@@ -257,7 +259,7 @@ export function textoDoItem(id: string): string | undefined {
     case 're': return realDe(k)?.ru;
     case 'lx': return k;
   }
-  const u = curso[posicao.get(uid) ?? -1], i = Number(k.slice(1)), l = u?.lacunas?.[i];
+  const u = curso[posicao().get(uid) ?? -1], i = Number(k.slice(1)), l = u?.lacunas?.[i];
   return !u ? undefined : k[0] === 'p' ? u.palavras[i]?.ru : k[0] === 'f' ? u.frases[i]?.ru : k[0] === 'l' ? u.letras?.[i]?.ex : k[0] === 'd' && l ? l.ru.replace('___', l.op[0]) : undefined;
 }
 /** Exercício de revisão para um item pelo id: palavra, frase, letra, lacuna, regra, peça, caminho, aspecto, palavra de história ou frase de vídeo. */
@@ -268,7 +270,7 @@ export function exercicioParaItem(id: string, vistas: (uid: string) => string[] 
   if (uid === 'pe') { const [f, i] = k.split('.'); return familias().find(x => x.id === f)?.itens[+i] ? { t: 'peca', id, familia: f, i: +i } : null; }
   if (uid === 'mp') { const [g, i] = k.split('.'); return grupos.find(x => x.id === g)?.itens[+i] ? { t: 'mapa', id, grupo: g, i: +i } : null; }
   if (uid === 'as') { const [b, i] = k.split('.').map(Number); return blocosAspecto[b]?.itens[i] ? { t: 'aspecto', id, bloco: b, i } : null; }
-  if (uid === 'hi') { const [h, i] = k.split('.'), x = historiaDe(h), p = x?.novas[+i]; return x && p ? (r < 0.5 ? exLer(id, p, posicao.get(x.desde) ?? 0) : exEscrever(id, p, posicao.get(x.desde) ?? 0)) : null; }
+  if (uid === 'hi') { const [h, i] = k.split('.'), x = historiaDe(h), p = x?.novas[+i]; return x && p ? (r < 0.5 ? exLer(id, p, posicao().get(x.desde) ?? 0) : exEscrever(id, p, posicao().get(x.desde) ?? 0)) : null; }
   if (uid === 'lx') { // palavra de história guardada pela pessoa: o id leva a palavra de dicionário
     const l = procurar(k).find(x => x.lema.dic === k)?.lema, p = l ? { ru: l.dic, pt: l.pt } : foraDoDicionario(k) && { ru: k, pt: foraDoDicionario(k)!.pt };
     return p ? (r < 0.4 ? exLer(id, p, 40) : r < 0.7 ? exEscrever(id, p, 40) : exOuvirPalavra(id, p)) : null;
@@ -279,7 +281,7 @@ export function exercicioParaItem(id: string, vistas: (uid: string) => string[] 
     if (!/\s/.test(p.ru)) return r < 0.5 ? exLer(id, p, 8, voz) : exOuvirPalavra(id, p, voz);
     return r < 0.5 ? exMontar(id, p, r < 0.25 ? 'pt' : 'ru', 10, voz) : { t: 'ouvir', id, ru: p.ru, pt: p.pt, aceitas: [p.ru], voz };
   }
-  const ui = posicao.get(uid), u = ui === undefined ? undefined : curso[ui];
+  const ui = posicao().get(uid), u = ui === undefined ? undefined : curso[ui];
   if (!u || ui === undefined) return null;
   const i = Number(k.slice(1)), m = metodoDe(uid);
   switch (k[0]) {
@@ -301,7 +303,7 @@ export function exercicioParaItem(id: string, vistas: (uid: string) => string[] 
 /** Depois de um erro: outra frase da mesma regra, que ainda não apareceu nesta lição. */
 export function outraDaMesmaRegra(ex: Ex, fila: Ex[]): Ex | null {
   if (!['montar', 'lacuna', 'sentido', 'inedita', 'ouvir'].includes(ex.t)) return null;
-  const uid = ex.id.split(':')[0], ui = posicao.get(uid), u = ui === undefined ? undefined : curso[ui], m = metodoDe(uid);
+  const uid = ex.id.split(':')[0], ui = posicao().get(uid), u = ui === undefined ? undefined : curso[ui], m = metodoDe(uid);
   if (!u || !m) return null;
   const naFila = new Set(fila.map(e => (e.t === 'sentido' ? `s${e.i}` : e.t === 'inedita' ? e.item : e.id)));
   const lacs = (u.lacunas ?? []).map((l, i) => ({ l, i })).filter(x => !naFila.has(did(uid, x.i)));
@@ -329,11 +331,10 @@ export function licaoReal(gid: string, visto: (id: string) => boolean): Ex[] {
   return [...a.map(entender), ...a.map(falar), ...b.map(entender), ...b.map(falar), ...embaralhar(leva).slice(0, 3).map(escrever)];
 }
 
-let porTexto: Map<string, string> | null = null;
+const porTexto = porLingua(() => { const m = new Map<string, string>(); for (const u of curso) { u.palavras.forEach((p, i) => m.set(normalizar(p.ru), pid(u.id, i))); u.frases.forEach((f, i) => m.set(normalizar(f.ru), fid(u.id, i))); } return m; });
 /** Item do curso que tem exatamente este texto, para um erro de fala virar cartão de revisão. */
 export function itemDoTexto(ru: string): string | undefined {
-  if (!porTexto) { porTexto = new Map(); for (const u of curso) { u.palavras.forEach((p, i) => porTexto!.set(normalizar(p.ru), pid(u.id, i))); u.frases.forEach((f, i) => porTexto!.set(normalizar(f.ru), fid(u.id, i))); } }
-  return porTexto.get(normalizar(ru)) ?? itemDaForma(ru);
+  return porTexto().get(normalizar(ru)) ?? itemDaForma(ru);
 }
 /** Lição feita dos erros de fala de ontem: ouvir, montar e falar de novo cada frase. */
 export function licaoDasFalas(fs: { ru: string; pt: string }[]): Ex[] {

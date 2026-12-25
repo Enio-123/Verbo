@@ -1,7 +1,7 @@
 // Conversar com a Gota. A guiada funciona em qualquer celular; a livre usa a IA que já vem no aparelho.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { Phone, Sparkles } from 'lucide-react-native';
+import { Sparkles } from 'lucide-react-native';
 import { conversas, comGenero, type Ramo, type Turno } from '../conteudo/conversas';
 import { curso } from '../curso';
 import { avaliarLivre, reconhecer } from '../motor/conversa';
@@ -15,7 +15,10 @@ import { useNav } from '../nav';
 import { estadoIA, falaDaGota, prepararIA, traduzirIA, type Dito, type EstadoIA } from '../ia';
 import { useOuvinte, podeOuvir } from '../ouvinte';
 import { useEstado, type FalaErrada } from '../store';
-import { cor, fonte, raio, peca } from '../theme';
+import { cor, fonte, peca } from '../theme';
+import { desenho } from '../ui/desenhos';
+import { Cartaz } from '../ui/Cartaz';
+import { Simbolo, type NomeSimbolo } from '../ui/Simbolo';
 import { Botao } from '../ui/Botao';
 import { BalaoGota, BalaoMeu, Entrada } from '../ui/Chat';
 import { ComoFala } from '../ui/ComoFala';
@@ -54,13 +57,13 @@ export function paraAmanha(x: { erros: Erro[]; porque: string }, dito: string, m
 /** Respostas que servem, para quem travou. */
 export function Ajuda({ ramos, fem }: { ramos: Ramo[]; fem: boolean }) {
   return (
-    <View style={{ gap: 10, marginBottom: 14, padding: 14, borderRadius: raio.m, borderWidth: 2, borderColor: cor.borda, backgroundColor: cor.cartao }}>
+    <View style={{ ...peca(), gap: 10, marginBottom: 14, padding: 16 }}>
       <T v="mini">Diga uma destas, ou do seu jeito</T>
       {ramos.slice(0, 3).map((r, i) => {
         const ru = comGenero(r.ru, fem);
         return (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BotaoSom texto={ru} tam={44} lento />
+            <BotaoSom texto={ru} tam={46} />
             <View style={{ flex: 1 }}><Ru texto={ru} tam={18} /><T tela={false} v="mini">{comGenero(r.pt, fem)}</T></View>
           </View>
         );
@@ -152,12 +155,12 @@ export function TelaConversa({ id }: { id: string }) {
 }
 
 // ---- conversa livre, com a IA do celular
-const TEMAS: { rot: string; ru: string; abre: string; pt: string }[] = [
-  { rot: 'Como foi o seu dia', ru: 'как прошёл день', abre: 'Как прошёл твой день?', pt: 'Como foi o seu dia?' },
-  { rot: 'Comida', ru: 'еда', abre: 'Что ты любишь есть?', pt: 'O que você gosta de comer?' },
-  { rot: 'Família e amigos', ru: 'семья и друзья', abre: 'Расскажи о своей семье!', pt: 'Conte sobre a sua família!' },
-  { rot: 'Jogos e música', ru: 'игры и музыка', abre: 'Какая музыка тебе нравится?', pt: 'Que música você curte?' },
-  { rot: 'Planos', ru: 'планы на неделю', abre: 'Что ты делаешь завтра?', pt: 'O que você vai fazer amanhã?' },
+const TEMAS: { rot: string; ru: string; nome: NomeSimbolo; abre: string; pt: string }[] = [
+  { rot: 'Como foi o seu dia', ru: 'как прошёл день', nome: 'calendario', abre: 'Как прошёл твой день?', pt: 'Como foi o seu dia?' },
+  { rot: 'Comida', ru: 'еда', nome: 'sopa', abre: 'Что ты любишь есть?', pt: 'O que você gosta de comer?' },
+  { rot: 'Família e amigos', ru: 'семья и друзья', nome: 'familia', abre: 'Расскажи о своей семье!', pt: 'Conte sobre a sua família!' },
+  { rot: 'Jogos e música', ru: 'игры и музыка', nome: 'videogame', abre: 'Какая музыка тебе нравится?', pt: 'Que música você curte?' },
+  { rot: 'Planos', ru: 'планы на неделю', nome: 'mapa', abre: 'Что ты делаешь завтра?', pt: 'O que você vai fazer amanhã?' },
 ];
 export function Livre() {
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
@@ -202,19 +205,19 @@ export function Livre() {
     return (
       <Quadro titulo="Conversa livre" sair={voltar}>
         <T style={{ marginBottom: 18 }}>Ela responde o que você falar, sem roteiro. A IA roda dentro do seu celular e nada sai dele. Ela pode errar: na dúvida, vale o que as lições ensinam.</T>
-        <Lista titulo="Sobre o quê?" itens={TEMAS.map(t => ({ id: t.ru, titulo: t.rot, sub: t.abre, sempre: true, abrir: () => comecar(t) }))} />
+        <Lista titulo="Sobre o quê?" itens={TEMAS.map(t => ({ id: t.ru, nome: t.nome, titulo: t.rot, sub: t.abre, sempre: true, abrir: () => comecar(t) }))} />
       </Quadro>
     );
   }
   return (
     <Quadro
       titulo={tema.rot} sair={voltar} fechar segueFim
-      direita={hist.current.length > 2 ? <Pressable accessibilityRole="button" onPress={() => { ouv.cancelar(); fazer('conversa:livre'); setFim(true); }} hitSlop={10}><T style={{ fontFamily: fonte.s, color: cor.ambar }}>Encerrar</T></Pressable> : null}
+      direita={hist.current.length > 2 ? <Pressable accessibilityRole="button" onPress={() => { ouv.cancelar(); fazer('conversa:livre'); setFim(true); }} hitSlop={10}><T style={{ fontFamily: fonte.s, color: cor.destaque }}>Encerrar</T></Pressable> : null}
       rodape={vez ? <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro || aviso} pedido="Responda do seu jeito" semMic={!podeOuvir()} aoMic={() => (ouv.ouvindo ? ouv.parar() : ouv.ouvir(sabe.current))} aoEscrever={t => responder([t])} /> : undefined}
     >
       <View>
         {papo.ms.map(m => (m.de === 'gota' ? <BalaoGota key={m.id} m={m} ativa={papo.ativa?.id === m.id ? papo.ativa.i : undefined} humor={papo.ativa?.id === m.id ? 'fala' : 'normal'} traduzir={traduzirIA} /> : <BalaoMeu key={m.id} m={m} />))}
-        {pensa ? <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Gota tam={44} humor="pensa" /><ActivityIndicator color={cor.ambar} /></View> : null}
+        {pensa ? <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Gota tam={44} humor="pensa" /><ActivityIndicator color={cor.destaque} /></View> : null}
       </View>
     </Quadro>
   );
@@ -228,20 +231,16 @@ export function TelaConversas() {
   const cs = conversas(), nivelDe = (d: string) => curso.find(u => u.id === d)?.nivel ?? 'A1';
   return (
     <Quadro titulo="Conversar com a Gota" sair={voltar} guarda>
-      <Pressable accessibilityRole="button" onPress={() => ir({ k: 'ligacao' })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: raio.g, backgroundColor: cor.ambarEscuro, marginBottom: 14, opacity: pressed ? 0.85 : 1 })}>
-        <Gota tam={56} />
-        <View style={{ flex: 1, gap: 2 }}><T v="sub">Ligar pra Gota</T><T v="mini" style={{ color: cor.texto }}>Um minuto só na voz, sem ler nada</T></View>
-        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center' }}><Phone size={22} color={cor.ambarTexto} fill={cor.ambarTexto} /></View>
-      </Pressable>
+      <View style={{ marginBottom: 16 }}><Cartaz titulo="Ligar pra Gota" sub="Um minuto só na voz, sem ler nada" onPress={() => ir({ k: 'ligacao' })}><Simbolo nome="ligar" tam={72} /></Cartaz></View>
       {ia === 'pronta' || ia === 'baixar' || ia === 'baixando' ? (
         <Pressable accessibilityRole="button" disabled={ia === 'baixando'} onPress={() => (ia === 'pronta' ? ir({ k: 'livre' }) : (setIa('baixando'), prepararIA().then(ok => setIa(ok ? 'pronta' : 'baixar'))))} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, ...peca(), marginBottom: 14, opacity: pressed ? 0.85 : 1 })}>
-          <Sparkles size={24} color={cor.ambar} />
+          <Sparkles size={24} color={cor.destaque} />
           <View style={{ flex: 1, gap: 2 }}><T v="sub">Conversa livre</T><T v="mini">{ia === 'pronta' ? 'Sem roteiro, com a IA do seu celular' : ia === 'baixar' ? 'Toque pra ligar a IA que já vem no seu celular' : 'O celular está preparando a IA. Pode sair desta tela.'}</T></View>
-          {ia === 'baixando' ? <ActivityIndicator color={cor.ambar} /> : null}
+          {ia === 'baixando' ? <ActivityIndicator color={cor.destaque} /> : null}
         </Pressable>
       ) : null}
       <View style={{ height: 8 }} />
-      {NIVEIS.map(n => { const l = cs.filter(c => nivelDe(c.desde) === n); return l.length ? <Lista key={n} titulo={n} itens={l.map(c => ({ id: c.id, desde: c.desde, titulo: c.titulo, sub: c.resumo, feito: !!estado.feito[`conversa:${c.id}`], abrir: () => ir({ k: 'conversa', id: c.id }) }))} /> : null; })}
+      {NIVEIS.map(n => { const l = cs.filter(c => nivelDe(c.desde) === n); return l.length ? <Lista key={n} titulo={n} itens={l.map(c => ({ id: c.id, nome: desenho('conversa', c.id), desde: c.desde, titulo: c.titulo, sub: c.resumo, feito: !!estado.feito[`conversa:${c.id}`], abrir: () => ir({ k: 'conversa', id: c.id }) }))} /> : null; })}
       {ia === 'nao' ? <T v="mini">As conversas daqui seguem um caminho, mas aceitam vários jeitos de responder. A conversa sem roteiro só aparece em celular que já vem com IA própria.</T> : null}
     </Quadro>
   );

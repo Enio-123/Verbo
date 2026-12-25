@@ -15,7 +15,7 @@ export function ComoFala({ aoEscolher }: { aoEscolher?: () => void }) {
       <Cartao rotulo={`${comAcento(frase)} ${sub}`} onPress={() => { mudar(e => ({ ...e, ajustes: { ...e.ajustes, falo } })); aoEscolher?.(); }} style={{ flex: 1 }}>
         <T style={{ fontFamily: fonte.s, fontSize: 20, lineHeight: 28 }}>{comAcento(frase)}</T><T v="mini">{sub}</T>
       </Cartao>
-      <BotaoSom texto={frase} tam={52} lento />
+      <BotaoSom texto={frase} tam={52} />
     </View>
   );
   return (

@@ -10,12 +10,12 @@ import { T } from './Texto';
 import { Pressable } from './Toque';
 
 /** Barra grossa com um brilho em cima, que enche devagar. */
-export function Barra({ valor, alto = 17, tom }: { valor: number; alto?: number; tom?: string }) {
+export function Barra({ valor, alto = 18, tom }: { valor: number; alto?: number; tom?: string }) {
   const v = useRef(new Animated.Value(valor)).current;
   useEffect(() => { Animated.timing(v, { toValue: valor, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: false }).start(); }, [valor]);
   return (
     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(valor * 100) }} style={{ flex: 1, height: alto, borderRadius: alto / 2, backgroundColor: cor.desligado, overflow: 'hidden' }}>
-      <Animated.View style={{ width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), minWidth: valor > 0 ? alto : 0, height: '100%', backgroundColor: tom ?? cor.ambar, borderRadius: alto / 2 }}>
+      <Animated.View style={{ width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), minWidth: valor > 0 ? alto : 0, height: '100%', backgroundColor: tom ?? cor.marca, borderRadius: alto / 2 }}>
         {valor > 0 ? <View style={{ position: 'absolute', left: alto / 2, right: alto / 2, top: alto * 0.24, height: alto * 0.26, borderRadius: alto, backgroundColor: 'rgba(255,255,255,0.38)' }} /> : null}
       </Animated.View>
     </View>
@@ -46,7 +46,7 @@ export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRo
   const baixo = rodape ? alt + 16 : ins.bottom + 24, lado = semMargem ? 0 : 18;
   return (
     <View style={{ flex: 1, backgroundColor: cor.fundo }}>
-      <View style={{ paddingTop: ins.top, zIndex: 2, backgroundColor: cor.fundo, borderBottomWidth: progresso === undefined ? 2 : 0, borderColor: cor.linha }}>
+      <View style={{ paddingTop: ins.top, zIndex: 2, backgroundColor: cor.fundo }}>
         <View style={{ height: ALTO_BARRA, flexDirection: 'row', alignItems: 'center', paddingLeft: 6, paddingRight: 18, gap: 8 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={fechar ? 'Sair' : 'Voltar'} onPress={sair} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
             {fechar ? <Glifo nome="xis" cor={cor.mudo} tam={26} /> : <ChevronLeft size={30} color={cor.mudo} strokeWidth={3} />}
@@ -57,12 +57,12 @@ export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRo
       </View>
       <View style={{ flex: 1 }}>
         {rola ? (
-          <ScrollView ref={sv} onContentSizeChange={segueFim ? () => sv.current?.scrollToEnd({ animated: true }) : undefined} {...posicao} contentContainerStyle={{ paddingTop: 16, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          <ScrollView ref={sv} onContentSizeChange={segueFim ? () => sv.current?.scrollToEnd({ animated: true }) : undefined} {...posicao} contentContainerStyle={{ flexGrow: 1, paddingTop: 12, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
         ) : (
           <View style={{ flex: 1, paddingTop: semMargem ? 0 : 16, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
         )}
         {rodape ? (
-          <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18, paddingTop: 14, paddingBottom: ins.bottom + 14, backgroundColor: tomRodape ?? cor.fundo, borderTopLeftRadius: tomRodape ? 26 : 0, borderTopRightRadius: tomRodape ? 26 : 0, borderTopWidth: tomRodape ? 0 : 2, borderColor: cor.linha }}>{rodape}</View>
+          <View onLayout={e => setAlt(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18, paddingTop: tomRodape ? 18 : 12, paddingBottom: ins.bottom + 16, backgroundColor: tomRodape ?? cor.fundo, borderTopLeftRadius: tomRodape ? 34 : 0, borderTopRightRadius: tomRodape ? 34 : 0 }}>{rodape}</View>
         ) : null}
       </View>
     </View>

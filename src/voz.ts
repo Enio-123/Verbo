@@ -1,20 +1,24 @@
-// Fala um texto em russo. Quase tudo já vem gravado dentro do app; o que é montado na hora usa a voz do celular.
+// Fala um texto na língua que a pessoa estuda. Quase tudo já vem gravado dentro do app; o que é montado na hora usa a voz do celular.
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 import { acharClipe, type Quem } from './audio/indice';
 import { parar, tocar } from './audio/tocar';
+import { jeito } from './lingua';
 import { semAcento } from './motor/texto';
 
 export type Fala = { lento?: boolean; quem?: Quem; velocidade?: number; aoPalavra?: (i: number) => void; /** ms desde o começo da fala */ aoTempo?: (ms: number) => void; aoFim?: () => void };
 
-let vozRu: string | undefined;
+const vozes: Record<string, string | undefined> = {};
 let procurou = false;
 async function acharVoz() {
   if (procurou) return;
   procurou = true;
   try {
-    const ru = (await Speech.getAvailableVoicesAsync()).filter(v => v.language?.toLowerCase().startsWith('ru'));
-    vozRu = (ru.find(v => v.quality === Speech.VoiceQuality.Enhanced) ?? ru[0])?.identifier;
+    const todas = await Speech.getAvailableVoicesAsync();
+    for (const l of ['ru-RU', 'en-US']) {
+      const vs = todas.filter(v => v.language?.replace('_', '-').toLowerCase().startsWith(l === 'ru-RU' ? 'ru' : 'en-us'));
+      vozes[l] = (vs.find(v => v.quality === Speech.VoiceQuality.Enhanced) ?? vs[0])?.identifier;
+    }
   } catch {}
 }
 if (Platform.OS === 'web') acharVoz();
@@ -22,10 +26,10 @@ if (Platform.OS === 'web') acharVoz();
 let vez = 0, fecharMic = () => {};
 /** O microfone aberto ouviria a voz do próprio app: quem escuta diz aqui como fechar. */
 export const aoFalar = (fechar: () => void) => { fecharMic = fechar; };
-function vozDoCelular(texto: string, f: Fala, lingua = 'ru-RU') {
+function vozDoCelular(texto: string, f: Fala, lingua = jeito().voz) {
   acharVoz();
   Speech.stop();
-  Speech.speak(semAcento(texto), { language: lingua, voice: lingua === 'ru-RU' ? vozRu : undefined, rate: f.lento ? 0.6 : 0.92, onDone: f.aoFim, onError: f.aoFim });
+  Speech.speak(semAcento(texto), { language: lingua, voice: vozes[lingua], rate: f.lento ? 0.6 : 0.92, onDone: f.aoFim, onError: f.aoFim });
 }
 
 export function falar(texto: string, op: boolean | Fala = {}) {

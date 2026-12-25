@@ -1,11 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-native-svg';
-import { cor } from '../theme';
+import { cor, tema } from '../theme';
 
 // Gente das missões, desenhada com poucas formas e a mesma paleta do app.
 export type Quem = 'mercado' | 'cafe' | 'farmacia' | 'medico' | 'medico2' | 'nina' | 'pavel';
-const PELE = '#F0BE90', SOMBRA = '#D99E6C', TINTA = '#1A1203', CREME = '#F5F1EA', AMBAR = cor.ambar, VERDE = cor.certo;
+const PELE = '#F0BE90', SOMBRA = '#D99E6C', TINTA = '#1A1203', CREME = '#F5F1EA', AMBAR = '#FFB020', VERDE = '#5BD08A';
 
 function Cabeca({ fala, triste, bochecha }: { fala?: boolean; triste?: boolean; bochecha?: boolean }) {
   return (
@@ -113,7 +113,7 @@ export function Figura({ quem, fala, triste }: { quem: Quem; fala?: boolean; tri
 /** Só o rosto, para listas e para a rádio. */
 export function Rosto({ quem, tam = 52, fala }: { quem: Quem; tam?: number; fala?: boolean }) {
   return (
-    <View style={{ width: tam, height: tam, borderRadius: tam / 2, overflow: 'hidden', backgroundColor: '#2A231C' }}>
+    <View style={{ width: tam, height: tam, borderRadius: tam / 2, overflow: 'hidden', backgroundColor: tema.claro ? '#F6E7CE' : '#3B3027' }}>
       <Svg viewBox="-42 34 84 84" width={tam} height={tam}><Figura quem={quem} fala={fala} /></Svg>
     </View>
   );

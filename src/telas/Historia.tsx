@@ -13,6 +13,8 @@ import { comAcento, embaralhar, normalizar } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, fonte, raio, peca } from '../theme';
+import { desenho } from '../ui/desenhos';
+import { Abertura } from '../ui/Balao';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 import { Quadro, type Rolagem } from '../ui/Quadro';
@@ -32,9 +34,9 @@ export function TelaHistorias() {
   const nivel = (d: string) => curso.find(u => u.id === d)?.nivel ?? 'A1';
   return (
     <Quadro titulo="Histórias da Gota" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em âmbar.</T>
+      <Abertura>Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em âmbar.</Abertura>
       {NIVEIS.map(n => (
-        <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, traducao: (taxas.get(h.id) ?? 0) <= 0.05, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />
+        <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, nome: desenho('historia', h.id), desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, traducao: (taxas.get(h.id) ?? 0) <= 0.05, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />
       ))}
     </Quadro>
   );
@@ -135,7 +137,7 @@ export function TelaHistoria({ id }: { id: string }) {
           const on = ativa?.l === k;
           return (
             <View key={k} onLayout={e => { ys.current[k] = e.nativeEvent.layout.y; }} style={{ flexDirection: 'row', gap: 6, paddingVertical: 8, paddingRight: 8, borderRadius: raio.p, backgroundColor: on ? cor.cartao2 : 'transparent' }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir a partir da frase ${k + 1}`} onPress={() => { pausar(); tocar(k); }} hitSlop={6} style={{ width: 30, paddingTop: 8, alignItems: 'center' }}><Play size={13} color={on ? cor.ambar : cor.fraco} fill={on ? cor.ambar : cor.fraco} /></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir a partir da frase ${k + 1}`} onPress={() => { pausar(); tocar(k); }} hitSlop={6} style={{ width: 30, paddingTop: 8, alignItems: 'center' }}><Play size={13} color={on ? cor.marca : cor.fraco} fill={on ? cor.marca : cor.fraco} /></Pressable>
               <View style={{ flex: 1, gap: 2 }}>
                 <Ru texto={l.ru} tam={21} ativa={on && ativa!.i >= 0 ? ativa!.i : undefined} destaque={destaques[k]} />
                 {trad ? <T tela={false} v="mini">{l.pt}</T> : null}
@@ -152,7 +154,7 @@ export function Novas({ novas }: { novas: { ru: string; pt: string }[] }) {
   return (
     <View style={{ gap: 8 }}>
       {novas.map(n => (
-        <View key={n.ru} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, paddingRight: 14, ...peca({ raio: raio.m, fundo: cor.ambarEscuro, borda: cor.ambarBeira }) }}>
+        <View key={n.ru} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, ...peca({ raio: raio.m }), padding: 12, paddingRight: 16 }}>
           <BotaoSom texto={n.ru} tam={46} />
           <View style={{ flex: 1 }}><Ru texto={n.ru} tam={19} peso="s" cor={cor.destaque} /><T tela={false} v="mini" style={{ color: cor.texto }}>{n.pt}</T></View>
         </View>

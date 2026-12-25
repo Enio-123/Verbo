@@ -3,11 +3,12 @@ import { ScrollView, Switch, View } from 'react-native';
 import { apagarAlbum } from '../album';
 import { historias } from '../conteudo/historias';
 import { leituraDasHistorias } from '../motor/historia';
-import { palavrasSabidas } from '../motor/progresso';
+import { licaoFeita, palavrasSabidas } from '../motor/progresso';
+import { ingles, jeito } from '../lingua';
 import { totalLemas } from '../motor/lexico';
 import { useNav } from '../nav';
-import { podeOuvir, russoNoAparelho } from '../ouvinte';
-import { BaixarRusso } from '../ui/BaixarRusso';
+import { podeOuvir, vozNoAparelho } from '../ouvinte';
+import { BaixarVoz } from '../ui/BaixarVoz';
 import { ofensivaAtual, useEstado, hojeLocal } from '../store';
 import { afunda, cor, fonte, peca } from '../theme';
 import { contaTela } from '../ui/ProvedorTela';
@@ -30,7 +31,7 @@ function Alternar({ rot, sub, valor, mudar }: { rot: string; sub: string; valor:
   return (
     <View style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}><T v="rotulo">{rot}</T><T v="mini">{sub}</T></View>
-      <Switch accessibilityLabel={rot} value={valor} onValueChange={mudar} trackColor={{ true: cor.ambar, false: cor.desligado }} thumbColor="#fff" />
+      <Switch accessibilityLabel={rot} value={valor} onValueChange={mudar} trackColor={{ true: cor.marca, false: cor.desligado }} thumbColor="#fff" />
     </View>
   );
 }
@@ -39,9 +40,9 @@ export function Perfil() {
   const { estado, setLiberarTudo, zerar, modo, sinc, sairConta, mudar } = useEstado(), { ir } = useNav(), sv = useRef<Rolagem>(null), posicao = usePosicao('perfil', sv);
   const [confirmar, setConfirmar] = useState(false);
   const [baixado, setBaixado] = useState<boolean | null>(null);
-  useEffect(() => { russoNoAparelho().then(setBaixado); }, []);
+  useEffect(() => { vozNoAparelho().then(setBaixado); }, []);
   const of = ofensivaAtual(estado);
-  const feitas = ordemLicoes().filter(id => estado.feitas[id]).length;
+  const feitas = ordemLicoes().filter(id => licaoFeita(estado, id)).length;
   const dias = Array.from({ length: 28 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (27 - i)); return hojeLocal(d); });
   const { firmes, entrando } = useMemo(() => palavrasSabidas(estado), [estado.cartoes]);
   const lidas = useMemo(() => leituraDasHistorias(i => firmes.has(i) || entrando.has(i)), [firmes, entrando]);
@@ -79,8 +80,8 @@ export function Perfil() {
           <T style={{ color: cor.mudo }}>firmes{entrando.size ? `, mais ${entrando.size} entrando` : ''}</T>
         </View>
         <View accessible accessibilityLabel={`${firmes.size} firmes e ${entrando.size} entrando, de ${tot}`} style={{ height: 15, borderRadius: 8, backgroundColor: cor.desligado, flexDirection: 'row', overflow: 'hidden' }}>
-          <View style={{ width: `${(firmes.size / tot) * 100}%`, backgroundColor: cor.ambar }} />
-          <View style={{ width: `${(entrando.size / tot) * 100}%`, backgroundColor: cor.ambarBeira, opacity: 0.6 }} />
+          <View style={{ width: `${(firmes.size / tot) * 100}%`, backgroundColor: cor.marca }} />
+          <View style={{ width: `${(entrando.size / tot) * 100}%`, backgroundColor: cor.marcaBeira, opacity: 0.6 }} />
         </View>
         <T v="mini">Firme é a palavra que você acertou em dias diferentes. O Verbo tem {tot.toLocaleString('pt-BR')} palavras.</T>
         <T>{daPraLer ? `Com elas você lê ${daPraLer} das ${lidas.length} histórias da Gota. O que cada uma traz de novo já vem traduzido.` : 'Ainda faltam palavras pra ler a primeira história da Gota.'}</T>
@@ -92,30 +93,39 @@ export function Perfil() {
           {[0, 1, 2, 3].map(s => (
             <View key={s} style={{ flexDirection: 'row', gap: 6 }}>
               {dias.slice(s * 7, s * 7 + 7).map(d => (
-                <View key={d} accessibilityLabel={`${d}${estado.diasFeitos.includes(d) ? ', estudou' : ''}`} style={{ flex: 1, aspectRatio: 1, borderRadius: 12, backgroundColor: estado.diasFeitos.includes(d) ? cor.ambar : cor.desligado }} />
+                <View key={d} accessibilityLabel={`${d}${estado.diasFeitos.includes(d) ? ', estudou' : ''}`} style={{ flex: 1, aspectRatio: 1, borderRadius: 12, backgroundColor: estado.diasFeitos.includes(d) ? cor.marca : cor.desligado }} />
               ))}
             </View>
           ))}
         </View>
       </View>
-      <View style={{ ...caixa(), gap: 10 }}>
+      <View style={{ ...caixa(), gap: 12 }}>
+        <Cabeca nome="dia">Fundo do app</Cabeca>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8 }}>
+          {([[undefined, 'Igual ao celular'], ['claro', 'Claro'], ['escuro', 'Escuro']] as const).map(([k, t]) => {
+            const on = estado.ajustes.fundo === k;
+            return <Pressable key={t} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => mudar(e => ({ ...e, ajustes: { ...e.ajustes, fundo: k } }))} massa={0.95} style={{ ...tinta(undefined, on, 18), flex: k ? 1 : 1.5, minHeight: 52, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 15, lineHeight: 20, textAlign: 'center', color: on ? cor.destaque : cor.texto }}>{t}</T></Pressable>;
+          })}
+        </View>
+      </View>
+      {ingles() ? null : <View style={{ ...caixa(), gap: 10 }}>
         <Cabeca nome="fala">Como você fala de você em russo</Cabeca>
         <T v="mini">O final muda: я был (homem), я была́ (mulher).</T>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {([['m', 'я был'], ['f', 'я была́']] as const).map(([k, t]) => {
             const on = estado.ajustes.falo === k;
-            return <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => mudar(e => ({ ...e, ajustes: { ...e.ajustes, falo: k } }))} style={({ pressed }) => [{ flex: 1, height: 52, borderRadius: 16, ...tinta(undefined, on), alignItems: 'center', justifyContent: 'center' }, afunda(pressed)]}><T style={{ fontFamily: fonte.s, fontSize: 18, color: on ? cor.destaque : cor.texto }}>{t}</T></Pressable>;
+            return <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => mudar(e => ({ ...e, ajustes: { ...e.ajustes, falo: k } }))} massa={0.95} style={{ ...tinta(undefined, on, 18), flex: 1, height: 56, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 18, color: on ? cor.destaque : cor.texto }}>{t}</T></Pressable>;
           })}
         </View>
-      </View>
+      </View>}
       {podeOuvir() && baixado !== null ? (
         <View style={{ ...caixa(), gap: 8 }}>
           <Cabeca nome="microfone">Microfone sem internet</Cabeca>
-          <T v="mini">{baixado ? 'O russo já está no celular. A correção da fala funciona sem internet.' : 'Baixe o russo no reconhecimento de voz do celular e a correção da fala funciona sem internet.'}</T>
-          {!baixado ? <View style={{ marginTop: 6 }}><BaixarRusso aoTerminar={() => russoNoAparelho().then(setBaixado)} /></View> : null}
+          <T v="mini">{baixado ? `O ${jeito().nome} já está no celular. A correção da fala funciona sem internet.` : `Baixe o ${jeito().nome} no reconhecimento de voz do celular e a correção da fala funciona sem internet.`}</T>
+          {!baixado ? <View style={{ marginTop: 6 }}><BaixarVoz aoTerminar={() => vozNoAparelho().then(setBaixado)} /></View> : null}
         </View>
       ) : null}
-      <Alternar rot="O app vai virando russo" sub={estado.ajustes.semRusso ? 'Desligado: a tela inteira fica em português.' : tela.ja ? `${tela.ja} de ${tela.total} textos da tela já estão em russo. Segure um deles pra ver em português.` : 'Cada texto da tela troca de idioma quando você aprende as palavras dele.'} valor={!estado.ajustes.semRusso} mudar={v => mudar(e => ({ ...e, ajustes: { ...e.ajustes, semRusso: !v } }))} />
+      {ingles() ? null : <Alternar rot="O app vai virando russo" sub={estado.ajustes.semRusso ? 'Desligado: a tela inteira fica em português.' : tela.ja ? `${tela.ja} de ${tela.total} textos da tela já estão em russo. Segure um deles pra ver em português.` : 'Cada texto da tela troca de idioma quando você aprende as palavras dele.'} valor={!estado.ajustes.semRusso} mudar={v => mudar(e => ({ ...e, ajustes: { ...e.ajustes, semRusso: !v } }))} />}
       <Alternar rot="Liberar todas as lições" sub="Pule pra qualquer parada sem seguir a ordem." valor={estado.liberarTudo} mudar={setLiberarTudo} />
       <View style={{ ...caixa(), gap: 8 }}>
         <Cabeca nome="nuvem">Conta</Cabeca>

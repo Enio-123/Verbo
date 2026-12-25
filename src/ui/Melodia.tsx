@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { PASSO, type Curva } from '../motor/melodia';
 import { comAcento } from '../motor/texto';
-import { cor, fonte } from '../theme';
+import { cor, fonte, pecaFunda } from '../theme';
 import { T } from './Texto';
 
 /** Junta os pontos em curvas lisas e abre um espaço onde não há voz. */
@@ -20,7 +20,7 @@ function caminho(st: ArrayLike<number>, x: (i: number) => number, y: (v: number)
 }
 const meio = (v: number[]) => { const o = v.sort((a, b) => a - b); return o.length ? o[o.length >> 1] : 0; };
 
-export function Melodia({ curva, linha, vivo, ms = -1, largura, altura = 210, tinta = cor.ambar }: { curva: Curva; /** a voz da pessoa, já no tempo da gravação */ linha?: Float32Array; /** pontos chegando enquanto ela fala */ vivo?: number[]; /** onde a gravação está tocando */ ms?: number; largura: number; altura?: number; tinta?: string }) {
+export function Melodia({ curva, linha, vivo, ms = -1, largura, altura = 210, tinta = cor.marca }: { curva: Curva; /** a voz da pessoa, já no tempo da gravação */ linha?: Float32Array; /** pontos chegando enquanto ela fala */ vivo?: number[]; /** onde a gravação está tocando */ ms?: number; largura: number; altura?: number; tinta?: string }) {
   const [ALTO, BAIXO] = useMemo(() => { let a = 7, b = -5; curva.st.forEach(v => { if (v > a) a = v; if (v < b) b = v; }); return [Math.min(a, 15) + 1.6, Math.max(b, -10) - 1.6]; }, [curva]);
   const L = largura - 28, n = curva.st.length, x = (i: number) => 14 + ((i + 0.5) * PASSO * L) / curva.ms, y = (v: number) => 12 + ((ALTO - Math.max(BAIXO, Math.min(ALTO, v))) * (altura - 24)) / (ALTO - BAIXO);
   const certa = useMemo(() => caminho(curva.st, x, y), [curva, largura, altura]);
@@ -37,18 +37,18 @@ export function Melodia({ curva, linha, vivo, ms = -1, largura, altura = 210, ti
   const c = curva.sil[curva.alvo], bola = ms >= 0 ? (() => { const i = Math.min(n - 1, Math.floor(ms / PASSO)); for (let d = 0; d < 6; d++) for (const j of [i - d, i + d]) if (j >= 0 && j < n && curva.st[j] === curva.st[j]) return [x(ms / PASSO - 0.5), y(curva.st[j])]; return null; })() : null;
   return (
     <View accessible accessibilityLabel={`Desenho da melodia. Sílaba principal: ${c[0].replace('`', '')}`}>
-      <View style={{ width: largura, height: altura, borderRadius: 24, backgroundColor: cor.fundo2, borderWidth: 2, borderColor: cor.borda, overflow: 'hidden' }}>
+      <View style={{ width: largura, height: altura, ...pecaFunda({ raio: 26 }), overflow: 'hidden' }}>
         <Svg width={largura} height={altura}>
           <Path d={`M${x(c[1] / PASSO - 0.5)} 0H${x(c[2] / PASSO - 0.5)}V${altura}H${x(c[1] / PASSO - 0.5)}Z`} fill="rgba(255,176,32,0.09)" />
           <Line x1={14} x2={largura - 14} y1={y(0)} y2={y(0)} stroke={cor.borda} strokeWidth={2} strokeDasharray="4 7" />
           <Path d={certa} stroke="rgba(245,241,234,0.24)" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          {aoVivo ? <Path d={aoVivo} stroke={cor.ambar} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
+          {aoVivo ? <Path d={aoVivo} stroke={cor.marca} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
           {voce ? <Path d={voce} stroke={tinta} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
           {bola ? <Circle cx={bola[0]} cy={bola[1]} r={8} fill={cor.texto} /> : null}
         </Svg>
       </View>
       <View style={{ height: 30, marginTop: 6 }}>
-        {curva.sil.map((s, i) => { const a = x(s[1] / PASSO - 0.5), b = x(s[2] / PASSO - 0.5); return <T key={i} numberOfLines={1} style={{ position: 'absolute', left: (a + b) / 2 - 40, width: 80, textAlign: 'center', fontFamily: i === curva.alvo ? fonte.b : fonte.m, fontSize: curva.sil.length > 7 ? 14 : 17, lineHeight: 26, color: i === curva.alvo ? cor.ambar : cor.mudo }}>{comAcento(s[0])}</T>; })}
+        {curva.sil.map((s, i) => { const a = x(s[1] / PASSO - 0.5), b = x(s[2] / PASSO - 0.5); return <T key={i} numberOfLines={1} style={{ position: 'absolute', left: (a + b) / 2 - 40, width: 80, textAlign: 'center', fontFamily: i === curva.alvo ? fonte.b : fonte.m, fontSize: curva.sil.length > 7 ? 14 : 17, lineHeight: 26, color: i === curva.alvo ? cor.marca : cor.mudo }}>{comAcento(s[0])}</T>; })}
       </View>
     </View>
   );

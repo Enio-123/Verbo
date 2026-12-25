@@ -6,7 +6,7 @@ import { comAcento, embaralhar } from '../motor/texto';
 import { fonte } from '../theme';
 import { T } from '../ui/Texto';
 import { falar } from '../voz';
-import { Cartao, Enunciado, PropsEx } from './comum';
+import { Cartao, Enunciado, PropsEx, useMedida } from './comum';
 
 export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
   const esq = useMemo(() => embaralhar(ex.itens.map((x, i) => ({ i, txt: x.ru }))), [ex]);
@@ -16,7 +16,7 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
   const [feitos, setFeitos] = useState<number[]>([]);
   const [erroPar, setErroPar] = useState<[number, number] | null>(null);
   const [trocou, setTrocou] = useState<[number, number] | null>(null); // o último par errado, com o que cada um é de verdade
-  const errados = useRef(new Set<number>());
+  const errados = useRef(new Set<number>()), { opcao, vao } = useMedida();
 
   function tentar(na: number | null, nb: number | null) {
     if (na === null || nb === null) return;
@@ -40,16 +40,16 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
   return (
     <View>
       <Enunciado>Ligue os pares</Enunciado>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: vao }}>
         {/* cada linha tem os dois lados, para as colunas ficarem da mesma altura quando um texto quebra */}
         {esq.map((x, k) => {
           const y = dir[k];
           return (
             <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
-              <Cartao rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ flex: 1, minHeight: 66, paddingHorizontal: 10 }}>
+              <Cartao rotulo={comAcento(x.txt)} raiox={x.txt} selecionado={a === x.i} estado={estado(x.i, 'a')} onPress={() => { setA(x.i); falar(x.txt); tentar(x.i, b); }} style={{ flex: 1, minHeight: opcao + 6, paddingHorizontal: 10 }}>
                 <T tela={false} style={{ fontFamily: fonte.s, fontSize: 18, lineHeight: 25, textAlign: 'center' }}>{comAcento(x.txt)}</T>
               </Cartao>
-              <Cartao rotulo={y.txt} selecionado={b === y.i} estado={estado(y.i, 'b')} onPress={() => { setB(y.i); tentar(a, y.i); }} style={{ flex: 1, minHeight: 66, paddingHorizontal: 10 }}>
+              <Cartao rotulo={y.txt} selecionado={b === y.i} estado={estado(y.i, 'b')} onPress={() => { setB(y.i); tentar(a, y.i); }} style={{ flex: 1, minHeight: opcao + 6, paddingHorizontal: 10 }}>
                 <T tela={false} style={{ fontFamily: fonte.s, fontSize: 17, lineHeight: 24, textAlign: 'center' }}>{y.txt}</T>
               </Cartao>
             </View>

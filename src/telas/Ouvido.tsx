@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Volume2 } from 'lucide-react-native';
 import { acharClipe, clipes, type Voz } from '../audio/indice';
 import { contrastes } from '../conteudo/sons';
 import { paresReais, PESSOAS } from '../conteudo/reais';
@@ -11,11 +10,11 @@ import { comAcento, embaralhar } from '../motor/texto';
 import { useEstado, type Estado } from '../store';
 import { cor, fonte } from '../theme';
 import { useNav } from '../nav';
+import { Som } from '../ui/Som';
 import { Botao } from '../ui/Botao';
 import { Gota } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { T } from '../ui/Texto';
-import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { Cartao } from '../exercicios/comum';
 
@@ -112,13 +111,11 @@ export function TreinoOuvido({ onFim, sair, aoAcabar, segundos = 60, dentroDaLic
         </View>
       ) : undefined}
     >
-      <T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s, marginBottom: 6 }}>Ouvido russo</T>
+      <T v="mini" style={{ color: cor.destaque, fontFamily: fonte.s, marginBottom: 6 }}>Ouvido russo</T>
       <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22, marginBottom: 6 }}>{vez?.iguais ? 'As duas soam iguais?' : 'Qual você ouviu?'}</T>
       <T tela v="mini" style={{ marginBottom: 22 }}>{treino.titulo}{treino.de ? `, na voz de ${comAcento(treino.de)}` : ''}</T>
       <View style={{ alignItems: 'center', marginBottom: 26 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Ouvir de novo" onPress={() => vez && (vez.iguais ? tocar(vez) : tocarLado(vez.par[vez.certa], voz.current))} style={({ pressed }) => ({ width: 96, height: 96, borderRadius: 30, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
-          <Volume2 size={42} color={cor.ambarTexto} strokeWidth={2.2} />
-        </Pressable>
+        <Som rot="Ouvir de novo" tam={112} onPress={() => vez && (vez.iguais ? tocar(vez) : tocarLado(vez.par[vez.certa], voz.current))} />
       </View>
       {vez ? (
         <View style={{ gap: 12 }}>

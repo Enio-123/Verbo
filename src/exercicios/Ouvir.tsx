@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
+import { jeito } from '../lingua';
 import { Ex } from '../motor/gerador';
 import { porqueOuvir } from '../motor/porque';
 import { tenta } from '../motor/tenta';
 import { conferirDigitado } from '../motor/texto';
-import { cor, fonte, raio } from '../theme';
-import { TecladoRu } from '../ui/TecladoRu';
+import { anel, cor, fonte, pecaFunda } from '../theme';
+import { Teclado } from '../ui/Teclado';
 import { useTela } from '../ui/telaCtx';
 import { falar, type Fala } from '../voz';
-import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
+import { BotaoSom, Enunciado, Linha, PropsEx, useMedida } from './comum';
 
 export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir' }>>) {
-  const [txt, setTxt] = useState(''), vira = useTela();
+  const [txt, setTxt] = useState(''), vira = useTela(), { respiro } = useMedida();
   const quem = ex.voz as Fala['quem'];
   useEffect(() => { const t = setTimeout(() => falar(ex.ru, { quem }), 300); return () => clearTimeout(t); }, [ex]);
   useEffect(() => {
@@ -21,25 +22,27 @@ export function Ouvir({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'ouvir
     });
   }, [txt]);
   return (
-    <View>
+    <View style={{ flexGrow: 1 }}>
       <Enunciado>{quem === 'real' ? 'Escute uma pessoa de verdade e escreva' : 'Escute e escreva'}</Enunciado>
-      <Linha style={{ justifyContent: 'center', marginBottom: 22 }}>
-        <BotaoSom texto={ex.ru} tam={96} quem={quem} />
-        <BotaoSom texto={ex.ru} tam={60} lento quem={quem} />
+      <Linha style={{ justifyContent: 'center', gap: 16, marginTop: respiro - 12, marginBottom: respiro }}>
+        <BotaoSom texto={ex.ru} tam={104} quem={quem} />
+        <BotaoSom texto={ex.ru} tam={66} lento quem={quem} />
       </Linha>
       <TextInput
         value={txt}
         onChangeText={setTxt}
         editable={!travado}
         showSoftInputOnFocus={false}
-        placeholder={vira('Digite em russo')}
+        placeholder={vira(`Digite em ${jeito().nome}`)}
         placeholderTextColor={cor.fraco}
         autoCorrect={false}
+        spellCheck={false}
         autoCapitalize="none"
-        accessibilityLabel="Resposta em russo"
-        style={{ minHeight: 64, borderRadius: raio.m, borderWidth: 2, borderColor: txt ? cor.ambarBeira : cor.borda, backgroundColor: cor.cartao, color: cor.texto, fontFamily: fonte.m, fontSize: 20, paddingHorizontal: 16, marginBottom: 16 }}
+        accessibilityLabel={`Resposta em ${jeito().nome}`}
+        style={{ ...pecaFunda(), ...(txt ? anel(cor.marca, 2.5) : null), minHeight: 70, color: cor.texto, fontFamily: fonte.s, fontSize: 21, paddingHorizontal: 18, marginBottom: 18 }}
       />
-      {!travado ? <TecladoRu onTecla={c => setTxt(t => t + c)} onApagar={() => setTxt(t => t.slice(0, -1))} /> : null}
+      <View style={{ flexGrow: 1 }} />
+      {!travado ? <Teclado onTecla={c => setTxt(t => t + c)} onApagar={() => setTxt(t => t.slice(0, -1))} /> : null}
     </View>
   );
 }

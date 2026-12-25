@@ -3,12 +3,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { Desenho } from '../motor/mao';
-import { cor } from '../theme';
+import { cor, pecaFunda } from '../theme';
 
 const linha = (t: [number, number][]) => t.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
 export type ModoCaderno = 'guia' | 'pontos' | 'livre' | 'ver';
 
-export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tinta = cor.ambar, animar, aoMudar, largura, alturaMax = 300 }: {
+export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tinta = cor.marca, animar, aoMudar, largura, alturaMax = 300 }: {
   modelo: Desenho; /** largura do modelo, em unidades da letra */ larg: number; modo: ModoCaderno;
   /** muda para apagar tudo */ limpo?: number; travado?: boolean; /** mostra o modelo inteiro por baixo (depois de conferir) */ cobre?: boolean; faltou?: [number, number][]; tinta?: string;
   /** muda para tocar a animação de novo */ animar?: number; aoMudar?: (d: Desenho) => void; largura: number; alturaMax?: number;
@@ -45,7 +45,7 @@ export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tin
   return (
     <View
       accessible accessibilityLabel={modo === 'ver' ? 'Letra de mão' : 'Folha para escrever com o dedo'}
-      style={{ width: largura, height: g.alt, borderRadius: 24, backgroundColor: cor.fundo2, borderWidth: 2, borderColor: cor.borda, overflow: 'hidden' }}
+      style={{ width: largura, height: g.alt, ...pecaFunda({ raio: 26 }), overflow: 'hidden' }}
       onStartShouldSetResponder={() => escreve} onMoveShouldSetResponder={() => escreve} onResponderTerminationRequest={() => false}
       onResponderGrant={e => { atual.current = [pega(e)]; pinta(); }}
       onResponderMove={e => { const t = atual.current; if (!t) return; const p = pega(e), u = t[t.length - 1]; if (Math.hypot(p[0] - u[0], p[1] - u[1]) > 2) { t.push(p); pinta(); } }}
@@ -55,8 +55,8 @@ export function Caderno({ modelo, larg, modo, limpo, travado, cobre, faltou, tin
         <Path d={`M0 ${by}H${largura}`} stroke={cor.fraco} strokeWidth={2} /><Path d={`M0 ${ty}H${largura}`} stroke={cor.borda} strokeWidth={2} strokeDasharray="5 7" />
         {modo === 'guia' || cobre ? guia.map((d, i) => <Path key={i} d={d} stroke={cobre ? 'rgba(92,172,255,0.72)' : 'rgba(245,241,234,0.20)'} strokeWidth={espessura * 1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
         {modo === 'ver' ? guia.map((d, i) => <Path key={i} d={d} stroke={cor.texto} strokeWidth={espessura * 0.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />) : null}
-        {(modo === 'guia' || modo === 'pontos') && !cobre ? modelo.map((t, i) => { const [x, y] = g.px(t[0]); return <Circle key={`c${i}`} cx={x} cy={y} r={Math.max(4.5, 7 * Math.min(1, g.s * 1.3))} fill={i === 0 ? cor.ambar : 'transparent'} stroke={cor.ambar} strokeWidth={2.4} />; }) : null}
-        {animada.map((d, i) => (d ? <Path key={`a${i}`} d={d} stroke={cor.ambar} strokeWidth={espessura} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null))}
+        {(modo === 'guia' || modo === 'pontos') && !cobre ? modelo.map((t, i) => { const [x, y] = g.px(t[0]); return <Circle key={`c${i}`} cx={x} cy={y} r={Math.max(4.5, 7 * Math.min(1, g.s * 1.3))} fill={i === 0 ? cor.marca : 'transparent'} stroke={cor.marca} strokeWidth={2.4} />; }) : null}
+        {animada.map((d, i) => (d ? <Path key={`a${i}`} d={d} stroke={cor.marca} strokeWidth={espessura} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null))}
         {feitos.current.concat(atual.current ? [atual.current] : []).map((t, i) => <Path key={`t${i}`} d={linha(t.map(g.px))} stroke={tinta} strokeWidth={espessura} strokeLinecap="round" strokeLinejoin="round" fill="none" />)}
         {faltou?.filter((_, i) => i % 2 === 0).map((p, i) => { const [x, y] = g.px(p); return <Circle key={`f${i}`} cx={x} cy={y} r={espessura * 0.55} fill={cor.errado} />; })}
       </Svg>

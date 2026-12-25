@@ -7,12 +7,18 @@ import { mesclar } from './motor/mesclar';
 import type { NotaProva } from './motor/notas';
 import type { Papel } from './metodo/tipos';
 import * as nuvem from './nuvem';
+import type { Lingua } from './theme';
 
 /** Regra de uma unidade: acende depois de 3 acertos em frases que a pessoa nunca tinha visto. */
 export type Regra = { vistas: string[]; certas: string[]; dec?: number; acesa?: number };
 /** Erro de fala guardado para virar lição no dia seguinte. */
-export type FalaErrada = { ru: string; pt: string; dito: string; porque: string; em: number; feito?: number };
-export type Ajustes = { falo?: 'm' | 'f'; ouvidoPulado?: string; semRusso?: boolean; viuCor?: boolean; /** já viu o aviso de baixar o russo do microfone */ viuPacote?: boolean };
+export type FalaErrada = { ru: string; pt: string; dito: string; porque: string; em: number; feito?: number; /** sem língua é russo */ lingua?: Lingua };
+export type Ajustes = {
+  /** a língua que a pessoa está estudando agora */ lingua?: Lingua;
+  /** fundo claro ou escuro. Sem escolha, segue o celular */ fundo?: 'claro' | 'escuro';
+  /** já escolheu por onde começar no inglês */ comecou?: boolean;
+  falo?: 'm' | 'f'; ouvidoPulado?: string; semRusso?: boolean; viuCor?: boolean; /** já viu o aviso de baixar a língua do microfone */ viuPacote?: boolean; viuPacoteEn?: boolean;
+};
 export type Estado = {
   feitas: Record<string, number>; // id da lição -> vezes concluída
   cartoes: Record<string, Cartao>;
@@ -27,6 +33,7 @@ export type Estado = {
   ouvido: Record<string, { ok: number; n: number }>; // par de sons -> acertos e tentativas
   papeis: Partial<Record<Papel, { ok: number; n: number }>>; // a cor de cada final some conforme a pessoa acerta
   ajustes: Ajustes;
+  pulou: Partial<Record<Lingua, number>>; // paradas que o teste de começo pulou, contadas do início
 };
 export { VAZIO };
 const CHAVE_SESSAO = 'verbo.sessao';
@@ -283,7 +290,7 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
   }, [concluirLicao]);
 
   const setLiberarTudo = useCallback((v: boolean) => setEstado(e => ({ ...e, liberarTudo: v })), []);
-  const zerar = useCallback(() => setEstado(e => ({ ...VAZIO, liberarTudo: e.liberarTudo, ajustes: { falo: e.ajustes.falo, semRusso: e.ajustes.semRusso }, zeradoEm: Date.now() })), []);
+  const zerar = useCallback(() => setEstado(e => ({ ...VAZIO, liberarTudo: e.liberarTudo, ajustes: { falo: e.ajustes.falo, semRusso: e.ajustes.semRusso, lingua: e.ajustes.lingua, fundo: e.ajustes.fundo }, zeradoEm: Date.now() })), []);
 
   return <Ctx.Provider value={{ estado, carregado, modo, sinc, avisoSessao, registrar, concluirLicao, mudar, fazer, setLiberarTudo, zerar, comecarConta, usarSemConta, sairConta, oferta, responderOferta }}>{children}</Ctx.Provider>;
 }

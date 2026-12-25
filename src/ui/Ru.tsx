@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { ingles } from '../lingua';
 import { analisar, nucleo, type Token } from '../motor/lexico';
 import { forcaDaCor } from '../motor/progresso';
 import { comAcento } from '../motor/texto';
@@ -19,8 +20,10 @@ export function partes(w: string, fim: number): [string, string, string] {
   return [w.slice(0, ini) + corpo.slice(0, i), corpo.slice(i), w.slice(ini + n.length)];
 }
 export const RUSSA = /[А-Яа-яЁё]/;
+/** O pedaço da frase tem palavra da língua estudada, e não só pontuação. */
+export const temPalavra = (w: string) => (ingles() ? /[A-Za-z0-9]/ : RUSSA).test(w);
 export type Marca = 'certo' | 'quase' | 'errado' | 'apagado';
-const COR_MARCA: Record<Marca, string> = { certo: cor.certo, quase: cor.quase, errado: cor.errado, apagado: cor.fraco };
+const corDaMarca = (m: Marca) => ({ certo: cor.certo, quase: cor.quase, errado: cor.errado, apagado: cor.fraco })[m];
 
 type Props = {
   texto: string; tam?: number; peso?: keyof typeof fonte; cor?: string; centro?: boolean; style?: StyleProp<ViewStyle>;
@@ -54,8 +57,8 @@ export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: bas
   return (
     <View accessible={semToque} accessibilityLabel={semToque ? comAcento(texto) : undefined} style={[{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Math.round(tam * 0.26), justifyContent: centro ? 'center' : 'flex-start' }, style]}>
       {texto.split(/\s+/).filter(Boolean).map((w, j) => {
-        if (!RUSSA.test(w)) return <T key={j} style={[est, { color: base }]}>{w}</T>;
-        const i = ++k, t = ts[i], m = marcas?.[i], c = m ? COR_MARCA[m] : ativa === i ? cor.ambar : base;
+        if (!temPalavra(w)) return <T key={j} style={[est, { color: base }]}>{w}</T>;
+        const i = ++k, t = ts[i], m = marcas?.[i], c = m ? corDaMarca(m) : ativa === i ? cor.destaque : base;
         const pinta = !solta && !m && ativa !== i && cores !== 'nao' && t?.papel && t.fim > 0 ? (cores === 'cheia' ? 1 : forcaDaCor(estado, t.papel)) : 0;
         const [a, b, d] = pinta > 0 ? partes(w, t.fim) : [w, '', ''];
         const txt = (
@@ -74,7 +77,7 @@ export const Ru = React.memo(function Ru({ texto, tam = 24, peso = 'm', cor: bas
             delayLongPress={320}
             onPress={() => (aoTocar ? aoTocar(i, t) : falar(nucleo(w).toLowerCase(), voz))}
             onLongPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); antesDoRaioX?.(); raiox(texto, i); }}
-            style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? cor.desligado : destaque?.has(i) ? cor.ambarEscuro : 'transparent' })}
+            style={({ pressed }) => ({ borderRadius: 6, backgroundColor: pressed ? cor.desligado : destaque?.has(i) ? cor.marcaFundo : 'transparent' })}
           >
             {txt}
           </Pressable>

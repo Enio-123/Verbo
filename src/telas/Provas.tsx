@@ -3,20 +3,23 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BookOpen, Check, Eye, Headphones, Keyboard, Mic, PenLine, Puzzle, Volume2, X } from 'lucide-react-native';
+import { BookOpen, Check, Eye, Headphones, Keyboard, Mic, PenLine, Puzzle, X } from 'lucide-react-native';
 import { prova, type TextoProva } from '../conteudo/provas';
 import { curso } from '../curso';
 import { causaComum } from '../motor/corretor';
 import { fechar, faltam, partesFeitas, PASSA, passou, TOLERA, type Notas } from '../motor/notas';
 import { guardarFala, marcarInedita } from '../motor/progresso';
-import { achouResposta, avaliarEscrita, avaliarFalaProva, contarPalavras, NIVEIS, OFICIAL, provaAberta, sortear, type ErroProva, type Questao } from '../motor/prova';
+import { achouResposta, avaliarEscrita, avaliarFalaProva, chaveProva, contarPalavras, NIVEIS, OFICIAL, provaAberta, sortear, type ErroProva, type Questao } from '../motor/prova';
 import { comAcento, embaralhar } from '../motor/texto';
 import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
-import { cor, fonte, raio, peca } from '../theme';
+import { cor, fonte, raio, peca, pecaFunda } from '../theme';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { FraseComBuraco } from '../exercicios/Lacuna';
+import { desenho } from '../ui/desenhos';
+import { Abertura } from '../ui/Balao';
+import { Som } from '../ui/Som';
 import { Botao } from '../ui/Botao';
 import { BalaoMeu, Entrada } from '../ui/Chat';
 import { ComoFala } from '../ui/ComoFala';
@@ -26,7 +29,7 @@ import { Gota } from '../ui/Gota';
 import { FalaCorrigida } from '../ui/Microfone';
 import { Barra, Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
-import { TecladoRu } from '../ui/TecladoRu';
+import { Teclado } from '../ui/Teclado';
 import { useTela } from '../ui/telaCtx';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
@@ -60,10 +63,10 @@ export function TelaProvas() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
     <Quadro titulo="Provas de nível" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>As cinco partes da prova oficial russa, a ТРКИ. Você passa com {PASSA}% em cada parte, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</T>
+      <Abertura>As cinco partes da prova oficial russa, a ТРКИ. Você passa com {PASSA}% em cada parte, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</Abertura>
       <Lista itens={NIVEIS.map(n => {
-        const p = estado.provas[n], k = p?.partes ? partesFeitas(p.partes) : 0;
-        return { id: n, titulo: `Prova do ${n}`, sub: `${OFICIAL[n].sigla}, ${OFICIAL[n].nome}. ${!k ? 'Ainda não feita' : k < 5 ? `${k} de 5 partes feitas` : p.ok ? 'Você passou' : 'Falta passar'}`, fechado: provaAberta(estado, n) ? undefined : `Abre quando você passar por todas as paradas do ${n}`, abrir: () => ir({ k: 'prova', nivel: n }), direita: k === 5 ? <T style={{ fontFamily: fonte.b, fontSize: 19, color: p.ok ? cor.certo : cor.mudo }}>{p.nota}%</T> : undefined };
+        const p = estado.provas[chaveProva(n)], k = p?.partes ? partesFeitas(p.partes) : 0;
+        return { id: n, nome: p?.ok ? 'trofeu' : 'diploma', titulo: `Prova do ${n}`, sub: `${OFICIAL[n].sigla}, ${OFICIAL[n].nome}. ${!k ? 'Ainda não feita' : k < 5 ? `${k} de 5 partes feitas` : p.ok ? 'Você passou' : 'Falta passar'}`, fechado: provaAberta(estado, n) ? undefined : `Abre quando você passar por todas as paradas do ${n}`, abrir: () => ir({ k: 'prova', nivel: n }), direita: k === 5 ? <T style={{ fontFamily: fonte.b, fontSize: 19, color: p.ok ? cor.certo : cor.mudo }}>{p.nota}%</T> : undefined };
       })} />
     </Quadro>
   );
@@ -75,7 +78,7 @@ type PropsParte = { nivel: string; sair: () => void; acabar: (nota: number, corp
 export function TelaProva({ nivel }: { nivel: string }) {
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
   const [parte, setParte] = useState<number | null>(() => (volta?.nivel === nivel ? volta.parte : null)), [fim, setFim] = useState<Correcao | null>(() => (volta?.nivel === nivel ? volta.fim : null)), [quer, setQuer] = useState(false);
-  const notas = estado.provas[nivel]?.partes ?? SEM_NOTA, k = partesFeitas(notas), ok = passou(notas), pendentes = faltam(notas), of = OFICIAL[nivel];
+  const notas = estado.provas[chaveProva(nivel)]?.partes ?? SEM_NOTA, k = partesFeitas(notas), ok = passou(notas), pendentes = faltam(notas), of = OFICIAL[nivel];
   const fechou = () => { pararFala(); setQuer(false); setFim(null); setParte(null); };
   // foi treinar uma regra a partir da correção: na volta, a correção ainda está aqui
   const aberta = useRef(volta); aberta.current = parte !== null && fim ? { nivel, parte, fim } : null;
@@ -83,7 +86,7 @@ export function TelaProva({ nivel }: { nivel: string }) {
   const abrir = (i: number) => { setFim(null); setParte(i); };
   function acabar(nota: number, corpo: React.ReactNode) {
     const antes = notas[parte!];
-    mudar(e => { const p = [...(e.provas[nivel]?.partes ?? SEM_NOTA)]; p[parte!] = Math.max(p[parte!] ?? 0, nota); return { ...e, provas: { ...e.provas, [nivel]: fechar(p, Date.now()) } }; });
+    mudar(e => { const p = [...(e.provas[chaveProva(nivel)]?.partes ?? SEM_NOTA)]; p[parte!] = Math.max(p[parte!] ?? 0, nota); return { ...e, provas: { ...e.provas, [chaveProva(nivel)]: fechar(p, Date.now()) } }; });
     fazer(`prova:${nivel}`); setFim({ nota, antes, corpo });
   }
 
@@ -121,7 +124,7 @@ export function TelaProva({ nivel }: { nivel: string }) {
         <View style={{ alignItems: 'center', gap: 10, paddingTop: 8, marginBottom: 26 }}>
           <Gota tam={112} humor={ok ? 'feliz' : 'pensa'} />
           <T v="titulo" style={{ textAlign: 'center' }}>{ok ? `Você passou no ${nivel}` : `Falta pouco pro ${nivel}`}</T>
-          <T tela style={{ color: cor.mudo, textAlign: 'center' }}>{ok ? `Média de ${estado.provas[nivel].nota}% nas cinco partes.` : pendentes.length === 1 ? `Você passou nas outras. Refaça só esta: ${PARTES[pendentes[0]].nome}.` : 'Refaça só as partes que faltaram. As outras já valem.'}</T>
+          <T tela style={{ color: cor.mudo, textAlign: 'center' }}>{ok ? `Média de ${estado.provas[chaveProva(nivel)].nota}% nas cinco partes.` : pendentes.length === 1 ? `Você passou nas outras. Refaça só esta: ${PARTES[pendentes[0]].nome}.` : 'Refaça só as partes que faltaram. As outras já valem.'}</T>
         </View>
       ) : (
         <View style={{ gap: 6, marginBottom: 20 }}>
@@ -134,7 +137,7 @@ export function TelaProva({ nivel }: { nivel: string }) {
           const n = notas[i];
           return (
             <Pressable key={p.nome} accessibilityRole="button" accessibilityLabel={`${p.nome}. ${n === null ? p.sub(nivel) : `${n}%`}`} onPress={() => abrir(i)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 74, borderTopWidth: i ? 1 : 0, borderColor: cor.linha, backgroundColor: pressed ? cor.cartao2 : 'transparent' })}>
-              <p.I size={24} color={cor.ambar} strokeWidth={2} />
+              <p.I size={24} color={cor.destaque} strokeWidth={2} />
               <View style={{ flex: 1, gap: 3 }}><T style={{ fontFamily: fonte.s, fontSize: 17 }}>{p.nome}</T>{n === null ? <T v="mini">{p.sub(nivel)}</T> : <Nota valor={n} />}</View>
               {n === null ? null : <T style={{ fontFamily: fonte.b, fontSize: 18, minWidth: 52, textAlign: 'right', color: tomDaNota(n) }}>{n}%</T>}
             </Pressable>
@@ -189,7 +192,7 @@ function ErrosGramatica({ erros, total }: { erros: { q: Questao; dada: string }[
           );
         })}
       </View>
-      <Lista titulo="Regras pra treinar" itens={us.map(u => ({ id: u.id, titulo: u.titulo, sempre: true, abrir: () => ir({ k: 'licao', titulo: u.titulo, ex: treinoDaRegra(estado, u), atividade: 'regra' }) }))} />
+      <Lista titulo="Regras pra treinar" itens={us.map(u => ({ id: u.id, nome: desenho('regra'), titulo: u.titulo, sempre: true, abrir: () => ir({ k: 'licao', titulo: u.titulo, ex: treinoDaRegra(estado, u), atividade: 'regra' }) }))} />
     </View>
   );
 }
@@ -273,7 +276,7 @@ function Escuta({ nivel, sair, acabar }: PropsParte) {
     <Quadro titulo="Escuta" sair={sair} fechar rodape={<Botao titulo={!vezes ? 'Ouça primeiro' : entregar(falta)} desativado={falta > 0 || !vezes || tocando} onPress={() => acabar(notaDas(t, r), <RevisaoTexto t={t} r={r} audio />)} />}>
       <T v="titulo" style={{ marginBottom: 14 }}>{comAcento(t.titulo)}</T>
       <View style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Ouvir o áudio da prova" disabled={tocando || !resta} onPress={tocar} style={({ pressed }) => ({ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: tocando || !resta ? cor.cartao2 : cor.ambar, opacity: pressed ? 0.85 : 1 })}><Volume2 size={27} color={tocando ? cor.ambar : resta ? cor.ambarTexto : cor.fraco} /></Pressable>
+        <Som rot="Ouvir o áudio da prova" tam={64} disabled={tocando || !resta} tocando={tocando} onPress={tocar} />
         <View style={{ flex: 1, gap: 8 }}>
           {tocando ? <><T style={{ fontFamily: fonte.s }}>Ouvindo</T><View style={{ height: 10, flexDirection: 'row' }}><Barra valor={(linha + 1) / t.linhas.length} /></View></> : <T>{!vezes ? `Leia as perguntas antes. O áudio toca ${max === 1 ? 'uma vez só' : 'duas vezes'}, como na prova oficial.` : resta ? 'Dá pra ouvir mais uma vez.' : 'O áudio acabou. Responda com o que você lembra.'}</T>}
         </View>
@@ -310,14 +313,14 @@ function Redacao({ nivel, sair, acabar, chave, guardado }: PropsParte & { chave:
   return (
     <Quadro
       titulo="Escrita" sair={sair} fechar direita={<T v="mini" style={{ fontVariant: ['tabular-nums'], color: n >= p.min ? cor.certo : cor.mudo }}>{n} de {p.min} palavras</T>}
-      rodape={<View style={{ gap: 10 }}>{proprio ? <TecladoRu texto avanca={7} onTecla={tecla} onApagar={apaga} maiuscula={/(^|[.!?]\s+)$/.test(antes)} /> : null}<Botao titulo="Entregar" desativado={n < 3} onPress={entrega} /></View>}
+      rodape={<View style={{ gap: 10 }}>{proprio ? <Teclado texto avanca={7} onTecla={tecla} onApagar={apaga} maiuscula={/(^|[.!?]\s+)$/.test(antes)} /> : null}<Botao titulo="Entregar" desativado={n < 3} onPress={entrega} /></View>}
     >
       <T style={{ fontFamily: fonte.m, fontSize: 18, lineHeight: 26, marginBottom: 14 }}>{p.pt}</T>
       <TextInput
         ref={caixaTxt} value={txt} multiline autoFocus showSoftInputOnFocus={!proprio} autoCorrect={false} spellCheck={false} selection={proprio ? sel : undefined}
         onChangeText={por} onSelectionChange={e => andar(e.nativeEvent.selection)}
         placeholder={vira('Escreva em russo')} placeholderTextColor={cor.fraco} accessibilityLabel="Seu texto em russo" textAlignVertical="top"
-        style={{ minHeight: 190, borderRadius: raio.m, borderWidth: 2, borderColor: cor.borda, backgroundColor: cor.cartao, color: cor.texto, fontFamily: fonte.m, fontSize: 19, lineHeight: 28, padding: 16 }}
+        style={{ minHeight: 190, ...pecaFunda({ raio: raio.g }), color: cor.texto, fontFamily: fonte.m, fontSize: 19, lineHeight: 28, padding: 16 }}
       />
       <Pressable accessibilityRole="button" onPress={() => { caixaTxt.current?.blur(); setProprio(x => !x); setTimeout(() => caixaTxt.current?.focus(), 120); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14 }}><Keyboard size={19} color={cor.mudo} /><T v="mini">{proprio ? 'Usar o teclado do celular' : 'Usar o teclado russo do app'}</T></Pressable>
     </Quadro>
@@ -375,14 +378,14 @@ function Falada({ nivel, sair, acabar }: PropsParte) {
         <View style={{ flex: 1, gap: 8 }}>
           {ler ? <Ru texto={q.ru} tam={21} /> : null}
           <View style={{ flexDirection: 'row', gap: 18 }}>
-            <Pressable accessibilityRole="button" onPress={perguntar} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8 }}><Volume2 size={20} color={cor.ambar} /><T style={{ fontFamily: fonte.s, color: cor.ambar }}>Ouvir de novo</T></Pressable>
+            <Som rot="Ouvir de novo" tam={50} onPress={perguntar} />
             {ler ? null : <Pressable accessibilityRole="button" onPress={() => setLer(true)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8 }}><Eye size={20} color={cor.mudo} /><T style={{ color: cor.mudo }}>Ler</T></Pressable>}
           </View>
         </View>
       </View>
       {tomadas.map((t, k) => <BalaoMeu key={k} m={{ id: k, de: 'eu', ru: t[0] }} />)}
       {tomadas.length && !ouv.ouvindo ? <Pressable accessibilityRole="button" onPress={() => { setTomadas([]); setAviso(false); }} hitSlop={8} style={{ alignSelf: 'flex-end', paddingVertical: 4 }}><T v="mini">Apagar e responder de novo</T></Pressable> : null}
-      {aviso ? <View style={{ marginTop: 14, padding: 16, borderRadius: raio.m, backgroundColor: cor.ambarEscuro, gap: 4 }}><T v="rotulo" style={{ color: cor.ambar }}>Não achei a resposta aqui</T><T>O que o celular entendeu está no balão. Se ele entendeu errado, fale de novo com uma frase inteira.</T></View> : null}
+      {aviso ? <View style={{ marginTop: 14, padding: 16, borderRadius: raio.m, backgroundColor: cor.marcaFundo, gap: 4 }}><T v="rotulo" style={{ color: cor.destaque }}>Não achei a resposta aqui</T><T>O que o celular entendeu está no balão. Se ele entendeu errado, fale de novo com uma frase inteira.</T></View> : null}
     </Quadro>
   );
 }

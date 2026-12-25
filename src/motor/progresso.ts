@@ -1,5 +1,7 @@
 // O que a pessoa já sabe: regras acesas, cor que some, unidades abertas e palavras que já entende.
 import { curso } from '../curso';
+import { daLingua, porLingua } from '../lingua';
+import { tema } from '../theme';
 import type { Unidade } from '../curso/tipos';
 import type { Papel } from '../metodo/tipos';
 import { metodoDe } from '../metodo';
@@ -45,18 +47,22 @@ export function marcarPapel(e: Estado, p: Papel, certo: boolean): Estado {
   return { ...e, papeis: { ...e.papeis, [p]: { ok: x.ok * k + (certo ? 1 : 0), n: Math.min(60, x.n + 1) } } };
 }
 
-const posicao = new Map(curso.map((u, i) => [u.id, i]));
-export const indiceUnidade = (uid: string) => posicao.get(uid) ?? 0;
-export const unidadeFeita = (e: Estado, u: Unidade) => { const t = licoesDaUnidade(u); for (let n = 0; n < t; n++) if (!e.feitas[`${u.id}#${n}`]) return false; return true; };
+const posicao = porLingua(() => new Map(curso.map((u, i) => [u.id, i])));
+export const indiceUnidade = (uid: string) => posicao().get(uid) ?? 0;
+/** Paradas puladas pelo teste de começo, contadas do início da trilha. */
+export const puladas = (e: Estado) => e.pulou[tema.lingua] ?? 0;
+/** A pessoa fez esta lição, ou o teste de começo mostrou que ela já sabia. */
+export const licaoFeita = (e: Estado, id: string) => !!e.feitas[id] || (posicao().get(id.split('#')[0]) ?? 999) < puladas(e);
+export const unidadeFeita = (e: Estado, u: Unidade) => { if (indiceUnidade(u.id) < puladas(e)) return true; const t = licoesDaUnidade(u); for (let n = 0; n < t; n++) if (!e.feitas[`${u.id}#${n}`]) return false; return true; };
 /** A parada que esta lição termina, se só faltava ela. */
 export function terminaParada(e: Estado, id?: string): number | null {
-  const i = id === undefined || e.feitas[id] ? undefined : posicao.get(id.split('#')[0]);
+  const i = id === undefined || licaoFeita(e, id) ? undefined : posicao().get(id.split('#')[0]);
   return i !== undefined && unidadeFeita({ ...e, feitas: { ...e.feitas, [id!]: 1 } }, curso[i]) ? i : null;
 }
 /** Até onde a pessoa chegou: a unidade mais avançada com alguma lição feita. */
 export function unidadeAtual(e: Estado): number {
-  let m = 0;
-  for (const k of Object.keys(e.feitas)) { const i = posicao.get(k.split('#')[0]); if (i !== undefined && i > m) m = i; }
+  let m = Math.min(puladas(e), curso.length - 1);
+  for (const k of Object.keys(e.feitas)) { const i = posicao().get(k.split('#')[0]); if (i !== undefined && i > m) m = i; }
   return unidadeFeita(e, curso[m]) ? Math.min(m + 1, curso.length - 1) : m;
 }
 /** Onde uma atividade abre, para a pessoa saber até onde ir. */
@@ -65,12 +71,13 @@ export const aberta = (e: Estado, desde: string) => e.liberarTudo || indiceUnida
 
 export function guardarFala(e: Estado, f: FalaErrada): Estado {
   if (e.falas.some(x => !x.feito && x.ru === f.ru)) return e;
-  return { ...e, falas: [f, ...e.falas].slice(0, 60) };
+  return { ...e, falas: [{ ...f, lingua: tema.lingua }, ...e.falas].slice(0, 60) };
 }
 const comecoDoDia = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 /** Erros de fala de dias anteriores que ainda não viraram lição. */
-export const falasDeOntem = (e: Estado, agora = Date.now()) => e.falas.filter(f => !f.feito && f.em < comecoDoDia(agora));
-export const falasDeHoje = (e: Estado, agora = Date.now()) => e.falas.filter(f => !f.feito && f.em >= comecoDoDia(agora));
+const desta = (f: FalaErrada) => !f.feito && (f.lingua ?? 'ru') === tema.lingua;
+export const falasDeOntem = (e: Estado, agora = Date.now()) => e.falas.filter(f => desta(f) && f.em < comecoDoDia(agora));
+export const falasDeHoje = (e: Estado, agora = Date.now()) => e.falas.filter(f => desta(f) && f.em >= comecoDoDia(agora));
 
 // ---- palavras que a pessoa já entende
 const lemasDoItem = new Map<string, number[]>();
@@ -82,7 +89,7 @@ function lemasDe(id: string) {
 /** Palavras firmes (certas duas vezes, com pelo menos um dia no meio) e as que ainda estão entrando. */
 export function palavrasSabidas(e: Estado): { firmes: Set<number>; entrando: Set<number> } {
   const firmes = new Set<number>(), entrando = new Set<number>();
-  for (const c of Object.values(e.cartoes)) if (c.n >= 1) for (const l of lemasDe(c.id)) (c.n >= 2 ? firmes : entrando).add(l);
+  for (const c of Object.values(e.cartoes)) if (c.n >= 1 && daLingua(c.id)) for (const l of lemasDe(c.id)) (c.n >= 2 ? firmes : entrando).add(l);
   for (const l of firmes) entrando.delete(l);
   return { firmes, entrando };
 }

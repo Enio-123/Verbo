@@ -1,11 +1,9 @@
-import { comCrase } from '../metodo/ler';
-import { curso } from '../curso';
 
-// A trilha é a Transiberiana: cada unidade é uma parada de verdade, na ordem do mapa.
+// A viagem do russo é a Transiberiana: cada unidade é uma parada de verdade, na ordem do mapa.
 // Quilômetros: os do trem Rossiya (Moscou a Vladivostok, 9.259 km), só onde achei a fonte:
 // https://legendtour.mn/russia/transsib/trans-siberian-route.shtml
 // nome km | fato curto (opcional)
-const texto = `
+export const TRANSIBERIANA = `
 Москва' 0 | A viagem começa na estação Iaroslavski.
 Оре'хово-Зу'ево
 Петушки' | O nome quer dizer "galinhos". É o destino de um romance famoso, «Москва' — Петушки'».
@@ -109,18 +107,3 @@ const texto = `
 У'гольная | O nome quer dizer "de carvão".
 Владивосто'к 9259 | Fim da linha: o oceano Pacífico. O marco da plataforma diz 9288, a conta antiga.
 `;
-
-export type Parada = { nome: string; km?: number; fato?: string };
-export const PARADAS: Parada[] = texto.trim().split('\n').map(l => {
-  const [a, fato] = l.split(' | ');
-  const m = a.match(/^(.*?)(?: (\d+))?$/)!;
-  return { nome: comCrase(m[1].trim()), km: m[2] ? +m[2] : undefined, fato: fato && comCrase(fato) };
-});
-export const KM_TOTAL = 9259;
-const ordem = new Map(curso.map((u, i) => [u.id, i]));
-export const paradaDe = (uid: string): Parada => PARADAS[Math.min(ordem.get(uid) ?? 0, PARADAS.length - 1)];
-/** Quilômetros já rodados: o da última parada conhecida até esta unidade. */
-export function kmAte(i: number): number {
-  for (let k = Math.min(i, PARADAS.length - 1); k >= 0; k--) if (PARADAS[k].km !== undefined) return PARADAS[k].km!;
-  return 0;
-}

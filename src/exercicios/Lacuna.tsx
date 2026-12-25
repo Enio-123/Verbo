@@ -3,13 +3,14 @@ import { View } from 'react-native';
 import { Ex } from '../motor/gerador';
 import { comAcento } from '../motor/texto';
 import { cor, fonte } from '../theme';
-import { Palavra, RUSSA } from '../ui/Ru';
+import { Palavra, temPalavra } from '../ui/Ru';
 import { T } from '../ui/Texto';
 import { falar } from '../voz';
-import { Cartao, Enunciado, PropsEx } from './comum';
+import { Balao } from '../ui/Balao';
+import { Cartao, Enunciado, PropsEx, useMedida } from './comum';
 import { papeisDe } from './Montar';
 
-const quantas = (s: string) => s.split(/\s+/).filter(p => RUSSA.test(p)).length;
+const quantas = (s: string) => s.split(/\s+/).filter(temPalavra).length;
 /** Frase com um buraco, preenchido com a opção marcada. Segurar uma palavra abre o raio-x: antes de responder, só dela; depois, dela na frase. */
 export function FraseComBuraco({ ru, sel, tam = 26, certa }: { ru: string; sel: string | null; tam?: number; /** só depois de responder */ certa?: string }) {
   const est = { fontSize: tam, lineHeight: Math.round(tam * 1.46) }, frase = certa ? ru.replace('___', certa) : undefined;
@@ -19,7 +20,7 @@ export function FraseComBuraco({ ru, sel, tam = 26, certa }: { ru: string; sel: 
       {ru.split(/\s+/).filter(Boolean).map((w, j) => {
         const i = k;
         if (!w.includes('___')) {
-          if (!RUSSA.test(w)) return <T key={j} v="ru" style={est}>{w}</T>;
+          if (!temPalavra(w)) return <T key={j} v="ru" style={est}>{w}</T>;
           k++;
           return <Palavra key={j} ru={w} frase={frase} i={i}><T v="ru" style={est}>{comAcento(w)}</T></Palavra>;
         }
@@ -35,7 +36,7 @@ export function FraseComBuraco({ ru, sel, tam = 26, certa }: { ru: string; sel: 
 
 export function Lacuna({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'lacuna' }>>) {
   const [sel, setSel] = useState<string | null>(null);
-  const cheia = ex.ru.replace('___', ex.certa);
+  const cheia = ex.ru.replace('___', ex.certa), { vao, respiro } = useMedida();
   useEffect(() => {
     onPronto(sel === null ? null : () => {
       const ok = sel === ex.certa;
@@ -46,9 +47,8 @@ export function Lacuna({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'lacu
   return (
     <View>
       <Enunciado>Complete a frase</Enunciado>
-      <FraseComBuraco ru={ex.ru} sel={sel} certa={travado ? ex.certa : undefined} />
-      <T tela={false} style={{ marginTop: 8, marginBottom: 24, color: cor.mudo }}>{ex.pt}</T>
-      <View style={{ gap: 10 }}>
+      <View style={{ marginBottom: respiro - 10 }}><Balao><FraseComBuraco ru={ex.ru} sel={sel} tam={22} certa={travado ? ex.certa : undefined} /><T tela={false} v="mini" style={{ marginTop: 4, fontSize: 15, lineHeight: 20 }}>{ex.pt}</T></Balao></View>
+      <View style={{ gap: vao }}>
         {ex.opcoes.map(({ texto: o }) => (
           <Cartao key={o} rotulo={comAcento(o)} selecionado={sel === o} raiox={travado ? o : undefined} estado={travado ? (o === ex.certa ? 'certo' : o === sel ? 'errado' : undefined) : undefined} onPress={travado ? undefined : () => { setSel(o); falar(o); }}>
             <T style={{ fontFamily: fonte.s, fontSize: 20, lineHeight: 28 }}>{comAcento(o)}</T>

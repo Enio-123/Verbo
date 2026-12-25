@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Languages, Music, RadioTower } from 'lucide-react-native';
+import { Languages, RadioTower } from 'lucide-react-native';
 import { montarFaixa, type Faixa, type Parte } from '../audio/faixa';
 import { acharClipe, type Clipe } from '../audio/indice';
 import { useSom } from '../audio/som';
@@ -10,6 +10,8 @@ import { cancoes, episodios } from '../conteudo/radio';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
+import { desenho } from '../ui/desenhos';
+import { corCheia } from '../ui/cores';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Rosto } from '../ui/Pessoa';
@@ -31,8 +33,8 @@ export function TelaRadio() {
         <View style={{ flexDirection: 'row' }}><Rosto quem="nina" tam={58} /><View style={{ marginLeft: -14 }}><Rosto quem="pavel" tam={58} /></View></View>
         <T style={{ flex: 1, color: cor.mudo }}>Nina e Pavel se conhecem no trem de Moscou a Vladivostok. Ouça primeiro, sem texto, e depois responda.</T>
       </View>
-      <Lista titulo="Episódios" itens={episodios().map(e => ({ id: e.id, desde: e.desde, titulo: `${e.n}. ${e.titulo}`, traducao: true, sub: `${e.pt}${/[.?!…]$/.test(e.pt) ? '' : '.'} ${comAcento(e.cidade)}`, feito: !!estado.feito[`radio:${e.id}`], abrir: () => ir({ k: 'episodio', id: e.id }) }))} />
-      <Lista titulo="Canções antigas" itens={cancoes().map(c => ({ id: c.id, desde: c.desde, titulo: c.titulo, sub: `${c.pt}. ${/^наро/.test(c.origem) ? 'Canção popular' : comAcento(c.origem)}`, feito: !!estado.feito[`radio:${c.id}`], esquerda: <Music size={22} color={cor.ambar} />, abrir: () => ir({ k: 'cancao', id: c.id }) }))} />
+      <Lista titulo="Episódios" itens={episodios().map(e => ({ id: e.id, nome: desenho('radio', e.id), desde: e.desde, titulo: `${e.n}. ${e.titulo}`, traducao: true, sub: `${e.pt}${/[.?!…]$/.test(e.pt) ? '' : '.'} ${comAcento(e.cidade)}`, feito: !!estado.feito[`radio:${e.id}`], abrir: () => ir({ k: 'episodio', id: e.id }) }))} />
+      <Lista titulo="Canções antigas" itens={cancoes().map(c => ({ id: c.id, desde: c.desde, titulo: c.titulo, sub: `${c.pt}. ${/^наро/.test(c.origem) ? 'Canção popular' : comAcento(c.origem)}`, feito: !!estado.feito[`radio:${c.id}`], nome: desenho('cancao', c.id), abrir: () => ir({ k: 'cancao', id: c.id }) }))} />
     </Quadro>
   );
 }
@@ -49,15 +51,15 @@ const acharPonto = (ts: Trecho[], ms: number): Ponto => {
 
 function LinhaKaraoke({ ru, pt, nome, dela, agora, w, trad, aoTocar, pausar }: { ru: string; pt: string; nome?: string; dela?: boolean; agora: boolean; w: number; trad: boolean; aoTocar: () => void; pausar: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(ru)}`} onPress={() => { Haptics.selectionAsync().catch(() => {}); aoTocar(); }} style={({ pressed }) => ({ paddingVertical: 9, paddingHorizontal: 14, borderRadius: raio.m, backgroundColor: agora ? cor.ambarEscuro : 'transparent', opacity: pressed ? 0.75 : 1 })}>
-      {nome ? <T v="mini" style={{ color: dela ? cor.ambar : '#7CC4FF', fontFamily: fonte.s }}>{comAcento(nome)}</T> : null}
-      <Ru texto={ru} tam={20} peso={agora ? 's' : 'm'} cor={agora ? cor.texto : 'rgba(245,241,234,0.72)'} ativa={agora ? w : undefined} aoTocar={aoTocar} antesDoRaioX={pausar} cores="nao" />
+    <Pressable accessibilityRole="button" accessibilityLabel={`Ouvir: ${comAcento(ru)}`} onPress={() => { Haptics.selectionAsync().catch(() => {}); aoTocar(); }} style={({ pressed }) => ({ paddingVertical: 9, paddingHorizontal: 14, borderRadius: raio.m, backgroundColor: agora ? cor.marcaFundo : 'transparent', opacity: pressed ? 0.75 : 1 })}>
+      {nome ? <T v="mini" style={{ color: dela ? cor.marca : corCheia('o'), fontFamily: fonte.s }}>{comAcento(nome)}</T> : null}
+      <Ru texto={ru} tam={20} peso={agora ? 's' : 'm'} cor={agora ? cor.texto : cor.mudo} ativa={agora ? w : undefined} aoTocar={aoTocar} antesDoRaioX={pausar} cores="nao" />
       {trad ? <T v="mini">{pt}</T> : null}
     </Pressable>
   );
 }
-const BotaoTrad = ({ on, aoMudar }: { on: boolean; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={on ? 'Esconder a tradução' : 'Mostrar a tradução'} hitSlop={12} onPress={aoMudar}><Languages size={22} color={on ? cor.ambar : cor.mudo} /></Pressable>;
-const BotaoVel = ({ v, aoMudar }: { v: number; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={v === 1 ? 'Ouvir mais devagar' : 'Voltar à velocidade normal'} hitSlop={12} onPress={aoMudar} style={{ minWidth: 24, alignItems: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 15, color: v === 1 ? cor.mudo : cor.ambar }}>{v === 1 ? '1x' : '0,8x'}</T></Pressable>;
+const BotaoTrad = ({ on, aoMudar }: { on: boolean; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={on ? 'Esconder a tradução' : 'Mostrar a tradução'} hitSlop={12} onPress={aoMudar}><Languages size={22} color={on ? cor.marca : cor.mudo} /></Pressable>;
+const BotaoVel = ({ v, aoMudar }: { v: number; aoMudar: () => void }) => <Pressable accessibilityRole="button" accessibilityLabel={v === 1 ? 'Ouvir mais devagar' : 'Voltar à velocidade normal'} hitSlop={12} onPress={aoMudar} style={{ minWidth: 24, alignItems: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 15, color: v === 1 ? cor.mudo : cor.marca }}>{v === 1 ? '1x' : '0,8x'}</T></Pressable>;
 
 export function TelaEpisodio({ id }: { id: string }) {
   const e = episodios().find(x => x.id === id)!, { voltar } = useNav(), { fazer } = useEstado();
@@ -119,14 +121,14 @@ export function TelaEpisodio({ id }: { id: string }) {
     >
       <View style={{ flex: 1, justifyContent: 'space-evenly' }}>
         <View style={{ alignItems: 'center', gap: 4 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: cor.ambar, marginBottom: 10 }}><RadioTower size={18} color={cor.ambar} /><T style={{ fontFamily: fonte.s, color: cor.ambar }}>{comAcento(e.cidade)}</T></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: cor.marca, marginBottom: 10 }}><RadioTower size={18} color={cor.destaque} /><T style={{ fontFamily: fonte.s, color: cor.destaque }}>{comAcento(e.cidade)}</T></View>
           <T v="titulo" style={{ textAlign: 'center' }}>{comAcento(e.titulo)}</T><T style={{ color: cor.mudo }}>{e.pt}</T>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 26 }}>
           {(['N', 'P'] as const).map(q => (
             <View key={q} style={{ alignItems: 'center', gap: 8, opacity: quem && quem !== q ? 0.45 : 1 }}>
-              <View style={{ padding: 5, borderRadius: 80, borderWidth: 3, borderColor: quem === q ? cor.ambar : 'transparent' }}><Rosto quem={q === 'N' ? 'nina' : 'pavel'} tam={112} fala={quem === q && ponto.w % 2 === 0} /></View>
-              <T style={{ fontFamily: fonte.s, color: quem === q ? cor.ambar : cor.mudo }}>{comAcento(NOME[q])}</T>
+              <View style={{ padding: 5, borderRadius: 80, borderWidth: 3, borderColor: quem === q ? cor.marca : 'transparent' }}><Rosto quem={q === 'N' ? 'nina' : 'pavel'} tam={112} fala={quem === q && ponto.w % 2 === 0} /></View>
+              <T style={{ fontFamily: fonte.s, color: quem === q ? cor.marca : cor.mudo }}>{comAcento(NOME[q])}</T>
             </View>
           ))}
         </View>

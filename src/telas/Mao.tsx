@@ -11,6 +11,8 @@ import { palavraMao } from '../conteudo/letras';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
+import { desenho } from '../ui/desenhos';
+import { Abertura } from '../ui/Balao';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Caderno } from '../ui/Caderno';
@@ -59,10 +61,10 @@ export function TelaMao() {
   const feito = (id: string) => !!estado.feito[`mao:${id}`];
   return (
     <Quadro titulo="Letra de mão" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>Russo escrito à mão é quase outro alfabeto: т parece m, д parece g. Aqui você lê e escreve com o dedo.</T>
-      <Lista titulo="Letras" itens={alfabeto.map(u => { const cs = u.letras!.map(l => l.l.toLowerCase()); return { id: u.id, desde: u.id, titulo: cs.join('  '), sub: `${cs.length} letras`, feito: feito(`letras-${u.id}`), abrir: () => setS(sessaoDeLetras(u.id)) }; })} />
-      <Lista titulo="Palavras" itens={grupos.map((g, i) => ({ id: `p${i}`, desde: g[g.length - 1].desde, titulo: g.map(w => semAcento(w.ru)).join(', '), feito: feito(`p${i}`), abrir: () => setS(sessaoDePalavras(`p${i}`, g)) }))} />
-      <Lista titulo="Ler no papel" itens={bilhetes.map(b => ({ id: b.id, desde: b.desde, titulo: `${ONDE[b.onde]} ${bilhetes.filter(x => x.onde === b.onde).indexOf(b) + 1}`, feito: feito(b.id), abrir: () => setS({ id: b.id, titulo: ONDE[b.onde], passos: [{ t: 'papel', b }] }) }))} />
+      <Abertura>Russo escrito à mão é quase outro alfabeto: т parece m, д parece g. Aqui você lê e escreve com o dedo.</Abertura>
+      <Lista titulo="Letras" itens={alfabeto.map(u => { const cs = u.letras!.map(l => l.l.toLowerCase()); return { id: u.id, nome: desenho('letras'), desde: u.id, titulo: cs.join('  '), sub: `${cs.length} letras`, feito: feito(`letras-${u.id}`), abrir: () => setS(sessaoDeLetras(u.id)) }; })} />
+      <Lista titulo="Palavras" itens={grupos.map((g, i) => ({ id: `p${i}`, nome: desenho('palavras'), desde: g[g.length - 1].desde, titulo: g.map(w => semAcento(w.ru)).join(', '), feito: feito(`p${i}`), abrir: () => setS(sessaoDePalavras(`p${i}`, g)) }))} />
+      <Lista titulo="Ler no papel" itens={bilhetes.map(b => ({ id: b.id, nome: desenho('bilhete', b.id), desde: b.desde, titulo: `${ONDE[b.onde]} ${bilhetes.filter(x => x.onde === b.onde).indexOf(b) + 1}`, feito: feito(b.id), abrir: () => setS({ id: b.id, titulo: ONDE[b.onde], passos: [{ t: 'papel', b }] }) }))} />
     </Quadro>
   );
 }
@@ -120,11 +122,11 @@ function Escrever({ p, progresso, sair, seguir }: { p: Extract<Passo, { t: 'escr
     >
       <View style={{ flex: 1, justifyContent: 'center', gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ minWidth: 64, height: 64, paddingHorizontal: 14, borderRadius: 18, backgroundColor: cor.ambarEscuro, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontFamily: fonte.b, fontSize: 32, lineHeight: 40, color: cor.ambar }}>{p.alvo}</T></View>
+          <View style={{ minWidth: 64, height: 64, paddingHorizontal: 14, borderRadius: 18, backgroundColor: cor.marcaFundo, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontFamily: fonte.b, fontSize: 32, lineHeight: 40, color: cor.destaque }}>{p.alvo}</T></View>
           <View style={{ flex: 1 }}><T v="sub">{instrucao}</T><T v="mini">{comAcento(p.ru)}, {p.pt}</T></View>
           <BotaoSom texto={p.ru} tam={46} />
         </View>
-        <Caderno modelo={modelo} larg={w.larg - 30} modo={p.modo} largura={largura} limpo={limpo} animar={animar} travado={!!res} cobre={!!res && (p.modo !== 'guia' || !res.ok)} faltou={res && !res.ok ? res.faltou : undefined} tinta={res?.ok ? cor.certo : cor.ambar} aoMudar={d => { desenho.current = d; setTem(d.flat().length > 3); }} />
+        <Caderno modelo={modelo} larg={w.larg - 30} modo={p.modo} largura={largura} limpo={limpo} animar={animar} travado={!!res} cobre={!!res && (p.modo !== 'guia' || !res.ok)} faltou={res && !res.ok ? res.faltou : undefined} tinta={res?.ok ? cor.certo : cor.marca} aoMudar={d => { desenho.current = d; setTem(d.flat().length > 3); }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 }}>
           {p.modo !== 'livre' || res ? <Atalho I={Play} rotulo="Ver como se escreve" onPress={() => { apagar(); setAnimar(n => n + 1); }} /> : <View />}
           {tem && !res ? <Atalho I={Eraser} rotulo="Apagar" onPress={apagar} /> : null}

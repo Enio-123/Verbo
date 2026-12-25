@@ -4,14 +4,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Swords, UserMinus } from 'lucide-react-native';
+import { UserMinus } from 'lucide-react-native';
 import { DURACAO, GRADE, ateOnde, perguntasDuelo, versaoDuelo, type Pergunta } from '../motor/duelo';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
 import * as nuvem from '../nuvem';
 import type { Pessoa, Sala } from '../nuvem';
 import { useEstado } from '../store';
-import { cor, fonte, raio } from '../theme';
+import { cor, fonte, peca, raio } from '../theme';
+import { Simbolo } from '../ui/Simbolo';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { FraseComBuraco } from '../exercicios/Lacuna';
 import { Botao } from '../ui/Botao';
@@ -68,7 +69,7 @@ export function TelaDuelo() {
     <Quadro titulo="Duelo de um minuto" sair={voltar} rodape={<View style={{ gap: 10 }}><Botao titulo="Abrir uma sala" desativado={ocupado || !ini} onPress={() => abrir(() => nuvem.dueloCriar(token, ate, versaoDuelo()))} /><Botao tipo="secundario" titulo="Entrar numa sala" desativado={ocupado || !ini} onPress={() => setDizer(true)} /></View>}>
       <View style={{ alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 26 }}><Par /><T style={{ color: cor.mudo, textAlign: 'center' }}>Os dois respondem as mesmas perguntas ao mesmo tempo, só com o que os dois já estudaram.</T></View>
       {conv ? (
-        <View style={{ borderRadius: raio.g, backgroundColor: cor.ambarEscuro, padding: 18, gap: 12, marginBottom: 18 }}><T tela v="sub">{primeiro(conv.nome)} está chamando</T><Botao titulo="Aceitar" desativado={ocupado} onPress={() => chamar(conv)} /></View>
+        <View style={{ ...peca({ fundo: cor.marcaFundo }), padding: 18, gap: 12, marginBottom: 18 }}><T tela v="sub">{primeiro(conv.nome)} está chamando</T><Botao titulo="Aceitar" desativado={ocupado} onPress={() => chamar(conv)} /></View>
       ) : null}
       {ini?.parceiros.length ? (
         <View style={{ gap: 10, marginBottom: 18 }}>
@@ -82,7 +83,7 @@ export function TelaDuelo() {
           ))}
         </View>
       ) : null}
-      {!ini && !erro ? <ActivityIndicator color={cor.ambar} /> : null}
+      {!ini && !erro ? <ActivityIndicator color={cor.destaque} /> : null}
       {erro ? <T accessibilityLiveRegion="polite" style={{ color: cor.errado, textAlign: 'center' }}>{erro}</T> : null}
       <Folha aberta={!!tirar} fechar={() => setTirar(null)}>
         <T tela={false} v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Tirar {primeiro(tirar?.nome ?? '')} da lista?</T>
@@ -96,7 +97,7 @@ export function TelaDuelo() {
 const SEM_REDE = 'Sem internet. O duelo precisa dela pra ligar os dois celulares.';
 
 function Par() {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Gota tam={84} parada /><Swords size={28} color={cor.mudo} /><Gota tam={84} parada gelo /></View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Gota tam={84} parada /><Simbolo nome="raio" tam={44} /><Gota tam={84} parada gelo /></View>;
 }
 
 /** As três palavras que o outro está dizendo em voz alta, tocadas na ordem. */
@@ -116,14 +117,14 @@ function Digitar({ sair, enviar, erro, ocupado }: { sair: () => void; enviar: (c
         {GRADE.map((g, i) => {
           const k = sel.indexOf(i);
           return (
-            <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => ({ width: '22%', flexGrow: 1, height: 64, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', borderWidth: k >= 0 ? 1.5 : 1, borderColor: k >= 0 ? cor.ambar : cor.linha, backgroundColor: k >= 0 ? cor.ambarEscuro : cor.cartao, opacity: pressed ? 0.8 : 1 })}>
+            <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => ({ width: '22%', flexGrow: 1, height: 64, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', borderWidth: k >= 0 ? 1.5 : 1, borderColor: k >= 0 ? cor.marca : cor.linha, backgroundColor: k >= 0 ? cor.marcaFundo : cor.cartao, opacity: pressed ? 0.8 : 1 })}>
               <T style={{ fontFamily: fonte.m, fontSize: 17 }}>{comAcento(g.ru)}</T>
-              {k >= 0 ? <T style={{ position: 'absolute', top: 4, right: 9, fontFamily: fonte.b, fontSize: 13, lineHeight: 17, color: cor.ambar }}>{k + 1}</T> : null}
+              {k >= 0 ? <T style={{ position: 'absolute', top: 4, right: 9, fontFamily: fonte.b, fontSize: 13, lineHeight: 17, color: cor.destaque }}>{k + 1}</T> : null}
             </Pressable>
           );
         })}
       </View>
-      <View style={{ minHeight: 60, justifyContent: 'center', marginTop: 12 }}>{ocupado ? <ActivityIndicator color={cor.ambar} /> : erro ? <T accessibilityLiveRegion="polite" style={{ color: cor.errado, textAlign: 'center' }}>{erro}</T> : null}</View>
+      <View style={{ minHeight: 60, justifyContent: 'center', marginTop: 12 }}>{ocupado ? <ActivityIndicator color={cor.destaque} /> : erro ? <T accessibilityLiveRegion="polite" style={{ color: cor.errado, textAlign: 'center' }}>{erro}</T> : null}</View>
     </Quadro>
   );
 }
@@ -136,7 +137,7 @@ function Cabo({ d, nome, eu, outro }: { d: number; nome: string; eu: Humor; outr
     <View accessible accessibilityLabel={d > 0 ? 'Você está puxando mais' : d < 0 ? `${nome} está puxando mais` : 'Empatado'} onLayout={e => setL(e.nativeEvent.layout.width)} style={{ height: 104, marginBottom: 14 }}>
       <View style={{ position: 'absolute', left: l / 2 - 1, top: 6, width: 2, height: 62, borderRadius: 1, backgroundColor: cor.borda }} />
       <Animated.View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x.interpolate({ inputRange: [-1, 1], outputRange: [-folga, folga] }) }] }}>
-        <View style={{ alignItems: 'center' }}><Gota tam={64} humor={eu} /><T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>Você</T></View>
+        <View style={{ alignItems: 'center' }}><Gota tam={64} humor={eu} /><T v="mini" style={{ color: cor.destaque, fontFamily: fonte.s }}>Você</T></View>
         <View style={{ width: 108, height: 5, borderRadius: 3, backgroundColor: '#8C7752', marginHorizontal: -6, marginBottom: 14, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 13, height: 22, borderRadius: 4, backgroundColor: cor.texto }} /></View>
         <View style={{ alignItems: 'center' }}><Gota tam={64} humor={outro} gelo /><T v="mini" numberOfLines={1} style={{ maxWidth: 90, fontFamily: fonte.s }}>{nome}</T></View>
       </Animated.View>
@@ -215,14 +216,14 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
             <View style={{ gap: 6 }}><T v="sub">Diga estas três palavras em voz alta</T><T style={{ color: cor.mudo }}>No outro celular, abra o duelo e entre numa sala. Lá é só tocar nas palavras que ouvir, na ordem.</T></View>
             {ps.map((p, k) => (
               <View key={k} style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                <T style={{ fontFamily: fonte.b, fontSize: 17, color: cor.ambar, width: 14 }}>{k + 1}</T>
+                <T style={{ fontFamily: fonte.b, fontSize: 17, color: cor.destaque, width: 14 }}>{k + 1}</T>
                 <View style={{ flex: 1 }}><Ru texto={p.ru} tam={30} peso="s" /><T tela={false} v="mini">{p.pt}</T></View>
                 <BotaoSom texto={p.ru} tam={52} />
               </View>
             ))}
-            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={cor.ambar} /><T style={{ color: cor.mudo }}>Esperando</T></View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={cor.destaque} /><T style={{ color: cor.mudo }}>Esperando</T></View>
           </View>
-        ) : <View style={{ alignItems: 'center', gap: 16, paddingTop: 50 }}><Gota tam={120} gelo humor="dorme" /><T tela v="sub" style={{ textAlign: 'center' }}>Esperando {nome} abrir o Duelo</T><T style={{ color: cor.mudo, textAlign: 'center' }}>O convite aparece na tela do Duelo, no outro celular.</T><ActivityIndicator color={cor.ambar} /></View>}
+        ) : <View style={{ alignItems: 'center', gap: 16, paddingTop: 50 }}><Gota tam={120} gelo humor="dorme" /><T tela v="sub" style={{ textAlign: 'center' }}>Esperando {nome} abrir o Duelo</T><T style={{ color: cor.mudo, textAlign: 'center' }}>O convite aparece na tela do Duelo, no outro celular.</T><ActivityIndicator color={cor.destaque} /></View>}
         {!rede ? <T style={{ color: cor.errado, textAlign: 'center', marginTop: 16 }}>Sem internet. Tentando de novo.</T> : null}
       </Quadro>
     );
@@ -240,17 +241,17 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
       <Quadro titulo={`Você e ${nome}`} sair={parar} fechar>
         {folha}
         <Cabo d={0} nome={nome} eu="normal" outro="normal" />
-        <View style={{ alignItems: 'center', paddingTop: 70, gap: 6 }}>{conta ? <><T style={{ fontFamily: fonte.b, fontSize: 64, lineHeight: 80, color: cor.ambar }}>{comAcento(CONTA[conta - 1])}</T></> : <T v="titulo" style={{ textAlign: 'center' }}>Tudo pronto</T>}<T style={{ color: cor.mudo }}>Um minuto, uma resposta por toque</T></View>
+        <View style={{ alignItems: 'center', paddingTop: 70, gap: 6 }}>{conta ? <><T style={{ fontFamily: fonte.b, fontSize: 64, lineHeight: 80, color: cor.destaque }}>{comAcento(CONTA[conta - 1])}</T></> : <T v="titulo" style={{ textAlign: 'center' }}>Tudo pronto</T>}<T style={{ color: cor.mudo }}>Um minuto, uma resposta por toque</T></View>
       </Quadro>
     );
   }
   const seg = Math.max(0, Math.ceil(falta! / 1000)), caiu = (s.sumiu ?? 0) > 9000;
   return (
-    <Quadro sair={parar} fechar rola={false} progresso={Math.max(0, falta! / DURACAO)} direita={<T style={{ fontFamily: fonte.b, fontSize: 17, minWidth: 26, textAlign: 'right', fontVariant: ['tabular-nums'], color: seg <= 10 ? cor.ambar : cor.texto }}>{seg}</T>}>
+    <Quadro sair={parar} fechar rola={false} progresso={Math.max(0, falta! / DURACAO)} direita={<T style={{ fontFamily: fonte.b, fontSize: 17, minWidth: 26, textAlign: 'right', fontVariant: ['tabular-nums'], color: seg <= 10 ? cor.marca : cor.texto }}>{seg}</T>}>
       {folha}
       <Cabo d={soma(minhas.current) - soma(s.dele)} nome={nome} eu={humor} outro={caiu ? 'dorme' : dele} />
       {caiu || !rede ? <T tela v="mini" style={{ textAlign: 'center', marginBottom: 12 }}>{!rede ? 'Sem internet agora. Suas respostas vão quando ela voltar.' : `${nome} saiu ou ficou sem internet. Dá pra terminar o minuto assim mesmo.`}</T> : null}
-      {!valendo ? <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}><T v="titulo">Tempo</T><ActivityIndicator color={cor.ambar} /></View> : <Rodada q={q} sel={sel} responder={responder} />}
+      {!valendo ? <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}><T v="titulo">Tempo</T><ActivityIndicator color={cor.destaque} /></View> : <Rodada q={q} sel={sel} responder={responder} />}
     </Quadro>
   );
 }

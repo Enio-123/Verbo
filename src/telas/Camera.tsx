@@ -4,7 +4,7 @@ import { ActivityIndicator, Image, Linking, ScrollView, useWindowDimensions, Vie
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { Flashlight, FlashlightOff, Images, Lightbulb, Trash2, Volume2 } from 'lucide-react-native';
+import { Flashlight, FlashlightOff, Images, Lightbulb, Trash2 } from 'lucide-react-native';
 import { apagarFoto, fotoDe, guardarFoto } from '../album';
 import { cacas, COISAS, GRUPOS, MEU, QUE, type Caca, type Coisa } from '../conteudo/camera';
 import { curso } from '../curso';
@@ -15,6 +15,9 @@ import { useNav } from '../nav';
 import { olhar, prepararOlho, soltarOlho, temOlho, type Visto } from '../olho';
 import { useEstado, type Estado } from '../store';
 import { cor, fonte, raio, peca } from '../theme';
+import { desenho } from '../ui/desenhos';
+import { Abertura } from '../ui/Balao';
+import { Som } from '../ui/Som';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
@@ -46,12 +49,12 @@ export function TelaCamera() {
   if (onde?.t === 'rever') return <Rever itens={embaralhar(minhas).slice(0, 8).map(c => ({ c, foto: fotoDe(c.ru) ?? '' }))} sair={fim} />;
   return (
     <Quadro titulo="Câmera" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 16 }}>Aponte pra uma coisa e ouça o nome dela em russo. A foto não sai do celular.</T>
+      <Abertura>Aponte pra uma coisa e ouça o nome dela em russo. A foto não sai do celular.</Abertura>
       <Botao titulo="Apontar a câmera" onPress={() => setOnde({ t: 'livre' })} />
       <View style={{ marginTop: 24, marginBottom: 24, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
           <T v="rotulo" style={{ color: cor.mudo }}>Suas coisas</T>
-          {minhas.length ? <Pressable accessibilityRole="button" hitSlop={12} onPress={() => setOnde({ t: 'album' })}><T v="rotulo" style={{ color: cor.ambar }}>{`Ver ${minhas.length === 1 ? 'a única' : `as ${minhas.length}`}`}</T></Pressable> : null}
+          {minhas.length ? <Pressable accessibilityRole="button" hitSlop={12} onPress={() => setOnde({ t: 'album' })}><T v="rotulo" style={{ color: cor.destaque }}>{`Ver ${minhas.length === 1 ? 'a única' : `as ${minhas.length}`}`}</T></Pressable> : null}
         </View>
         {minhas.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
@@ -60,7 +63,7 @@ export function TelaCamera() {
         ) : <T style={{ color: cor.mudo, paddingHorizontal: 4 }}>O que você achar aparece aqui, com a sua foto.</T>}
         {minhas.length >= 4 ? <Botao tipo="secundario" titulo="Rever com as suas fotos" onPress={() => setOnde({ t: 'rever' })} /> : null}
       </View>
-      <Lista titulo="Caça ao tesouro" itens={cacas.map(k => ({ id: k.id, desde: k.desde, titulo: k.ru, sub: k.pt, traducao: true, feito: !!estado.feito[`caca:${k.id}`], abrir: () => setOnde({ t: 'caca', k }) }))} />
+      <Lista titulo="Caça ao tesouro" itens={cacas.map(k => ({ id: k.id, nome: desenho('caca', k.id), desde: k.desde, titulo: k.ru, sub: k.pt, traducao: true, feito: !!estado.feito[`caca:${k.id}`], abrir: () => setOnde({ t: 'caca', k }) }))} />
     </Quadro>
   );
 }
@@ -79,7 +82,7 @@ function Miniatura({ c, tam, abrir }: { c: Coisa; tam: number; abrir: () => void
 function Cantos({ lado, x, y }: { lado: number; x: number; y: number }) {
   const l = lado, c = l * 0.16, r = 16, p = 2;
   const canto = (a: number, b: number, dx: number, dy: number) => `M${a} ${b + dy * (c + r)} V${b + dy * r} Q${a} ${b} ${a + dx * r} ${b} H${a + dx * (c + r)}`;
-  return <Svg pointerEvents="none" width={l} height={l} style={{ position: 'absolute', left: x - l / 2, top: y - l / 2 }}><Path d={[canto(p, p, 1, 1), canto(l - p, p, -1, 1), canto(p, l - p, 1, -1), canto(l - p, l - p, -1, -1)].join(' ')} stroke={cor.ambar} strokeWidth={3.5} strokeLinecap="round" fill="none" /></Svg>;
+  return <Svg pointerEvents="none" width={l} height={l} style={{ position: 'absolute', left: x - l / 2, top: y - l / 2 }}><Path d={[canto(p, p, 1, 1), canto(l - p, p, -1, 1), canto(p, l - p, 1, -1), canto(l - p, l - p, -1, -1)].join(' ')} stroke={cor.marca} strokeWidth={3.5} strokeLinecap="round" fill="none" /></Svg>;
 }
 
 const PARTE = 0.8;
@@ -137,12 +140,12 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
       {falhou || dica ? <T tela v="mini" style={{ textAlign: 'center', color: falhou ? cor.errado : cor.texto }}>{falhou || `Procure, por exemplo: ${sugestoes(caca!, ja).map(comAcento).join(', ')}`}</T> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 }}>
         <Acao rot={luz ? 'Apagar a luz' : 'Acender a luz'} I={luz ? Flashlight : FlashlightOff} ligado={luz} onPress={() => setLuz(v => !v)} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Reconhecer o que está no quadro" accessibilityState={{ disabled: !pronta }} disabled={!pronta} onPress={() => tirar()} style={({ pressed }) => ({ width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: cor.ambar, padding: 5, opacity: pronta ? 1 : 0.4, transform: [{ scale: pressed ? 0.94 : 1 }] })}><View style={{ flex: 1, borderRadius: 33, backgroundColor: cor.ambar }} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Reconhecer o que está no quadro" accessibilityState={{ disabled: !pronta }} disabled={!pronta} onPress={() => tirar()} style={({ pressed }) => ({ width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: cor.marca, padding: 5, opacity: pronta ? 1 : 0.4, transform: [{ scale: pressed ? 0.94 : 1 }] })}><View style={{ flex: 1, borderRadius: 33, backgroundColor: cor.marca }} /></Pressable>
         {caca ? (caca.cor ? <View style={{ width: 52 }} /> : <Acao rot="Dica" I={Lightbulb} ligado={dica} onPress={() => setDica(v => !v)} />) : <Acao rot="Suas coisas" I={Images} onPress={() => album?.()} />}
       </View>
     </View>
   ) : fase.f === 'olhando' ? (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, height: 76 }}><ActivityIndicator color={cor.ambar} /><T style={{ color: cor.mudo }}>Olhando</T></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, height: 76 }}><ActivityIndicator color={cor.destaque} /><T style={{ color: cor.mudo }}>Olhando</T></View>
   ) : fase.f === 'nada' ? (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 2 }}><T v="sub">Não reconheci</T><T style={{ color: cor.mudo }}>{caca?.cor && temCor(fase.cores, caca.cor as Cor) ? 'A cor está certa, mas não sei o nome dessa coisa. Tente outra.' : 'Chegue mais perto, com luz, e deixe só uma coisa no quadro. Tem coisa que ainda não sei o nome.'}</T></View>
@@ -182,9 +185,9 @@ function Visor({ sair, album, caca, ja = [], aoAchar }: { sair: () => void; albu
       <View style={{ paddingHorizontal: 16, gap: 12, alignItems: 'center' }}>
         {caca ? (
           <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Ouvir o pedido" onPress={() => falar(caca.ru, { quem: 'gota' })} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 15, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={21} color={cor.ambarTexto} strokeWidth={2.3} /></Pressable>
+            <Som rot="Ouvir o pedido" tam={48} onPress={() => falar(caca.ru, { quem: 'gota' })} />
             <View style={{ flex: 1 }}><Ru texto={caca.ru} tam={18} /></View>
-            {caca.n > 1 ? <T style={{ fontFamily: fonte.b, fontSize: 18, color: cor.ambar }}>{`${ja.length} de ${caca.n}`}</T> : null}
+            {caca.n > 1 ? <T style={{ fontFamily: fonte.b, fontSize: 18, color: cor.destaque }}>{`${ja.length} de ${caca.n}`}</T> : null}
           </View>
         ) : null}
         <View style={{ width: larg, height: alt, borderRadius: raio.g, overflow: 'hidden', backgroundColor: cor.fundo2 }}>
@@ -279,7 +282,7 @@ function Album({ sair, rever }: { sair: () => void; rever: () => void }) {
   }
   return (
     <Quadro titulo="Suas coisas" sair={sair} rodape={minhas.length >= 4 ? <Botao titulo="Rever com as suas fotos" onPress={rever} /> : undefined}>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>{minhas.length ? `${minhas.length} de ${COISAS.length} coisas que o app reconhece. As fotos ficam só neste celular.` : 'Nada ainda. Aponte a câmera pra uma coisa e guarde.'}</T>
+      <Abertura>{minhas.length ? `${minhas.length} de ${COISAS.length} coisas que o app reconhece. As fotos ficam só neste celular.` : 'Nada ainda. Aponte a câmera pra uma coisa e guarde.'}</Abertura>
       {Object.entries(GRUPOS).map(([g, nome]) => { const l = minhas.filter(c => c.grupo === g); return l.length ? <View key={g} style={{ marginBottom: 22, gap: 10 }}><T v="rotulo" style={{ color: cor.mudo }}>{nome}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{l.map(c => <Miniatura key={c.ru} c={c} tam={tam} abrir={() => { falar(c.ru); setVer(c); }} />)}</View></View> : null; })}
     </Quadro>
   );

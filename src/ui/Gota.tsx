@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import { tema } from '../theme';
 
 export type Humor = 'normal' | 'feliz' | 'pensa' | 'fala' | 'triste' | 'dorme';
 export type Chapeu = 'ru' | 'us' | 'uk';
@@ -49,7 +50,7 @@ function Cabeca({ chapeu }: { chapeu: Chapeu }) {
 }
 
 /** A Gota: respira devagar, pula quando fica feliz e balança quando fala. O chapéu é o da língua que a pessoa está aprendendo. */
-export function Gota({ tam = 96, humor = 'normal', parada, fone, gelo, chapeu = 'ru' }: { tam?: number; humor?: Humor; parada?: boolean; /** com fone de ouvido, no lugar do chapéu */ fone?: boolean; /** a Gota da outra pessoa no duelo */ gelo?: boolean; chapeu?: Chapeu | null }) {
+export function Gota({ tam = 96, humor = 'normal', parada, fone, gelo, chapeu = tema.lingua === 'en' ? 'us' : 'ru' }: { tam?: number; humor?: Humor; parada?: boolean; /** com fone de ouvido, no lugar do chapéu */ fone?: boolean; /** a Gota da outra pessoa no duelo */ gelo?: boolean; chapeu?: Chapeu | null }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (parada) return;

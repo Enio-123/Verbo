@@ -7,6 +7,7 @@ import { PESSOAS, VIDEOS } from '../conteudo/reais';
 import { comAcento } from '../motor/texto';
 import { useNav } from '../nav';
 import { cor, fonte, peca } from '../theme';
+import { Abertura } from '../ui/Balao';
 import { Quadro } from '../ui/Quadro';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
@@ -45,7 +46,7 @@ export function TelaCreditos() {
   const { voltar } = useNav();
   return (
     <Quadro titulo="Créditos" sair={voltar}>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>O curso, as histórias, as conversas e a Gota foram feitos pro Verbo. Isto aqui veio de outras pessoas.</T>
+      <Abertura>O curso, as histórias, as conversas e a Gota foram feitos pro Verbo. Isto aqui veio de outras pessoas.</Abertura>
       {GRUPOS.map(g => (
         <View key={g.titulo} style={{ marginBottom: 20 }}>
           <T v="sub" style={{ marginBottom: 10 }}>{g.titulo}</T>

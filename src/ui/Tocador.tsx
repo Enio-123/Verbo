@@ -32,14 +32,14 @@ export function Tocador({ som, compacto }: { som: Som; compacto?: boolean }) {
         onResponderRelease={() => { if (arrasta !== null) som.ir(arrasta * som.ms); setArrasta(null); }}
         style={{ height: 30, justifyContent: 'center' }}
       >
-        <View pointerEvents="none" style={{ height: 12, borderRadius: 6, backgroundColor: cor.desligado }}><View style={{ width: `${f * 100}%`, height: 12, borderRadius: 6, backgroundColor: cor.ambar }} /></View>
-        <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(larg - 24, f * larg - 12)), width: 24, height: 24, borderRadius: 12, backgroundColor: cor.ambar, borderWidth: 4, borderColor: cor.texto }} />
+        <View pointerEvents="none" style={{ height: 12, borderRadius: 6, backgroundColor: cor.desligado }}><View style={{ width: `${f * 100}%`, height: 12, borderRadius: 6, backgroundColor: cor.marca }} /></View>
+        <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(larg - 24, f * larg - 12)), width: 24, height: 24, borderRadius: 12, backgroundColor: cor.marca, borderWidth: 4, borderColor: cor.texto }} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: compacto ? -8 : -10 }}><T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{relogio(arrasta === null ? som.pos : arrasta * som.ms)}</T><T v="mini" style={{ fontVariant: ['tabular-nums'] }}>{relogio(som.ms)}</T></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 26, marginTop: compacto ? -20 : 0 }}>
         {pulo(-10)}
         <Redondo rot={som.tocando ? 'Pausar' : 'Tocar'} tam={g} tipo="principal" onPress={() => { if (!som.pronto) return; if (som.tocando) som.pausar(); else som.tocar(); }}>
-          {!som.pronto ? <ActivityIndicator color={cor.ambarTexto} /> : som.tocando ? <Pause size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} /> : <Play size={g * 0.42} color={cor.ambarTexto} fill={cor.ambarTexto} strokeLinejoin="round" style={{ marginLeft: 4 }} />}
+          {!som.pronto ? <ActivityIndicator color={cor.marcaTexto} /> : som.tocando ? <Pause size={g * 0.42} color={cor.marcaTexto} fill={cor.marcaTexto} /> : <Play size={g * 0.42} color={cor.marcaTexto} fill={cor.marcaTexto} strokeLinejoin="round" style={{ marginLeft: 4 }} />}
         </Redondo>
         {pulo(10)}
       </View>

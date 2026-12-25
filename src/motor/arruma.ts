@@ -4,7 +4,7 @@ import type { Estado, FalaErrada, Regra } from '../store';
 import { fechar, type NotaProva } from './notas';
 import type { Cartao } from './srs';
 
-export const VAZIO: Estado = { feitas: {}, cartoes: {}, ofensiva: { dias: 0, ultimo: null, recorde: 0 }, liberarTudo: false, diasFeitos: [], regras: {}, provas: {}, falas: [], feito: {}, ouvido: {}, papeis: {}, ajustes: {} };
+export const VAZIO: Estado = { feitas: {}, cartoes: {}, ofensiva: { dias: 0, ultimo: null, recorde: 0 }, liberarTudo: false, diasFeitos: [], regras: {}, provas: {}, falas: [], feito: {}, ouvido: {}, papeis: {}, ajustes: {}, pulou: {} };
 
 const objeto = (x: any): Record<string, any> => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const num = (x: any): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -34,6 +34,7 @@ export function arruma(x: any): Estado {
     ouvido: cada(e.ouvido, placar),
     papeis: cada(e.papeis, placar),
     ajustes: objeto(e.ajustes),
+    pulou: cada(e.pulou, vezes),
   };
   if (!num(r.zeradoEm)) delete r.zeradoEm;
   return r;

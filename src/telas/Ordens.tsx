@@ -4,13 +4,16 @@ import { useWindowDimensions, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Eye, Volume2 } from 'lucide-react-native';
+import { Eye } from 'lucide-react-native';
 import { useMovimento } from '../audio/sensores';
 import { DENTRO, fica, ficaPt, lugar, objeto, objetos, ondeFicou, ordensCorpo, ordensSala, type Ordem, type OrdemCorpo } from '../conteudo/ordens';
 import { comAcento, embaralhar } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, raio } from '../theme';
+import { desenho } from '../ui/desenhos';
+import { Abertura } from '../ui/Balao';
+import { Som } from '../ui/Som';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
@@ -30,17 +33,17 @@ const grupos = <X extends { desde: string }>(l: X[]) => [...new Set(l.map(x => x
 export function TelaOrdens() {
   const { estado, fazer } = useEstado(), { voltar } = useNav(), [t, setT] = useState<{ onde: 'sala' | 'corpo'; desde: string } | null>(null);
   if (t) { const fim = () => fazer(`ordens:${t.onde}:${t.desde}`); return t.onde === 'sala' ? <NaSala desde={t.desde} sair={() => setT(null)} aoFim={fim} /> : <ComCorpo desde={t.desde} sair={() => setT(null)} aoFim={fim} />; }
-  const item = (onde: 'sala' | 'corpo', d: string, n: [string, string]) => ({ id: d, desde: d, titulo: n[0], sub: n[1], feito: !!estado.feito[`ordens:${onde}:${d}`], abrir: () => setT({ onde, desde: d }) });
+  const item = (onde: 'sala' | 'corpo', d: string, n: [string, string]) => ({ id: d, desde: d, nome: desenho(onde, d), titulo: n[0], sub: n[1], feito: !!estado.feito[`ordens:${onde}:${d}`], abrir: () => setT({ onde, desde: d }) });
   return (
     <Quadro titulo="Ela manda, você faz" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>Você ouve a ordem em russo e faz. Se entendeu errado o final ou a palavrinha, a coisa vai parar no lugar errado.</T>
+      <Abertura>Você ouve a ordem em russo e faz. Se entendeu errado o final ou a palavrinha, a coisa vai parar no lugar errado.</Abertura>
       <Lista titulo="Na sala" itens={grupos(ordensSala()).map(d => item('sala', d, NOMES_SALA[d]))} />
       <Lista titulo="Com o corpo" itens={grupos(ordensCorpo()).map(d => item('corpo', d, NOMES_CORPO[d]))} />
     </Quadro>
   );
 }
 
-const Som = ({ ru, tam = 56 }: { ru: string; tam?: number }) => <Pressable accessibilityRole="button" accessibilityLabel="Ouvir a ordem" onPress={() => falar(ru, { quem: 'gota' })} style={({ pressed }) => ({ width: tam, height: tam, borderRadius: tam * 0.34, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={tam * 0.46} color={cor.ambarTexto} strokeWidth={2.3} /></Pressable>;
+const Ouvir = ({ ru, tam }: { ru: string; tam?: number }) => <Som rot="Ouvir a ordem" tam={tam} onPress={() => falar(ru, { quem: 'gota' })} />;
 function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim: () => void }) {
   const { width } = useWindowDimensions(), largura = Math.min(width - 32, 440);
   const lista = useMemo(() => embaralhar(ordensSala().filter(o => o.desde === desde)).slice(0, 8), []), [i, setI] = useState(0), o: Ordem | undefined = lista[i];
@@ -84,9 +87,9 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
           </View>
         ) : (
           <View style={{ gap: 8 }}>
-            <T tela v="mini" style={{ textAlign: 'center', color: aviso ? cor.ambar : cor.mudo }}>{aviso || (mao ? `Agora toque onde vai ${objeto(mao).pt}` : faltam.length < o.passos.length ? 'Falta mais uma coisa' : 'Toque na coisa e depois no lugar')}</T>
+            <T tela v="mini" style={{ textAlign: 'center', color: aviso ? cor.marca : cor.mudo }}>{aviso || (mao ? `Agora toque onde vai ${objeto(mao).pt}` : faltam.length < o.passos.length ? 'Falta mais uma coisa' : 'Toque na coisa e depois no lugar')}</T>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
-              {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={{ flex: 1, height: 62, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', backgroundColor: mao === b ? cor.ambarEscuro : cor.cartao, borderWidth: 2, borderColor: mao === b ? cor.ambar : cor.borda }}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
+              {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={{ flex: 1, height: 62, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', backgroundColor: mao === b ? cor.marcaFundo : cor.cartao, borderWidth: 2, borderColor: mao === b ? cor.marca : cor.borda }}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
             </View>
           </View>
         )
@@ -94,7 +97,7 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
     >
       <View style={{ paddingHorizontal: 16, gap: 14, alignItems: 'center' }}>
         <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 }}>
-          <Som ru={o.ru} />
+          <Ouvir ru={o.ru} />
           <View style={{ flex: 1 }}>{ver ? <><Ru texto={o.ru} tam={20} />{res ? <T tela={false} v="mini">{o.pt}</T> : null}</> : <Pressable accessibilityRole="button" accessibilityLabel="Ver a frase escrita" onPress={() => setVer(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }}><Eye size={19} color={cor.mudo} /><T style={{ color: cor.mudo }}>Ver a frase escrita</T></Pressable>}</View>
         </View>
         <Sala pos={pos} largura={largura} aoTocar={colocar} acesos={acesos} dentro={o.passos.map(p => p[1])} />
@@ -135,11 +138,11 @@ function ComCorpo({ desde, sair, aoFim }: { desde: string; sair: () => void; aoF
     >
       <View style={{ gap: 20, alignItems: 'center', paddingTop: 8 }}>
         <View style={{ width: 176, height: 176, alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={176} height={176} style={{ position: 'absolute' }}><Circle cx={88} cy={88} r={r} stroke={cor.desligado} strokeWidth={12} fill="none" />{p > 0.01 ? <Circle cx={88} cy={88} r={r} stroke={fase === 'errado' ? cor.errado : fase === 'certo' ? cor.certo : cor.ambar} strokeWidth={12} fill="none" strokeLinecap="round" strokeDasharray={`${c * Math.min(1, p)} ${c}`} transform="rotate(-90 88 88)" /> : null}</Svg>
+          <Svg width={176} height={176} style={{ position: 'absolute' }}><Circle cx={88} cy={88} r={r} stroke={cor.desligado} strokeWidth={12} fill="none" />{p > 0.01 ? <Circle cx={88} cy={88} r={r} stroke={fase === 'errado' ? cor.errado : fase === 'certo' ? cor.certo : cor.marca} strokeWidth={12} fill="none" strokeLinecap="round" strokeDasharray={`${c * Math.min(1, p)} ${c}`} transform="rotate(-90 88 88)" /> : null}</Svg>
           <Gota tam={104} humor={fase === 'certo' ? 'feliz' : fase === 'errado' ? 'triste' : 'normal'} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, alignSelf: 'stretch', justifyContent: 'center', minHeight: 60 }}>
-          <Som ru={o.ru} />
+          <Ouvir ru={o.ru} />
           {ver || acabou ? <View style={{ flexShrink: 1 }}><Ru texto={o.ru} tam={21} /></View> : <Pressable accessibilityRole="button" accessibilityLabel="Ver a frase escrita" onPress={() => setVer(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }}><Eye size={19} color={cor.mudo} /><T style={{ color: cor.mudo }}>Ver a frase escrita</T></Pressable>}
         </View>
         {fase === 'faz' ? <T style={{ textAlign: 'center', color: cor.mudo }}>{mede ? 'Ouça e faça agora. O celular sente o movimento.' : 'Ouça, faça e depois toque em «Já fiz».'}</T> : null}

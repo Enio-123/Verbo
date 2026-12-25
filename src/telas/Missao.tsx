@@ -13,6 +13,7 @@ import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
+import { Abertura } from '../ui/Balao';
 import { Botao } from '../ui/Botao';
 import { BalaoGota, BalaoMeu, Entrada } from '../ui/Chat';
 import { ComoFala } from '../ui/ComoFala';
@@ -166,7 +167,7 @@ export function TelaMissoes() {
   const { estado } = useEstado(), { voltar, ir } = useNav(), ms = missoes(), fem = estado.ajustes.falo === 'f';
   return (
     <Quadro titulo="Missões do dia a dia" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>Você tem um objetivo e fala com quem atende. Errou? A pessoa entende outra coisa, e você conserta.</T>
+      <Abertura>Você tem um objetivo e fala com quem atende. Errou? A pessoa entende outra coisa, e você conserta.</Abertura>
       {LUGARES.map(([l, rot]) => <Lista key={l} titulo={rot} itens={ms.filter(m => m.lugar === l).map(m => ({ id: m.id, desde: m.desde, titulo: comGenero(m.titulo, fem), sub: comGenero(m.objetivo, fem), feito: !!estado.feito[`missao:${m.id}`], esquerda: <Rosto quem={quemAtende(m)} />, abrir: () => ir({ k: 'missao', id: m.id }) }))} />)}
     </Quadro>
   );

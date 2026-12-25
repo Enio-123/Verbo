@@ -5,7 +5,9 @@ import { gruposReais, PESSOAS, VIDEOS } from '../conteudo/reais';
 import { licaoReal } from '../motor/gerador';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
-import { cor, raio, peca } from '../theme';
+import { raio, peca } from '../theme';
+import { desenho } from '../ui/desenhos';
+import { Abertura } from '../ui/Balao';
 import { Botao } from '../ui/Botao';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -17,10 +19,10 @@ export function TelaReais() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
     <Quadro titulo="Gente de verdade" sair={voltar} guarda>
-      <T tela style={{ color: cor.mudo, marginBottom: 18 }}>Frases na voz da {PESSOAS.ana} e do {PESSOAS.dmi}, tiradas de vídeos deles. Ouça no ritmo normal, depois devagar.</T>
+      <Abertura>Frases na voz da {PESSOAS.ana} e do {PESSOAS.dmi}, tiradas de vídeos deles. Ouça no ritmo normal, depois devagar.</Abertura>
       <Lista itens={gruposReais.map(g => {
         const treinadas = g.itens.filter((_, i) => estado.cartoes[`re:${g.id}.${i}`]).length;
-        return { id: g.id, titulo: g.titulo, sub: `${g.itens.length} frases${treinadas ? `, ${treinadas} já treinadas` : ''}`, feito: !!estado.feito[`real:${g.id}`], sempre: true, abrir: () => ir({ k: 'real', id: g.id }) };
+        return { id: g.id, nome: desenho('real', g.id), titulo: g.titulo, sub: `${g.itens.length} frases${treinadas ? `, ${treinadas} já treinadas` : ''}`, feito: !!estado.feito[`real:${g.id}`], sempre: true, abrir: () => ir({ k: 'real', id: g.id }) };
       })} />
     </Quadro>
   );
