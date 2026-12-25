@@ -77,11 +77,13 @@ function Licoes({ u, estado, proxima, abrir }: { u: Unidade; estado: Estado; pro
               accessibilityLabel={`${final ? 'Revisão da unidade' : `Lição ${n + 1}`}${feita ? ', concluída' : livre ? '' : ', bloqueada'}`}
               disabled={!livre}
               onPress={() => abrir(u, n)}
-              style={({ pressed }) => ({ width: atual ? 76 : 64, height: atual ? 76 : 64, borderRadius: atual ? 38 : 32, alignItems: 'center', justifyContent: 'center', backgroundColor: feita ? cor.ambar : atual ? cor.ambarEscuro : 'rgba(255,255,255,0.06)', borderWidth: atual ? 3 : 1, borderColor: atual ? cor.ambar : cor.linha, opacity: pressed ? 0.8 : 1 })}
+              style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.8 : 1 })}
             >
-              {feita ? <Check size={28} color={cor.ambarTexto} strokeWidth={2.6} /> : !livre ? <Lock size={22} color={cor.mudo} /> : final ? <Star size={28} color={cor.ambar} /> : <T style={{ fontFamily: fonte.b, fontSize: 22, color: cor.ambar }}>{n + 1}</T>}
+              <View style={{ width: atual ? 76 : 64, height: atual ? 76 : 64, borderRadius: atual ? 38 : 32, alignItems: 'center', justifyContent: 'center', backgroundColor: feita ? cor.ambar : atual ? cor.ambarEscuro : 'rgba(255,255,255,0.06)', borderWidth: atual ? 3 : 1, borderColor: atual ? cor.ambar : cor.linha }}>
+                {feita ? <Check size={28} color={cor.ambarTexto} strokeWidth={2.6} /> : !livre ? <Lock size={22} color={cor.mudo} /> : final ? <Star size={28} color={cor.ambar} /> : <T style={{ fontFamily: fonte.b, fontSize: 22, color: cor.ambar }}>{n + 1}</T>}
+              </View>
+              {atual ? <T v="mini" style={{ color: cor.ambar, marginTop: 6, paddingHorizontal: 12, fontFamily: fonte.s }}>Começar</T> : null}
             </Pressable>
-            {atual ? <T v="mini" style={{ color: cor.ambar, marginTop: 6, fontFamily: fonte.s }}>Começar</T> : null}
           </View>
         );
       })}

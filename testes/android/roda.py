@@ -280,7 +280,7 @@ def parte_licoes():
     toca(r'^Continuar$'); time.sleep(1)
     fecha(); abrir(); conta(bool(acha(r'^Lição 1, concluída', 20)), 'fechou e abriu: a lição continua feita', tudo()[:160]); foto('04-depois')
     com_estado()
-    toca(r'^Começar$'); time.sleep(1); r = jogar('LX', 9); conta(r.startswith('fim'), 'joga uma lição do meio do curso', r)
+    conta(bool(toca(r'^Começar$')) and bool(acha(r'^Sair$', 10)), 'tocar em Começar abre a lição'); r = jogar('LX', 9); conta(r.startswith('fim'), 'joga uma lição do meio do curso', r)
     toca(r'^Continuar$'); time.sleep(1); foto('05-volta')
 
 
