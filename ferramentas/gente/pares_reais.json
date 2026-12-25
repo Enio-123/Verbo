@@ -1,0 +1,551 @@
+[
+{
+"tipo": "iguais",
+"a": "код",
+"b": "кот",
+"fa": "File:Ru-код.ogg",
+"fb": "File:Ru-кот.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "iguais",
+"a": "луг",
+"b": "лук",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-луг.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-лук.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "iguais",
+"a": "рог",
+"b": "рок",
+"fa": "File:Ru-рог.ogg",
+"fb": "File:Ru-рок.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "iguais",
+"a": "плод",
+"b": "плот",
+"fa": "File:Ru-плод.ogg",
+"fb": "File:Ru-плот.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "iguais",
+"a": "пруд",
+"b": "прут",
+"fa": "File:Ru-пруд.ogg",
+"fb": "File:Ru-прут.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "iguais",
+"a": "гриб",
+"b": "грипп",
+"fa": "File:Ru-гриб.ogg",
+"fb": "File:Ru-грипп.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "iguais",
+"a": "род",
+"b": "рот",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-род.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-рот.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "iguais",
+"a": "везти`",
+"b": "вести`",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-везти.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-вести.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "gkh",
+"a": "год",
+"b": "ход",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-год.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-ход.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "gkh",
+"a": "го`лод",
+"b": "хо`лод",
+"fa": "File:Ru-голод.ogg",
+"fb": "File:Ru-холод.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "gkh",
+"a": "кол",
+"b": "гол",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-кол.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-гол.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "gkh",
+"a": "кот",
+"b": "год",
+"fa": "File:Ru-кот.ogg",
+"fb": "File:Ru-год.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "gkh",
+"a": "гром",
+"b": "хром",
+"fa": "File:Ru-гром.ogg",
+"fb": "File:LL-Q7737 (rus)-DomesticFrog-хром.wav",
+"qa": "?",
+"qb": "DomesticFrog"
+},
+{
+"tipo": "gkh",
+"a": "ко`рка",
+"b": "го`рка",
+"fa": "File:Ru-корка.ogg",
+"fb": "File:Ru-горка.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "gkh",
+"a": "кора`",
+"b": "гора`",
+"fa": "File:LL-Q7737 (rus)-Vikodist-кора.wav",
+"fb": "File:LL-Q7737 (rus)-Vikodist-гора.wav",
+"qa": "Vikodist",
+"qb": "Vikodist"
+},
+{
+"tipo": "gkh",
+"a": "ход",
+"b": "код",
+"fa": "File:Ru-ход.ogg",
+"fb": "File:Ru-код.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "ts",
+"a": "цвет",
+"b": "свет",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-цвет.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-свет.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "yi",
+"a": "быть",
+"b": "бить",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-быть.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-бить.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "yi",
+"a": "выть",
+"b": "вить",
+"fa": "File:Ru-выть.ogg",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-вить.wav",
+"qa": "?",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "yi",
+"a": "ныть",
+"b": "нить",
+"fa": "File:Ru-ныть.ogg",
+"fb": "File:Ru-нить.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "yi",
+"a": "мы`шка",
+"b": "ми`шка",
+"fa": "File:LL-Q7737 (rus)-Tatiana moocit-мышка.wav",
+"fb": "File:LL-Q7737 (rus)-DomesticFrog-мишка.wav",
+"qa": "Tatiana moocit",
+"qb": "DomesticFrog"
+},
+{
+"tipo": "yi",
+"a": "забы`ть",
+"b": "заби`ть",
+"fa": "File:Ru-забыть.ogg",
+"fb": "File:Ru-забить.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "mole",
+"a": "рад",
+"b": "ряд",
+"fa": "File:Ru-рад.ogg",
+"fb": "File:Ru-ряд.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "mole",
+"a": "лук",
+"b": "люк",
+"fa": "File:Ru-лук.ogg",
+"fb": "File:Ru-люк.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "mole",
+"a": "нос",
+"b": "нёс",
+"fa": "File:Ru-нос.ogg",
+"fb": "File:Ru-нёс.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "mole",
+"a": "мать",
+"b": "мять",
+"fa": "File:Ru-мать.ogg",
+"fb": "File:LL-Q7737 (rus)-Baldandersss-мять.wav",
+"qa": "?",
+"qb": "Baldandersss"
+},
+{
+"tipo": "mole",
+"a": "то`мный",
+"b": "тёмный",
+"fa": "File:Ru-томный.ogg",
+"fb": "File:Ru-тёмный.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "mole",
+"a": "лот",
+"b": "лёд",
+"fa": "File:LL-Q7737 (rus)-Cinemantique-лот.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-лёд.wav",
+"qa": "Cinemantique",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "tt",
+"a": "брат",
+"b": "брать",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-брат.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-брать.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "tt",
+"a": "мат",
+"b": "мать",
+"fa": "File:Ru-мат.ogg",
+"fb": "File:Ru-мать.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tt",
+"a": "быт",
+"b": "быть",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-быт.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-быть.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "tt",
+"a": "сто`ит",
+"b": "сто`ить",
+"fa": "File:Ru-стоит.ogg",
+"fb": "File:Ru-стоить.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "ll",
+"a": "у`гол",
+"b": "у`голь",
+"fa": "File:Ru-угол.ogg",
+"fb": "File:Ru-уголь.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "ll",
+"a": "мел",
+"b": "мель",
+"fa": "File:Ru-мел.ogg",
+"fb": "File:Ru-мель.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "ll",
+"a": "пыл",
+"b": "пыль",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-пыл.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-пыль.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "ll",
+"a": "дал",
+"b": "даль",
+"fa": "File:Ru-дал.ogg",
+"fb": "File:Ru-даль.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "ll",
+"a": "по`лка",
+"b": "по`лька",
+"fa": "File:Ru-полка.ogg",
+"fb": "File:Ru-полька.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "nn",
+"a": "вон",
+"b": "вонь",
+"fa": "File:Ru-вон.ogg",
+"fb": "File:Ru-вонь.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "nn",
+"a": "го`рка",
+"b": "го`рько",
+"fa": "File:Ru-горка.ogg",
+"fb": "File:Ru-горько.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "nn",
+"a": "вес",
+"b": "весь",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-вес.wav",
+"fb": "File:LL-Q7737 (rus)-Tatiana Kerbush-весь.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Tatiana Kerbush"
+},
+{
+"tipo": "nn",
+"a": "кон",
+"b": "конь",
+"fa": "File:Ru-кон.ogg",
+"fb": "File:Ru-конь.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tch",
+"a": "плач",
+"b": "плащ",
+"fa": "File:Ru-плач.ogg",
+"fb": "File:Ru-плащ.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tch",
+"a": "лечь",
+"b": "лещ",
+"fa": "File:Ru-лечь.ogg",
+"fb": "File:LL-Q7737 (rus)-Rominf-лещ.wav",
+"qa": "?",
+"qb": "Rominf"
+},
+{
+"tipo": "ts",
+"a": "расцве`т",
+"b": "рассве`т",
+"fa": "File:Ru-расцвет.ogg",
+"fb": "File:Ru-рассвет.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "ts",
+"a": "оцени`ть",
+"b": "осени`ть",
+"fa": "File:Ru-оценить.ogg",
+"fb": "File:LL-Q7737 (rus)-Rominf-осенить.wav",
+"qa": "?",
+"qb": "Rominf"
+},
+{
+"tipo": "ts",
+"a": "цвести`",
+"b": "свести`",
+"fa": "File:Ru-цвести.ogg",
+"fb": "File:Ru-свести.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "sch",
+"a": "ве`шать",
+"b": "веща`ть",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-вешать.wav",
+"fb": "File:LL-Q7737 (rus)-Baidax-вещать.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Baidax"
+},
+{
+"tipo": "sch",
+"a": "помеша`ть",
+"b": "помеща`ть",
+"fa": "File:Ru-помешать.ogg",
+"fb": "File:LL-Q7737 (rus)-Cinemantique-помещать.wav",
+"qa": "?",
+"qb": "Cinemantique"
+},
+{
+"tipo": "sch",
+"a": "вмеша`ться",
+"b": "вмеща`ться",
+"fa": "File:Ru-вмешаться.ogg",
+"fb": "File:Ru-вмещаться.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tch",
+"a": "помо`чь",
+"b": "по`мощь",
+"fa": "File:Ru-помочь.ogg",
+"fb": "File:Ru-помощь.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tch",
+"a": "мочь",
+"b": "мощь",
+"fa": "File:Ru-мочь.ogg",
+"fb": "File:Ru-мощь.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "moi",
+"a": "трамва`й",
+"b": "трамва`и",
+"fa": "File:Ru-трамвай.ogg",
+"fb": "File:Ru-трамваи.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "moi",
+"a": "поцелу`й",
+"b": "поцелу`и",
+"fa": "File:Ru-поцелуй.ogg",
+"fb": "File:Ru-поцелуи.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "moi",
+"a": "санато`рий",
+"b": "санато`рии",
+"fa": "File:Ru-санаторий.ogg",
+"fb": "File:Ru-санатории.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "moi",
+"a": "гобо`й",
+"b": "гобо`и",
+"fa": "File:LL-Q7737 (rus)-Lvova-гобой.wav",
+"fb": "File:LL-Q7737 (rus)-Lvova-гобои.wav",
+"qa": "Lvova",
+"qb": "Lvova"
+},
+{
+"tipo": "nn",
+"a": "хор",
+"b": "хорь",
+"fa": "File:LL-Q7737 (rus)-Tatiana Kerbush-хор.wav",
+"fb": "File:LL-Q7737 (rus)-Vikodist-хорь.wav",
+"qa": "Tatiana Kerbush",
+"qb": "Vikodist"
+},
+{
+"tipo": "nn",
+"a": "я`сен",
+"b": "я`сень",
+"fa": "File:Ru-ясен.ogg",
+"fb": "File:Ru-ясень.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tt",
+"a": "тест",
+"b": "тесть",
+"fa": "File:Ru-тест.ogg",
+"fb": "File:Ru-тесть.ogg",
+"qa": "?",
+"qb": "?"
+},
+{
+"tipo": "tt",
+"a": "шест",
+"b": "шесть",
+"fa": "File:LL-Q7737 (rus)-DomesticFrog-шест.wav",
+"fb": "File:LL-Q7737 (rus)-Baidax-шесть.wav",
+"qa": "DomesticFrog",
+"qb": "Baidax"
+},
+{
+"tipo": "tt",
+"a": "жест",
+"b": "жесть",
+"fa": "File:Ru-жест.ogg",
+"fb": "File:LL-Q7737 (rus)-DomesticFrog-жесть.wav",
+"qa": "?",
+"qb": "DomesticFrog"
+},
+{
+"tipo": "yi",
+"a": "просты`ть",
+"b": "прости`ть",
+"fa": "File:Ru-простыть.ogg",
+"fb": "File:Ru-простить.ogg",
+"qa": "?",
+"qb": "?"
+}
+]
