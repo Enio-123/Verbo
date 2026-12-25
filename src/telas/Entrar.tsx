@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cor, fonte, raio } from '../theme';
@@ -21,6 +21,8 @@ function Campo({ rotulo, ...p }: React.ComponentProps<typeof TextInput> & { rotu
   );
 }
 
+/** Conta pedida ao servidor sem a resposta ter chegado. Ela pode ter sido criada mesmo assim. */
+let incerta = '';
 export function Entrar() {
   const ins = useSafeAreaInsets();
   const { comecarConta, usarSemConta, avisoSessao } = useEstado();
@@ -30,17 +32,29 @@ export function Entrar() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState(avisoSessao);
   const [ocupado, setOcupado] = useState(false);
+  const vivo = useRef(true);
+  useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   const valido = usuario.trim().length >= 3 && senha.length >= 6 && (!criar || nome.trim().length > 0);
 
   async function enviar() {
     if (!valido || ocupado) return;
+    const u = usuario.trim();
     setErro(''); setOcupado(true);
     try {
-      const s = criar ? await nuvem.criarConta(usuario.trim(), senha, nome.trim()) : await nuvem.entrar(usuario.trim(), senha);
-      await comecarConta(s, criar);
+      const s = criar ? await criarConta(u) : await nuvem.entrar(u, senha);
+      if (criar) incerta = '';
+      if (vivo.current) await comecarConta(s, criar); else nuvem.sair(s.token); // já seguiu sem conta
     } catch (e: any) {
-      setErro(e?.message ?? 'Não deu certo. Tente de novo.');
-    } finally { setOcupado(false); }
+      if (vivo.current) setErro(e instanceof nuvem.ErroNuvem ? e.message : 'Não deu certo. Tente de novo.');
+    } finally { if (vivo.current) setOcupado(false); }
+  }
+  async function criarConta(u: string) {
+    try { return await nuvem.criarConta(u, senha, nome.trim()); } catch (e: any) {
+      // a resposta da primeira tentativa se perdeu, mas a conta já era desta pessoa
+      if (e?.codigo === 'usuario_existe' && incerta === u) return nuvem.entrar(u, senha).catch(() => { throw e; });
+      incerta = e?.codigo ? '' : u;
+      throw e;
+    }
   }
 
   return (

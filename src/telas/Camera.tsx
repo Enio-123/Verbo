@@ -16,6 +16,7 @@ import { olhar, prepararOlho, soltarOlho, temOlho, type Visto } from '../olho';
 import { useEstado, type Estado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
+import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -41,9 +42,9 @@ export function TelaCamera() {
   if (onde?.t === 'caca') return <FazCaca k={onde.k} sair={fim} />;
   if (onde?.t === 'album') return <Album sair={fim} rever={() => setOnde({ t: 'rever' })} />;
   const minhas = achadas(estado).reverse();
-  if (onde?.t === 'rever') return <Rever itens={embaralhar(minhas).slice(0, 8).map(c => ({ c, foto: fotoDe(c.ru) ?? '' }))} sair={fim} aoFim={fim} />;
+  if (onde?.t === 'rever') return <Rever itens={embaralhar(minhas).slice(0, 8).map(c => ({ c, foto: fotoDe(c.ru) ?? '' }))} sair={fim} />;
   return (
-    <Quadro titulo="Câmera" sair={voltar}>
+    <Quadro titulo="Câmera" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 16 }}>Aponte pra uma coisa e ouça o nome dela em russo. A foto não sai do celular.</T>
       <Botao titulo="Apontar a câmera" onPress={() => setOnde({ t: 'livre' })} />
       <View style={{ marginTop: 24, marginBottom: 24, gap: 10 }}>
@@ -217,11 +218,12 @@ const porqueFinal = (c: Coisa, certo: string) => { const ult = semAcento(c.ru).s
 
 function FazCaca({ k, sair }: { k: Caca; sair: () => void }) {
   const { fazer } = useEstado(), [ja, setJa] = useState<Achado[]>([]), [rever, setRever] = useState(false);
-  if (ja.length < k.n) return <Visor key={ja.length} caca={k} ja={ja} sair={sair} aoAchar={a => setJa(l => [...l, a])} />;
-  const acabar = () => { fazer(`caca:${k.id}`); sair(); };
-  if (rever) return <Rever itens={ja} sair={sair} aoFim={acabar} />;
+  const achou = ja.length >= k.n;
+  useEffect(() => { if (achou) fazer(`caca:${k.id}`); }, [achou]);
+  if (!achou) return <Visor key={ja.length} caca={k} ja={ja} sair={sair} aoAchar={a => setJa(l => [...l, a])} />;
+  if (rever) return <Rever itens={ja} sair={sair} />;
   return (
-    <Quadro titulo="Caça ao tesouro" sair={sair} fechar rodape={<Botao titulo={ja.length > 1 ? 'Rever o que achei' : 'Terminar'} onPress={() => (ja.length > 1 ? setRever(true) : acabar())} />}>
+    <Quadro titulo="Caça ao tesouro" sair={sair} fechar rodape={<Botao titulo={ja.length > 1 ? 'Rever o que achei' : 'Terminar'} onPress={() => (ja.length > 1 ? setRever(true) : sair())} />}>
       <View style={{ alignItems: 'center', gap: 10, marginBottom: 22 }}><Gota tam={110} humor="feliz" /><T v="titulo">{k.n > 1 ? 'Achou tudo' : 'Achou'}</T><Ru texto={k.ru} tam={18} centro /></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>{ja.map(a => <Miniatura key={a.c.ru} c={a.c} tam={100} abrir={() => falar(a.c.ru)} />)}</View>
     </Quadro>
@@ -229,7 +231,7 @@ function FazCaca({ k, sair }: { k: Caca; sair: () => void }) {
 }
 
 /** Revisão com as fotos da própria pessoa: vê a foto e escolhe a palavra, ou ouve a palavra e escolhe a foto. */
-function Rever({ itens, sair, aoFim }: { itens: Achado[]; sair: () => void; aoFim: () => void }) {
+function Rever({ itens, sair }: { itens: Achado[]; sair: () => void }) {
   const { estado, registrar } = useEstado(), { width } = useWindowDimensions(), [i, setI] = useState(0), [sel, setSel] = useState<string | null>(null);
   const comFoto = itens.filter(a => a.foto).length;
   const rodadas = useMemo(() => itens.map((a, n) => {
@@ -240,7 +242,7 @@ function Rever({ itens, sair, aoFim }: { itens: Achado[]; sair: () => void; aoFi
   const r = rodadas[i];
   useEffect(() => { if (r?.ouvir) { const t = setTimeout(() => falar(r.a.c.ru), 350); return () => clearTimeout(t); } }, [i]);
   useEffect(() => () => pararFala(), []);
-  if (!r) return <Quadro titulo="Suas coisas" sair={sair} fechar rodape={<Botao titulo="Terminar" onPress={aoFim} />}><View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}><Gota tam={130} humor="feliz" /><T v="titulo">Pronto</T><T style={{ color: cor.mudo, textAlign: 'center' }}>Agora, quando você olhar pra essas coisas de verdade, tente lembrar o nome antes do português.</T></View></Quadro>;
+  if (!r) return <Fim quadro="Suas coisas" texto="Agora, quando você olhar pra essas coisas de verdade, tente lembrar o nome antes do português." sair={sair} />;
   const certa = r.a.c.ru, acertou = sel === certa, lado = Math.min(width - 40, 300), q = (Math.min(width - 40, 420) - 12) / 2;
   const tocar = (ru: string) => { if (sel) return; setSel(ru); vibra(ru === certa); const id = cartaoDe(estado, r.a.c); if (id) registrar([{ id, nota: ru === certa ? 4 : 1 }]); setTimeout(() => falar(certa), 250); };
   return (

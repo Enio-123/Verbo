@@ -15,7 +15,7 @@ import { cor, fonte, raio } from '../theme';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { FraseComBuraco } from '../exercicios/Lacuna';
 import { Botao } from '../ui/Botao';
-import { caixa } from '../ui/Folha';
+import { caixa, Folha } from '../ui/Folha';
 import { Gota, type Humor } from '../ui/Gota';
 import { Quadro } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -60,7 +60,7 @@ export function TelaDuelo() {
       </Quadro>
     );
   }
-  if (sala) return <NaSala key={sala.id} token={token} primeira={sala} sair={() => setSala(null)} fechar={voltar} deNovo={chamar} />;
+  if (sala) return <NaSala key={sala.id} token={token} primeira={sala} sair={motivo => { setSala(null); setErro(motivo ?? ''); }} fechar={voltar} deNovo={chamar} />;
   if (dizer) return <Digitar erro={erro} ocupado={ocupado} sair={() => { setErro(''); setDizer(false); }} enviar={c => abrir(() => nuvem.dueloEntrar(token, c, ate, versaoDuelo()))} />;
   const conv = ini?.convite;
   return (
@@ -85,7 +85,7 @@ export function TelaDuelo() {
     </Quadro>
   );
 }
-const SEM_REDE = 'Sem internet. O duelo é a única parte do Verbo que precisa dela na hora.';
+const SEM_REDE = 'Sem internet. O duelo precisa dela pra ligar os dois celulares.';
 
 function Par() {
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Gota tam={84} parada /><Swords size={28} color={cor.mudo} /><Gota tam={84} parada gelo /></View>;
@@ -138,10 +138,10 @@ function Cabo({ d, nome, eu, outro }: { d: number; nome: string; eu: Humor; outr
 
 const soma = (a: number[]) => a.reduce((s, x) => s + x, 0);
 const CONTA = ['оди`н', 'два', 'три'];
-function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; primeira: Sala; sair: () => void; fechar: () => void; deNovo: (p: Pessoa) => Promise<boolean> }) {
+function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; primeira: Sala; /** com o motivo, quando não foi a pessoa que quis */ sair: (motivo?: string) => void; fechar: () => void; deNovo: (p: Pessoa) => Promise<boolean> }) {
   useKeepAwake();
   const { estado, registrar, fazer } = useEstado();
-  const [s, setS] = useState(primeira), [rede, setRede] = useState(true), [agora, setAgora] = useState(primeira.agora), [fim, setFim] = useState(false);
+  const [s, setS] = useState(primeira), [rede, setRede] = useState(true), [agora, setAgora] = useState(primeira.agora), [fim, setFim] = useState(false), [quer, setQuer] = useState(false);
   const [i, setI] = useState(0), [sel, setSel] = useState<string | null>(null), [humor, setHumor] = useState<Humor>('normal'), [dele, setDele] = useState<Humor>('normal');
   const minhas = useRef<number[]>([]), relogio = useRef({ rtt: Infinity, dif: primeira.agora - Date.now() }), saiu = useRef(false), visto = useRef(0), t = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hora = () => Date.now() + relogio.current.dif, comeca = s.comeca, falta = comeca === null ? null : comeca + DURACAO - agora, antes = comeca === null ? null : comeca - agora;
@@ -159,7 +159,7 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
           if (!v) return;
           const t1 = Date.now(); if (t1 - t0 <= relogio.current.rtt + 60) relogio.current = { rtt: t1 - t0, dif: r.agora - (t0 + t1) / 2 };
           setS(r); setRede(true);
-        } catch (e) { if (!v) return; if (codigoDe(e) === 'sala_fechou') { if (minhas.current.length) setFim(true); else sair(); return; } setRede(false); }
+        } catch (e) { if (!v) return; if (codigoDe(e) === 'sala_fechou') { if (minhas.current.length) setFim(true); else sair(s.codigo ? 'Ninguém entrou a tempo e a sala fechou. Abra outra.' : `${primeiro(s.outro?.nome ?? '')} não abriu o Duelo a tempo.`); return; } setRede(false); }
         // depois do apito ainda busca as últimas respostas do outro
         if (comecou.current !== null && hora() > comecou.current + DURACAO && ++depois > 3) { setFim(true); return; }
         await esperar(700);
@@ -196,11 +196,12 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
     t.current = setTimeout(() => { setSel(null); setHumor('normal'); setI(n => n + 1); }, certo ? 260 : 1100);
   }
 
-  if (fim) return <Fim qs={qs} minhas={minhas.current} dele={s.dele} outro={s.outro!} token={token} sair={sair} fechar={fechar} deNovo={deNovo} />;
+  if (fim) return <Fim qs={qs} minhas={minhas.current} dele={s.dele} outro={s.outro!} token={token} sair={() => sair()} fechar={fechar} deNovo={deNovo} />;
+  const parar = () => setQuer(true);
   if (comeca === null) {
     const ps = s.codigo?.split('-').map(k => GRADE[+k]);
     return (
-      <Quadro titulo={ps ? 'Sala aberta' : `Chamando ${nome}`} sair={sair} fechar>
+      <Quadro titulo={ps ? 'Sala aberta' : `Chamando ${nome}`} sair={() => sair()} fechar>
         {ps ? (
           <View style={{ gap: 22 }}>
             <View style={{ gap: 6 }}><T v="sub">Diga estas três palavras em voz alta</T><T style={{ color: cor.mudo }}>No outro celular, abra o duelo e entre numa sala. Lá é só tocar nas palavras que ouvir, na ordem.</T></View>
@@ -218,9 +219,18 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
       </Quadro>
     );
   }
+  const folha = (
+    <Folha aberta={quer} fechar={() => setQuer(false)}>
+      <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Parar no meio?</T>
+      <T tela style={{ color: cor.mudo }}>{`O relógio não para, e ${nome} termina sem você.`}</T>
+      <Botao titulo="Continuar jogando" onPress={() => setQuer(false)} />
+      <Botao tipo="secundario" titulo="Parar" onPress={() => sair()} />
+    </Folha>
+  );
   if (antes! > 0) {
     return (
-      <Quadro titulo={`Você e ${nome}`} sair={sair} fechar>
+      <Quadro titulo={`Você e ${nome}`} sair={parar} fechar>
+        {folha}
         <Cabo d={0} nome={nome} eu="normal" outro="normal" />
         <View style={{ alignItems: 'center', paddingTop: 70, gap: 6 }}>{conta ? <><T style={{ fontFamily: fonte.b, fontSize: 64, lineHeight: 80, color: cor.ambar }}>{comAcento(CONTA[conta - 1])}</T></> : <T v="titulo" style={{ textAlign: 'center' }}>Tudo pronto</T>}<T style={{ color: cor.mudo }}>Um minuto, uma resposta por toque</T></View>
       </Quadro>
@@ -228,7 +238,8 @@ function NaSala({ token, primeira, sair, fechar, deNovo }: { token: string; prim
   }
   const seg = Math.max(0, Math.ceil(falta! / 1000)), caiu = (s.sumiu ?? 0) > 9000;
   return (
-    <Quadro sair={sair} fechar rola={false} progresso={Math.max(0, falta! / DURACAO)} direita={<T style={{ fontFamily: fonte.b, fontSize: 17, minWidth: 26, textAlign: 'right', fontVariant: ['tabular-nums'], color: seg <= 10 ? cor.ambar : cor.texto }}>{seg}</T>}>
+    <Quadro sair={parar} fechar rola={false} progresso={Math.max(0, falta! / DURACAO)} direita={<T style={{ fontFamily: fonte.b, fontSize: 17, minWidth: 26, textAlign: 'right', fontVariant: ['tabular-nums'], color: seg <= 10 ? cor.ambar : cor.texto }}>{seg}</T>}>
+      {folha}
       <Cabo d={soma(minhas.current) - soma(s.dele)} nome={nome} eu={humor} outro={caiu ? 'dorme' : dele} />
       {caiu || !rede ? <T tela v="mini" style={{ textAlign: 'center', marginBottom: 12 }}>{!rede ? 'Sem internet agora. Suas respostas vão quando ela voltar.' : `${nome} saiu ou ficou sem internet. Dá pra terminar o minuto assim mesmo.`}</T> : null}
       {!valendo ? <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}><T v="titulo">Tempo</T><ActivityIndicator color={cor.ambar} /></View> : <Rodada q={q} sel={sel} responder={responder} />}

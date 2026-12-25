@@ -221,7 +221,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u16', nivel: 'B1', titulo: 'Notícias',
-    dica: 'Para TV e rádio o russo usa по + dativo: по телеви`зору, по ра`дио. Para internet e jornal, в + preposicional: в интерне`те, в газе`те. Сообща`ть / сообщи`ть о + preposicional = informar sobre: сообща`ют о пожа`ре. Verbo na 3ª pessoa do plural sem sujeito é o nosso "dizem que": Пи`шут, что... = escrevem que...',
+    dica: 'Para TV e rádio o russo usa по + dativo: по телеви`зору, по ра`дио. Para internet e jornal, в + prepositivo: в интерне`те, в газе`те. Сообща`ть / сообщи`ть о + prepositivo = informar sobre: сообща`ют о пожа`ре. Verbo na 3ª pessoa do plural sem sujeito é o nosso "dizem que": Пи`шут, что... = escrevem que...',
     palavras: [
       { ru: 'но`вости', pt: 'notícias', alt: ['noticiário'] },
       { ru: 'сообща`ть', pt: 'informar (imperf.)', alt: ['informar', 'noticiar'] },
@@ -354,7 +354,7 @@ export const b1b: Unidade[] = [
   },
   {
     id: 'b1u19', nivel: 'B1', titulo: 'Relações',
-    dica: 'Casar tem dois verbos: o homem же`нится на + preposicional (Он жени`лся на А`нне), a mulher выхо`дит за`муж за + acusativo (Она` вы`шла за`муж за Ива`на). O casal junto: они` пожени`лись. Apaixonar-se é влюби`ться в + acusativo: влюби`ться в неё. Brigar e fazer as pazes pedem с + instrumental: поссо`риться с бра`том, помири`ться с бра`том.',
+    dica: 'Casar tem dois verbos: o homem же`нится на + prepositivo (Он жени`лся на А`нне), a mulher выхо`дит за`муж за + acusativo (Она` вы`шла за`муж за Ива`на). O casal junto: они` пожени`лись. Apaixonar-se é влюби`ться в + acusativo: влюби`ться в неё. Brigar e fazer as pazes pedem с + instrumental: поссо`риться с бра`том, помири`ться с бра`том.',
     palavras: [
       { ru: 'знако`миться', pt: 'conhecer-se (imperf.)', alt: ['conhecer', 'se conhecer'] },
       { ru: 'познако`миться', pt: 'conhecer-se (perf.)', alt: ['conhecer', 'se conhecer'] },

@@ -221,7 +221,7 @@ export const a2b: Unidade[] = [
   },
   {
     id: 'a2u16', nivel: 'A2', titulo: 'Datas e meses',
-    dica: '"Em janeiro" é в + preposicional: в январе`, в ма`е. Na data o dia é um ordinal neutro (porque число` é neutro) e o mês vai no genitivo: Сего`дня пе`рвое ма`я. Pra dizer "no dia", o ordinal também vai pro genitivo: второ`го ма`рта. E o ano: в 2025 году` (em 2025).',
+    dica: '"Em janeiro" é в + prepositivo: в январе`, в ма`е. Na data o dia é um ordinal neutro (porque число` é neutro) e o mês vai no genitivo: Сего`дня пе`рвое ма`я. Pra dizer "no dia", o ordinal também vai pro genitivo: второ`го ма`рта. E o ano: в 2025 году` (em 2025).',
     palavras: [
       { ru: 'янва`рь', pt: 'janeiro' },
       { ru: 'февра`ль', pt: 'fevereiro' },
@@ -266,7 +266,7 @@ export const a2b: Unidade[] = [
   },
   {
     id: 'a2u17', nivel: 'A2', titulo: 'Na casa',
-    dica: 'Под (debaixo), над (acima), ря`дом с (ao lado) e ме`жду (entre) pedem o instrumental: под столо`м, над крова`тью, ря`дом с окно`м, ме`жду шка`фом и дива`ном. Já в e на pra dizer onde algo está usam o preposicional: в спа`льне, на по`лке. Atenção: cozinha é на ку`хне, com на.',
+    dica: 'Под (debaixo), над (acima), ря`дом с (ao lado) e ме`жду (entre) pedem o instrumental: под столо`м, над крова`тью, ря`дом с окно`м, ме`жду шка`фом и дива`ном. Já в e на pra dizer onde algo está usam o prepositivo: в спа`льне, на по`лке. Atenção: cozinha é на ку`хне, com на.',
     palavras: [
       { ru: 'кварти`ра', pt: 'apartamento' },
       { ru: 'ко`мната', pt: 'cômodo' },
@@ -398,7 +398,7 @@ export const a2b: Unidade[] = [
   },
   {
     id: 'a2u20', nivel: 'A2', titulo: 'Viagem',
-    dica: 'Pra contar onde você esteve: был/была` в + preposicional: Я был в Росси`и, Она` была` в Пари`же. Quando tem movimento (pra onde), o в pede acusativo: Я лечу` в Москву`; sem movimento (onde), preposicional: Я в Москве`. Praia e mar usam на: на пля`же, на мо`ре.',
+    dica: 'Pra contar onde você esteve: был/была` в + prepositivo: Я был в Росси`и, Она` была` в Пари`же. Quando tem movimento (pra onde), o в pede acusativo: Я лечу` в Москву`; sem movimento (onde), prepositivo: Я в Москве`. Praia e mar usam на: на пля`же, на мо`ре.',
     palavras: [
       { ru: 'гости`ница', pt: 'hotel' },
       { ru: 'па`спорт', pt: 'passaporte' },

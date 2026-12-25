@@ -40,6 +40,7 @@ Viver | Жить
 Entender | Понима'ть
 Mão e olho | Рука' и глаз
 Vocês dois | Вы вдвоём
+Seu nível | Ваш у'ровень
 Aceitar | Приня'ть
 Chamar | Позва'ть
 Ligar | Позвони'ть
@@ -100,15 +101,18 @@ Abre em "&", no alfabeto | Откро'ется в те'ме «&»
 Abre em "&", nível @ | Откро'ется в те'ме «&», у'ровень @
 
 Conversar com a Gota | Разгово'р с Го'той
-# de # conversas abertas feitas | Гото'во # из # откры'тых
+# de # conversas feitas | Гото'во # из #
+# de # conversa feita | Гото'во # из #
 Ligar pra Gota | Позвони'ть Го'те
 Uma conversa de um minuto, só na voz | Разгово'р на одну' мину'ту, то'лько го'лос
 Desenho da voz | Рису'нок го'лоса
 Afirmar ou perguntar: só a melodia muda | Отве'т и'ли вопро'с: меня'ется то'лько мело'дия
 Missões do dia a dia | Ми'ссии на ка'ждый день
-# de # missões abertas feitas | Вы'полнено # из # откры'тых
+# de # missões feitas | Вы'полнено # из #
+# de # missão feita | Вы'полнено # из #
 Histórias da Gota | Исто'рии Го'ты
-# de # histórias abertas lidas | Прочи'тано # из # откры'тых
+# de # histórias lidas | Прочи'тано # из #
+# de # história lida | Прочи'тано # из #
 Frases com gente de verdade | Фра'зы живы'х люде'й
 # frases na voz da Anastasía e do Dmitri | # [фра'за|фра'зы|фраз] голоса'ми Анастаси'и и Дми'трия
 Aula no fone | Уро'к в нау'шниках
@@ -360,7 +364,7 @@ Os dois respondem as mesmas perguntas ao mesmo tempo, só com o que os dois já 
 * está chamando | * зовёт тебя'
 Quem já jogou com você | Твои' партнёры по дуэ'ли
 *. Tirar da lista | *. Убра'ть из спи'ска
-Sem internet. O duelo é a única parte do Verbo que precisa dela na hora. | Нет интерне'та. В Ве'рбо он ну'жен то'лько для дуэ'ли.
+Sem internet. O duelo precisa dela pra ligar os dois celulares. | Нет интерне'та. Для дуэ'ли он ну'жен обо'им телефо'нам.
 Que palavras você está ouvindo? | Каки'е слова' ты слы'шишь?
 Quem abriu a sala lê três palavras em voz alta. Toque nelas na mesma ordem. | Кто откры'л ко'мнату, чита'ет вслух три сло'ва. Нажима'й на них в том же поря'дке.
 Sala aberta | Ко'мната откры'та

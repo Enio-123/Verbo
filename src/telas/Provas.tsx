@@ -1,6 +1,6 @@
 // Provas de nível: as cinco partes da prova oficial russa (ТРКИ), feitas uma de cada vez. Nada é corrigido no meio.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BookOpen, Check, Eye, Headphones, Keyboard, Mic, PenLine, Puzzle, Volume2, X } from 'lucide-react-native';
@@ -59,7 +59,7 @@ function Nota({ valor }: { valor: number }) {
 export function TelaProvas() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
-    <Quadro titulo="Provas de nível" sair={voltar}>
+    <Quadro titulo="Provas de nível" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>As cinco partes da prova oficial russa, a ТРКИ. Você passa com {PASSA}% em cada parte, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</T>
       <Lista itens={NIVEIS.map(n => {
         const p = estado.provas[n], k = p?.partes ? partesFeitas(p.partes) : 0;
@@ -69,18 +69,17 @@ export function TelaProvas() {
   );
 }
 
+type Correcao = { nota: number; antes: number | null; corpo: React.ReactNode };
+let volta: { nivel: string; parte: number; fim: Correcao } | null = null;
 type PropsParte = { nivel: string; sair: () => void; acabar: (nota: number, corpo: React.ReactNode) => void };
 export function TelaProva({ nivel }: { nivel: string }) {
   const { estado, mudar, fazer } = useEstado(), { voltar } = useNav();
-  const [parte, setParte] = useState<number | null>(null), [fim, setFim] = useState<{ nota: number; antes: number | null; corpo: React.ReactNode } | null>(null), [quer, setQuer] = useState(false);
+  const [parte, setParte] = useState<number | null>(() => (volta?.nivel === nivel ? volta.parte : null)), [fim, setFim] = useState<Correcao | null>(() => (volta?.nivel === nivel ? volta.fim : null)), [quer, setQuer] = useState(false);
   const notas = estado.provas[nivel]?.partes ?? SEM_NOTA, k = partesFeitas(notas), ok = passou(notas), pendentes = faltam(notas), of = OFICIAL[nivel];
   const fechou = () => { pararFala(); setQuer(false); setFim(null); setParte(null); };
-  // no meio de uma parte, o botão voltar do celular pergunta antes de jogar as respostas fora
-  useEffect(() => {
-    if (parte === null) return;
-    const s = BackHandler.addEventListener('hardwareBackPress', () => { if (fim) fechou(); else setQuer(true); return true; });
-    return () => s.remove();
-  }, [parte, !fim]);
+  // foi treinar uma regra a partir da correção: na volta, a correção ainda está aqui
+  const aberta = useRef(volta); aberta.current = parte !== null && fim ? { nivel, parte, fim } : null;
+  useEffect(() => { volta = null; return () => { volta = aberta.current; }; }, []);
   const abrir = (i: number) => { setFim(null); setParte(i); };
   function acabar(nota: number, corpo: React.ReactNode) {
     const antes = notas[parte!];
@@ -287,7 +286,7 @@ function Escuta({ nivel, sair, acabar }: PropsParte) {
 // ---- 4. escrita
 /** O texto fica guardado no celular enquanto a pessoa não entrega. */
 function Escrita(p: PropsParte) {
-  const chave = `verbo.prova.${p.nivel}`, [guardado, setGuardado] = useState<string | null>(null);
+  const { modo } = useEstado(), chave = `verbo.prova.${p.nivel}${modo?.tipo === 'conta' ? `.${modo.sessao.usuario}` : ''}`, [guardado, setGuardado] = useState<string | null>(null);
   useEffect(() => { AsyncStorage.getItem(chave).then(s => setGuardado(s ?? '')).catch(() => setGuardado('')); }, []);
   return guardado === null ? null : <Redacao {...p} chave={chave} guardado={guardado} />;
 }

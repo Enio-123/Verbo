@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
+import { useSaida } from '../nav';
+import { usePosicao } from './posicao';
 import { cor, fonte, raio } from '../theme';
 import { T } from './Texto';
 import { Pressable } from './Toque';
@@ -25,19 +27,23 @@ type Props = {
   rola?: boolean; rolagem?: React.RefObject<Rolagem | null>; chaveTopo?: string | number; semMargem?: boolean;
   /** Conversa: a tela acompanha a última fala. */
   segueFim?: boolean;
+  /** Lista: na volta, abre onde a pessoa estava. */
+  guarda?: boolean;
 };
 /** Moldura das atividades: barra de vidro em cima, conteúdo rolando e botões de vidro embaixo. */
 /** Fundo do rodapé depois de responder. */
 export const TOM = { certo: 'rgba(20,66,45,0.72)', quase: 'rgba(84,66,20,0.72)', errado: 'rgba(88,34,28,0.72)' };
 
-export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem, segueFim }: Props) {
+export function Quadro({ titulo, sair, fechar, progresso, direita, rodape, tomRodape, children, rola = true, rolagem, chaveTopo, semMargem, segueFim, guarda }: Props) {
   const ins = useSafeAreaInsets(), [alt, setAlt] = useState(0), dentro = useRef<Rolagem>(null), sv = rolagem ?? dentro;
+  useSaida(sair);
+  const posicao = usePosicao(guarda ? titulo : undefined, sv);
   useEffect(() => { sv.current?.scrollTo({ y: 0, animated: false }); }, [chaveTopo]);
   const topo = ins.top + 84, baixo = (rodape ? alt : 0) + ins.bottom + 28, Voltar = fechar ? X : ChevronLeft, lado = semMargem ? 0 : 20;
   return (
     <View style={{ flex: 1 }}>
       {rola ? (
-        <ScrollView ref={sv} onContentSizeChange={segueFim ? () => sv.current?.scrollToEnd({ animated: true }) : undefined} contentContainerStyle={{ paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        <ScrollView ref={sv} onContentSizeChange={segueFim ? () => sv.current?.scrollToEnd({ animated: true }) : undefined} {...posicao} contentContainerStyle={{ paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       ) : (
         <View style={{ flex: 1, paddingTop: topo, paddingHorizontal: lado, paddingBottom: baixo }}>{children}</View>
       )}

@@ -4,7 +4,7 @@ import { Unidade } from './tipos';
 export const b1: Unidade[] = [
   {
     id: 'b1u1', nivel: 'B1', titulo: 'Muitos amigos',
-    dica: 'No plural os casos também mudam. Genitivo: -ов/-ев/-ей ou sem terminação (мно`го друзе`й, студе`нтов, книг). Dativo: -ам/-ям (но`вым студе`нтам). Instrumental: -ами/-ями (с друзья`ми). Preposicional: -ах/-ях (о друзья`х). Os adjetivos seguem: -ых/-их no genitivo e preposicional, -ым/-им no dativo, -ыми/-ими no instrumental.',
+    dica: 'No plural os casos também mudam. Genitivo: -ов/-ев/-ей ou sem terminação (мно`го друзе`й, студе`нтов, книг). Dativo: -ам/-ям (но`вым студе`нтам). Instrumental: -ами/-ями (с друзья`ми). Prepositivo: -ах/-ях (о друзья`х). Os adjetivos seguem: -ых/-их no genitivo e prepositivo, -ым/-им no dativo, -ыми/-ими no instrumental.',
     palavras: [
       { ru: 'сосе`д', pt: 'vizinho' },
       { ru: 'колле`га', pt: 'colega (de trabalho)' },
@@ -214,7 +214,7 @@ export const b1: Unidade[] = [
   },
   {
     id: 'b1u6', nivel: 'B1', titulo: 'O qual',
-    dica: 'Кото`рый é o "que / o qual" que liga duas frases. O gênero e o número vêm da palavra a que ele se refere, mas o caso vem da função dele na segunda frase: дом, в кото`ром я живу` (preposicional), друг, кото`рому я звони`л (dativo), кни`га, кото`рую я чита`ю (acusativo). Ele declina como adjetivo: кото`рого, кото`рой, кото`рые, кото`рых, кото`рыми. E sempre vem com vírgula antes.',
+    dica: 'Кото`рый é o "que / o qual" que liga duas frases. O gênero e o número vêm da palavra a que ele se refere, mas o caso vem da função dele na segunda frase: дом, в кото`ром я живу` (prepositivo), друг, кото`рому я звони`л (dativo), кни`га, кото`рую я чита`ю (acusativo). Ele declina como adjetivo: кото`рого, кото`рой, кото`рые, кото`рых, кото`рыми. E sempre vem com vírgula antes.',
     palavras: [
       { ru: 'кото`рый', pt: 'que (o qual)' },
       { ru: 'ро`дственник', pt: 'parente' },

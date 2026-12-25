@@ -53,8 +53,9 @@ export function TelaFone() {
     );
   }
   if (fim) {
+    const guardar = () => { registrar(aula.itens.map((x, i) => ({ id: x.id, nota: esqueci.has(i) ? 2 : 4 }))); voltar(); };
     return (
-      <Quadro titulo="Como foi?" sair={voltar} fechar rodape={<Botao titulo="Guardar" onPress={() => { registrar(aula.itens.map((x, i) => ({ id: x.id, nota: esqueci.has(i) ? 2 : 4 }))); voltar(); }} />}>
+      <Quadro titulo="Como foi?" sair={esqueci.size ? guardar : voltar} fechar rodape={<Botao titulo="Guardar" onPress={guardar} />}>
         <T style={{ color: cor.mudo, marginBottom: 14 }}>Toque nas que você não lembrou a tempo. Elas voltam antes na revisão.</T>
         <View style={{ gap: 8 }}>
           {aula.itens.map((x, i) => { const e = esqueci.has(i); return (

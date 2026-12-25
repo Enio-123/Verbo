@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, View } from 'react-native';
+import { AppState, BackHandler, KeyboardAvoidingView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
@@ -9,15 +9,18 @@ import { Dumbbell, Flame, Route, RotateCcw, User } from 'lucide-react-native';
 import { prepararVozes } from './src/audio/tocar';
 import { gerarLicao } from './src/motor/gerador';
 import { ineditasLivres } from './src/motor/progresso';
-import { NavCtx, type Tela } from './src/nav';
+import { NavCtx, sairDaTela, type Tela } from './src/nav';
 import { cor, fonte, raio } from './src/theme';
 import { Fundo } from './src/ui/Fundo';
 import { AlvoDesfoque, Vidro } from './src/ui/Vidro';
+import { Botao } from './src/ui/Botao';
+import { Folha } from './src/ui/Folha';
 import { ProvedorRaioX } from './src/ui/RaioX';
 import { ProvedorTela } from './src/ui/ProvedorTela';
+import { Rede } from './src/ui/Rede';
 import { T } from './src/ui/Texto';
 import { Pressable } from './src/ui/Toque';
-import { ProvedorEstado, ofensivaAtual, ofensivaAoConcluir, useEstado } from './src/store';
+import { ProvedorEstado, hojeLocal, ofensivaAtual, ofensivaAoConcluir, useEstado } from './src/store';
 import { Trilha } from './src/telas/Trilha';
 import { Praticar } from './src/telas/Praticar';
 import { Revisao, itensVencidos, montarRevisao } from './src/telas/Revisao';
@@ -38,7 +41,7 @@ const ABAS: { k: Aba; rot: string; I: any }[] = [
 function Raiz() {
   const ins = useSafeAreaInsets();
   const alvo = useRef<React.ComponentRef<typeof View>>(null);
-  const { estado, carregado, modo, registrar, concluirLicao, fazer, mudar } = useEstado();
+  const { estado, carregado, modo, registrar, concluirLicao, fazer, mudar, oferta, responderOferta } = useEstado();
   const [aba, setAba] = useState<Aba>('trilha');
   const [pilha, setPilha] = useState<Tela[]>([]);
   const aberta = pilha[pilha.length - 1];
@@ -49,11 +52,17 @@ function Raiz() {
     trocar: (t: Tela) => { pararFala(); setPilha(p => [...p.slice(0, -1), t]); },
   }), []);
   useEffect(() => { prepararVozes(); }, []);
+  // passou da meia-noite com o app aberto: a ofensiva é a do dia novo
+  const [, setDia] = useState(hojeLocal);
+  useEffect(() => {
+    const ver = () => setDia(hojeLocal()), i = setInterval(ver, 60000), s = AppState.addEventListener('change', ver);
+    return () => { clearInterval(i); s.remove(); };
+  }, []);
   useEffect(() => { if (!modo) { setAba('trilha'); setPilha([]); } }, [modo]);
-  // botão voltar do Android: fecha a atividade, depois volta para a trilha, e só então sai do app
+  // botão voltar do Android: faz o que o X da tela faz, depois volta para a trilha, e só então sai do app
   useEffect(() => {
     const s = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (aberta) { nav.voltar(); return true; }
+      if (aberta) { if (!sairDaTela()) nav.voltar(); return true; }
       if (modo && aba !== 'trilha') { setAba('trilha'); return true; }
       return false;
     });
@@ -65,6 +74,7 @@ function Raiz() {
     nav.ir({ k: 'licao', id: l.id, titulo: `${u.titulo}, ${l.titulo.toLowerCase()}`, ex: l.ex, ouvido: true });
   }, [estado]);
 
+  const soltas = Object.keys(oferta?.feitas ?? {}).length;
   if (!carregado) return <View style={{ flex: 1, backgroundColor: cor.fundo }} />;
 
   let conteudo: React.ReactNode;
@@ -74,11 +84,10 @@ function Raiz() {
     conteudo = (
       <Licao
         key={`${pilha.length}-${l.id ?? l.titulo}`} id={l.id} titulo={l.titulo} exercicios={l.ex} ouvido={l.ouvido} ofensiva={ofensivaAoConcluir(estado)}
-        onSair={notas => { registrar(notas); nav.voltar(); }}
+        onSair={notas => { registrar(notas); nav.voltar(); }} onFechar={nav.voltar}
         onFim={notas => {
           registrar(notas); concluirLicao(l.id); if (l.atividade) fazer(l.atividade);
           if (l.falas) mudar(e => ({ ...e, falas: e.falas.map(f => (l.falas!.includes(f.ru) && !f.feito ? { ...f, feito: Date.now() } : f)) }));
-          nav.voltar();
         }}
       />
     );
@@ -119,6 +128,12 @@ function Raiz() {
                 </Vidro>
               </>
             ) : null}
+            <Folha aberta={!!oferta && modo?.tipo === 'conta'} fechar={() => responderOferta(false)}>
+              <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Juntar com esta conta?</T>
+              <T style={{ color: cor.mudo }}>{`Este celular tem ${soltas === 1 ? '1 lição feita' : `${soltas} lições feitas`} sem conta. Dá pra levar pra conta de ${modo?.tipo === 'conta' ? modo.sessao.nome : ''}, junto com o que ela já tem.`}</T>
+              <Botao titulo="Juntar" onPress={() => responderOferta(true)} />
+              <Botao tipo="secundario" titulo="Deixar separado" onPress={() => responderOferta(false)} />
+            </Folha>
           </View>
         </ProvedorRaioX>
       </AlvoDesfoque.Provider>
@@ -131,7 +146,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <ProvedorEstado><ProvedorTela>{ok ? <Raiz /> : <View style={{ flex: 1, backgroundColor: cor.fundo }} />}</ProvedorTela></ProvedorEstado>
+      <Rede><ProvedorEstado><ProvedorTela>{ok ? <Rede><Raiz /></Rede> : <View style={{ flex: 1, backgroundColor: cor.fundo }} />}</ProvedorTela></ProvedorEstado></Rede>
     </SafeAreaProvider>
   );
 }

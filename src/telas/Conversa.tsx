@@ -14,7 +14,7 @@ import type { Papel } from '../metodo/tipos';
 import { useNav } from '../nav';
 import { estadoIA, falaDaGota, prepararIA, traduzirIA, type Dito, type EstadoIA } from '../ia';
 import { useOuvinte, podeOuvir } from '../ouvinte';
-import { useEstado } from '../store';
+import { useEstado, type FalaErrada } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { BalaoGota, BalaoMeu, Entrada } from '../ui/Chat';
@@ -39,6 +39,16 @@ export function analisarResposta(alternativas: string[], texto: string, fem: boo
   // palavra que não existe em russo: se a fala é quase a resposta modelo, dá pra dizer qual som escapou
   if (!porque && !l.limpa && modelo) { const f = avaliarFala([texto, ...alternativas], modelo); if (f.taxa >= 0.6) porque = f.porque; }
   return { a: l, erros, porque };
+}
+
+/**
+ * O erro que vira lição amanhã. Dentro do roteiro ela usa a resposta modelo, que tem voz gravada e tradução.
+ * Fora dele usa a própria frase da pessoa consertada, e só se depois do conserto não sobrou nada em dúvida.
+ */
+export function paraAmanha(x: { erros: Erro[]; porque: string }, dito: string, modelo?: string, pt = ''): FalaErrada | null {
+  if (!x.erros.length) return null;
+  const ru = modelo ?? x.erros[0].ru;
+  return modelo || avaliarLivre([ru], false).limpa ? { ru, pt: modelo ? pt : '', dito, porque: x.porque, em: Date.now() } : null;
 }
 
 /** Respostas que servem, para quem travou. */
@@ -103,11 +113,9 @@ export function TelaConversa({ id }: { id: string }) {
     const r = reconhecer(alts, t.ramos, fem), texto = r?.texto ?? alts[0], modelo = r ? comGenero(r.ramo.ru, fem) : undefined;
     const x = analisarResposta(alts, texto, fem, modelo);
     papo.por({ de: 'eu', ru: texto, a: x.a, porque: x.porque });
-    if (x.erros.length) {
-      setErros(e => [...e, ...x.erros]);
-      // a lição de amanhã usa a resposta modelo, que tem voz gravada e tradução
-      if (r) mudar(e => guardarFala(e, { ru: modelo!, pt: comGenero(r.ramo.pt, fem), dito: texto, porque: x.porque, em: Date.now() }));
-    }
+    const f = paraAmanha(x, texto, modelo, r ? comGenero(r.ramo.pt, fem) : '');
+    if (x.erros.length) setErros(e => [...e, ...x.erros]);
+    if (f) mudar(e => guardarFala(e, f));
     setTurno(null);
     if (!r) { setFalhas(f => f + 1); await papo.dizer(RETRY, 'Não entendi. Diga de novo!'); if (papo.vivo.current) { setTurno(t); setAjuda(true); } return; }
     setAjuda(false); setFalhas(0);
@@ -175,7 +183,9 @@ export function Livre() {
   async function responder(alts: string[]) {
     const x = analisarResposta(alts, alts[0], fem);
     papo.por({ de: 'eu', ru: alts[0], a: x.a, porque: x.porque });
-    if (x.erros.length) { setErros(e => [...e, ...x.erros]); mudar(e => guardarFala(e, { ru: x.erros[0].ru, pt: '', dito: alts[0], porque: x.porque, em: Date.now() })); }
+    const f = paraAmanha(x, alts[0]);
+    if (x.erros.length) setErros(e => [...e, ...x.erros]);
+    if (f) mudar(e => guardarFala(e, f));
     hist.current.push({ de: 'eu', ru: x.a.dito || alts[0] });
     setVez(false); setPensa(true); setAviso('');
     const r = await falaDaGota(tema!.ru, nivel === 'Alfabeto' ? 'A1' : nivel, sabe.current, hist.current, fem);
@@ -217,7 +227,7 @@ export function TelaConversas() {
   useEffect(() => { let v = true; estadoIA().then(x => { if (v) setIa(x); }); return () => { v = false; }; }, []);
   const cs = conversas(), nivelDe = (d: string) => curso.find(u => u.id === d)?.nivel ?? 'A1';
   return (
-    <Quadro titulo="Conversar com a Gota" sair={voltar}>
+    <Quadro titulo="Conversar com a Gota" sair={voltar} guarda>
       <Pressable accessibilityRole="button" onPress={() => ir({ k: 'ligacao' })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: raio.g, backgroundColor: cor.ambarEscuro, marginBottom: 14, opacity: pressed ? 0.85 : 1 })}>
         <Gota tam={56} />
         <View style={{ flex: 1, gap: 2 }}><T v="sub">Ligar pra Gota</T><T v="mini" style={{ color: cor.texto }}>Um minuto só na voz, sem ler nada</T></View>

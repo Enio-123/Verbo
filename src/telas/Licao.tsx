@@ -8,6 +8,7 @@ import { Ex, outraDaMesmaRegra } from '../motor/gerador';
 import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel, terminaParada } from '../motor/progresso';
 import { novosNaTela } from '../motor/tela';
 import { comAcento } from '../motor/texto';
+import { Saida } from '../nav';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { T } from '../ui/Texto';
@@ -36,7 +37,7 @@ const RUSSO = /[А-Яа-яЁё]/;
 
 export type Notas = { id: string; nota: number }[];
 type Conserto = { ru: string; dito: string; porque: string };
-type Props = { /** só as lições da trilha têm */ id?: string; titulo: string; exercicios: Ex[]; ofensiva: number; ouvido?: boolean; onFim: (notas: Notas) => void; onSair: (notas: Notas) => void };
+type Props = { /** só as lições da trilha têm */ id?: string; titulo: string; exercicios: Ex[]; ofensiva: number; ouvido?: boolean; /** grava assim que a lição acaba */ onFim: (notas: Notas) => void; onSair: (notas: Notas) => void; onFechar: () => void };
 
 /** O app vira russo aos poucos: o que muda de idioma na tela com a parada que terminou. */
 function Viraram({ itens }: { itens: { pt: string; ru: string }[] }) {
@@ -57,7 +58,7 @@ function Viraram({ itens }: { itens: { pt: string; ru: string }[] }) {
   );
 }
 
-export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair }: Props) {
+export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair, onFechar }: Props) {
   const ins = useSafeAreaInsets();
   const { estado, mudar } = useEstado();
   const [aquecendo, setAquecendo] = useState(() => !!ouvido && temOuvido(estado));
@@ -127,6 +128,8 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair 
   const acendeu = useMemo(() => (fim ? Object.keys(estado.regras).filter(u => acesa(estado, u) && !regraAntes.has(u)) : []), [fim]);
   // terminou a parada: estes textos do app passam a aparecer em russo. Os curtos primeiro, na ordem das telas principais
   const viraram = useMemo(() => { const u = fim && !estado.ajustes.semRusso ? terminaParada(estado, id) : null; return u === null ? [] : novosNaTela(u).sort((a, b) => +(a.pt.length > 34) - +(b.pt.length > 34)); }, [fim]);
+  // os dois cálculos de cima precisam do progresso de antes: só depois deles a lição é gravada
+  useEffect(() => { if (fim) onFim(lista()); }, [fim]);
 
   if (aquecendo) return <TreinoOuvido dentroDaLicao sair={() => onSair([])} onFim={() => { pararFala(); setAquecendo(false); }} />;
 
@@ -136,7 +139,8 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair 
       <View style={{ flex: 1, padding: 18, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha, alignItems: 'center' }}><T v="mini">{rot}</T>{valor}</View>
     );
     return (
-      <View style={{ flex: 1, paddingTop: ins.top + 12, paddingBottom: ins.bottom + 16, paddingHorizontal: 24 }}>
+      <View style={{ flex: 1, paddingTop: ins.top + 12, paddingBottom: ins.bottom + 16, paddingHorizontal: 20 }}>
+        <Saida sair={onFechar} />
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingVertical: 24 }}>
           <Gota tam={132} humor="feliz" />
           <T v="titulo" style={{ textAlign: 'center' }}>Lição concluída</T>
@@ -154,7 +158,7 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair 
           {viraram.length ? <Viraram itens={viraram} /> : null}
           {consertos.length ? <ListaConsertos itens={consertos} /> : null}
         </ScrollView>
-        <Botao titulo="Continuar" onPress={() => onFim(lista())} />
+        <Botao titulo="Continuar" onPress={onFechar} />
       </View>
     );
   }

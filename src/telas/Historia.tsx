@@ -28,7 +28,7 @@ export function TelaHistorias() {
   const taxas = useMemo(() => { const { firmes, entrando } = palavrasSabidas(estado); return new Map(leituraDasHistorias(i => firmes.has(i) || entrando.has(i)).map(x => [x.id, x.taxa])); }, []);
   const nivel = (d: string) => curso.find(u => u.id === d)?.nivel ?? 'A1';
   return (
-    <Quadro titulo="Histórias da Gota" sair={voltar}>
+    <Quadro titulo="Histórias da Gota" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Cada uma usa palavras que você já estudou e traz uma ou duas novas, marcadas em âmbar.</T>
       {NIVEIS.map(n => (
         <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, traducao: (taxas.get(h.id) ?? 0) <= 0.05, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />

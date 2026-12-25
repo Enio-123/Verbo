@@ -8,7 +8,7 @@ const MSG: Record<string, string> = {
   login_invalido: 'Usuário ou senha errados.',
   bloqueada: 'Muitas tentativas. Espere 15 minutos.',
   usuario_existe: 'Esse usuário já existe. Escolha outro.',
-  usuario_invalido: 'Use de 3 a 24 letras sem acento, números, ponto ou _.',
+  usuario_invalido: 'Use de 3 a 24 caracteres: letra sem acento, número, ponto ou _.',
   senha_curta: 'A senha precisa de pelo menos 6 caracteres.',
   muitas_contas: 'Muitas contas criadas agora. Tente mais tarde.',
   sessao_invalida: 'Sua sessão expirou. Entre de novo.',
@@ -20,22 +20,25 @@ const MSG: Record<string, string> = {
   PGRST202: 'O duelo ainda não está ligado no servidor.',
 };
 
-async function rpc<T>(nome: string, corpo: object): Promise<T> {
-  let r: Response;
+const FALHOU = 'Não deu pra falar com o servidor. Tente de novo.';
+/** `limite`: quanto esperar o servidor, em ms. */
+async function rpc<T>(nome: string, corpo: object, limite = 12000): Promise<T> {
+  const corta = new AbortController(), t = setTimeout(() => corta.abort(), limite);
+  let r: Response, txt: string, dado: any;
   try {
-    r = await fetch(URL_BASE + nome, { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    r = await fetch(URL_BASE + nome, { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: corta.signal });
+    txt = await r.text();
   } catch {
-    throw new ErroNuvem('Sem conexão com a internet.');
-  }
-  const txt = await r.text();
-  const dado = txt ? JSON.parse(txt) : null;
+    throw new ErroNuvem(corta.signal.aborted ? 'O servidor demorou demais pra responder. Tente de novo.' : 'Sem conexão com a internet.');
+  } finally { clearTimeout(t); }
+  try { dado = txt ? JSON.parse(txt) : null; } catch { throw new ErroNuvem(FALHOU); }
   if (!r.ok) {
     const cod = dado?.code === 'PGRST202' ? dado.code : String(dado?.message ?? '');
-    const e = new ErroNuvem(MSG[cod] ?? 'Não deu para falar com o servidor.');
+    const e = new ErroNuvem(MSG[cod] ?? FALHOU);
     (e as any).codigo = cod;
     throw e;
   }
-  if (dado && dado.erro) { const e = new ErroNuvem(MSG[dado.erro] ?? 'Erro.'); (e as any).codigo = dado.erro; throw e; }
+  if (dado && dado.erro) { const e = new ErroNuvem(MSG[dado.erro] ?? FALHOU); (e as any).codigo = dado.erro; throw e; }
   return dado as T;
 }
 
@@ -43,8 +46,8 @@ export type Sessao = { token: string; usuario: string; nome: string };
 export const criarConta = (usuario: string, senha: string, nome: string) => rpc<Sessao>('vb_criar_conta', { p_usuario: usuario, p_senha: senha, p_nome: nome });
 export const entrar = (usuario: string, senha: string) => rpc<Sessao>('vb_entrar', { p_usuario: usuario, p_senha: senha });
 export const sair = (token: string) => rpc<null>('vb_sair', { p_token: token }).catch(() => null);
-export const carregar = (token: string) => rpc<{ estado: any; versao: number; nome: string; usuario: string }>('vb_carregar', { p_token: token });
-export const salvar = (token: string, estado: object, versao: number) => rpc<{ ok: boolean; versao: number; estado?: any }>('vb_salvar', { p_token: token, p_estado: estado, p_versao: versao });
+export const carregar = (token: string) => rpc<{ estado: any; versao: number; nome: string; usuario: string }>('vb_carregar', { p_token: token }, 30000);
+export const salvar = (token: string, estado: object, versao: number) => rpc<{ ok: boolean; versao: number; estado?: any }>('vb_salvar', { p_token: token, p_estado: estado, p_versao: versao }, 30000);
 export const trocarSenha = (token: string, atual: string, nova: string) => rpc<null>('vb_trocar_senha', { p_token: token, p_atual: atual, p_nova: nova });
 
 // ---- duelo ao vivo

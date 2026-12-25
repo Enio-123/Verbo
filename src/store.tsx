@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import { Cartao, novoCartao, revisar } from './motor/srs';
+import { arruma, VAZIO } from './motor/arruma';
 import { mesclar } from './motor/mesclar';
 import type { NotaProva } from './motor/notas';
 import type { Papel } from './metodo/tipos';
@@ -27,7 +28,7 @@ export type Estado = {
   papeis: Partial<Record<Papel, { ok: number; n: number }>>; // a cor de cada final some conforme a pessoa acerta
   ajustes: Ajustes;
 };
-export const VAZIO: Estado = { feitas: {}, cartoes: {}, ofensiva: { dias: 0, ultimo: null, recorde: 0 }, liberarTudo: false, diasFeitos: [], regras: {}, provas: {}, falas: [], feito: {}, ouvido: {}, papeis: {}, ajustes: {} };
+export { VAZIO };
 const CHAVE_SESSAO = 'verbo.sessao';
 // Cada conta tem seu próprio progresso no aparelho, para você e sua irmã não se misturarem.
 const chaveEstado = (usuario?: string) => (usuario ? `verbo.estado.v1.${usuario}` : 'verbo.estado.v1');
@@ -35,13 +36,13 @@ const chaveEstado = (usuario?: string) => (usuario ? `verbo.estado.v1.${usuario}
 export const hojeLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ontem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return hojeLocal(d); };
 
-export function ofensivaAoConcluir(e: Estado) {
-  const u = e.ofensiva.ultimo;
-  return u === hojeLocal() ? e.ofensiva.dias : u === ontem() ? e.ofensiva.dias + 1 : 1;
+/** Já contou hoje? Um dia que ainda não chegou veio do relógio adiantado do celular, e vale como hoje. */
+const jaContou = (u: string | null) => !!u && u >= hojeLocal();
+export function ofensivaAoConcluir({ ofensiva: { ultimo, dias } }: Estado) {
+  return jaContou(ultimo) ? dias : ultimo === ontem() ? dias + 1 : 1;
 }
-export function ofensivaAtual(e: Estado) {
-  const u = e.ofensiva.ultimo;
-  return u === hojeLocal() || u === ontem() ? e.ofensiva.dias : 0;
+export function ofensivaAtual({ ofensiva: { ultimo, dias } }: Estado) {
+  return jaContou(ultimo) || ultimo === ontem() ? dias : 0;
 }
 
 export type Modo = { tipo: 'conta'; sessao: nuvem.Sessao } | { tipo: 'local' } | null;
@@ -62,6 +63,9 @@ type Api = {
   comecarConta: (s: nuvem.Sessao, levarDoAparelho?: boolean) => Promise<void>;
   usarSemConta: () => void;
   sairConta: () => Promise<void>;
+  /** Progresso feito sem conta neste celular, que a conta em que a pessoa entrou ainda não tem. */
+  oferta: Estado | null;
+  responderOferta: (juntar: boolean) => void;
 };
 const Ctx = createContext<Api | null>(null);
 
@@ -71,9 +75,16 @@ async function lerLocal(usuario?: string): Promise<{ estado: Estado; versao: num
     if (!s) return { estado: VAZIO, versao: 0 };
     const j = JSON.parse(s);
     // Formato antigo guardava só o estado.
-    if (j && j.estado) return { estado: { ...VAZIO, ...j.estado }, versao: j.versao ?? 0, sinc: !!j.sinc };
-    return { estado: { ...VAZIO, ...j }, versao: 0 };
+    if (j && j.estado) return { estado: arruma(j.estado), versao: j.versao ?? 0, sinc: !!j.sinc };
+    return { estado: arruma(j), versao: 0 };
   } catch { return { estado: VAZIO, versao: 0 }; }
+}
+async function lerModo(): Promise<Modo> {
+  try {
+    const m = JSON.parse((await AsyncStorage.getItem(CHAVE_SESSAO)) ?? 'null'), s = m?.sessao;
+    if (m?.tipo === 'conta' && typeof s?.token === 'string' && typeof s.usuario === 'string') return { tipo: 'conta', sessao: { ...s, nome: String(s.nome ?? s.usuario) } };
+    return m?.tipo === 'local' ? { tipo: 'local' } : null;
+  } catch { return null; }
 }
 
 export function ProvedorEstado({ children }: { children: React.ReactNode }) {
@@ -82,6 +93,7 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
   const [modo, setModo] = useState<Modo>(null);
   const [sinc, setSinc] = useState<Sinc>('local');
   const [avisoSessao, setAvisoSessao] = useState('');
+  const [oferta, setOferta] = useState<Estado | null>(null);
   const pronto = useRef(false);
   const versao = useRef(0);
   const sessao = useRef<nuvem.Sessao | null>(null); // conta ativa agora (guarda contra envios de sessão velha)
@@ -99,8 +111,7 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      let m: Modo = null;
-      try { const s = await AsyncStorage.getItem(CHAVE_SESSAO); if (s) m = JSON.parse(s); } catch {}
+      const m = await lerModo();
       const l = await lerLocal(m?.tipo === 'conta' ? m.sessao.usuario : undefined);
       setEstado(l.estado); versao.current = l.versao;
       ultimoEnviado.current = l.sinc ? JSON.stringify(paraNuvem(l.estado)) : '';
@@ -130,9 +141,9 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
         if (!pendente.current) { ultimoEnviado.current = JSON.stringify(paraNuvem(estadoRef.current)); setSinc('ok'); }
         return;
       }
-      const remoto = r.estado && Object.keys(r.estado).length ? { ...VAZIO, ...r.estado } : null;
+      const remoto = r.estado && Object.keys(r.estado).length ? arruma(r.estado) : null;
       versao.current = r.versao;
-      ultimoEnviado.current = remoto ? JSON.stringify(paraNuvem({ ...VAZIO, ...r.estado })) : '';
+      ultimoEnviado.current = remoto ? JSON.stringify(paraNuvem(remoto)) : '';
       if (remoto) setEstado(e => mesclar(e, remoto));
       setSinc(pendente.current ? 'salvando' : 'ok');
     } catch (e: any) {
@@ -183,7 +194,7 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
         else { pendente.current = false; setSinc('ok'); }
       } else {
         // Outro aparelho salvou antes: junta com o estado MAIS NOVO daqui e salva de novo.
-        const remoto = { ...VAZIO, ...(r.estado ?? {}) };
+        const remoto = arruma(r.estado);
         ultimoEnviado.current = JSON.stringify(paraNuvem(remoto));
         setEstado(e => mesclar(e, remoto));
         agendar(s, 300);
@@ -207,7 +218,7 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
     if (levarDoAparelho) {
       const anon = await lerLocal();
       if (Object.keys(anon.estado.feitas).length || Object.keys(anon.estado.cartoes).length) {
-        l.estado = mesclar(l.estado, anon.estado);
+        l.estado = mesclar(l.estado, { ...anon.estado, zeradoEm: l.estado.zeradoEm });
         await AsyncStorage.removeItem(chaveEstado()).catch(() => {});
       }
     }
@@ -216,7 +227,14 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
     setEstado(l.estado); setAvisoSessao('');
     pronto.current = true; setModo(m);
     await puxar(s);
+    if (levarDoAparelho) return;
+    const anon = (await lerLocal()).estado;
+    if (sessao.current?.token === s.token && Object.keys(anon.feitas).some(k => !estadoRef.current.feitas[k])) setOferta(anon);
   }, []);
+  const responderOferta = useCallback((juntar: boolean) => {
+    if (juntar && oferta) { setEstado(e => mesclar(e, { ...oferta, zeradoEm: e.zeradoEm })); AsyncStorage.removeItem(chaveEstado()).catch(() => {}); }
+    setOferta(null);
+  }, [oferta]);
 
   const usarSemConta = useCallback(() => {
     const m: Modo = { tipo: 'local' };
@@ -229,14 +247,15 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
     if (modo?.tipo === 'conta') {
       const s = modo.sessao;
       if (timer.current) clearTimeout(timer.current);
-      if (pendente.current) await enviar(s).catch(() => {}); // última tentativa de salvar antes de sair
+      // a última gravação e a despedida do servidor seguem sozinhas: se não der, o que falta já está guardado neste celular
+      const ultima = pendente.current ? enviar(s) : Promise.resolve();
       if (timer.current) clearTimeout(timer.current);
       sessao.current = null;
-      await nuvem.sair(s.token);
+      ultima.then(() => nuvem.sair(s.token));
     }
     await AsyncStorage.removeItem(CHAVE_SESSAO).catch(() => {});
     pronto.current = false; pendente.current = false;
-    setModo(null); setEstado(VAZIO); setSinc('local');
+    setModo(null); setEstado(VAZIO); setSinc('local'); setOferta(null);
   }, [modo]);
 
   const registrar = useCallback((rs: { id: string; nota: number }[]) => {
@@ -250,12 +269,10 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
   const concluirLicao = useCallback((id?: string) => {
     setEstado(e => {
       const h = hojeLocal();
-      let { dias, ultimo, recorde } = e.ofensiva;
-      if (ultimo !== h) { dias = ultimo === ontem() ? dias + 1 : 1; ultimo = h; }
-      recorde = Math.max(recorde, dias);
+      const dias = ofensivaAoConcluir(e), recorde = Math.max(e.ofensiva.recorde, dias);
       const diasFeitos = e.diasFeitos.includes(h) ? e.diasFeitos : [...e.diasFeitos, h].slice(-120);
       const feitas = id ? { ...e.feitas, [id]: (e.feitas[id] ?? 0) + 1 } : e.feitas;
-      return { ...e, feitas, ofensiva: { dias, ultimo, recorde }, diasFeitos };
+      return { ...e, feitas, ofensiva: { dias, ultimo: h, recorde }, diasFeitos };
     });
   }, []);
 
@@ -266,9 +283,9 @@ export function ProvedorEstado({ children }: { children: React.ReactNode }) {
   }, [concluirLicao]);
 
   const setLiberarTudo = useCallback((v: boolean) => setEstado(e => ({ ...e, liberarTudo: v })), []);
-  const zerar = useCallback(() => setEstado(e => ({ ...VAZIO, liberarTudo: e.liberarTudo, zeradoEm: Date.now() })), []);
+  const zerar = useCallback(() => setEstado(e => ({ ...VAZIO, liberarTudo: e.liberarTudo, ajustes: { falo: e.ajustes.falo, semRusso: e.ajustes.semRusso }, zeradoEm: Date.now() })), []);
 
-  return <Ctx.Provider value={{ estado, carregado, modo, sinc, avisoSessao, registrar, concluirLicao, mudar, fazer, setLiberarTudo, zerar, comecarConta, usarSemConta, sairConta }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ estado, carregado, modo, sinc, avisoSessao, registrar, concluirLicao, mudar, fazer, setLiberarTudo, zerar, comecarConta, usarSemConta, sairConta, oferta, responderOferta }}>{children}</Ctx.Provider>;
 }
 
 export function useEstado() {

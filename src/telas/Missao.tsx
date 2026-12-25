@@ -67,8 +67,9 @@ export function TelaMissao({ id }: { id: string }) {
     setMinha(false); setOps(false); setTorta(null); setFalhas(0);
     const x = m.passos[k];
     if (!x) {
+      fazer(`missao:${m.id}`);
       if (m.fim) await papo.dizer(g(m.fim), g(m.fimPt), voz);
-      if (papo.vivo.current) { fazer(`missao:${m.id}`); setFim(true); }
+      if (papo.vivo.current) setFim(true);
       return;
     }
     setI(k);
@@ -163,7 +164,7 @@ const LUGARES: [string, string][] = [['mercado', 'No mercado'], ['cafe', 'No caf
 export function TelaMissoes() {
   const { estado } = useEstado(), { voltar, ir } = useNav(), ms = missoes();
   return (
-    <Quadro titulo="Missões do dia a dia" sair={voltar}>
+    <Quadro titulo="Missões do dia a dia" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Você tem um objetivo e fala com quem atende. Errou? A pessoa entende outra coisa, e você conserta.</T>
       {LUGARES.map(([l, rot]) => <Lista key={l} titulo={rot} itens={ms.filter(m => m.lugar === l).map(m => ({ id: m.id, desde: m.desde, titulo: m.titulo, sub: m.objetivo, feito: !!estado.feito[`missao:${m.id}`], esquerda: <Rosto quem={quemAtende(m)} />, abrir: () => ir({ k: 'missao', id: m.id }) }))} />)}
     </Quadro>

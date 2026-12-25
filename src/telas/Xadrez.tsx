@@ -11,6 +11,7 @@ import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
+import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
 import { Quadro, TOM, type Rolagem } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -33,7 +34,7 @@ export function TelaXadrez() {
   const { estado } = useEstado(), { voltar, ir } = useNav(), ls = licoesXadrez();
   const pode = aberta(estado, 'a1u6');
   return (
-    <Quadro titulo="Xadrez em russo" sair={voltar}>
+    <Quadro titulo="Xadrez em russo" sair={voltar} guarda>
       <Pressable accessibilityRole="button" disabled={!pode} onPress={() => ir({ k: 'jogo' })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: raio.g, backgroundColor: cor.ambarEscuro, marginBottom: 22, opacity: !pode ? 0.5 : pressed ? 0.85 : 1 })}>
         <View style={{ width: 60, height: 60, borderRadius: 14, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center' }}><PecaX tipo="N" preta tam={54} /></View>
         <View style={{ flex: 1, gap: 2 }}><T v="sub">Jogar com a Gota</T><T v="mini" style={{ color: cor.texto }}>{pode ? 'Ela diz o lance em russo e você move a peça dela' : 'Abre depois da unidade dos números'}</T></View>
@@ -67,13 +68,7 @@ export function TelaLicaoX({ id }: { id: string }) {
   const [res, setRes] = useState<{ ok: boolean; porque?: string } | null>(null);
   useEffect(() => () => pararFala(), []);
   const p = ps[i];
-  if (!p) {
-    return (
-      <Quadro titulo={comAcento(l.titulo)} sair={voltar} fechar chaveTopo="fim" rodape={<Botao titulo="Terminar" onPress={() => { fazer(`xadrez:${l.id}`); voltar(); }} />}>
-        <View style={{ alignItems: 'center', gap: 12, paddingTop: 50 }}><Gota tam={120} humor="feliz" /><T v="titulo">{comAcento(l.titulo)}</T><T style={{ color: cor.mudo }}>Lição {l.n} de {licoesXadrez().length} feita</T></View>
-      </Quadro>
-    );
-  }
+  if (!p) return <Fim quadro={comAcento(l.titulo)} titulo={comAcento(l.titulo)} texto={`Lição ${l.n} de ${licoesXadrez().length} feita`} sair={voltar} guardar={() => fazer(`xadrez:${l.id}`)} />;
   const seguir = () => { setRes(null); setI(n => n + 1); };
   return (
     <Quadro
@@ -249,9 +244,10 @@ export function TelaJogo() {
   });
   const acaba = async (j: Jogo) => {
     const f = j.fim(); if (!f) return false;
+    fazer('xadrez:jogo');
     if (f === 'mate') { const venceu = j.vez !== eu; setFim({ t: venceu ? 'Você ganhou' : 'Ela ganhou', s: venceu ? 'Мат! Mate.' : 'Мат! Mate. Peça revanche.', venceu }); await falarAteOFim(venceu ? (fem ? 'Ты вы`играла!' : 'Ты вы`играл!') : 'Я вы`играла!', { quem: 'gota' }); }
     else { setFim({ t: FIM[f][0], s: FIM[f][1] }); await falarAteOFim('Ничья`!', { quem: 'gota' }); }
-    fazer('xadrez:jogo'); return true;
+    return true;
   };
   async function vezDela(j: Jogo) {
     const n = partida.current; setPensa(true); setVer(false); setErros(0);

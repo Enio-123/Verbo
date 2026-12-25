@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Switch, View } from 'react-native';
 import { ChevronRight, Flame } from 'lucide-react-native';
 import { apagarAlbum } from '../album';
@@ -13,9 +13,12 @@ import { contaTela } from '../ui/ProvedorTela';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
 import { Botao } from '../ui/Botao';
+import { Folha } from '../ui/Folha';
+import { usePosicao } from '../ui/posicao';
+import type { Rolagem } from '../ui/Quadro';
 import { ordemLicoes } from './Trilha';
 
-const caixa = { padding: 18, borderRadius: raio.m, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha } as const;
+const caixa = { padding: 18, borderRadius: raio.g, backgroundColor: cor.material, borderWidth: 1, borderColor: cor.linha } as const;
 
 function Alternar({ rot, sub, valor, mudar }: { rot: string; sub: string; valor: boolean; mudar: (v: boolean) => void }) {
   return (
@@ -27,7 +30,7 @@ function Alternar({ rot, sub, valor, mudar }: { rot: string; sub: string; valor:
 }
 
 export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
-  const { estado, setLiberarTudo, zerar, modo, sinc, sairConta, mudar } = useEstado(), { ir } = useNav();
+  const { estado, setLiberarTudo, zerar, modo, sinc, sairConta, mudar } = useEstado(), { ir } = useNav(), sv = useRef<Rolagem>(null), posicao = usePosicao('perfil', sv);
   const [confirmar, setConfirmar] = useState(false);
   const [baixado, setBaixado] = useState<boolean | null>(null);
   const [baixando, setBaixando] = useState(false);
@@ -41,13 +44,13 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
   const proxima = melhor && historias().find(h => h.id === melhor.id), tot = totalLemas(), tela = useMemo(() => contaTela(estado), [estado.feitas]);
 
   return (
-    <ScrollView contentContainerStyle={{ paddingTop: topo + 16, paddingBottom: baixo + 24, paddingHorizontal: 20, gap: 14 }}>
+    <ScrollView ref={sv} {...posicao} contentContainerStyle={{ paddingTop: topo + 16, paddingBottom: baixo + 24, paddingHorizontal: 20, gap: 14 }}>
       <T v="titulo">Seu progresso</T>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={[caixa, { flex: 1 }]}>
           <T v="mini">Ofensiva</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Flame size={24} color={cor.ambar} fill={of ? cor.ambar : 'transparent'} />
+            <Flame size={24} color={of ? cor.ambar : cor.fraco} fill={of ? cor.ambar : 'transparent'} />
             <T style={{ fontFamily: fonte.b, fontSize: 30, lineHeight: 38 }}>{of}</T>
           </View>
           <T v="mini">recorde {estado.ofensiva.recorde}</T>
@@ -119,7 +122,13 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
         )}
       </View>
       <Pressable accessibilityRole="button" onPress={() => ir({ k: 'creditos' })} style={{ ...caixa, flexDirection: 'row', alignItems: 'center' }}><T v="rotulo" style={{ flex: 1 }}>Créditos</T><ChevronRight size={20} color={cor.fraco} /></Pressable>
-      <Botao tipo={confirmar ? 'errado' : 'secundario'} titulo={confirmar ? 'Toque de novo para apagar tudo' : 'Apagar progresso deste aparelho'} onPress={() => { if (confirmar) { zerar(); apagarAlbum(); setConfirmar(false); } else setConfirmar(true); }} />
+      <Botao tipo="secundario" titulo="Apagar todo o progresso" onPress={() => setConfirmar(true)} />
+      <Folha aberta={confirmar} fechar={() => setConfirmar(false)}>
+        <T v="sub" style={{ fontFamily: fonte.b, fontSize: 22 }}>Apagar todo o progresso?</T>
+        <T style={{ color: cor.mudo }}>{`Somem as lições, a revisão, a ofensiva e as fotos da câmera. ${modo?.tipo === 'conta' ? `Vale pra conta inteira de ${modo.sessao.nome}, neste e em qualquer outro celular. ` : ''}Não dá pra desfazer.`}</T>
+        <Botao titulo="Cancelar" onPress={() => setConfirmar(false)} />
+        <Botao tipo="errado" titulo="Apagar tudo" onPress={() => { zerar(); apagarAlbum(); setConfirmar(false); }} />
+      </Folha>
     </ScrollView>
   );
 }

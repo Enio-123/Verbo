@@ -1,7 +1,8 @@
 // Tocador de faixas longas: aula do fone, rádio e canções. Pode seguir tocando com a tela apagada.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
-import { modoDeAudio, parar } from './tocar';
+import { pararFala } from '../voz';
+import { modoDeAudio } from './tocar';
 
 export type Som = { pronto: boolean; tocando: boolean; pos: number; ms: number; acabou: boolean; tocar: () => void; pausar: () => void; ir: (ms: number) => void; velocidade: (v: number) => void };
 
@@ -12,7 +13,7 @@ export function useSom(uri: string | null, ms: number, op: { titulo: string; sub
   useEffect(() => {
     if (!uri) return;
     let vivo = true;
-    parar();
+    pararFala();
     const p = createAudioPlayer({ uri }, { updateInterval: 250 });
     player.current = p; setPos(0); setAcabou(false);
     let ultima = -1000, fim = false;
@@ -30,6 +31,7 @@ export function useSom(uri: string | null, ms: number, op: { titulo: string; sub
   }, [uri]);
   const tocar = useCallback(async () => {
     const p = player.current; if (!p) return;
+    pararFala(); // um verso falado não toca por cima da música
     await modoDeAudio(true);
     if (player.current !== p) return;
     if (p.currentTime * 1000 >= ms - 350) await p.seekTo(0).catch(() => {});

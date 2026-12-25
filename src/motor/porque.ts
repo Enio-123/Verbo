@@ -12,6 +12,12 @@ export const PAPEL: Record<Papel, { nome: string; caso: string }> = {
   d: { nome: 'pra quem', caso: 'dativo' },
   c: { nome: 'com quem, com quê', caso: 'instrumental' },
 };
+const GLOSA = [...Object.values(PAPEL), { nome: 'a areia, ação que corre', caso: 'imperfectivo' }, { nome: 'a pedra, ação que acabou', caso: 'perfectivo' }];
+/** O nome que a gramática usa vem junto do nome que o app usa: "genitivo (de quem, de quê)". Só na primeira vez. */
+export const glosarCasos = (s: string) => GLOSA.reduce((x, { nome, caso }) => x.replace(new RegExp(`\\b${caso}\\b`, 'i'), (m, i: number) => {
+  const antes = x.slice(0, i);
+  return antes.split('(').length > antes.split(')').length ? `${m}, "${nome}"` : `${m} (${nome})`;
+}), s);
 export const ORDEM_PAPEL: Papel[] = ['q', 'g', 'd', 'r', 'c', 'o']; // ordem das formas no dicionário
 const PESSOA = ['', 'eu (я)', 'você (ты)', 'ele ou ela (он, она`)', 'nós (мы)', 'vocês, o senhor (вы)', 'eles (они`)'];
 

@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { FlatList, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Check, GraduationCap, Lightbulb, Lock, Star } from 'lucide-react-native';
 import { curso } from '../curso';
@@ -8,6 +8,7 @@ import { KM_TOTAL, kmAte, paradaDe } from '../conteudo/transiberiana';
 import { metodoDe } from '../metodo';
 import { licoesDaUnidade, regraId, type Ex } from '../motor/gerador';
 import { partesFeitas, PASSA } from '../motor/notas';
+import { glosarCasos } from '../motor/porque';
 import { provaAberta } from '../motor/prova';
 import { ineditasLivres, META_REGRA, regraDe, unidadeAtual, unidadeFeita } from '../motor/progresso';
 import { comAcento, embaralhar } from '../motor/texto';
@@ -111,15 +112,34 @@ const Parada = React.memo(function Parada({ u, estado, proxima, abrir, verRegra 
   );
 });
 
-export function Trilha({ abrir, topo, baixo }: { abrir: Abrir; topo: number; baixo: number }) {
-  const { estado } = useEstado(), { ir } = useNav();
+/** A parada em que a pessoa mexeu por último. Na volta a trilha abre nela, a não ser que ela já tenha terminado. */
+let mexida = '';
+/** Do começo do cartão da parada até o meio da lição n, na tela. */
+const ateLicao = (n: number) => 126 + 80 * n;
+
+export function Trilha({ abrir: abrirLicao, topo, baixo }: { abrir: Abrir; topo: number; baixo: number }) {
+  const { estado } = useEstado(), { ir } = useNav(), { height } = useWindowDimensions();
+  const abrir = useCallback<Abrir>((u, n) => { mexida = u.id; abrirLicao(u, n); }, [abrirLicao]);
   const proxima = ordemLicoes().find(id => !estado.feitas[id]);
   const aqui = unidadeAtual(estado), uProx = proxima ? curso.findIndex(u => u.id === proxima.split('#')[0]) : curso.length - 1;
-  const [nivel, setNivel] = useState<string>(() => curso[uProx].nivel);
+  const [alvo] = useState(() => { const i = curso.findIndex(u => u.id === mexida); return i >= 0 && !unidadeFeita(estado, curso[i]) ? i : uProx; });
+  const [nivel, setNivel] = useState<string>(() => curso[alvo].nivel);
   const [regra, setRegra] = useState<Unidade | null>(null);
   const [mostrar, setMostrar] = useState(false);
   const lista = useRef<FlatList<Unidade>>(null);
   const us = useMemo(() => curso.filter(u => u.nivel === nivel), [nivel]);
+  // abre na lição da vez, e não no topo do nível
+  const doNivel = curso[alvo].nivel === nivel ? alvo : curso[uProx].nivel === nivel ? uProx : -1, vai = Math.max(0, us.indexOf(curso[doNivel]));
+  const nVez = doNivel < 0 ? 0 : Math.max(0, Array.from({ length: licoesDaUnidade(us[vai]) }, (_, n) => n).findIndex(n => !estado.feitas[`${us[vai].id}#${n}`])), rolar = vai > 0 || nVez > 1;
+  const [posto, setPosto] = useState(''), falhou = useRef(false), tentativas = useRef(0);
+  const irNaVez = () => lista.current?.scrollToIndex({ index: vai, viewOffset: height * 0.45 - ateLicao(nVez), animated: true });
+  const chegar = () => {
+    if (posto === nivel) return;
+    falhou.current = false;
+    if (rolar) lista.current?.scrollToIndex({ index: vai, viewOffset: height * 0.45 - ateLicao(nVez), animated: false });
+    // a parada ainda não foi medida: espera a próxima medida
+    if (falhou.current && tentativas.current++ < 12) setTimeout(chegar, 30); else setPosto(nivel);
+  };
   const primeira = curso.indexOf(us[0]), feitasNivel = us.filter(u => unidadeFeita(estado, u)).length, parada = paradaDe(curso[aqui].id), km = kmAte(aqui);
   const m = regra ? metodoDe(regra.id) : undefined, r = regra ? regraDe(estado, regra.id) : undefined, sabe = !!(r && (r.dec || r.acesa)) || mostrar;
   const p = estado.provas[nivel];
@@ -132,16 +152,16 @@ export function Trilha({ abrir, topo, baixo }: { abrir: Abrir; topo: number; bai
         <T v="mini">{km ? `${km.toLocaleString('pt-BR')} de ${KM_TOTAL.toLocaleString('pt-BR')} km` : `${KM_TOTAL.toLocaleString('pt-BR')} km pela frente`}</T>
       </View>
       <Linha us={us} feitas={feitasNivel} atual={uProx - primeira} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+      <View style={{ flexDirection: 'row', gap: 5 }}>
         {NIVEIS.map(n => {
           const on = n === nivel, tudo = curso.filter(u => u.nivel === n).every(u => unidadeFeita(estado, u));
           return (
-            <Pressable key={n} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={NIVEL_TXT[n]} onPress={() => { setNivel(n); lista.current?.scrollToOffset({ offset: 0, animated: false }); }} style={{ height: 44, paddingHorizontal: 18, borderRadius: raio.total, justifyContent: 'center', borderWidth: 1, borderColor: on ? cor.ambar : cor.linha, backgroundColor: on ? 'rgba(255,176,32,0.14)' : cor.material }}>
+            <Pressable key={n} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={NIVEL_TXT[n]} onPress={() => (on ? rolar && irNaVez() : setNivel(n))} style={{ height: 44, flexGrow: 1, paddingHorizontal: 8, alignItems: 'center', borderRadius: raio.total, justifyContent: 'center', borderWidth: 1, borderColor: on ? cor.ambar : cor.linha, backgroundColor: on ? 'rgba(255,176,32,0.14)' : cor.material }}>
               <T style={{ fontFamily: fonte.s, fontSize: 15, color: on ? cor.ambar : tudo ? cor.texto : cor.mudo }}>{n}</T>
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
       <T v="mini">{NIVEL_TXT[nivel]}: {feitasNivel} de {us.length} paradas</T>
     </View>
   );
@@ -163,10 +183,12 @@ export function Trilha({ abrir, topo, baixo }: { abrir: Abrir; topo: number; bai
   return (
     <>
       <FlatList
-        ref={lista} data={us} keyExtractor={u => u.id} extraData={estado}
+        key={nivel} ref={lista} data={us} keyExtractor={u => u.id} extraData={estado}
+        onContentSizeChange={chegar} onScrollToIndexFailed={() => { falhou.current = true; }}
+        style={{ opacity: !rolar || posto === nivel ? 1 : 0 }}
         renderItem={({ item }) => <Parada u={item} estado={estado} proxima={proxima} abrir={abrir} verRegra={u => { setMostrar(false); setRegra(u); }} />}
         ListHeaderComponent={cabeca} ListFooterComponent={pe ?? undefined}
-        initialNumToRender={4} maxToRenderPerBatch={4} windowSize={7}
+        initialNumToRender={Math.max(4, vai + 2)} maxToRenderPerBatch={4} windowSize={7}
         contentContainerStyle={{ paddingTop: topo + 16, paddingBottom: baixo + 24, paddingHorizontal: 20 }}
       />
       <Folha aberta={!!regra} fechar={() => setRegra(null)}>
@@ -177,13 +199,13 @@ export function Trilha({ abrir, topo, baixo }: { abrir: Abrir; topo: number; bai
             <View style={{ gap: 2 }}><T v="mini" style={{ color: cor.ambar, fontFamily: fonte.s }}>Você já faz isso em português</T><T>{comAcento(m.ponte)}</T></View>
           </> : m ? <T style={{ color: cor.mudo }}>Esta regra você descobre por conta própria, no primeiro exercício da parada.</T> : null}
           {m ? <View style={{ gap: 6 }}><Pontos uid={regra.id} /><T v="mini">{r?.acesa ? 'Regra acesa: você acertou três frases que nunca tinha visto.' : 'Acende depois de três acertos em frases que você nunca viu.'}</T></View> : null}
-          {sabe || !m ? <T style={{ color: cor.mudo }}>{comAcento(regra.dica)}</T> : null}
+          {sabe || !m ? <T style={{ color: cor.mudo }}>{comAcento(glosarCasos(regra.dica))}</T> : null}
           {regra.letras ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {regra.letras.map(l => <Pressable key={l.l} accessibilityRole="button" accessibilityLabel={`Ouvir ${l.l}`} onPress={() => falar(l.ex)} style={{ paddingHorizontal: 12, height: 40, borderRadius: raio.p, backgroundColor: cor.materialForte, justifyContent: 'center' }}><T style={{ fontFamily: fonte.s, fontSize: 15 }}>{l.l} = {l.som}</T></Pressable>)}
             </View>
           ) : null}
-          {m && sabe ? <Botao titulo="Treinar a regra" onPress={() => { const u = regra; setRegra(null); ir({ k: 'licao', titulo: u.titulo, ex: treinoDaRegra(estado, u), atividade: 'regra' }); }} />
+          {m && sabe ? <Botao titulo="Treinar a regra" onPress={() => { const u = regra; mexida = u.id; setRegra(null); ir({ k: 'licao', titulo: u.titulo, ex: treinoDaRegra(estado, u), atividade: 'regra' }); }} />
             : m ? <Botao tipo="secundario" titulo="Mostrar agora" onPress={() => setMostrar(true)} /> : null}
         </> : null}
       </Folha>

@@ -12,6 +12,7 @@ import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
+import { Fim } from '../ui/Fim';
 import { Caderno } from '../ui/Caderno';
 import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
@@ -55,10 +56,10 @@ const ONDE = { bilhete: 'Bilhete', quadro: 'Quadro do café', receita: 'Receita'
 
 export function TelaMao() {
   const { estado, fazer } = useEstado(), { voltar } = useNav(), [s, setS] = useState<Sessao | null>(null);
-  if (s) return <Treino s={s} sair={() => setS(null)} aoFim={() => { fazer(`mao:${s.id}`); setS(null); }} />;
+  if (s) return <Treino s={s} sair={() => setS(null)} aoFim={() => fazer(`mao:${s.id}`)} />;
   const feito = (id: string) => !!estado.feito[`mao:${id}`];
   return (
-    <Quadro titulo="Letra de mão" sair={voltar}>
+    <Quadro titulo="Letra de mão" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Russo escrito à mão é quase outro alfabeto: т parece m, д parece g. Aqui você lê e escreve com o dedo.</T>
       <Lista titulo="Letras" itens={alfabeto.map(u => { const cs = u.letras!.map(l => l.l.toLowerCase()); return { id: u.id, desde: u.id, titulo: cs.join('  '), sub: `${cs.length} letras`, feito: feito(`letras-${u.id}`), abrir: () => setS(sessaoDeLetras(u.id)) }; })} />
       <Lista titulo="Palavras" itens={grupos.map((g, i) => ({ id: `p${i}`, desde: g[g.length - 1].desde, titulo: g.map(w => semAcento(w.ru)).join(', '), feito: feito(`p${i}`), abrir: () => setS(sessaoDePalavras(`p${i}`, g)) }))} />
@@ -72,7 +73,7 @@ function Treino({ s, sair, aoFim }: { s: Sessao; sair: () => void; aoFim: () => 
   const p = s.passos[i];
   useEffect(() => () => pararFala(), []);
   const responder = (ok: boolean, txt: string, sub?: string) => { Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {}); setRes({ ok, txt, sub }); };
-  if (!p) return <Quadro titulo={s.titulo} sair={sair} fechar rodape={<Botao titulo="Terminar" onPress={aoFim} />}><View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}><Gota tam={130} humor="feliz" /><T v="titulo">Pronto</T><T style={{ color: cor.mudo, textAlign: 'center' }}>Sua mão já sabe esse caminho. Amanhã tente de novo sem olhar o modelo.</T></View></Quadro>;
+  if (!p) return <Fim quadro={s.titulo} texto="Sua mão já sabe esse caminho. Amanhã tente de novo sem olhar o modelo." sair={sair} guardar={aoFim} />;
   const seguir = () => { setRes(null); setI(n => n + 1); };
   if (p.t === 'escreve') return <Escrever key={i} p={p} progresso={i / s.passos.length} sair={sair} seguir={seguir} />;
   return (

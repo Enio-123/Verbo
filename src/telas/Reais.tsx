@@ -16,7 +16,7 @@ import { Lista } from './Lista';
 export function TelaReais() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
-    <Quadro titulo="Gente de verdade" sair={voltar}>
+    <Quadro titulo="Gente de verdade" sair={voltar} guarda>
       <T tela style={{ color: cor.mudo, marginBottom: 18 }}>Frases na voz da {PESSOAS.ana} e do {PESSOAS.dmi}, tiradas de vídeos deles. Ouça no ritmo normal, depois devagar.</T>
       <Lista itens={gruposReais.map(g => {
         const treinadas = g.itens.filter((_, i) => estado.cartoes[`re:${g.id}.${i}`]).length;

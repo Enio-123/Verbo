@@ -28,9 +28,10 @@ export function Pares({ ex, onAuto }: PropsEx<Extract<Ex, { t: 'pares' }>>) {
       }
     } else {
       errados.current.add(na); errados.current.add(nb);
-      setErroPar([na, nb]);
+      const par: [number, number] = [na, nb];
+      setErroPar(par); setA(null); setB(null);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      setTimeout(() => { setErroPar(null); setA(null); setB(null); }, 450);
+      setTimeout(() => setErroPar(e => (e === par ? null : e)), 450);
     }
   }
 

@@ -13,6 +13,7 @@ import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
+import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
 import { Melodia } from '../ui/Melodia';
 import { Quadro, TOM } from '../ui/Quadro';
@@ -37,11 +38,11 @@ const treinos = {
 export function TelaCurva() {
   const { estado, fazer } = useEstado(), { voltar } = useNav(), [t, setT] = useState<Treino | 'ouvido' | null>(null);
   const todos = useMemo(() => [...treinos.pares, ...treinos.palavra, ...treinos.foco], []);
-  if (t === 'ouvido') return <SoDeOuvido sair={() => setT(null)} aoFim={() => { fazer('curva:ouvido'); setT(null); }} />;
+  if (t === 'ouvido') return <SoDeOuvido sair={() => setT(null)} aoFim={() => fazer('curva:ouvido')} />;
   if (t) { const livres = todos.filter(x => aberta(estado, x.desde)), i = livres.findIndex(x => x.id === t.id); return <Dizer key={t.id} t={t} sair={() => setT(null)} aoAcertar={() => fazer(`curva:${t.id}`)} proxima={livres[i + 1] ? () => setT(livres[i + 1]) : undefined} />; }
   const item = (x: Treino) => ({ id: x.id, desde: x.desde, titulo: x.titulo, sub: x.jeitos[0].pt, traducao: true, feito: !!estado.feito[`curva:${x.id}`], abrir: () => setT(x) });
   return (
-    <Quadro titulo="Desenho da voz" sair={voltar}>
+    <Quadro titulo="Desenho da voz" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Em russo, a pergunta e a afirmação têm as mesmas palavras. Só a melodia muda. O app desenha a sua voz em cima da certa.</T>
       <Lista titulo="Só de ouvido" itens={[{ id: 'ouvido', desde: 'a1u1', titulo: 'Afirmou ou perguntou?', sub: 'Dez falas, sem ler nada', feito: !!estado.feito['curva:ouvido'], abrir: () => setT('ouvido') }]} />
       <Lista titulo="Afirmar e perguntar" itens={treinos.pares.map(item)} />
@@ -135,7 +136,7 @@ function SoDeOuvido({ sair, aoFim }: { sair: () => void; aoFim: () => void }) {
   const tocar = () => { setMs(0); falar(`curva ${c.k}`, { aoTempo: setMs, aoFim: () => setMs(-1) }); };
   useEffect(() => { if (!c) return; const q = setTimeout(tocar, 400); return () => clearTimeout(q); }, [i]);
   useEffect(() => () => pararFala(), []);
-  if (!c) return <Quadro titulo="Só de ouvido" sair={sair} fechar rodape={<Botao titulo="Terminar" onPress={aoFim} />}><View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}><Gota tam={130} humor={certas >= 8 ? 'feliz' : 'normal'} /><T v="titulo">{certas} de {lista.length}</T><T style={{ color: cor.mudo, textAlign: 'center' }}>{certas >= 8 ? 'Você já pega a pergunta só pela melodia.' : 'Escute onde a voz sobe. É ali que está a pergunta.'}</T></View></Quadro>;
+  if (!c) return <Fim quadro="Só de ouvido" titulo={`${certas} de ${lista.length}`} humor={certas >= 8 ? 'feliz' : 'normal'} texto={certas >= 8 ? 'Você já pega a pergunta só pela melodia.' : 'Escute onde a voz sobe. É ali que está a pergunta.'} sair={sair} guardar={aoFim} />;
   const ok = sel === c.certa, responder = (o: string) => { setSel(o); if (o === c.certa) setCertas(n => n + 1); Haptics.notificationAsync(o === c.certa ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {}); if (c.resposta) falar(c.resposta); };
   return (
     <Quadro sair={sair} fechar progresso={i / lista.length} chaveTopo={i} tomRodape={sel ? (ok ? TOM.certo : TOM.errado) : undefined}

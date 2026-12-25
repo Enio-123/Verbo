@@ -179,7 +179,7 @@ export const b2: Unidade[] = [
   },
   {
     id: 'b2u5', nivel: 'B2', titulo: 'Regência verbal',
-    dica: 'Muitos verbos pedem uma preposição ou um caso diferente do português, então decore em bloco: зави`сеть от + genitivo (depender de), отказа`ться от + genitivo (recusar, desistir de), благодари`ть за + acusativo (agradecer por), интересова`ться + instrumental, sem preposição (interessar-se por), жа`ловаться на + acusativo (reclamar de), сомнева`ться в + preposicional (duvidar de). Ex.: Я интересу`юсь исто`рией. Всё зави`сит от тебя`.',
+    dica: 'Muitos verbos pedem uma preposição ou um caso diferente do português, então decore em bloco: зави`сеть от + genitivo (depender de), отказа`ться от + genitivo (recusar, desistir de), благодари`ть за + acusativo (agradecer por), интересова`ться + instrumental, sem preposição (interessar-se por), жа`ловаться на + acusativo (reclamar de), сомнева`ться в + prepositivo (duvidar de). Ex.: Я интересу`юсь исто`рией. Всё зави`сит от тебя`.',
     palavras: [
       { ru: 'зави`сеть от', pt: 'depender de' },
       { ru: 'отказа`ться от', pt: 'desistir de (recusar)' },

@@ -12,6 +12,7 @@ import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, raio } from '../theme';
 import { Botao } from '../ui/Botao';
+import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
 import { Quadro, TOM } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
@@ -28,10 +29,10 @@ const grupos = <X extends { desde: string }>(l: X[]) => [...new Set(l.map(x => x
 
 export function TelaOrdens() {
   const { estado, fazer } = useEstado(), { voltar } = useNav(), [t, setT] = useState<{ onde: 'sala' | 'corpo'; desde: string } | null>(null);
-  if (t) { const fim = () => { fazer(`ordens:${t.onde}:${t.desde}`); setT(null); }; return t.onde === 'sala' ? <NaSala desde={t.desde} sair={() => setT(null)} aoFim={fim} /> : <ComCorpo desde={t.desde} sair={() => setT(null)} aoFim={fim} />; }
+  if (t) { const fim = () => fazer(`ordens:${t.onde}:${t.desde}`); return t.onde === 'sala' ? <NaSala desde={t.desde} sair={() => setT(null)} aoFim={fim} /> : <ComCorpo desde={t.desde} sair={() => setT(null)} aoFim={fim} />; }
   const item = (onde: 'sala' | 'corpo', d: string, n: [string, string]) => ({ id: d, desde: d, titulo: n[0], sub: n[1], feito: !!estado.feito[`ordens:${onde}:${d}`], abrir: () => setT({ onde, desde: d }) });
   return (
-    <Quadro titulo="Ela manda, você faz" sair={voltar}>
+    <Quadro titulo="Ela manda, você faz" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Você ouve a ordem em russo e faz. Se entendeu errado o final ou a palavrinha, a coisa vai parar no lugar errado.</T>
       <Lista titulo="Na sala" itens={grupos(ordensSala()).map(d => item('sala', d, NOMES_SALA[d]))} />
       <Lista titulo="Com o corpo" itens={grupos(ordensCorpo()).map(d => item('corpo', d, NOMES_CORPO[d]))} />
@@ -40,7 +41,6 @@ export function TelaOrdens() {
 }
 
 const Som = ({ ru, tam = 56 }: { ru: string; tam?: number }) => <Pressable accessibilityRole="button" accessibilityLabel="Ouvir a ordem" onPress={() => falar(ru, { quem: 'gota' })} style={({ pressed }) => ({ width: tam, height: tam, borderRadius: tam * 0.34, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={tam * 0.46} color={cor.ambarTexto} strokeWidth={2.3} /></Pressable>;
-const Fim = ({ txt, sair, aoFim }: { txt: string; sair: () => void; aoFim: () => void }) => <Quadro titulo="Ela manda, você faz" sair={sair} fechar rodape={<Botao titulo="Terminar" onPress={aoFim} />}><View style={{ alignItems: 'center', gap: 14, paddingTop: 60 }}><Gota tam={130} humor="feliz" /><T v="titulo">Pronto</T><T style={{ color: cor.mudo, textAlign: 'center' }}>{txt}</T></View></Quadro>;
 function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim: () => void }) {
   const { width } = useWindowDimensions(), largura = Math.min(width - 32, 440);
   const lista = useMemo(() => embaralhar(ordensSala().filter(o => o.desde === desde)).slice(0, 8), []), [i, setI] = useState(0), o: Ordem | undefined = lista[i];
@@ -52,8 +52,10 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
     setPos(p => { const q = { ...p }; for (const b of bandeja) delete q[b]; const resto = Object.keys(q); for (const r of resto.slice(0, Math.max(0, resto.length - 3))) delete q[r]; if (o.passos.some(x => x[1] === 'livro')) q.livro = 'mesa'; if (o.passos.some(x => x[1] === 'gorro')) q.gorro = 'cadeira'; return q; });
     setFeitos({}); setMao(null); setVer(false); setRes(null); setErros(0); setAviso(''); const t = setTimeout(() => falar(o.ru, { quem: 'gota' }), 450); return () => clearTimeout(t);
   }, [i]);
+  const resposta = useRef<ReturnType<typeof setTimeout> | null>(null), calar = () => { if (resposta.current) clearTimeout(resposta.current); };
+  useEffect(() => calar, [i]);
   useEffect(() => () => pararFala(), []);
-  if (!o) return <Fim txt="Você entendeu pra onde vai cada coisa sem passar pelo português." sair={sair} aoFim={aoFim} />;
+  if (!o) return <Fim quadro="Ela manda, você faz" texto="Você entendeu pra onde vai cada coisa sem passar pelo português." sair={sair} guardar={aoFim} />;
   const faltam = o.passos.filter(p => !feitos[p[0]]);
   const colocar = (l: string) => {
     if (res) return; if (!mao) { setAviso('Primeiro toque na coisa que ela pediu.'); return; }
@@ -61,10 +63,10 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
     if (Object.keys(novos).length < o.passos.length) return;
     const ok = o.passos.every(p => novos[p[0]] === p[1]); setRes(ok ? 'ok' : 'erro'); Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
     if (!ok) { setErros(n => n + 1); setVer(true); }
-    const mostra = ok ? o.passos[0] : (Object.entries(novos).find(([a, b]) => !o.passos.some(p => p[0] === a && p[1] === b)) as [string, string]); setTimeout(() => falar(ondeFicou(mostra[0], mostra[1]), { quem: 'gota' }), 350);
+    const mostra = ok ? o.passos[0] : (Object.entries(novos).find(([a, b]) => !o.passos.some(p => p[0] === a && p[1] === b)) as [string, string]); resposta.current = setTimeout(() => falar(ondeFicou(mostra[0], mostra[1]), { quem: 'gota' }), 350);
   };
   const errado = res === 'erro' ? (Object.entries(feitos).find(([a, b]) => !o.passos.some(p => p[0] === a && p[1] === b)) as [string, string]) : null, pediu = errado ? o.passos.find(p => p[0] === errado[0]) : undefined;
-  const denovo = () => { setPos(p => { const q = { ...p }; for (const x of Object.keys(feitos)) delete q[x]; return q; }); setFeitos({}); setRes(null); setMao(null); falar(o.ru, { quem: 'gota' }); };
+  const denovo = () => { calar(); setPos(p => { const q = { ...p }; for (const x of Object.keys(feitos)) delete q[x]; return q; }); setFeitos({}); setRes(null); setMao(null); falar(o.ru, { quem: 'gota' }); };
   const acesos: Record<string, string> = {}; if (res === 'ok') for (const p of o.passos) acesos[p[1]] = cor.certo; if (errado) { acesos[errado[1]] = cor.errado; for (const p of o.passos) if (erros > 1 || p[0] === errado[0]) acesos[p[1]] = cor.certo; }
   const vai = (l: string) => (DENTRO[l] ? { livro: 'в кни`гу', gorro: 'в ша`пку' }[l]! : lugar(l).vai);
   return (
@@ -117,7 +119,7 @@ function ComCorpo({ desde, sair, aoFim }: { desde: string; sair: () => void; aoF
   useEffect(() => () => pararFala(), []);
   const ops = useMemo(() => { if (!o) return []; const outras = embaralhar(ordensCorpo().filter(x => x.desde === desde && x.pt !== o.pt).map(x => x.pt)); return embaralhar([o.pt, ...(o.erradas.length ? o.erradas : outras.slice(0, 2))]); }, [i]);
   if (i < 0) return <Quadro titulo="Ela manda, você faz" sair={sair} fechar rodape={<Botao titulo="Começar" onPress={() => setI(0)} />}><View style={{ alignItems: 'center', gap: 16, paddingTop: 40 }}><Gota tam={130} /><T v="sub" style={{ textAlign: 'center' }}>Fique de pé, com o celular na mão</T><T style={{ color: cor.mudo, textAlign: 'center' }}>Abra um espaço em volta, longe de escada e de quina. Segure firme o celular. Se não puder fazer algum movimento, toque em «Já fiz» e responda o que ela mandou.</T></View></Quadro>;
-  if (!o) return <Fim txt="Seu corpo entendeu russo antes de você traduzir." sair={sair} aoFim={aoFim} />;
+  if (!o) return <Fim quadro="Ela manda, você faz" texto="Seu corpo entendeu russo antes de você traduzir." sair={sair} guardar={aoFim} />;
   const mede = !!o.sensor && tem, r = 74, c = 2 * Math.PI * r, acabou = fase === 'certo' || fase === 'errado';
   return (
     <Quadro

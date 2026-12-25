@@ -26,7 +26,7 @@ const NOME = { N: 'Ни`на', P: 'Па`вел' } as const;
 export function TelaRadio() {
   const { estado } = useEstado(), { voltar, ir } = useNav();
   return (
-    <Quadro titulo="Rádio da Gota" sair={voltar}>
+    <Quadro titulo="Rádio da Gota" sair={voltar} guarda>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 22 }}>
         <View style={{ flexDirection: 'row' }}><Rosto quem="nina" tam={58} /><View style={{ marginLeft: -14 }}><Rosto quem="pavel" tam={58} /></View></View>
         <T style={{ flex: 1, color: cor.mudo }}>Nina e Pavel se conhecem no trem de Moscou a Vladivostok. Ouça primeiro, sem texto, e depois responda.</T>
@@ -63,7 +63,7 @@ export function TelaEpisodio({ id }: { id: string }) {
   const e = episodios().find(x => x.id === id)!, { voltar } = useNav(), { fazer } = useEstado();
   const [faixa, setFaixa] = useState<Faixa | null>(null), [falhou, setFalhou] = useState(false);
   const [fase, setFase] = useState<'ouvir' | 'texto' | 'fim' | number>('ouvir');
-  const [ouviu, setOuviu] = useState(false), [certas, setCertas] = useState(0), [resp, setResp] = useState<boolean | null>(null);
+  const [ouviu, setOuviu] = useState(false), [certas, setCertas] = useState(0), [resp, setResp] = useState<boolean | null>(null), [respondeu, setRespondeu] = useState(false);
   const [ponto, setPonto] = useState<Ponto>({ l: -1, w: -1 }), [trad, setTrad] = useState(false), [vel, setVel] = useState(1);
   const sv = useRef<Rolagem>(null), ys = useRef<number[]>([]), base = useRef(0);
   const { partes, onde } = useMemo(() => {
@@ -81,19 +81,19 @@ export function TelaEpisodio({ id }: { id: string }) {
     aoTempo: ms => { const p = acharPonto(trechos, ms); if (p.l !== ref.current.l || p.w !== ref.current.w) { if (p.l !== ref.current.l && p.l >= 0) sv.current?.scrollTo({ y: Math.max(0, base.current + (ys.current[p.l] ?? 0) - 150), animated: true }); ref.current = p; setPonto(p); } },
     aoFim: () => setOuviu(true),
   });
-  const feito = () => { fazer(`radio:${e.id}`); voltar(); };
+  useEffect(() => { if (respondeu) fazer(`radio:${e.id}`); }, [respondeu]);
   const velocidade = () => { const v = vel === 1 ? 0.8 : 1; setVel(v); som.velocidade(v); };
   if (typeof fase === 'number') {
     const p = e.perguntas[fase];
     return (
-      <Quadro sair={voltar} fechar progresso={(fase + (resp === null ? 0 : 1)) / e.perguntas.length} chaveTopo={fase} tomRodape={resp === null ? undefined : resp ? TOM.certo : TOM.errado} rodape={<View style={{ gap: 10 }}>{resp === null ? null : <T tela v="sub" style={{ color: resp ? cor.certo : cor.errado }}>{resp ? 'Isso' : `Era: ${p.op[0]}`}</T>}<Botao titulo="Continuar" desativado={resp === null} tipo={resp === null ? 'principal' : resp ? 'certo' : 'errado'} onPress={() => { setResp(null); setFase(fase + 1 < e.perguntas.length ? fase + 1 : 'fim'); }} /></View>}>
+      <Quadro sair={voltar} fechar progresso={(fase + (resp === null ? 0 : 1)) / e.perguntas.length} chaveTopo={fase} tomRodape={resp === null ? undefined : resp ? TOM.certo : TOM.errado} rodape={<View style={{ gap: 10 }}>{resp === null ? null : <T tela v="sub" style={{ color: resp ? cor.certo : cor.errado }}>{resp ? 'Isso' : `Era: ${p.op[0]}`}</T>}<Botao titulo="Continuar" desativado={resp === null} tipo={resp === null ? 'principal' : resp ? 'certo' : 'errado'} onPress={() => { setResp(null); if (fase + 1 < e.perguntas.length) { setFase(fase + 1); return; } setRespondeu(true); setFase('fim'); }} /></View>}>
         <Pergunta key={fase} q={p.q} op={p.op} aoResponder={ok => { setResp(ok); if (ok) setCertas(c => c + 1); }} />
       </Quadro>
     );
   }
   if (fase === 'texto') {
     return (
-      <Quadro titulo={comAcento(e.titulo)} sair={() => { som.pausar(); setFase(ouviu ? 'fim' : 'ouvir'); }} rolagem={sv} direita={<View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}><BotaoVel v={vel} aoMudar={velocidade} /><BotaoTrad on={trad} aoMudar={() => setTrad(t => !t)} /></View>} rodape={<Tocador som={som} compacto />}>
+      <Quadro titulo={comAcento(e.titulo)} sair={() => { som.pausar(); setFase(respondeu ? 'fim' : 'ouvir'); }} rolagem={sv} direita={<View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}><BotaoVel v={vel} aoMudar={velocidade} /><BotaoTrad on={trad} aoMudar={() => setTrad(t => !t)} /></View>} rodape={<Tocador som={som} compacto />}>
         <View onLayout={ev => { base.current = ev.nativeEvent.layout.y; }} style={{ marginHorizontal: -8, gap: 2 }}>
           {e.falas.map((f, l) => <View key={l} onLayout={ev => { ys.current[l] = ev.nativeEvent.layout.y; }}><LinhaKaraoke ru={f.ru} pt={f.pt} nome={NOME[f.q]} dela={f.q === 'N'} agora={ponto.l === l} w={ponto.w} trad={trad} aoTocar={() => { const t = trechos.find(x => x.l === l); if (t) { som.ir(t.de); som.tocar(); } }} /></View>)}
         </View>
@@ -102,7 +102,7 @@ export function TelaEpisodio({ id }: { id: string }) {
   }
   if (fase === 'fim') {
     return (
-      <Quadro titulo={`Episódio ${e.n}`} sair={voltar} fechar rodape={<View style={{ gap: 10 }}><Botao tipo="secundario" titulo="Ouvir com o texto" onPress={() => { setFase('texto'); som.ir(0); som.tocar(); }} /><Botao titulo="Terminar" onPress={feito} /></View>}>
+      <Quadro titulo={`Episódio ${e.n}`} sair={voltar} fechar rodape={<View style={{ gap: 10 }}><Botao tipo="secundario" titulo="Ouvir com o texto" onPress={() => { setFase('texto'); som.ir(0); som.tocar(); }} /><Botao titulo="Terminar" onPress={voltar} /></View>}>
         <View style={{ alignItems: 'center', gap: 12, paddingTop: 40 }}>
           <View style={{ flexDirection: 'row', gap: 14 }}><Rosto quem="nina" tam={96} /><Rosto quem="pavel" tam={96} /></View>
           <T v="titulo" style={{ marginTop: 10 }}>{certas} de {e.perguntas.length}</T>

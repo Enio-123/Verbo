@@ -1,10 +1,10 @@
 import { Unidade } from './tipos';
 
-// A2: casos (preposicional, genitivo, dativo, instrumental), números grandes, movimento e aspecto.
+// A2: casos (prepositivo, genitivo, dativo, instrumental), números grandes, movimento e aspecto.
 export const a2: Unidade[] = [
   {
     id: 'a2u1', nivel: 'A2', titulo: 'Falar sobre',
-    dica: 'Para dizer "sobre" use о + preposicional, o mesmo caso do "onde" (в шко`ле): говори`ть о рабо`те, ду`мать о ма`ме. Antes de а, э, и, о, у o о vira об: об э`том. Pronomes: обо мне, о тебе`, о нём, о ней e о себе` (sobre si mesmo). Em português a gente "pensa em" e "sonha com", mas em russo é tudo о: мечта`ть о мо`ре.',
+    dica: 'Para dizer "sobre" use о + prepositivo, o mesmo caso do "onde" (в шко`ле): говори`ть о рабо`те, ду`мать о ма`ме. Antes de а, э, и, о, у o о vira об: об э`том. Pronomes: обо мне, о тебе`, о нём, о ней e о себе` (sobre si mesmo). Em português a gente "pensa em" e "sonha com", mas em russo é tudo о: мечта`ть о мо`ре.',
     palavras: [
       { ru: 'ду`мать', pt: 'pensar' },
       { ru: 'расска`зывать', pt: 'contar', alt: ['narrar'] },
@@ -358,7 +358,7 @@ export const a2: Unidade[] = [
   },
   {
     id: 'a2u9', nivel: 'A2', titulo: 'No transporte',
-    dica: 'Três perguntas, três casos: где? (onde) pede в/на + preposicional (на рабо`те); куда`? (para onde) pede в/на + acusativo (на рабо`ту); отку`да? (de onde) pede из/с + genitivo (с рабо`ты). Quem usa в volta com из (в шко`лу → из шко`лы); quem usa на volta com с. O meio de transporte vai com на + preposicional: на авто`бусе, на метро`; a pé é пешко`м.',
+    dica: 'Três perguntas, três casos: где? (onde) pede в/на + prepositivo (на рабо`те); куда`? (para onde) pede в/на + acusativo (на рабо`ту); отку`да? (de onde) pede из/с + genitivo (с рабо`ты). Quem usa в volta com из (в шко`лу → из шко`лы); quem usa на volta com с. O meio de transporte vai com на + prepositivo: на авто`бусе, на метро`; a pé é пешко`м.',
     palavras: [
       { ru: 'отку`да', pt: 'de onde' },
       { ru: 'из', pt: 'de (dentro de)', alt: ['de', 'do', 'da'] },

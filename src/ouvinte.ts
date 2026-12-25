@@ -3,9 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { ExpoSpeechRecognitionModule as Modulo, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { semAcento } from './motor/texto';
-import { pararFala } from './voz';
+import { aoFalar, pararFala } from './voz';
 
-let dono = 0, contador = 0, noAparelho: boolean | null = null;
+let dono = 0, contador = 0, noAparelho: boolean | null = null, fechar: (() => void) | null = null;
+aoFalar(() => fechar?.());
 export function podeOuvir() { try { return Modulo.isRecognitionAvailable(); } catch { return false; } }
 
 const SERVICO = 'com.google.android.as';
@@ -30,7 +31,7 @@ const MOTIVO: Record<string, string> = {
 
 /** `aoFim` recebe o que o celular entendeu, da opção mais provável para a menos. Lista vazia quando não entendeu nada. */
 export function useOuvinte(aoFim: (alternativas: string[]) => void) {
-  const eu = useRef(0), alts = useRef<string[]>([]), cb = useRef(aoFim);
+  const eu = useRef(0), pedido = useRef(0), alts = useRef<string[]>([]), cb = useRef(aoFim);
   cb.current = aoFim;
   const [ouvindo, setOuvindo] = useState(false);
   const [parcial, setParcial] = useState('');
@@ -54,23 +55,26 @@ export function useOuvinte(aoFim: (alternativas: string[]) => void) {
     cb.current(alts.current);
   });
   const parar = useCallback(() => { if (meu()) Modulo.stop(); }, []);
-  const cancelar = useCallback(() => { if (!meu()) return; dono = 0; eu.current = 0; setOuvindo(false); setVolume(0); try { Modulo.abort(); } catch {} }, []);
+  const cancelar = useCallback(() => { pedido.current++; if (!meu()) return; dono = 0; eu.current = 0; setOuvindo(false); setVolume(0); try { Modulo.abort(); } catch {} }, []);
   /** `contexto`: palavras que podem aparecer, para o reconhecedor acertar mais. */
   const ouvir = useCallback(async (contexto: string[] = []) => {
+    const este = ++pedido.current;
     pararFala();
     alts.current = []; setParcial(''); setErro('');
     if (!podeOuvir()) { setErro('Este aparelho não tem reconhecimento de voz.'); return false; }
     const p = await Modulo.requestPermissionsAsync().catch(() => ({ granted: false }));
     if (!p.granted) { setErro(MOTIVO['not-allowed']); return false; }
     if (noAparelho === null) await russoNoAparelho();
+    // enquanto o celular pedia a permissão, a pessoa pode ter saído da tela ou tocado de novo
+    if (pedido.current !== este) return false;
     if (dono) { try { Modulo.abort(); } catch {} }
-    eu.current = dono = ++contador;
+    eu.current = dono = ++contador; fechar = cancelar;
     setOuvindo(true);
     try {
       Modulo.start({ lang: 'ru-RU', interimResults: true, maxAlternatives: 5, continuous: false, contextualStrings: contexto.map(semAcento).slice(0, 60), requiresOnDeviceRecognition: !!noAparelho, volumeChangeEventOptions: { enabled: true, intervalMillis: 120 } });
     } catch { dono = 0; eu.current = 0; setOuvindo(false); setErro('Não consegui abrir o microfone. Tente de novo.'); return false; }
     return true;
   }, []);
-  useEffect(() => () => { if (meu()) { dono = 0; eu.current = 0; try { Modulo.abort(); } catch {} } }, []);
+  useEffect(() => () => { pedido.current++; if (meu()) { dono = 0; eu.current = 0; try { Modulo.abort(); } catch {} } }, []);
   return { ouvindo, parcial, erro, volume, ouvir, parar, cancelar, setErro };
 }

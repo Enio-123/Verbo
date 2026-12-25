@@ -51,7 +51,7 @@ function sortear(t: Treino, todos: Treino[], antes?: Vez): Vez {
 const vozDe = (l: Lado) => l.vozes[Math.floor(Math.random() * l.vozes.length)];
 const tocarLado = (l: Lado, v?: Voz, aoFim?: () => void) => falar(l.audio, { quem: v ?? vozDe(l), aoFim });
 
-export function TreinoOuvido({ onFim, sair, segundos = 60, dentroDaLicao }: { onFim: () => void; sair: () => void; segundos?: number; dentroDaLicao?: boolean }) {
+export function TreinoOuvido({ onFim, sair, aoAcabar, segundos = 60, dentroDaLicao }: { onFim: () => void; sair: () => void; /** o minuto terminou, antes de a pessoa tocar no botão */ aoAcabar?: () => void; segundos?: number; dentroDaLicao?: boolean }) {
   const { estado, mudar } = useEstado();
   const [treino] = useState(() => proximoTreino(estado));
   const todos = useMemo(() => treinos(estado), []);
@@ -68,6 +68,7 @@ export function TreinoOuvido({ onFim, sair, segundos = 60, dentroDaLicao }: { on
   };
   const proxima = (antes?: Vez) => { if (!treino) return; const v = sortear(treino, todos, antes); setResp(null); setVez(v); tocar(v); };
   useEffect(() => { vivo.current = true; if (!treino) { onFim(); return; } const p = setTimeout(() => proxima(), 400); return () => { vivo.current = false; clearTimeout(p); if (t.current) clearTimeout(t.current); pararFala(); }; }, []);
+  useEffect(() => { if (acabou) aoAcabar?.(); }, [acabou]);
   useEffect(() => { if (acabou || !treino) return; const i = setInterval(() => setResta(r => Math.max(0, r - 1)), 1000); return () => clearInterval(i); }, [acabou]);
   if (!treino) return null;
 
@@ -136,6 +137,6 @@ export const temOuvido = (e: Estado) => e.ajustes.ouvidoPulado !== new Date().to
 
 export function TelaOuvido() {
   const { voltar } = useNav(), { fazer } = useEstado();
-  return <TreinoOuvido sair={voltar} onFim={() => { fazer('ouvido'); voltar(); }} />;
+  return <TreinoOuvido sair={voltar} onFim={voltar} aoAcabar={() => fazer('ouvido')} />;
 }
 export { acharClipe };

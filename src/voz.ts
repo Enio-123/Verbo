@@ -19,7 +19,9 @@ async function acharVoz() {
 }
 if (Platform.OS === 'web') acharVoz();
 
-let vez = 0;
+let vez = 0, fecharMic = () => {};
+/** O microfone aberto ouviria a voz do próprio app: quem escuta diz aqui como fechar. */
+export const aoFalar = (fechar: () => void) => { fecharMic = fechar; };
 function vozDoCelular(texto: string, f: Fala, lingua = 'ru-RU') {
   acharVoz();
   Speech.stop();
@@ -28,7 +30,7 @@ function vozDoCelular(texto: string, f: Fala, lingua = 'ru-RU') {
 
 export function falar(texto: string, op: boolean | Fala = {}) {
   const f: Fala = typeof op === 'boolean' ? { lento: op } : op, eu = ++vez;
-  Speech.stop();
+  fecharMic(); Speech.stop();
   const c = acharClipe(texto, f.quem, f.lento);
   if (!c) { parar(); vozDoCelular(texto, f); return; }
   const jaLento = c.voz === 'R' || c.voz === 'M';
@@ -48,7 +50,7 @@ export function falar(texto: string, op: boolean | Fala = {}) {
 /** Português, para a aula no fone e para quem não quer olhar a tela. */
 export function falarPt(texto: string, f: Fala = {}) {
   const c = acharClipe(`pt ${texto}`, 'p');
-  Speech.stop();
+  fecharMic(); Speech.stop();
   if (c?.voz === 'p') { tocar(c, { aoFim: f.aoFim }).catch(() => vozDoCelular(texto, f, 'pt-BR')); return; }
   parar(); vozDoCelular(texto, f, 'pt-BR');
 }

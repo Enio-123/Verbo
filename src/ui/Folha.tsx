@@ -1,7 +1,8 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cor, raio } from '../theme';
+import { Pressable } from './Toque';
 
 /** Folha que sobe de baixo. Toque fora ou no botão voltar do celular para fechar. */
 export function Folha({ aberta, fechar, children }: { aberta: boolean; fechar: () => void; children: React.ReactNode }) {

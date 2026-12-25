@@ -46,12 +46,14 @@ export type ErroProva = { ru: string; dito: string; porque: string; papel?: Pape
 const erroDe = (a: ReturnType<typeof avaliarLivre>, dito: string): ErroProva[] => (a.consertos.length ? [{ ru: a.certa, dito, porque: [...new Set(a.consertos.map(c => c.porque))].join(' '), papel: a.consertos[0].papel }] : []);
 
 export type Escrita = { nota: number; palavras: number; min: number; assuntos: { nome: string; ok: boolean }[]; erros: ErroProva[]; estranhas: string[] };
-export const contarPalavras = (t: string) => ditas(t).length;
+/** Palavra em português no meio do texto não conta no tamanho. */
+const russa = (t?: string) => /[а-яё\d]/i.test(t ?? '');
+export const contarPalavras = (t: string) => ditas(t).filter(d => russa(d.w)).length;
 /** Metade da nota é ter falado de cada assunto pedido, um quarto o tamanho e um quarto os erros que o app sabe achar. */
 export function avaliarEscrita(nivel: string, texto: string, fem: boolean): Escrita {
   const p = prova(nivel)!.escrever, frases = texto.split(/[.!?…\n]+/).map(s => s.trim()).filter(s => /[а-яё]/i.test(s));
   const as = frases.map(f => avaliarLivre([f], fem)), estranhas = [...new Set(as.flatMap(a => a.trechos.filter(t => t.marca === 'quase').map(t => t.dito!)))];
-  const total = as.reduce((s, a) => s + a.trechos.length, 0), conhecidas = total - as.reduce((s, a) => s + a.trechos.filter(t => t.marca === 'quase').length, 0);
+  const russas = as.flatMap(a => a.trechos.filter(t => russa(t.dito))), total = russas.length, conhecidas = russas.filter(t => t.marca !== 'quase').length;
   const assuntos = p.itens.map(i => ({ nome: i.nome, ok: combina(texto, i.padroes.map(x => x.split(' ')), fem) }));
   const erros = as.flatMap((a, k) => erroDe(a, frases[k])), n = as.reduce((s, a) => s + a.consertos.length, 0), tem = assuntos.filter(a => a.ok).length;
   // palavra que não existe não conta no tamanho
@@ -66,7 +68,7 @@ export const achouResposta = (q: Pergunta, tomadas: string[][], fem: boolean) =>
 export function avaliarFalaProva(q: Pergunta, tomadas: string[][], nivel: string, fem: boolean): Fala {
   const ditos = tomadas.map(alts => alts.find(a => combina(a, q.padroes, fem)) ?? alts[0]);
   const as = tomadas.map((alts, i) => avaliarLivre(alts, fem, ditos[i])), assunto = tomadas.length > 0 && achouResposta(q, tomadas, fem);
-  const palavras = as.reduce((s, a) => s + a.trechos.length, 0), n = as.reduce((s, a) => s + a.consertos.length, 0);
+  const palavras = as.reduce((s, a) => s + a.trechos.filter(t => russa(t.dito)).length, 0), n = as.reduce((s, a) => s + a.consertos.length, 0);
   return {
     ru: q.ru, pt: q.pt, assunto, palavras, dito: ditos.join('. '), erros: as.flatMap((a, k) => erroDe(a, ditos[k])),
     a: as.length ? { ...as[0], marcas: as.flatMap(a => a.marcas), trechos: as.flatMap(a => a.trechos), dito: ditos.join(' '), porque: as.find(a => a.porque)?.porque ?? '' } : null,
