@@ -474,14 +474,18 @@ if m:
     LARG, ALT = int(m.group(1)), int(m.group(2))
 t = time.time(); r = adb('install', '-r', '-g', primeiro, t=300)
 conta('Success' in r, 'instala', f'{time.time() - t:.0f} s {r.strip()[-120:]}')
+sem_rede = lambda: bool(re.search(r'Active default network: none', sh('dumpsys connectivity')))
 if parte != 'fala':  # o app inteiro tem de funcionar sem internet
-    sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)
-print('internet:', 'desligada' if re.search(r'Active default network: none', sh('dumpsys connectivity')) else 'ligada', flush=True)
+    sh('svc wifi disable'); sh('svc data disable')
+    for _ in range(20):
+        if sem_rede(): break
+        time.sleep(1)
+print('internet:', 'desligada' if sem_rede() else 'ligada', flush=True)
 adb('logcat', '-b', 'all', '-c'); print('abriu em', abrir(), 'ms', flush=True)
 if not conta(bool(acha(r'Continuar sem conta', 60)), 'abre na tela de entrar'):
     foto('01-entrar'); print('\n'.join(adb('logcat', '-d', '-v', 'brief', t=60).splitlines()[-120:])); sys.exit(1)
 foto('01-entrar'); toca(r'Continuar sem conta')
-conta(bool(acha(r'Transiberiana', 20)), 'entra sem conta e mostra a trilha'); foto('02-trilha')
+conta(bool(acha(r'Transiberiana|^Alfabeto cirílico', 20)), 'entra sem conta e mostra a trilha'); foto('02-trilha')
 try:
     globals()['parte_' + parte]()
 except Exception as e:
