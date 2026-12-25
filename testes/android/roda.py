@@ -436,18 +436,31 @@ def servidor():
     return conta(bool(x), 'fala com o servidor de verdade', '' if x else tudo()[:300])
 
 
+def claridade():
+    """Do preto (0) ao branco (255): o tom que mais aparece na tela."""
+    i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', bruto=True))).convert('L').resize((90, 200))
+    return sorted(i.getdata())[90 * 100]
+
+
+def tema():
+    """O app acompanha o claro e o escuro do celular, mesmo já estando aberto."""
+    for noite in ('yes', 'no'):
+        sh(f'cmd uimode night {noite}'); time.sleep(3); foto('07-escuro' if noite == 'yes' else '07-claro'); c = claridade()
+        conta(bool(acha(r'^Começar$', 10)) and not caiu('trocar claro e escuro') and (c < 80 if noite == 'yes' else c > 175), 'o app fica ' + ('escuro' if noite == 'yes' else 'claro') + ' junto com o celular', f'tom {c} de 255')
+
+
 def parte_fala():
-    com_estado(); aba('Praticar')
+    com_estado(); tema(); aba('Praticar')
     # conversa com o teclado do Android por cima
-    if entrar('Conversar com a Gota') and toca(r'^(No café|Pedindo no café)', rola=3):
+    if entrar('Conversar com a Gota') and toca(r'^Na lanchonete' if EN else r'^No café', rola=3):
         toca(r'^Escrever em vez de falar$', espera=25); time.sleep(0.6); foto('11-conversa')
         toca(r'^Escreva em (russo|inglês)$'); time.sleep(1.5); foto('12-conversa-teclado')
         conta('isVisible=true' in sh('dumpsys window InputMethod'), 'o teclado do celular abre na conversa')
-        sh('input text "chay"'); time.sleep(0.8); n = acha(r'^Enviar$'); foto('13-conversa-escrita')
+        sh('input text "%s"' % ('a%ssoda%splease' if EN else 'chay')); time.sleep(0.8); n = acha(r'^Enviar$'); foto('13-conversa-escrita')
         conta(bool(n) and n.caixa[2] <= LARG, 'dá pra escrever e enviar com o teclado aberto', '' if n else tudo()[:300])
         toca(r'^Enviar$'); time.sleep(6); foto('14-conversa-resposta'); conta(bool(nos()), 'a conversa segue depois de enviar', tudo()[:300])
     else:
-        conta(False, 'abre a conversa No café', tudo()[:300])
+        conta(False, 'abre a conversa do café', tudo()[:300])
     # microfone: aqui ninguém fala, então o app tem de dizer isso sem travar
     if entrar('Ligar pra Gota') and toca(r'^Ligar$'):
         time.sleep(9); foto('18-ligacao'); x = nos(); conta(bool(x) and not busca(x, 'travou'), 'a ligação abre com o microfone do Android', tudo(x)[:300])
