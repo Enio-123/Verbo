@@ -509,7 +509,7 @@ def parte_som():
     sh('input keyevent 224'); sh('wm dismiss-keyguard'); time.sleep(1.5); foto('22-fone-volta')
     if onde:
         bate(onde, 1.5); conta(not tocando(), 'pausar para o som')
-    entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); toca(r'^1\. ', rola=1); time.sleep(1); a = som()[1]; toca(r'^Tocar$'); conta(ouviu(a, 6), 'a rádio toca'); foto('24-radio')
+    entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); time.sleep(3); foto('23-radio-lista-depois'); toca(r'^1\. ', rola=1); time.sleep(1); a = som()[1]; toca(r'^Tocar$'); conta(ouviu(a, 6), 'a rádio toca'); foto('24-radio')
     entrar('Rádio da Gota'); time.sleep(0.6); toca(r'^(Row, Row|Чи.?жик|Кали.?нка)', rola=5); time.sleep(1); a = som()[1]; toca(r'^Tocar$'); conta(ouviu(a, 6), 'a música toca'); time.sleep(4); foto('24-musica')
     # câmera com o reconhecedor de verdade
     entrar('Câmera'); toca(r'^Apontar a câmera$'); t = time.time(); n = acha(r'Reconhecer o que está', 40)

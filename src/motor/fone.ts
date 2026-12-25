@@ -25,7 +25,8 @@ export function itensDoFone(e: Estado, quantos = 16, agora = Date.now(), sorte =
     if (usadas.size && !usadas.has(k) && k !== ate) return;
     const poe = (id: string, ru: string, pt: string, base: number) => {
       const c = e.cartoes[id], n = palavras(ru);
-      if (n > 8 || /[()\/]/.test(pt)) return;
+      // só de ouvido, uma letra solta ("e", "a") não dá pra entender como pergunta
+      if (n > 8 || /[()\/]/.test(pt) || pt.replace(/[^\p{L}]/gu, '').length < 2) return;
       const venceu = c && c.vence <= agora ? 60 + Math.min(20, (agora - c.vence) / 86400000) : 0;
       const firme = c && !venceu ? -Math.min(30, c.n * 8) : 0;
       todos.push({ x: { id, ru, pt }, peso: base + venceu + firme + Math.max(0, 40 - (ate - k) * 4) + sorte() * 25 });
