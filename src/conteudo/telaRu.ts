@@ -157,8 +157,8 @@ Lições feitas | Уро'ков про'йдено
 Palavras que você já entende | Слова', кото'рые ты уже' понима'ешь
 firmes | твёрдо
 firmes, mais # entrando | твёрдо, и ещё # в пути'
-Firme é a palavra que você acertou em dias diferentes. O Verbo tem #. | Твёрдо: пра'вильные отве'ты в ра'зные дни. В Ве'рбо # [сло'во|сло'ва|слов].
-Com elas você lê # das # histórias da Gota. | С ни'ми ты чита'ешь # из # исто'рий Го'ты.
+Firme é a palavra que você acertou em dias diferentes. O Verbo tem # palavras. | Твёрдо: пра'вильные отве'ты в ра'зные дни. В Ве'рбо # [сло'во|сло'ва|слов].
+Com elas você lê # das # histórias da Gota. O que cada uma traz de novo já vem traduzido. | С ни'ми ты чита'ешь # из # исто'рий Го'ты. Всё но'вое там уже' с перево'дом.
 Ainda faltam palavras pra ler a primeira história da Gota. | Для пе'рвой исто'рии Го'ты пока' не хвата'ет слов.
 A próxima, "*", você já entende em #%. | Сле'дующую, «*», ты уже' понима'ешь на #%.
 Últimas # semanas | После'дние # неде'ли
@@ -419,7 +419,12 @@ Toque nas que você não lembrou a tempo. Elas voltam antes na revisão. | На�
 Ponha o fone e toque no botão de tocar | Наде'нь нау'шники и нажми' на кно'пку
 Sua vez | Твоя' о'чередь
 
-Cada uma usa palavras que você já estudou e traz uma ou duas novas, marcadas em âmbar. | В ка'ждой знако'мые слова' и одно'-два но'вых, жёлтым цве'том.
+Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em âmbar. | В ка'ждой два-три но'вых сло'ва, они' попаду'т в повторе'ние. Всё незнако'мое отме'чено жёлтым.
+Mais uma palavra que a trilha ainda não mostrou | Ещё одно' но'вое сло'во
+Mais # palavras que a trilha ainda não mostrou | Ещё # [но'вое сло'во|но'вых сло'ва|но'вых слов]
+Guardar essa também | Сохрани'ть и его'
+Guardar essas também | Сохрани'ть и их
+Guardadas na revisão | Сохранено'
 *⏎#% das palavras você já estudou | *⏎#% слов ты уже' зна'ешь
 História lida | Исто'рия прочи'тана
 # de # pergunta | # из # [вопро'са|вопро'сов]

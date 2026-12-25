@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { avaliarFala, type Avaliacao } from '../motor/fala';
 import { Ex } from '../motor/gerador';
+import { formasFaladas, mudaComQuemFala, type Falo } from '../motor/genero';
 import { nucleo } from '../motor/lexico';
 import { podeOuvir, useOuvinte } from '../ouvinte';
+import { useEstado } from '../store';
 import { cor } from '../theme';
 import { Botao } from '../ui/Botao';
 import { FalaCorrigida, Microfone } from '../ui/Microfone';
@@ -13,11 +15,29 @@ import type { Fala } from '../voz';
 import { papeisDe } from './Montar';
 import { BotaoSom, Enunciado, Linha, PropsEx } from './comum';
 
+/** Compara com a frase da tela. Sem saber como a pessoa fala de si, a outra forma também vale. */
+function avaliar(alternativas: string[], ru: string, falo: Falo): Avaliacao {
+  const [a, b] = formasFaladas(ru, falo).map(f => avaliarFala(alternativas, f));
+  const nota = (x: Avaliacao) => x.taxa + (x.limpa ? 1 : 0);
+  return b && nota(b) > nota(a) ? b : a;
+}
+/** A primeira frase em que faz diferença pergunta como a pessoa fala de si. */
+function QuemFala() {
+  const { mudar } = useEstado();
+  const op = (falo: 'm' | 'f', t: string) => <Botao tipo="secundario" titulo={t} style={{ flex: 1, minHeight: 46, paddingHorizontal: 8 }} onPress={() => mudar(e => ({ ...e, ajustes: { ...e.ajustes, falo } }))} />;
+  return (
+    <View style={{ marginTop: 20, gap: 10 }}>
+      <T v="mini">Aqui o final muda conforme quem fala. Como você fala de você?</T>
+      <View style={{ flexDirection: 'row', gap: 10 }}>{op('m', 'No masculino')}{op('f', 'No feminino')}</View>
+    </View>
+  );
+}
+
 export function Falar({ ex, travado, onPronto, onPular }: PropsEx<Extract<Ex, { t: 'falar' }>>) {
   const [a, setA] = useState<Avaliacao | null>(null);
   const [tentativas, setTentativas] = useState(0);
-  const pode = podeOuvir(), quem = ex.voz as Fala['quem'];
-  const mic = useOuvinte(alts => { if (alts.length) { setA(avaliarFala(alts, ex.ru)); setTentativas(n => n + 1); } });
+  const pode = podeOuvir(), quem = ex.voz as Fala['quem'], { estado } = useEstado();
+  const mic = useOuvinte(alts => { if (alts.length) { setA(avaliar(alts, ex.ru, estado.ajustes.falo)); setTentativas(n => n + 1); } });
   useEffect(() => {
     onPronto(!a || mic.ouvindo ? null : () => {
       const n = a.ok ? (a.limpa ? (tentativas === 1 ? 5 : 4) : 3) : 1;
@@ -38,6 +58,7 @@ export function Falar({ ex, travado, onPronto, onPular }: PropsEx<Extract<Ex, { 
           {ex.pt ? <T tela={false} v="mini">{ex.pt}</T> : null}
         </View>
       </Linha>
+      {!estado.ajustes.falo && mudaComQuemFala(ex.ru) ? <QuemFala /> : null}
       {a && !mic.ouvindo ? (
         <View style={{ marginTop: 22, gap: 4 }}>
           <T v="mini">{a.limpa ? 'O que eu ouvi' : 'O que eu ouvi, com o conserto em cima'}</T>

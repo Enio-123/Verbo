@@ -1,13 +1,15 @@
 // Histórias da Gota: textos curtos com palavras já estudadas e uma ou duas novas.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Languages, Pause, Play } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Languages, Pause, Play } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { curso } from '../curso';
 import { historias } from '../conteudo/historias';
-import { analisar, nucleo, simples } from '../motor/lexico';
-import { leituraDasHistorias, palavrasSabidas } from '../motor/progresso';
-import { comAcento, embaralhar } from '../motor/texto';
+import { textoDoItem } from '../motor/gerador';
+import { leituraDasHistorias, novidades, type PalavraNova } from '../motor/historia';
+import { analisar } from '../motor/lexico';
+import { palavrasSabidas } from '../motor/progresso';
+import { comAcento, embaralhar, normalizar } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
 import { cor, fonte, raio } from '../theme';
@@ -25,23 +27,16 @@ import { falarAteOFim } from './papo';
 const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 export function TelaHistorias() {
   const { estado } = useEstado(), { voltar, ir } = useNav(), hs = historias();
-  const taxas = useMemo(() => { const { firmes, entrando } = palavrasSabidas(estado); return new Map(leituraDasHistorias(i => firmes.has(i) || entrando.has(i)).map(x => [x.id, x.taxa])); }, []);
+  const taxas = useMemo(() => { const { firmes, entrando } = palavrasSabidas(estado); return new Map(leituraDasHistorias(i => firmes.has(i) || entrando.has(i)).map(x => [x.id, x.sabe])); }, []);
   const nivel = (d: string) => curso.find(u => u.id === d)?.nivel ?? 'A1';
   return (
     <Quadro titulo="Histórias da Gota" sair={voltar} guarda>
-      <T style={{ color: cor.mudo, marginBottom: 18 }}>Cada uma usa palavras que você já estudou e traz uma ou duas novas, marcadas em âmbar.</T>
+      <T style={{ color: cor.mudo, marginBottom: 18 }}>Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em âmbar.</T>
       {NIVEIS.map(n => (
         <Lista key={n} titulo={n} itens={hs.filter(h => nivel(h.desde) === n).map(h => ({ id: h.id, desde: h.desde, titulo: h.titulo, sub: (taxas.get(h.id) ?? 0) > 0.05 ? `${h.pt}\n${Math.round(taxas.get(h.id)! * 100)}% das palavras você já estudou` : h.pt, traducao: (taxas.get(h.id) ?? 0) <= 0.05, feito: !!estado.feito[`historia:${h.id}`], abrir: () => ir({ k: 'historia', id: h.id }) }))} />
       ))}
     </Quadro>
   );
-}
-
-/** Quais palavras da linha são novas nesta história. */
-export function palavrasNovas(ru: string, novas: { ru: string }[]): Set<number> {
-  const lemas = new Set<number>(), formas = new Set<string>();
-  for (const n of novas) for (const t of analisar(n.ru)) { if (t.lema) lemas.add(t.lema.i); formas.add(simples(nucleo(t.w))); }
-  return new Set(analisar(ru).flatMap((t, i) => ((t.lema && lemas.has(t.lema.i)) || formas.has(simples(nucleo(t.w))) ? [i] : [])));
 }
 
 export function Pergunta({ q, op, aoResponder }: { q: string; op: string[]; aoResponder: (certa: boolean) => void }) {
@@ -69,7 +64,11 @@ export function TelaHistoria({ id }: { id: string }) {
   const [resp, setResp] = useState<boolean | null>(null);
   const [certas, setCertas] = useState(0);
   const sv = useRef<Rolagem>(null), ys = useRef<number[]>([]), vez = useRef(0), base = useRef(0);
-  const destaques = useMemo(() => h.linhas.map(l => palavrasNovas(l.ru, h.novas)), [h]);
+  // o que a pessoa sabia ao abrir: a lista não muda no meio da leitura
+  const [sabia] = useState(() => { const { firmes, entrando } = palavrasSabidas(estado); return new Set([...firmes, ...entrando]); });
+  const { marcas: destaques, outras } = useMemo(() => novidades(h, sabia), [h]);
+  const [entraram, setEntraram] = useState<PalavraNova[]>([]);
+  const [guardou, setGuardou] = useState(false);
   useEffect(() => () => { vez.current = -1; pararFala(); }, []);
 
   async function tocar(de: number) {
@@ -83,8 +82,10 @@ export function TelaHistoria({ id }: { id: string }) {
   }
   const pausar = () => { vez.current++; pararFala(); setTocando(false); };
   function acabar() {
-    // as palavras novas entram na revisão
-    registrar(h.novas.map((_, i) => ({ id: `hi:${h.id}.${i}`, nota: 3 })).filter(x => !estado.cartoes[x.id]));
+    // as palavras novas entram na revisão, menos as que já estão lá por causa de uma lição ou de outra história
+    const la = new Set(Object.keys(estado.cartoes).map(id => normalizar(textoDoItem(id) ?? '')));
+    const vao = h.novas.map((n, i) => ({ n, id: `hi:${h.id}.${i}` })).filter(x => !la.has(normalizar(x.n.ru)) && !analisar(x.n.ru).every(t => t.lema && sabia.has(t.lema.i)));
+    registrar(vao.map(x => ({ id: x.id, nota: 3 }))); setEntraram(vao.map(x => x.n));
     fazer(`historia:${h.id}`); setFase('fim');
   }
 
@@ -96,7 +97,13 @@ export function TelaHistoria({ id }: { id: string }) {
           <T v="titulo" style={{ textAlign: 'center' }}>História lida</T>
           <T style={{ color: cor.mudo, textAlign: 'center' }}>{certas} de {h.perguntas.length} {h.perguntas.length === 1 ? 'pergunta' : 'perguntas'}</T>
         </View>
-        {h.novas.length ? <><T v="rotulo" style={{ marginBottom: 10 }}>{h.novas.length === 1 ? 'Uma palavra nova entrou na sua revisão' : `${h.novas.length} palavras novas entraram na sua revisão`}</T><Novas novas={h.novas} /></> : null}
+        {entraram.length ? <><T v="rotulo" style={{ marginBottom: 10 }}>{entraram.length === 1 ? 'Uma palavra nova entrou na sua revisão' : `${entraram.length} palavras novas entraram na sua revisão`}</T><Novas novas={entraram} /></> : null}
+        {outras.length ? (
+          <View style={{ marginTop: 22, gap: 12 }}>
+            <Outras ps={outras} />
+            <Botao tipo="secundario" titulo={guardou ? 'Guardadas na revisão' : outras.length === 1 ? 'Guardar essa também' : 'Guardar essas também'} desativado={guardou} onPress={() => { setGuardou(true); registrar(outras.map(x => ({ id: `lx:${x.ru}`, nota: 3 })).filter(x => !estado.cartoes[x.id])); }} />
+          </View>
+        ) : null}
       </Quadro>
     );
   }
@@ -121,6 +128,7 @@ export function TelaHistoria({ id }: { id: string }) {
     >
       <T v="titulo" style={{ marginBottom: 14 }}>{comAcento(h.titulo)}</T>
       {h.novas.length ? <Novas novas={h.novas} /> : null}
+      {outras.length ? <View style={{ marginTop: 8 }}><Outras ps={outras} /></View> : null}
       <View style={{ marginTop: 18, gap: 4 }} onLayout={e => { base.current = e.nativeEvent.layout.y; }}>
         {h.linhas.map((l, k) => {
           const on = ativa?.l === k;
@@ -148,6 +156,23 @@ export function Novas({ novas }: { novas: { ru: string; pt: string }[] }) {
           <View style={{ flex: 1 }}><Ru texto={n.ru} tam={19} peso="s" cor={cor.ambar} /><T tela={false} v="mini" style={{ color: cor.texto }}>{n.pt}</T></View>
         </View>
       ))}
+    </View>
+  );
+}
+/** O resto que a trilha ainda não mostrou: fechado, pra história não começar por uma lista. */
+function Outras({ ps }: { ps: PalavraNova[] }) {
+  const [abre, setAbre] = useState(false), Seta = abre ? ChevronUp : ChevronDown;
+  return (
+    <View style={{ borderRadius: raio.m, borderWidth: 1, borderColor: cor.linha, overflow: 'hidden' }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: abre }} onPress={() => setAbre(a => !a)} style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: pressed ? cor.materialForte : cor.material })}>
+        <T style={{ flex: 1 }}>{ps.length === 1 ? 'Mais uma palavra que a trilha ainda não mostrou' : `Mais ${ps.length} palavras que a trilha ainda não mostrou`}</T>
+        <Seta size={20} color={cor.mudo} />
+      </Pressable>
+      {abre ? (
+        <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 12, gap: 6 }}>
+          {ps.map(x => <View key={x.ru} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10 }}><Ru texto={x.ru} tam={18} peso="s" cor={cor.ambar} /><T tela={false} v="mini" style={{ flexShrink: 1, color: cor.texto }}>{x.pt}</T></View>)}
+        </View>
+      ) : null}
     </View>
   );
 }

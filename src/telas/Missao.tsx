@@ -76,7 +76,8 @@ export function TelaMissao({ id }: { id: string }) {
     await papo.dizer(g(x.fala), g(x.falaPt), voz);
     if (papo.vivo.current) setMinha(true);
   }
-  const anotar = (ru: string, dito: string, porque: string) => { setErros(e => [...e, { ru, dito, porque }]); mudar(e => guardarFala(e, { ru, pt: p.quer, dito, porque, em: Date.now() })); };
+  /** A lição de amanhã mostra a tradução da frase, e não o objetivo da missão. */
+  const anotar = (ru: string, pt: string, dito: string, porque: string) => { setErros(e => [...e, { ru, dito, porque }]); mudar(e => guardarFala(e, { ru, pt, dito, porque, em: Date.now() })); };
 
   async function responder(alts: string[]) {
     const certa = g(p.certa), lista = torta ? [g(torta.conserto), certa, g(torta.ru)] : [certa, ...p.erradas.map(e => g(e.ru))];
@@ -90,7 +91,7 @@ export function TelaMissao({ id }: { id: string }) {
       if (papo.vivo.current) { setMinha(true); setOps(true); }
       return;
     }
-    const alvo = lista[r.k], a = avaliarFala([r.texto, ...alts.filter(x => x !== r.texto)], alvo);
+    const alvo = lista[r.k], alvoPt = g(torta && r.k === 0 ? torta.consertoPt : p.certaPt), a = avaliarFala([r.texto, ...alts.filter(x => x !== r.texto)], alvo);
     papo.por({ de: 'eu', ru: r.texto, a, porque: a.limpa ? undefined : a.porque });
     if (torta && r.k === 2) { // repetiu a mesma fala: quem atende continua entendendo a mesma coisa
       setFalhas(f => f + 1);
@@ -99,33 +100,33 @@ export function TelaMissao({ id }: { id: string }) {
       return;
     }
     // entendeu, mas algum final ou som saiu diferente
-    if (a.marcas.includes('errado') && a.porque) anotar(alvo, r.texto, a.porque);
-    if (torta) { setEfeitos(e => [...e.slice(0, -1), { txt: p.efeito }]); passo(i + 1); return; }
-    if (r.k === 0) { setEfeitos(e => [...e, { txt: p.efeito }]); passo(i + 1); return; }
+    if (a.marcas.includes('errado') && a.porque && (torta || r.k === 0)) anotar(alvo, alvoPt, r.texto, a.porque);
+    if (torta) { setEfeitos(e => [...e.slice(0, -1), { txt: g(p.efeito) }]); passo(i + 1); return; }
+    if (r.k === 0) { setEfeitos(e => [...e, { txt: g(p.efeito) }]); passo(i + 1); return; }
     const e = p.erradas[r.k - 1];
-    setEfeitos(x => [...x, { txt: e.efeito, torto: true }]);
-    anotar(certa, semAcento(g(e.ru)), e.porque);
+    setEfeitos(x => [...x, { txt: g(e.efeito), torto: true }]);
+    anotar(certa, g(p.certaPt), semAcento(g(e.ru)), g(e.porque));
     await papo.dizer(g(e.reacao), g(e.reacaoPt), voz);
     if (!papo.vivo.current) return;
-    papo.por({ de: 'nota', ru: '', pt: e.porque });
+    papo.por({ de: 'nota', ru: '', pt: g(e.porque) });
     setTorta(e); setFalhas(0); setOps(false); setMinha(true);
   }
   const contexto = () => (torta ? [torta.conserto, p.certa] : [p.certa, ...p.erradas.map(e => e.ru)]).flatMap(s => semAcento(g(s)).replace(/[.!?,—]/g, '').split(/\s+/)).filter(Boolean);
 
-  if (!falo) return <Quadro titulo={m.titulo} sair={voltar} fechar><ComoFala /></Quadro>;
+  if (!falo) return <Quadro titulo={g(m.titulo)} sair={voltar} fechar><ComoFala /></Quadro>;
   if (fim) {
     return (
-      <Quadro titulo={m.titulo} sair={voltar} fechar chaveTopo="fim" rodape={<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Repetir" style={{ flex: 1 }} onPress={() => { papo.limpar(); setErros([]); setEfeitos([]); setFim(false); passo(0); }} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View>}>
+      <Quadro titulo={g(m.titulo)} sair={voltar} fechar chaveTopo="fim" rodape={<View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Repetir" style={{ flex: 1 }} onPress={() => { papo.limpar(); setErros([]); setEfeitos([]); setFim(false); passo(0); }} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View>}>
         <FimDaConversa erros={erros} titulo="Missão cumprida" sub={efeitos.map(e => e.txt).join(', ')} feito />
       </Quadro>
     );
   }
   if (!comecou) {
     return (
-      <Quadro titulo={m.titulo} sair={voltar} fechar rodape={<Botao titulo="Começar" onPress={() => { setComecou(true); passo(0); }} />}>
+      <Quadro titulo={g(m.titulo)} sair={voltar} fechar rodape={<Botao titulo="Começar" onPress={() => { setComecou(true); passo(0); }} />}>
         <Lugar quem={quem} altura={210} />
-        <T v="titulo" style={{ marginTop: 24, marginBottom: 10 }}>{m.titulo}</T>
-        <T style={{ fontSize: 18, lineHeight: 26 }}>{m.objetivo}</T>
+        <T v="titulo" style={{ marginTop: 24, marginBottom: 10 }}>{g(m.titulo)}</T>
+        <T style={{ fontSize: 18, lineHeight: 26 }}>{g(m.objetivo)}</T>
         <T style={{ color: cor.mudo, marginTop: 14 }}>Fale em russo. Se quem atende entender outra coisa, conserte falando, como na vida real.</T>
       </Quadro>
     );
@@ -136,8 +137,8 @@ export function TelaMissao({ id }: { id: string }) {
       sair={voltar} fechar progresso={i / m.passos.length} rola={false}
       rodape={minha ? (
         <View style={{ gap: 10 }}>
-          <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={torta ? 'Conserte: diga que não era isso' : p.quer} semMic={!podeOuvir()} ajuda={ops} aoAjuda={() => setOps(x => !x)} aoMic={() => (ouv.ouvindo ? ouv.parar() : ouv.ouvir(contexto()))} aoEscrever={t => responder([t])} />
-          {falhas >= 2 ? <Botao tipo="fantasma" titulo="Pular esta" style={{ minHeight: 40 }} onPress={() => { ouv.cancelar(); setEfeitos(e => [...(torta ? e.slice(0, -1) : e), { txt: p.efeito }]); passo(i + 1); }} /> : null}
+          <Entrada ouvindo={ouv.ouvindo} parcial={ouv.parcial} erro={ouv.erro} pedido={torta ? 'Conserte: diga que não era isso' : g(p.quer)} semMic={!podeOuvir()} ajuda={ops} aoAjuda={() => setOps(x => !x)} aoMic={() => (ouv.ouvindo ? ouv.parar() : ouv.ouvir(contexto()))} aoEscrever={t => responder([t])} />
+          {falhas >= 2 ? <Botao tipo="fantasma" titulo="Pular esta" style={{ minHeight: 40 }} onPress={() => { ouv.cancelar(); setEfeitos(e => [...(torta ? e.slice(0, -1) : e), { txt: g(p.efeito) }]); passo(i + 1); }} /> : null}
         </View>
       ) : undefined}
     >
@@ -162,11 +163,11 @@ export function TelaMissao({ id }: { id: string }) {
 
 const LUGARES: [string, string][] = [['mercado', 'No mercado'], ['cafe', 'No café'], ['farmacia', 'Na farmácia'], ['medico', 'No médico']];
 export function TelaMissoes() {
-  const { estado } = useEstado(), { voltar, ir } = useNav(), ms = missoes();
+  const { estado } = useEstado(), { voltar, ir } = useNav(), ms = missoes(), fem = estado.ajustes.falo === 'f';
   return (
     <Quadro titulo="Missões do dia a dia" sair={voltar} guarda>
       <T style={{ color: cor.mudo, marginBottom: 18 }}>Você tem um objetivo e fala com quem atende. Errou? A pessoa entende outra coisa, e você conserta.</T>
-      {LUGARES.map(([l, rot]) => <Lista key={l} titulo={rot} itens={ms.filter(m => m.lugar === l).map(m => ({ id: m.id, desde: m.desde, titulo: m.titulo, sub: m.objetivo, feito: !!estado.feito[`missao:${m.id}`], esquerda: <Rosto quem={quemAtende(m)} />, abrir: () => ir({ k: 'missao', id: m.id }) }))} />)}
+      {LUGARES.map(([l, rot]) => <Lista key={l} titulo={rot} itens={ms.filter(m => m.lugar === l).map(m => ({ id: m.id, desde: m.desde, titulo: comGenero(m.titulo, fem), sub: comGenero(m.objetivo, fem), feito: !!estado.feito[`missao:${m.id}`], esquerda: <Rosto quem={quemAtende(m)} />, abrir: () => ir({ k: 'missao', id: m.id }) }))} />)}
     </Quadro>
   );
 }

@@ -7,7 +7,8 @@ import { grupos } from '../conteudo/mapa';
 import { familias } from '../conteudo/pecas';
 import { gruposReais, palavrasReais } from '../conteudo/reais';
 import { metodoDe } from '../metodo';
-import { analisar, nucleo, simples } from './lexico';
+import { itemDaForma } from './genero';
+import { analisar, foraDoDicionario, nucleo, procurar, simples } from './lexico';
 import { porqueEscolha } from './porque';
 import { vogaisDe } from './som';
 import { embaralhar, normalizar, semAcento } from './texto';
@@ -245,6 +246,20 @@ export function gerarLicao(u: Unidade, n: number, op: Opcoes = {}): Licao {
 const historiaDe = (id: string) => historias().find(h => h.id === id);
 export const realDe = (id: string) => { const [g, i] = id.split('.'); return g === 'w' ? palavrasReais[+i] : gruposReais.find(x => x.id === g)?.itens[+i]; };
 
+/** O russo de um item da revisão, venha de onde vier. */
+export function textoDoItem(id: string): string | undefined {
+  const corte = id.indexOf(':'), uid = id.slice(0, corte), k = id.slice(corte + 1), [a, b] = k.split('.');
+  switch (uid) {
+    case 'pe': return familias().find(x => x.id === a)?.itens[+b]?.palavra;
+    case 'mp': return grupos.find(x => x.id === a)?.itens[+b]?.frase;
+    case 'as': return blocosAspecto[+a]?.itens[+b]?.ru.replace(/[[\]]/g, '');
+    case 'hi': return historiaDe(a)?.novas[+b]?.ru;
+    case 're': return realDe(k)?.ru;
+    case 'lx': return k;
+  }
+  const u = curso[posicao.get(uid) ?? -1], i = Number(k.slice(1)), l = u?.lacunas?.[i];
+  return !u ? undefined : k[0] === 'p' ? u.palavras[i]?.ru : k[0] === 'f' ? u.frases[i]?.ru : k[0] === 'l' ? u.letras?.[i]?.ex : k[0] === 'd' && l ? l.ru.replace('___', l.op[0]) : undefined;
+}
 /** Exercício de revisão para um item pelo id: palavra, frase, letra, lacuna, regra, peça, caminho, aspecto, palavra de história ou frase de vídeo. */
 export function exercicioParaItem(id: string): Ex | null {
   const [uid, k] = id.split(':');
@@ -254,6 +269,10 @@ export function exercicioParaItem(id: string): Ex | null {
   if (uid === 'mp') { const [g, i] = k.split('.'); return grupos.find(x => x.id === g)?.itens[+i] ? { t: 'mapa', id, grupo: g, i: +i } : null; }
   if (uid === 'as') { const [b, i] = k.split('.').map(Number); return blocosAspecto[b]?.itens[i] ? { t: 'aspecto', id, bloco: b, i } : null; }
   if (uid === 'hi') { const [h, i] = k.split('.'), x = historiaDe(h), p = x?.novas[+i]; return x && p ? (r < 0.5 ? exLer(id, p, posicao.get(x.desde) ?? 0) : exEscrever(id, p, posicao.get(x.desde) ?? 0)) : null; }
+  if (uid === 'lx') { // palavra de história guardada pela pessoa: o id leva a palavra de dicionário
+    const l = procurar(k).find(x => x.lema.dic === k)?.lema, p = l ? { ru: l.dic, pt: l.pt } : foraDoDicionario(k) && { ru: k, pt: foraDoDicionario(k)!.pt };
+    return p ? (r < 0.4 ? exLer(id, p, 40) : r < 0.7 ? exEscrever(id, p, 40) : exOuvirPalavra(id, p)) : null;
+  }
   if (uid === 're') {
     const p = realDe(k); if (!p) return null;
     const voz = p.normal ? 'real' : undefined;
@@ -313,7 +332,7 @@ let porTexto: Map<string, string> | null = null;
 /** Item do curso que tem exatamente este texto, para um erro de fala virar cartão de revisão. */
 export function itemDoTexto(ru: string): string | undefined {
   if (!porTexto) { porTexto = new Map(); for (const u of curso) { u.palavras.forEach((p, i) => porTexto!.set(normalizar(p.ru), pid(u.id, i))); u.frases.forEach((f, i) => porTexto!.set(normalizar(f.ru), fid(u.id, i))); } }
-  return porTexto.get(normalizar(ru));
+  return porTexto.get(normalizar(ru)) ?? itemDaForma(ru);
 }
 /** Lição feita dos erros de fala de ontem: ouvir, montar e falar de novo cada frase. */
 export function licaoDasFalas(fs: { ru: string; pt: string }[]): Ex[] {

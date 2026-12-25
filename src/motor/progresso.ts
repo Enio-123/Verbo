@@ -3,9 +3,8 @@ import { curso } from '../curso';
 import type { Unidade } from '../curso/tipos';
 import type { Papel } from '../metodo/tipos';
 import { metodoDe } from '../metodo';
-import { historias } from '../conteudo/historias';
 import type { Estado, FalaErrada, Regra } from '../store';
-import { licoesDaUnidade } from './gerador';
+import { licoesDaUnidade, textoDoItem } from './gerador';
 import { analisar } from './lexico';
 
 const DIA = 86400000;
@@ -73,10 +72,6 @@ export const falasDeOntem = (e: Estado, agora = Date.now()) => e.falas.filter(f 
 export const falasDeHoje = (e: Estado, agora = Date.now()) => e.falas.filter(f => !f.feito && f.em >= comecoDoDia(agora));
 
 // ---- palavras que a pessoa já entende
-const textoDoItem = (id: string): string | undefined => {
-  const [uid, k] = id.split(':'), i = Number(k?.slice(1)), u = curso[posicao.get(uid) ?? -1];
-  return !u ? undefined : k[0] === 'p' ? u.palavras[i]?.ru : k[0] === 'f' ? u.frases[i]?.ru : k[0] === 'l' ? u.letras?.[i]?.ex : undefined;
-};
 const lemasDoItem = new Map<string, number[]>();
 function lemasDe(id: string) {
   let r = lemasDoItem.get(id);
@@ -89,11 +84,5 @@ export function palavrasSabidas(e: Estado): { firmes: Set<number>; entrando: Set
   for (const c of Object.values(e.cartoes)) if (c.n >= 1) for (const l of lemasDe(c.id)) (c.n >= 2 ? firmes : entrando).add(l);
   for (const l of firmes) entrando.delete(l);
   return { firmes, entrando };
-}
-let tokensHist: { lemas: number[]; id: string }[] | null = null;
-/** Quanto das histórias da Gota já dá pra ler com essas palavras, de 0 a 1. Conta palavra por palavra do texto. */
-export function leituraDasHistorias(sabe: (i: number) => boolean): { id: string; taxa: number }[] {
-  tokensHist ??= historias().map(h => ({ id: h.id, lemas: h.linhas.flatMap(l => analisar(l.ru).flatMap(t => (t.lema ? [t.lema.i] : []))) }));
-  return tokensHist.map(h => ({ id: h.id, taxa: h.lemas.filter(sabe).length / Math.max(1, h.lemas.length) }));
 }
 export { DIA };

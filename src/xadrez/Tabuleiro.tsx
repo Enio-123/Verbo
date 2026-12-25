@@ -7,6 +7,7 @@ import { DESENHO } from './desenho';
 import { Jogo, nomeCasa, type Lance } from './motor';
 
 const CLARA = '#C79A63', ESCURA = '#6E4826', LETRA = ' PNBRQK';
+const coordenada = (escura: boolean) => ({ position: 'absolute' as const, fontSize: 12, lineHeight: 14, fontFamily: fonte.b, color: escura ? '#F3DFC1' : '#2A1A0C' });
 export const PecaX = React.memo(function PecaX({ tipo, preta, tam }: { tipo: string; preta?: boolean; tam: number }) {
   const [x, y, ps] = DESENHO[tipo], corpo = preta ? '#241A12' : '#F8F1E4', linha = preta ? '#E2B467' : '#241A12';
   return (
@@ -54,8 +55,8 @@ export function Tabuleiro({ jogo, versao, virado, tam, realce = {}, semCoordenad
           return (
             <Pressable key={s} accessibilityRole="button" accessibilityLabel={`${nomeCasa(s)}${nome}`} onPress={() => tocar(s)} disabled={!aoTocar && !livres} style={{ width: lado, height: lado, backgroundColor: escura ? ESCURA : CLARA, alignItems: 'center', justifyContent: 'center' }}>
               {r || sel === s ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: FUNDO[r ?? 'para'] }} /> : null}
-              {!semCoordenadas && i % 8 === 0 ? <T style={{ position: 'absolute', left: 3, top: 1, fontSize: 10, lineHeight: 13, fontFamily: fonte.b, color: escura ? CLARA : ESCURA }}>{(s >> 4) + 1}</T> : null}
-              {!semCoordenadas && i >= 56 ? <T style={{ position: 'absolute', right: 3, bottom: 1, fontSize: 10, lineHeight: 13, fontFamily: fonte.b, color: escura ? CLARA : ESCURA }}>{nomeCasa(s)[0]}</T> : null}
+              {!semCoordenadas && i % 8 === 0 ? <T style={[coordenada(escura), { left: 3, top: 1 }]}>{(s >> 4) + 1}</T> : null}
+              {!semCoordenadas && i >= 56 ? <T style={[coordenada(escura), { right: 3, bottom: 1 }]}>{nomeCasa(s)[0]}</T> : null}
               {p ? <View pointerEvents="none"><PecaX tipo={LETRA[Math.abs(p)]} preta={p < 0} tam={lado * 0.94} /></View> : null}
               {alvo ? <View pointerEvents="none" style={p ? { position: 'absolute', left: 2, right: 2, top: 2, bottom: 2, borderRadius: lado / 2, borderWidth: 3.5, borderColor: 'rgba(26,18,3,0.55)' } : { position: 'absolute', width: lado * 0.3, height: lado * 0.3, borderRadius: lado, backgroundColor: 'rgba(26,18,3,0.5)' }} /> : null}
             </Pressable>

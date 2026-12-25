@@ -6,7 +6,7 @@ import { comAcento } from './texto';
 /** Uma troca na fala: posição da palavra, o que saiu, o certo, o motivo e o final envolvido. */
 export type Conserto = { i: number; de: string; para: string; porque: string; papel?: Papel };
 type Leitura = { lema: Lema; forma: number };
-type Palavra = { w: string; ls: Leitura[]; nome: Leitura[]; adj: Leitura[]; verbo: Leitura[] };
+type Palavra = { w: string; ls: Leitura[]; nome: Leitura[]; adj: Leitura[]; verbo: Leitura[]; /** nome de gente ou de lugar */ proprio: boolean; talvez: boolean };
 
 const NOM = 0, GEN = 1, DAT = 2, ACC = 3, INS = 4, LOC = 5;
 const CASO: Papel[] = ['q', 'g', 'd', 'r', 'c', 'o'];
@@ -29,18 +29,47 @@ const A_PE = new Set('идти пойти прийти'.split(' ')), ANDA_SOZINH
 const TEMPO = new Set('понедельник вторник среда четверг пятница суббота воскресенье час раз день год неделя минута утро вечер время месяц зима лето осень весна ночь секунда праздник выходной начало конец свадьба убыток'.split(' '));
 const DENTRO = new Set('поезд машина автобус вагон метро такси самолёт трамвай троллейбус время лес дождь снег'.split(' '));
 const MEU = /^(мо|тво|сво)(й|я|е|и|его|ей|ему|ю|ем|им|их|ими)$/; // мой também é "lave", do verbo мыть
-const FORA_NUMERO = new Set(['плюс', 'минус', 'килограмм', 'грамм', 'раз', 'человек', 'тысяча', 'миллион', 'сто']);
+const FORA_NUMERO = new Set(['плюс', 'минус', 'килограмм', 'грамм', 'раз', 'человек', 'тысяча', 'миллион', 'сто', 'шах', 'мат']);
+/** «ваго`н пять, ме`сто трина`дцать»: aqui o número dá nome à coisa de antes, não conta a de depois. */
+const NUMERADO = /^(вагон|место|дом|квартира|комната|номер|автобус|трамвай|кабинет|урок|этаж|платформа|путь|поезд|рейс|выход|билет|страница|глава|класс|группа|зал|ряд)$/;
 
-function ler(w: string): Palavra {
-  const todas = procurar(w), ls = MEU.test(simples(w)) ? todas.filter(l => l.lema.cl === 'a') : todas;
-  return { w: simples(w), ls, nome: ls.filter(l => l.lema.cl === 'n'), adj: ls.filter(l => l.lema.cl === 'a' && l.forma < 24), verbo: ls.filter(l => l.lema.cl === 'v') };
+// Nomes que não estão no dicionário do app e que um brasileiro diz o tempo todo. Mudam como qualquer palavra: Форталеза, в Форталезе.
+const LUGARES = 'форталеза сальвадор куритиба манаус натал терезина белен гояния флорианополис кампинас сантос сантус сеара параиба парана собрал амазонас гояс токантинс рондония рорайма катарина нитерой аргентина уругвай парагвай боливия колумбия мексика канада италия испания франция германия англия япония китай португалия польша греция турция египет индия австралия америка европа африка азия украина париж лондон лиссабон рим берлин мадрид владивосток петербург'.split(' ');
+const PESSOAS = 'мариана марина фернанда камила летисия бруна аманда габриэла рафаэла лариса патрисия бианка карла паула сандра луана клара луиза алисия жулия виктория витория лаура софия изабелла валентина алиса эдуарда карина лукас карлос карлус маркос маркус матеус рафаэл габриэл артур луис луиз даниэл самуэл мигел давид'.split(' ');
+/** Terminam em vogal que não muda: Рио, Ресифи, Педро. */
+const NAO_MUDA = new Set('рио ресифи масейо аракажу паулу пернамбуку сержипи акри амапа пара песоа порту алегри белу оризонти чили перу сша педро бруно диего энио жозе фелипе густаво тьяго родриго сан жуан'.split(' '));
+const MODELO: Lema = { i: -1, cl: 'n', dic: '', pt: '', formas: [] };
+function declinar(w: string, vivo?: boolean): Lema {
+  const c = w.slice(0, -1), u = w[w.length - 1], i = /[гкхжшщч]$/.test(c) ? 'и' : 'ы';
+  const f = u === 'а' ? [w, c + i, c + 'е', c + 'у', c + (/[жшщчц]$/.test(c) ? 'ей' : 'ой'), c + 'е']
+    : u === 'я' ? (c.endsWith('и') ? [w, c + 'и', c + 'и', c + 'ю', c + 'ей', c + 'и'] : [w, c + 'и', c + 'е', c + 'ю', c + 'ей', c + 'е'])
+    : u === 'й' ? [w, c + 'я', c + 'ю', vivo ? c + 'я' : w, c + 'ем', c + 'е']
+    : [w, w + 'а', w + 'у', vivo ? w + 'а' : w, w + 'ом', w + 'е'];
+  return { ...MODELO, dic: w, formas: f, genero: u === 'а' || u === 'я' ? 'f' : 'm', vivo };
+}
+let proprios: Map<string, Leitura[]> | null = null;
+function nomeConhecido(w: string): Leitura[] {
+  if (!proprios) {
+    proprios = new Map();
+    for (const [lista, vivo] of [[LUGARES, false], [PESSOAS, true]] as const) for (const n of lista) { const lema = declinar(n, vivo); lema.formas.forEach((f, forma) => proprios!.set(f, [...(proprios!.get(f) ?? []), { lema, forma }])); }
+  }
+  return proprios.get(w) ?? [];
+}
+export const ehNome = (w: string) => NAO_MUDA.has(w) || nomeConhecido(w).length > 0;
+/** `nome`: o reconhecedor escreveu com letra maiúscula no meio da frase. */
+function ler(w: string, nome?: boolean): Palavra {
+  const s = simples(w), achadas = procurar(w), conhecido = achadas.length || NAO_MUDA.has(s) ? [] : nomeConhecido(s);
+  // nome que o app não conhece: se termina em -а ou -я, dá pra saber que está errado depois de в, на e о, e só ali
+  const talvez = !achadas.length && !conhecido.length && !NAO_MUDA.has(s) && !!nome && s.length > 3 && /[ая]$/.test(s);
+  const todas = achadas.length ? achadas : conhecido.length ? conhecido : talvez ? [{ lema: declinar(s), forma: 0 }] : [], ls = MEU.test(s) ? todas.filter(l => l.lema.cl === 'a') : todas;
+  return { w: s, ls, proprio: talvez || conhecido.length > 0, talvez, nome: ls.filter(l => l.lema.cl === 'n'), adj: ls.filter(l => l.lema.cl === 'a' && l.forma < 24), verbo: ls.filter(l => l.lema.cl === 'v') };
 }
 const caso = (l: Leitura) => l.forma % 6;
 const plural = (l: Leitura) => l.forma >= 6;
 /** O substantivo serve nesse caso? Conta também o -у de на углу`, в саду`, e o -у de "um pouco de": чаю, из до`му. */
 const serve = (p: Palavra, casos: number[]) => p.nome.some(l => casos.includes(caso(l)) || (l.lema.genero === 'm' && /[ую]$/.test(p.w) && (casos.includes(LOC) || casos.includes(GEN)) && caso(l) === DAT));
 /** A palavra só pode ser substantivo (não é também verbo, advérbio ou palavra pequena). */
-const soNome = (p: Palavra) => p.nome.length > 0 && p.ls.every(l => l.lema.cl === 'n');
+const soNome = (p: Palavra) => !p.talvez && p.nome.length > 0 && p.ls.every(l => l.lema.cl === 'n');
 
 /** O adjetivo combina com o substantivo nesta leitura? */
 function combina(a: Leitura, n: Leitura): boolean {
@@ -53,11 +82,13 @@ function combina(a: Leitura, n: Leitura): boolean {
   return c === ACC && (base === 0 || base === 18) && (ca === NOM || ca === GEN || ca === ACC);
 }
 
-export function corrigir(frase: string[], fem?: boolean): Conserto[] {
-  const ps = frase.map(ler), r: Conserto[] = [];
+/** `nomes`: palavras que vieram com letra maiúscula no meio da frase. */
+export function corrigir(frase: string[], fem?: boolean, nomes?: Set<string>): Conserto[] {
+  const ps = frase.map(w => ler(w, nomes?.has(simples(w)))), r: Conserto[] = [];
   const poe = (i: number, para: string | undefined, porque: string, papel?: Papel) => {
     if (!para || simples(para) === ps[i].w || r.some(x => x.i === i)) return;
-    const m = comAcento(porque);
+    let m = comAcento(porque);
+    if (ps[i].proprio) { const grande = para[0].toUpperCase() + para.slice(1); m = m.split(para).join(grande); para = grande; }
     r.push({ i, de: frase[i], para, porque: m.charAt(0).toUpperCase() + m.slice(1), papel });
   };
   const forma = (l: Leitura, c: number) => l.lema.formas[(plural(l) ? 6 : 0) + c];
@@ -81,10 +112,10 @@ export function corrigir(frase: string[], fem?: boolean): Conserto[] {
       let j = i + 1;
       while (j < i + 3 && ps[j] && ps[j].adj.length && !ps[j].nome.length) j++;
       const n = ps[j];
-      if (n && soNome(n) && !['гости', 'друг'].includes(n.w) && !FORA_NUMERO.has(n.w) && !n.nome.some(l => l.lema.naoMuda) && !serve(n, pede)) {
+      if (n && (soNome(n) || (n.talvez && pede.includes(LOC))) && !['гости', 'друг'].includes(n.w) && !FORA_NUMERO.has(n.w) && !n.nome.some(l => l.lema.naoMuda) && !serve(n, pede)) {
         const l = n.nome[0], vai = ps.slice(0, i).some(x => x.verbo.some(v => MOVE.has(simples(v.lema.dic))));
         const c = pede.length === 1 ? pede[0] : /^(в|во|на)$/.test(p.w) ? (vai ? ACC : LOC) : /^(о|об|обо)$/.test(p.w) ? LOC : INS;
-        const f = forma(l, c), mot = /^(в|во|на)$/.test(p.w) ? (c === ACC ? `${frase[i]} com pra onde se vai pede o final de quem recebe` : `${frase[i]} com onde está pede o final -е (ou -и)`) : `${frase[i]} pede outro final`;
+        const f = forma(l, c), mot = /^(в|во|на)$/.test(p.w) ? (c === ACC ? `Com ${frase[i]}, pra dizer pra onde vai, o final é o de quem recebe a ação` : `Com ${frase[i]}, pra dizer onde está, o final é -е (ou -и)`) : `${frase[i]} pede outro final`;
         poe(j, f, `${mot}: ${f}, não ${n.w}.`, CASO[c]);
         arrumarAdjetivos(i + 1, j, l, c);
       } else if (n && soNome(n) && /^(в|во|на)$/.test(p.w) && n.nome.every(l => !TEMPO.has(simples(l.lema.dic)) && !DENTRO.has(simples(l.lema.dic)) && !l.lema.naoMuda) && !ps.slice(0, i).some(x => x.w === 'что')) {
@@ -103,7 +134,7 @@ export function corrigir(frase: string[], fem?: boolean): Conserto[] {
       let j = i + 1;
       while (j < i + 3 && ps[j] && ps[j].adj.length && !ps[j].nome.length) j++;
       const n = ps[j];
-      if (temQuem && n && soNome(n) && n.w !== 'друг' && !PREP[ps[j - 1].w] && n.nome.every(l => caso(l) === NOM) && !n.nome.some(l => l.lema.naoMuda)) {
+      if (temQuem && n && !/^(как(ой|ая|ое|ие)|которы?[йяе]|котор(ая|ое)|чей|чья|чьё|чьи)$/.test(ps[i + 1].w) && soNome(n) && n.w !== 'друг' && !PREP[ps[j - 1].w] && n.nome.every(l => caso(l) === NOM) && !n.nome.some(l => l.lema.naoMuda)) {
         const f = forma(n.nome[0], ACC);
         poe(j, f, `Recebe a ação de ${frase[i]}, então muda: ${f}.`, 'r');
         arrumarAdjetivos(i + 1, j, n.nome[0], ACC);
@@ -140,7 +171,7 @@ export function corrigir(frase: string[], fem?: boolean): Conserto[] {
     }
 
     // 6. два брат, пять рубль: depois de número muda
-    if ((DOIS.has(p.w) || CINCO.has(p.w)) && ps[i + 1] && soNome(ps[i + 1]) && !(DOIS.has(p.w) && CINCO.has(ps[i + 2]?.w ?? ''))) {
+    if ((DOIS.has(p.w) || CINCO.has(p.w)) && !NUMERADO.test(ant?.w ?? '') && ps[i + 1] && soNome(ps[i + 1]) && !(DOIS.has(p.w) && CINCO.has(ps[i + 2]?.w ?? ''))) {
       const n = ps[i + 1], quer = DOIS.has(p.w) ? GEN : 6 + GEN;
       if (!FORA_NUMERO.has(n.w) && !n.nome.some(l => l.lema.naoMuda || l.lema.soPlural) && n.nome.every(l => caso(l) === NOM || (caso(l) === ACC && !l.lema.vivo))) {
         const f = n.nome[0].lema.formas[quer];
@@ -166,9 +197,9 @@ const presence = (l: Leitura, pessoa: number) => l.lema.formas[pessoa];
 const COMUM: Partial<Record<Papel, string>> = {
   r: 'Quem recebe a ação e pra onde se vai trocam -а por -у e -я por -ю.',
   g: 'Falta, quantidade e "de quem" pedem o mesmo final: -а, -ы ou -ов.',
-  o: 'Onde está pede -е na maioria das palavras.',
-  c: 'Junto com alguém ou com alguma coisa pede -ом, -ем ou -ой.',
-  d: 'Pra quem pede -у nos masculinos e -е nos femininos.',
+  o: 'Pra dizer onde está, o final quase sempre é -е.',
+  c: 'Pra dizer com quem ou com o quê, o final é -ом, -ем ou -ой.',
+  d: 'Pra dizer pra quem é, o final é -у nos masculinos e -е nos femininos.',
 };
 /** Quando o mesmo tipo de erro se repete, uma frase diz o que eles têm em comum. */
 export function causaComum(cs: { papel?: Papel }[]): string | undefined {

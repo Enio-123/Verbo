@@ -72,7 +72,7 @@ export function analisar(texto: string): Token[] {
   const marcas = i < 0 ? [] : FRASES.slice(i + h.length + 2, FRASES.indexOf('\n', i + 1)).split(' ');
   if (marcas.length === ws.length) {
     r = ws.map((w, k) => {
-      if (marcas[k] === '-') return { w, fim: 0 };
+      if (marcas[k] === '-') { const a = procurar(w)[0]; return a ? { w, lema: a.lema, forma: a.forma, fim: 0 } : { w, fim: 0 }; } // a análise não achou o papel, mas a palavra tem tabela
       const [l, forma, papel, fim, motivo, manda] = marcas[k].split(',');
       return { w, lema: lema(parseInt(l, 36)), forma: forma ? parseInt(forma, 36) : undefined, papel: (papel || undefined) as Papel | undefined, fim: +(fim || 0), motivo: motivo || undefined, manda: manda ? parseInt(manda, 36) : undefined };
     });

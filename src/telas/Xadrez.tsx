@@ -13,6 +13,7 @@ import { cor, fonte, raio } from '../theme';
 import { Botao } from '../ui/Botao';
 import { Fim } from '../ui/Fim';
 import { Gota } from '../ui/Gota';
+import { FalaCorrigida } from '../ui/Microfone';
 import { Quadro, TOM, type Rolagem } from '../ui/Quadro';
 import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
@@ -20,7 +21,7 @@ import { Pressable } from '../ui/Toque';
 import { falar, pararFala } from '../voz';
 import { casa, escolherLance, Jogo, nomeCasa, type Lance, type Nivel } from '../xadrez/motor';
 import { PecaX, Tabuleiro, type Realce } from '../xadrez/Tabuleiro';
-import { entenderLance } from '../xadrez/ditado';
+import { coresDoLance, entenderLance } from '../xadrez/ditado';
 import { dizerLance, textoLance } from '../xadrez/voz';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { Lista } from './Lista';
@@ -121,7 +122,7 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
   if (p.t === 'peca') {
     const fecha = (k: string) => { if (sel) return; setSel(k); aoFim(k === p.certa, k === p.certa ? undefined : `${PECA[k]} é ${PECA_PT[k]}. ${PECA[p.certa]} é ${PECA_PT[p.certa]}.`); };
     return p.ouvir ? (
-      <View>{pergunta(dito, 'Toque na peça')}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{p.ops.map(k => <Cartao key={k} rotulo={PECA_PT[k]} estado={sel ? (k === p.certa ? 'certo' : k === sel ? 'errado' : undefined) : undefined} onPress={() => fecha(k)} style={{ width: '47%', flexGrow: 1, alignItems: 'center', backgroundColor: sel ? undefined : '#C79A63' }}><PecaX tipo={k} tam={76} /></Cartao>)}</View></View>
+      <View>{pergunta(dito, 'Toque na peça')}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{p.ops.map(k => <Cartao key={k} rotulo={PECA_PT[k]} estado={sel ? (k === p.certa ? 'certo' : k === sel ? 'errado' : undefined) : undefined} onPress={() => fecha(k)} style={{ width: '47%', flexGrow: 1, alignItems: 'center', padding: 10 }}><View style={{ borderRadius: 14, backgroundColor: '#C79A63', padding: 4 }}><PecaX tipo={k} tam={76} /></View></Cartao>)}</View></View>
     ) : (
       <View><T v="sub" style={{ marginBottom: 16 }}>Como se chama esta peça?</T><View style={{ alignSelf: 'center', width: 130, height: 130, borderRadius: 26, backgroundColor: '#C79A63', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><PecaX tipo={p.certa} preta tam={112} /></View><View style={{ gap: 10 }}>{p.ops.map(k => <Cartao key={k} rotulo={comAcento(PECA[k])} estado={sel ? (k === p.certa ? 'certo' : k === sel ? 'errado' : undefined) : undefined} onPress={() => { falar(PECA[k]); fecha(k); }}><T style={{ fontFamily: fonte.m, fontSize: 20 }}>{comAcento(PECA[k])}</T></Cartao>)}</View></View>
     );
@@ -157,22 +158,27 @@ function Questao({ p, aoFim }: { p: Pergunta; aoFim: (ok: boolean, porque?: stri
 }
 
 // ---- folha de lances
-function Folha({ sans, altura = 74 }: { sans: string[]; altura?: number }) {
+/** Durante a partida mostra os últimos lances; depois dela (`inteira`), todos. */
+function Folha({ sans, altura = 96, inteira }: { sans: string[]; altura?: number; inteira?: boolean }) {
   const sv = useRef<Rolagem>(null);
-  return (
-    <ScrollView ref={sv} style={{ maxHeight: altura, marginTop: 12 }} onContentSizeChange={() => sv.current?.scrollToEnd({ animated: true })}>
+  const lances = (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2 }}>
         {sans.map((s, i) => <T key={i} style={{ fontFamily: i === sans.length - 1 ? fonte.b : fonte.m, fontSize: 15, color: i === sans.length - 1 ? cor.ambar : cor.mudo }}>{i % 2 === 0 ? `${i / 2 + 1}. ` : ''}{notacaoRu(s)}</T>)}
       </View>
-    </ScrollView>
   );
+  if (inteira) return <View style={{ marginTop: 12 }}>{lances}</View>;
+  return <ScrollView ref={sv} style={{ maxHeight: altura, marginTop: 12 }} onContentSizeChange={() => sv.current?.scrollToEnd({ animated: true })}>{lances}</ScrollView>;
+}
+/** Faixa em cima do tabuleiro. A altura é sempre a mesma, pro tabuleiro não pular quando o texto muda. */
+function Faixa({ children, alta }: { children: React.ReactNode; alta?: boolean }) {
+  return <View style={{ minHeight: alta ? 104 : 66, marginBottom: 10, justifyContent: 'center' }}>{children}</View>;
 }
 /** O lance dito: só na voz, até a pessoa pedir o texto ou errar. */
 function Dito({ san, ver, ativa, repetir }: { san: string; ver: boolean; ativa?: number; repetir: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, marginBottom: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58 }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Ouvir o lance de novo" onPress={repetir} style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 18, backgroundColor: cor.ambar, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}><Volume2 size={26} color={cor.ambarTexto} /></Pressable>
-      <View style={{ flex: 1 }}>{ver ? <><Ru texto={textoLance(san)} tam={22} peso="s" cores="nao" ativa={ativa} /><T v="mini">{notacaoRu(san)}</T></> : <T style={{ color: cor.mudo }}>Ouça e faça o lance que ela disse</T>}</View>
+      <View style={{ flex: 1 }}>{ver ? <><Ru texto={textoLance(san)} tam={20} peso="s" cores="nao" ativa={ativa} /><T v="mini">{notacaoRu(san)}</T></> : <T style={{ color: cor.mudo }}>Ouça e faça o lance que ela disse</T>}</View>
     </View>
   );
 }
@@ -208,9 +214,9 @@ export function TelaPartida({ id }: { id: string }) {
       direita={<Pressable accessibilityRole="button" accessibilityLabel={ver ? 'Esconder o texto dos lances' : 'Mostrar o texto dos lances'} hitSlop={10} onPress={() => setVer(v => !v)}><Captions size={24} color={ver ? cor.ambar : cor.mudo} /></Pressable>}
       rodape={!san ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="De novo" style={{ flex: 1 }} onPress={recomecar} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : undefined}
     >
-      {san ? <Dito san={san} ver={ver || erros > 0} ativa={ativa} repetir={dizer} /> : <View style={{ marginBottom: 14, gap: 2 }}><T v="titulo">{comAcento(g.titulo)}</T><T tela style={{ color: cor.mudo }}>{g.quem}. {total === 0 ? 'Você moveu tudo só de ouvido.' : `${total} ${total === 1 ? 'erro' : 'erros'} pelo caminho.`}</T></View>}
+      {san ? <Faixa><Dito san={san} ver={ver || erros > 0} ativa={ativa} repetir={dizer} /></Faixa> : <View style={{ marginBottom: 14, gap: 2 }}><T v="titulo">{comAcento(g.titulo)}</T><T tela style={{ color: cor.mudo }}>{g.quem}. {total === 0 ? 'Você moveu tudo só de ouvido.' : `${total} ${total === 1 ? 'erro' : 'erros'} pelo caminho.`}</T></View>}
       <Tabuleiro jogo={jogo} versao={n * 100 + erros} realce={realce} livres={san ? legais : undefined} aoMover={mover} />
-      <Folha sans={sans.slice(0, n)} altura={110} />
+      <Folha sans={sans.slice(0, n)} altura={110} inteira={!san} />
     </Quadro>
   );
 }
@@ -231,16 +237,19 @@ export function TelaJogo() {
   const [ver, setVer] = useState(false);
   const [erros, setErros] = useState(0);
   const [aviso, setAviso] = useState('');
+  const [dito, setDito] = useState<ReturnType<typeof coresDoLance> | null>(null); // o lance que a pessoa falou, com cor em cada palavra
   const [fim, setFim] = useState<{ t: string; s: string; venceu?: boolean } | null>(null);
   const [ativa, setAtiva] = useState<number | undefined>();
   const vivo = useRef(true), partida = useRef(0);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; pararFala(); }; }, []);
   const ouv = useOuvinte(alts => {
     if (!alts.length || dela || jogo.vez !== eu) return;
-    const r = entenderLance(alts, jogo);
-    if (r.length === 1) { meu(r[0]); return; }
+    const { lances: r, texto } = entenderLance(alts, jogo);
+    if (r.length === 1) meu(r[0]);
+    setDito(coresDoLance(texto));
+    if (r.length === 1) return;
     if (r.length > 1) { setRealce(Object.fromEntries(r.map(l => [l.de, 'dica']))); setAviso('Duas peças chegam lá. Toque na que você quer mover.'); return; }
-    setAviso(`Ouvi "${alts[0]}". Esse lance não existe agora.`); vibra(false);
+    setAviso('Esse lance não existe agora. Tente de novo ou toque na peça.'); vibra(false);
   });
   const acaba = async (j: Jogo) => {
     const f = j.fim(); if (!f) return false;
@@ -254,15 +263,15 @@ export function TelaJogo() {
     await new Promise(ok => setTimeout(ok, 350));
     const l = await escolherLance(j, nivel);
     if (!vivo.current || n !== partida.current || !l) return;
-    const san = j.san(l); setPensa(false); setDela({ l, san });
+    const san = j.san(l); setPensa(false); setDito(null); setDela({ l, san });
     dizerLance(san, 'gota', i => { if (vivo.current) setAtiva(i < 0 ? undefined : i); });
   }
   function comecar(c: 1 | -1) {
-    partida.current++; const j = new Jogo(); setJogo(j); setV(x => x + 1); setSans([]); setRealce({}); setFim(null); setDela(null); setAviso(''); setEu(c);
+    partida.current++; const j = new Jogo(); setJogo(j); setV(x => x + 1); setSans([]); setRealce({}); setFim(null); setDela(null); setAviso(''); setDito(null); setEu(c);
     if (c < 0) vezDela(j);
   }
   async function meu(l: Lance) {
-    const san = jogo.san(l); setAviso(''); som(!!l.come); jogo.mover(l); setRealce({ [l.de]: 'de', [l.para]: 'para' }); setSans(s => [...s, san]); setV(x => x + 1);
+    const san = jogo.san(l); setAviso(''); setDito(null); som(!!l.come); jogo.mover(l); setRealce({ [l.de]: 'de', [l.para]: 'para' }); setSans(s => [...s, san]); setV(x => x + 1);
     // o app diz em russo o lance que a pessoa fez, na outra voz
     await falarAteOFim(textoLance(san));
     if (!vivo.current) return;
@@ -292,14 +301,24 @@ export function TelaJogo() {
       titulo={fim ? fim.t : dela ? 'Mova a peça dela' : minhaVez ? 'Sua vez' : 'Vez da Gota'} sair={voltar} fechar
       direita={<Gota tam={34} humor={fim ? (fim.venceu ? 'triste' : 'feliz') : pensa ? 'pensa' : dela ? 'fala' : 'normal'} />}
       rodape={fim ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Outra partida" style={{ flex: 1 }} onPress={() => setEu(0)} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : minhaVez && mic ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.ambarEscuro : cor.materialForte, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.ambar : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.ambar} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.ambarEscuro : cor.materialForte, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.ambar : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.ambar} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
       ) : undefined}
     >
-      {fim ? <T style={{ marginBottom: 14 }}>{fim.s}</T> : dela ? (
-        <View><Dito san={dela.san} ver={ver || erros > 0} ativa={ativa} repetir={() => dizerLance(dela.san)} />{!ver && !erros ? <Pressable accessibilityRole="button" onPress={() => setVer(true)} hitSlop={8} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginTop: -6, marginBottom: 10 }}><Lightbulb size={16} color={cor.mudo} /><T v="mini">Ver por escrito</T></Pressable> : null}</View>
-      ) : <View style={{ minHeight: 58, marginBottom: 12, justifyContent: 'center' }}><T tela style={{ color: aviso || ouv.erro ? '#FFD166' : cor.mudo }}>{aviso || ouv.erro || (pensa ? 'Думаю...' : sans.length ? `${comAcento(lanceRu(sans[sans.length - 1]))}` : 'Toque numa peça pra ver aonde ela vai')}</T></View>}
+      <Faixa alta>
+        {fim ? <T>{fim.s}</T> : dela ? (
+          <View>
+            <Dito san={dela.san} ver={ver || erros > 0} ativa={ativa} repetir={() => dizerLance(dela.san)} />
+            {!ver && !erros ? <Pressable accessibilityRole="button" onPress={() => setVer(true)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', alignSelf: 'flex-start', minHeight: 44, paddingRight: 16 }}><Lightbulb size={16} color={cor.mudo} /><T v="mini">Ver por escrito</T></Pressable> : null}
+          </View>
+        ) : (
+          <View style={{ gap: 4 }}>
+            {dito ? <FalaCorrigida a={dito} /> : null}
+            {aviso || ouv.erro ? <T style={{ color: '#FFD166' }}>{aviso || ouv.erro}</T> : dito ? null : <T tela style={{ color: cor.mudo }}>{pensa ? 'Думаю...' : sans.length ? comAcento(lanceRu(sans[sans.length - 1])) : 'Toque numa peça pra ver aonde ela vai'}</T>}
+          </View>
+        )}
+      </Faixa>
       <Tabuleiro jogo={jogo} versao={v * 100 + erros} virado={eu < 0} realce={realce} livres={livres} aoMover={dela ? moverDela : meu} />
-      <Folha sans={sans} altura={96} />
+      <Folha sans={sans} inteira={!!fim} />
     </Quadro>
   );
 }

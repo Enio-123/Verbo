@@ -5,6 +5,7 @@ import type { Parte } from '../audio/faixa';
 import { AVISOS } from '../conteudo/avisosFone';
 import { curso } from '../curso';
 import type { Estado } from '../store';
+import { noSeuGenero } from './genero';
 import { indiceUnidade, unidadeAtual } from './progresso';
 
 export type ItemFone = { id: string; ru: string; pt: string; nova: boolean; cr: Clipe; cp: Clipe };
@@ -28,7 +29,7 @@ export function itensDoFone(e: Estado, quantos = 16, agora = Date.now(), sorte =
       const firme = c && !venceu ? -Math.min(30, c.n * 8) : 0;
       todos.push({ x: { id, ru, pt }, peso: base + venceu + firme + Math.max(0, 40 - (ate - k) * 4) + sorte() * 25 });
     };
-    u.frases.forEach((f, i) => poe(`${u.id}:f${i}`, f.ru, f.pt, 20));
+    u.frases.forEach((f, i) => { const x = noSeuGenero(f.ru, f.pt, e.ajustes.falo); poe(`${u.id}:f${i}`, x.ru, x.pt, 20); });
     u.palavras.forEach((p, i) => poe(`${u.id}:p${i}`, p.ru, p.pt, u.nivel === 'Alfabeto' ? 16 : 0));
   });
   todos.sort((a, b) => b.peso - a.peso);

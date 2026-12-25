@@ -15,6 +15,7 @@ const texto = `
 Па'па — э'то мо'ре. | O pai é o mar.
 «О'чень прия'тно!» — говори'т мо'ре. | "Muito prazer!", diz o mar.
 + ка'пля = gota
++ челове'к = pessoa
 + мо'ре = mar
 ? O que a Gota é? | Uma gota de água | Uma pessoa | Uma cidade
 ? Quem é o pai dela? | O mar | Um professor | O irmão
@@ -42,6 +43,7 @@ const texto = `
 Стака'н на столе'. Го'та в стака'не. Она' спит. | O copo está na mesa. A Gota está no copo. Ela está dormindo.
 + мо'жет быть = talvez
 + стака'н = copo
++ спать = dormir
 ? Onde a Gota estava? | Dentro do copo | No parque | Na escola
 ? O que ela estava fazendo? | Dormindo | Comendo | Lendo
 
@@ -49,10 +51,10 @@ const texto = `
 Сего'дня понеде'льник. Семь часо'в. | Hoje é segunda-feira. Sete horas.
 Го'та не лю'бит понеде'льник. | A Gota não gosta de segunda-feira.
 Во вто'рник хорошо'. В сре'ду о'чень хорошо'. | Na terça é bom. Na quarta é muito bom.
-В пя'тницу про'сто су'пер! | Na sexta é simplesmente demais!
-А понеде'льник — э'то ка'ша. | E segunda-feira é mingau.
+В пя'тницу отли'чно! | Na sexta é ótimo!
+А понеде'льник — э'то ка'ша. | E segunda-feira é um mingau, tudo embolado.
 «Го'та, у нас нет понеде'льника, — говори'т календа'рь. — Сего'дня суббо'та». | "Gota, não temos segunda-feira", diz o calendário. "Hoje é sábado."
-«Ура'!» — говори'т Го'та и спит да'льше. | "Oba!", diz a Gota, e continua dormindo.
+«Суббо'та!» — говори'т Го'та. И спит. | "Sábado!", diz a Gota. E dorme.
 + ка'ша = mingau
 + календа'рь = calendário
 ? Que dia a Gota acha que é? | Segunda | Terça | Sexta
@@ -60,27 +62,28 @@ const texto = `
 
 @ontem a1u15 | Вчера' | Ontem
 Вчера' Го'та была' в шко'ле. | Ontem a Gota esteve na escola.
-Она' чита'ла, писа'ла и слу'шала. | Ela leu, escreveu e escutou.
-Учи'тель говори'л о'чень ти'хо. | O professor falava muito baixo.
-Го'та слу'шала, слу'шала... и усну'ла. | A Gota escutou, escutou... e dormiu.
-«Го'та! Что я сказа'л?» — спроси'л учи'тель. | "Gota! O que eu disse?", perguntou o professor.
-«Вы сказа'ли: "Го'та!"» | "O senhor disse: 'Gota!'"
-Все смея'лись. Учи'тель то'же смея'лся. | Todos riram. O professor também riu.
-+ ти'хо = baixo, em silêncio
-+ усну'ть = pegar no sono
+У'тром она' чита'ла и слу'шала. | De manhã ela leu e escutou.
+Учи'тель говори'л о'чень ме'дленно. | O professor falava muito devagar.
+Го'та слу'шала, слу'шала... и пото'м уже' спала'. | A Gota escutou, escutou... e depois já estava dormindo.
+«Го'та! Что я говори'л?» | "Gota! O que eu estava dizendo?"
+«Вы говори'ли: "Го'та!"» | "O senhor dizia: 'Gota!'"
+Де'ти смея'лись. И учи'тель то'же смея'лся. | As crianças riram. E o professor também riu.
++ учи'тель = professor
 + смея'ться = rir
++ то'же = também
 ? O que aconteceu com a Gota na aula? | Ela dormiu | Ela chorou | Ela foi embora
 ? O professor ficou bravo? | Não, ele riu também | Sim, muito | Ele não percebeu
 
-@mar a1u16 | Го'та е'дет на мо'ре | A Gota vai ao mar
+@mar a1u17 | Го'та е'дет на мо'ре | A Gota vai ao mar
 Сего'дня Го'та е'дет на мо'ре. | Hoje a Gota vai ao mar.
 Она' е'дет на авто'бусе. | Ela vai de ônibus.
 В авто'бусе жа'рко. О'чень жа'рко! | No ônibus está quente. Muito quente!
 Го'та ста'ла ма'ленькой. | A Gota ficou pequena.
 Пото'м о'чень ма'ленькой. | Depois, muito pequena.
-«Откро'йте окно'!» — говори'т Го'та. | "Abram a janela!", diz a Gota.
-Окно' откры'то. На у'лице идёт дождь. | A janela está aberta. Lá fora está chovendo.
-Го'та опя'ть больша'я! | A Gota ficou grande de novo!
+«Мне пло'хо!» — говори'т Го'та. | "Estou passando mal!", diz a Gota.
+Она' смо'трит в окно'. На у'лице идёт дождь! | Ela olha pela janela. Lá fora está chovendo!
+Где Го'та? Она' уже' на у'лице. И она' опя'ть больша'я! | Cadê a Gota? Ela já está lá fora. E está grande de novo!
++ мо'ре = mar
 + ста'ла = ficou, virou
 + опя'ть = de novo
 ? Por que a Gota ficou pequena? | Estava muito quente | Estava com fome | O ônibus era pequeno
@@ -90,28 +93,28 @@ const texto = `
 Го'та в кафе'. Официа'нт спра'шивает: | A Gota está no café. O garçom pergunta:
 «Что вы хоти'те?» | "O que deseja?"
 «Мо'жно во'ду, пожа'луйста?» | "Pode ser uma água, por favor?"
-«Одну' мину'ту!» | "Um minuto!"
-Официа'нт принёс стака'н воды'. | O garçom trouxe um copo de água.
-«Вот ва'ша вода'. А где де'вушка?» | "Aqui está a sua água. E cadê a moça?"
-«Я здесь! Я в стака'не!» — говори'т Го'та. | "Estou aqui! Estou no copo!", diz a Gota.
-«Прекра'сно, — говори'т официа'нт. — Тогда' счёт за два стака'на». | "Maravilha", diz o garçom. "Então a conta é de dois copos."
-+ принёс = trouxe
-+ де'вушка = moça
+И вот на столе' больша'я ча'шка воды'. | E ali na mesa está uma xícara grande de água.
+«Вот вода'. А где де'вочка?» — говори'т официа'нт. | "Aqui está a água. E cadê a menina?", diz o garçom.
+«Я здесь! Я в ча'шке!» — говори'т Го'та. | "Estou aqui! Estou na xícara!", diz a Gota.
+«О'чень прия'тно. Вот счёт: две ча'шки». | "Muito prazer. Aqui está a conta: duas xícaras."
++ кафе' = café (o lugar)
++ спра'шивать = perguntar
 ? O que a Gota pediu? | Água | Suco | Chá
-? Por que o garçom não via a Gota? | Ela estava dentro do copo | Ela foi embora | Ela estava debaixo da mesa
+? Por que o garçom não via a Gota? | Ela estava dentro da xícara | Ela foi embora | Ela estava debaixo da mesa
 
 @gelo a1u21 | Го'та боле'ет | A Gota está doente
 Зима'. На у'лице ми'нус два'дцать. | É inverno. Lá fora faz menos vinte.
-Го'та говори'т: «Мне хо'лодно. У меня' боли'т всё». | A Gota diz: "Estou com frio. Tudo me dói."
-Врач смо'трит: «Вы не больны'. Вы лёд!» | O médico olha: "Você não está doente. Você é gelo!"
+Го'та говори'т: «Мне хо'лодно. У меня' боли'т голова'. И спина'. И живо'т». | A Gota diz: "Estou com frio. Estou com dor de cabeça. E nas costas. E na barriga."
+Врач смо'трит: «Вам не ну'жно лека'рство. Вы лёд!» | O médico olha: "A senhora não precisa de remédio. A senhora é gelo!"
 «Что де'лать, до'ктор?» | "O que eu faço, doutor?"
-«Сиди'те до'ма. Чай, одея'ло и ру'сский фильм». | "Fique em casa. Chá, cobertor e um filme russo."
-Че'рез час Го'та опя'ть вода'. | Uma hora depois a Gota é água de novo.
-Она' пла'чет: фильм о'чень гру'стный. | Ela está chorando: o filme é muito triste.
+«Вам ну'жно отдыха'ть до'ма. Чай, одея'ло и ру'сский фильм». | "Precisa descansar em casa. Chá, cobertor e um filme russo."
+Ве'чером Го'та уже' не лёд. Го'та опя'ть вода'. | À noite a Gota já não é gelo. A Gota é água de novo.
+Но она' пла'чет: фильм о'чень плохо'й. | Mas ela está chorando: o filme é muito ruim.
 + лёд = gelo
 + одея'ло = cobertor
++ пла'кать = chorar
 ? Qual era o problema da Gota? | Ela virou gelo | Ela estava com tosse | Ela caiu
-? Por que ela chora no fim? | O filme é triste | A cabeça dói | Ela está com frio
+? Por que ela chora no fim? | O filme é muito ruim | A cabeça dói | Ela está com frio
 
 @plano a1u23 | Большо'й план | O grande plano
 «За'втра я бу'ду учи'ть ру'сский, — говори'т Го'та. — Пять часо'в!» | "Amanhã eu vou estudar russo", diz a Gota. "Cinco horas!"
@@ -120,7 +123,7 @@ const texto = `
 «Послеза'втра!» — говори'т она'. | "Depois de amanhã!", diz ela.
 Её друг улыба'ется: «Не пять часо'в. Пять мину'т». | O amigo dela sorri: "Cinco horas, não. Cinco minutos."
 Го'та у'чит ру'сский пять мину'т. И за'втра пять мину'т. | A Gota estuda russo cinco minutos. E amanhã, cinco minutos.
-Тепе'рь она' говори'т по-ру'сски ка'ждый день. | Agora ela fala russo todo dia.
+И она' говори'т по-ру'сски ка'ждый день. | E ela fala russo todo dia.
 + послеза'втра = depois de amanhã
 + улыба'ться = sorrir
 ? Qual conselho o amigo deu? | Estudar cinco minutos | Estudar cinco horas | Dormir mais
@@ -131,7 +134,7 @@ const texto = `
 «Ско'лько сто'ит килогра'мм я'блок?» | "Quanto custa um quilo de maçãs?"
 «Сто рубле'й». | "Cem rublos."
 «А два я'блока?» | "E duas maçãs?"
-«Де'вушка, у вас есть де'ньги?» — спроси'л продаве'ц. | "Moça, você tem dinheiro?", perguntou o vendedor.
+«Де'вушка, у вас есть де'ньги?» — говори'т продаве'ц. | "Moça, você tem dinheiro?", diz o vendedor.
 У Го'ты бы'ло мно'го воды', но не' было де'нег. | A Gota tinha muita água, mas não tinha dinheiro.
 Бы'ло жа'рко. Я'блоки бы'ли гря'зные. | Fazia calor. As maçãs estavam sujas.
 Го'та помы'ла все я'блоки. | A Gota lavou todas as maçãs.
@@ -158,8 +161,8 @@ const texto = `
 @onibus a2u9 | Не тот авто'бус | O ônibus errado
 Го'та е'хала на рабо'ту на авто'бусе. | A Gota ia de ônibus pro trabalho.
 Она' чита'ла кни'гу и не смотре'ла в окно'. | Ela lia um livro e não olhava pela janela.
-Когда' она' закры'ла кни'гу, вокру'г был лес. | Quando ela fechou o livro, havia mata em volta.
-«Извини'те, э'то центр?» — спроси'ла она' води'теля. | "Com licença, aqui é o centro?", perguntou ela ao motorista.
+Пото'м она' посмотре'ла в окно', а вокру'г лес. | Depois ela olhou pela janela, e em volta era só mata.
+«Извини'те, э'то центр?» — сказа'ла она' води'телю. | "Com licença, aqui é o centro?", disse ela ao motorista.
 «Нет, де'вушка. Э'то после'дняя остано'вка». | "Não, moça. É o ponto final."
 «А когда' сле'дующий авто'бус?» | "E quando é o próximo ônibus?"
 «За'втра у'тром». | "Amanhã de manhã."
@@ -172,14 +175,14 @@ const texto = `
 ? O que ela achou no fim da linha? | Um lago bonito | O trabalho | Uma livraria
 
 @chuva a2u12 | Весь день идёт дождь | Chove o dia todo
-Никто' не лю'бит дождь. А Го'та ра'дуется. | Ninguém gosta de chuva. Mas a Gota fica feliz.
+Никто' не лю'бит дождь. А Го'та лю'бит. | Ninguém gosta de chuva. Mas a Gota gosta.
 Она' просыпа'ется ра'но, одева'ется и выхо'дит на у'лицу. | Ela acorda cedo, se veste e sai pra rua.
 На у'лице она' встреча'ется с ты'сячей сестёр. | Na rua ela se encontra com mil irmãs.
 «Приве'т! Ты отку'да?» — «Из А'нглии!» | "Oi! Você é de onde?" — "Da Inglaterra!"
 «А ты?» — «Я с кры'ши». | "E você?" — "Eu sou do telhado."
 Они' смею'тся, па'дают и опя'ть поднима'ются. | Elas riem, caem e sobem de novo.
 Ве'чером дождь зака'нчивается. Сёстры проща'ются. | À noite a chuva acaba. As irmãs se despedem.
-«До встре'чи в облака'х!» | "Até nos vermos nas nuvens!"
+«До встре'чи в облака'х!» | "A gente se vê nas nuvens!"
 + кры'ша = telhado
 + проща'ться = despedir-se
 ? Quem são as irmãs da Gota? | As gotas da chuva | As vizinhas | As nuvens
@@ -205,8 +208,8 @@ const texto = `
 Ча'йник — шу'мный сосе'д. Ка'ждое у'тро он кричи'т. | A chaleira é uma vizinha barulhenta. Toda manhã ela grita.
 «Мо'жно поти'ше?» — попроси'ла Го'та. | "Dá pra ser mais baixo?", pediu a Gota.
 «Извини', я так просыпа'юсь», — отве'тил ча'йник. | "Desculpa, é assim que eu acordo", respondeu a chaleira.
-Тогда' Го'та поста'вила на по'лку цвето'к и пове'сила карти'ну. | Então a Gota pôs uma flor na prateleira e pendurou um quadro.
-Тепе'рь у'тром ча'йник кричи'т: «До'брое у'тро, Го'та!» | Agora de manhã a chaleira grita: "Bom dia, Gota!"
+Но у Го'ты есть иде'я: она' купи'ла на ры'нке цвето'к для сосе'да. | Mas a Gota tem uma ideia: comprou na feira uma flor pra vizinha.
+Тепе'рь ка'ждое у'тро он кричи'т: «До'брое у'тро, Го'та!» | Agora toda manhã ela grita: "Bom dia, Gota!"
 И э'то совсе'м друго'е де'ло. | E isso é outra história.
 + ча'йник = chaleira
 + крича'ть = gritar

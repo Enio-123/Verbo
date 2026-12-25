@@ -5,6 +5,7 @@ import { Flame, Languages, Lightbulb } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { metodoDe } from '../metodo';
 import { Ex, outraDaMesmaRegra } from '../motor/gerador';
+import { exNoSeuGenero } from '../motor/genero';
 import { acesa, guardarFala, ineditasLivres, marcarDecifrada, marcarInedita, marcarPapel, terminaParada } from '../motor/progresso';
 import { novosNaTela } from '../motor/tela';
 import { comAcento } from '../motor/texto';
@@ -74,7 +75,8 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair,
   const [consertos, setConsertos] = useState<Conserto[]>([]);
   const [regraAntes] = useState(() => new Set(Object.keys(estado.regras).filter(u => acesa(estado, u))));
   const [prova, setProva] = useState(false); // a próxima é outra frase da mesma regra
-  const ex = fila[pos], chave = `${pos}-${ex?.id}`;
+  const ex = fila[pos], chave = `${pos}-${ex?.id}`, falo = estado.ajustes.falo;
+  const mostrado = useMemo(() => ex && exNoSeuGenero(ex, falo), [ex, falo]);
   const lista = (): Notas => [...notas.current].map(([id, nota]) => ({ id, nota }));
 
   function aplicar(r: Resultado) {
@@ -118,7 +120,7 @@ export function Licao({ id, titulo, exercicios, ofensiva, ouvido, onFim, onSair,
     if (pos + 1 >= fila.length) setFim(true); else setPos(p => p + 1);
   }
   const props = {
-    ex, travado: !!res,
+    ex: mostrado, travado: !!res,
     onPronto: (f: (() => Resultado | null) | null) => { verificar.current = f; setPronto(!!f); },
     onAuto: (r: Resultado) => aplicar(r),
     onPular: () => { setFila(f => f.filter((x, i) => i <= pos || x.t !== 'falar')); pararFala(); setRes(null); setPronto(false); verificar.current = null; if (!fila.some((x, i) => i > pos && x.t !== 'falar')) setFim(true); else setPos(p => p + 1); },

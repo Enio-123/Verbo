@@ -1,6 +1,6 @@
 // Conversa guiada: entende o que a pessoa disse por padrões, corrige com o corretor do app e guarda os erros.
 import { comGenero, type Ramo } from '../conteudo/conversas';
-import { corrigir, type Conserto } from './corretor';
+import { corrigir, ehNome, type Conserto } from './corretor';
 import { ditas, type Avaliacao, type MarcaFala, type Trecho } from './fala';
 import { foraDoDicionario, procurar, simples } from './lexico';
 import { normalizar } from './texto';
@@ -40,18 +40,18 @@ const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Fala livre: verde o que está certo, amarelo o que ele ouviu com dúvida, vermelho o que mudou o sentido, com o conserto. */
 export function avaliarLivre(alternativas: string[], fem: boolean, texto = alternativas[0] ?? ''): Avaliacao & { consertos: Conserto[]; certa: string } {
-  const ws = ditas(texto), cs = corrigir(ws.map(d => d.w), fem);
-  const outras = alternativas.map(a => ditas(a).map(d => d.w)).filter(a => a.length === ws.length);
   const nomes = new Set(texto.split(/[\s-]+/).filter((w, i) => i > 0 && /^[А-ЯЁ]/.test(w)).map(w => simples(w.replace(/[^А-Яа-яЁё-]/g, ''))));
+  const ws = ditas(texto), cs = corrigir(ws.map(d => d.w), fem, nomes);
+  const outras = alternativas.map(a => ditas(a).map(d => d.w)).filter(a => a.length === ws.length);
   const marcas: MarcaFala[] = ws.map((d, i) => {
     const c = cs.find(x => x.i === i);
     if (c) return c.para && outras.some(a => a[i] === simples(c.para)) ? 'quase' : 'errado';
-    return d.num || nomes.has(d.w) || procurar(d.w).length || foraDoDicionario(d.w) ? 'certo' : 'quase';
+    return d.num || nomes.has(d.w) || ehNome(d.w) || procurar(d.w).length || foraDoDicionario(d.w) ? 'certo' : 'quase';
   });
   const trechos: Trecho[] = ws.map((d, i) => { const c = cs.find(x => x.i === i); return { dito: d.w, certo: c ? c.para || '(tire)' : undefined, marca: marcas[i] }; });
   // nomes próprios voltam com a letra maiúscula que o reconhecedor escreveu
   const nome = new Map(texto.split(/[\s-]+/).map(w => w.replace(/[^А-Яа-яЁё-]/g, '')).filter(w => /^[А-ЯЁ]/.test(w)).map(w => [simples(w), w]));
-  const certas = ws.map((d, i) => { const c = cs.find(x => x.i === i); return c ? c.para : nomes.has(d.w) ? nome.get(d.w)! : acentuar(d.w); }).filter(Boolean);
+  const certas = ws.map((d, i) => { const c = cs.find(x => x.i === i); return c ? c.para : nome.get(d.w) && nomes.has(d.w) ? nome.get(d.w)! : ehNome(d.w) && !procurar(d.w).length ? maiuscula(d.w) : acentuar(d.w); }).filter(Boolean);
   return { marcas, trechos, consertos: cs, certa: certas.length ? `${maiuscula(certas.join(' '))}.` : '', taxa: ws.length ? marcas.filter(m => m !== 'errado').length / ws.length : 0, ok: !cs.length, limpa: marcas.every(m => m === 'certo'), porque: cs[0]?.porque ?? '', dito: ws.map(d => d.w).join(' ') };
 }
 

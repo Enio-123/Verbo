@@ -3,7 +3,8 @@ import { ScrollView, Switch, View } from 'react-native';
 import { ChevronRight, Flame } from 'lucide-react-native';
 import { apagarAlbum } from '../album';
 import { historias } from '../conteudo/historias';
-import { leituraDasHistorias, palavrasSabidas } from '../motor/progresso';
+import { leituraDasHistorias } from '../motor/historia';
+import { palavrasSabidas } from '../motor/progresso';
 import { totalLemas } from '../motor/lexico';
 import { useNav } from '../nav';
 import { baixarRusso, podeOuvir, russoNoAparelho } from '../ouvinte';
@@ -40,7 +41,7 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
   const dias = Array.from({ length: 28 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (27 - i)); return hojeLocal(d); });
   const { firmes, entrando } = useMemo(() => palavrasSabidas(estado), [estado.cartoes]);
   const lidas = useMemo(() => leituraDasHistorias(i => firmes.has(i) || entrando.has(i)), [firmes, entrando]);
-  const daPraLer = lidas.filter(l => l.taxa >= 0.9).length, melhor = [...lidas].filter(l => l.taxa < 0.9).sort((a, b) => b.taxa - a.taxa)[0];
+  const daPraLer = lidas.filter(l => l.trilha >= 0.9).length, melhor = lidas.filter(l => l.trilha < 0.9).sort((a, b) => b.trilha - a.trilha)[0];
   const proxima = melhor && historias().find(h => h.id === melhor.id), tot = totalLemas(), tela = useMemo(() => contaTela(estado), [estado.feitas]);
 
   return (
@@ -71,9 +72,9 @@ export function Perfil({ topo, baixo }: { topo: number; baixo: number }) {
           <View style={{ width: `${(firmes.size / tot) * 100}%`, backgroundColor: cor.ambar }} />
           <View style={{ width: `${(entrando.size / tot) * 100}%`, backgroundColor: 'rgba(255,176,32,0.38)' }} />
         </View>
-        <T v="mini">Firme é a palavra que você acertou em dias diferentes. O Verbo tem {tot.toLocaleString('pt-BR')}.</T>
-        <T>{daPraLer ? `Com elas você lê ${daPraLer} das ${lidas.length} histórias da Gota.` : 'Ainda faltam palavras pra ler a primeira história da Gota.'}</T>
-        {proxima ? <T tela>{`A próxima, "${proxima.pt}", você já entende em ${Math.round(melhor.taxa * 100)}%.`}</T> : null}
+        <T v="mini">Firme é a palavra que você acertou em dias diferentes. O Verbo tem {tot.toLocaleString('pt-BR')} palavras.</T>
+        <T>{daPraLer ? `Com elas você lê ${daPraLer} das ${lidas.length} histórias da Gota. O que cada uma traz de novo já vem traduzido.` : 'Ainda faltam palavras pra ler a primeira história da Gota.'}</T>
+        {proxima ? <T tela>{`A próxima, "${proxima.pt}", você já entende em ${Math.round(melhor.sabe * 100)}%.`}</T> : null}
       </View>
       <View style={{ ...caixa }}>
         <T v="rotulo" style={{ marginBottom: 12 }}>Últimas 4 semanas</T>

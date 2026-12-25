@@ -29,7 +29,7 @@ export function Microfone({ ouvindo, volume = 0, onPress, tam = 104, desativado 
 
 const COR: Record<Trecho['marca'], string> = { certo: cor.certo, quase: '#FFD166', errado: cor.errado, apagado: cor.fraco };
 /** A fala da pessoa com a correção escrita em cima de cada palavra que saiu diferente. */
-export function FalaCorrigida({ a, tam = 20 }: { a: Avaliacao; tam?: number }) {
+export function FalaCorrigida({ a, tam = 20 }: { a: Pick<Avaliacao, 'trechos' | 'dito'>; tam?: number }) {
   return (
     <View accessible accessibilityLabel={`Você disse: ${a.dito || 'nada'}`} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Math.round(tam * 0.28), rowGap: 4, alignItems: 'flex-end' }}>
       {a.trechos.map((t, i) => (

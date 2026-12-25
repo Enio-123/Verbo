@@ -1,4 +1,5 @@
 // Entende um lance dito em russo.
+import type { Trecho } from '../motor/fala';
 import { simples } from '../motor/lexico';
 import { nomeCasa, type Jogo, type Lance } from './motor';
 
@@ -30,9 +31,16 @@ export function lancesDitos(texto: string, legais: Lance[]): Lance[] {
   if (r.length > 1 && r.every(l => l.vira)) r = r.filter(l => l.vira === (vira || 5));
   return r;
 }
-export function entenderLance(alternativas: string[], j: Jogo): Lance[] {
+const PALAVRA_DE_LANCE = /^(на|с|бер[её]т|бью|беру|бьет|бьёт|возьму|взял|взяла|ход|хожу|рокиров.*|коротк.*|длинн.*|шах|мат|превра.*)$/;
+/** Cada palavra do lance dito: verde quando é peça, coluna, número ou palavra de lance; amarela quando não deu pra encaixar. */
+export function coresDoLance(texto: string): { dito: string; trechos: Trecho[] } {
+  const ws = texto.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+  const entende = (w: string) => { const s = simples(w); return PALAVRA_DE_LANCE.test(s) || PECAS.some(([, r]) => r.test(s)) || !!acha(COLUNA, s) || !!acha(NUMERO, s) || /^[а-яa-h]{1,2}-?[1-8]$/.test(s); };
+  return { dito: ws.join(' '), trechos: ws.map(w => ({ dito: w, marca: entende(w) ? 'certo' : 'quase' })) };
+}
+export function entenderLance(alternativas: string[], j: Jogo): { lances: Lance[]; texto: string } {
   const legais = j.legais();
-  let varios: Lance[] = [];
-  for (const a of alternativas) { const r = lancesDitos(a, legais); if (r.length === 1) return r; if (r.length > varios.length) varios = r; }
-  return varios;
+  let varios: Lance[] = [], texto = alternativas[0] ?? '';
+  for (const a of alternativas) { const r = lancesDitos(a, legais); if (r.length === 1) return { lances: r, texto: a }; if (r.length > varios.length) { varios = r; texto = a; } }
+  return { lances: varios, texto };
 }
