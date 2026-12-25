@@ -2,7 +2,9 @@
 // (O final decide), entende em cada erro (Por que errei) e prova em frases que nunca viu (Frase inédita).
 
 // Papel de uma palavra na frase, usado para dar cor ao final.
-export type Papel = 'q' | 'r' | 'o' | 'g' | 'd' | 'c'; // quem faz, quem recebe, onde, de quem/falta, pra quem, com quem/com quê
+// russo: quem faz, quem recebe, onde, de quem/falta, pra quem, com quem/com quê
+// inglês: -s de he, she e it, passado, -ing, mais de um, comparação
+export type Papel = 'q' | 'r' | 'o' | 'g' | 'd' | 'c' | 's' | 'v' | 'i' | 'm' | 'k';
 export type Pedaco = { t: string; papel?: Papel; destaque?: boolean };
 
 export type Par = { a: Pedaco[]; aPt: string; b: Pedaco[]; bPt: string };

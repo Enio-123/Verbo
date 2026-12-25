@@ -1,9 +1,12 @@
+import { ingles } from '../lingua';
+import { normalizar as normalizarEn } from '../ingles/texto';
+
 const ACENTO = '\u0301';
 export const comAcento = (s: string) => s.replace(/`/g, ACENTO);
 export const semAcento = (s: string) => s.replace(/[`\u0301]/g, '');
 
 // Normaliza para comparar respostas: sem acento tônico, ё = е, sem pontuação, minúsculas.
-export function normalizar(s: string) {
+function limpar(s: string) {
   return semAcento(s.normalize('NFC'))
     .replace(/[\u0300-\u036f]/g, m => (m === '\u0308' ? '' : m))
     .replace(/['´’]/g, '')
@@ -13,15 +16,24 @@ export function normalizar(s: string) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+/** O texto da língua estudada, pronto pra comparar. Em inglês I'm vale I am. */
+export const normalizar = (s: string) => (ingles() ? normalizarEn(s) : limpar(s));
 // Português: também ignora acentos gráficos para não punir digitação no teclado.
-// Formas faladas do Brasil contam como as escritas: pra/pro = para (o/a), tá = está, tô = estou, cê = você.
+// Formas faladas do Brasil contam como as escritas: pra/pro = para (o/a), tá = está, tô = estou, cê = você, esse = este, do que = que.
+// O que o português deixa cair sem mudar o sentido também cai: "o meu carro" vale "meu carro".
 const FALADO: [RegExp, string][] = [
   [/\b(pra|pro|pras|pros)\b/g, 'para'],
   [/\bpara (o|a|os|as)\b/g, 'para'],
-  [/\bta\b/g, 'esta'], [/\bto\b/g, 'estou'], [/\bce\b/g, 'voce'],
+  [/\bta\b/g, 'esta'], [/\bto\b/g, 'estou'], [/\btava\b/g, 'estava'], [/\btavam\b/g, 'estavam'], [/\bce\b/g, 'voce'], [/\bces\b/g, 'voces'],
+  [/\b(n|d)?esse(s?)\b/g, '$1este$2'], [/\b(n|d)?essa(s?)\b/g, '$1esta$2'], [/\b(n|d)?isso\b/g, '$1isto'],
+  [/\b(o|a|os|as) (?=(meu|minha|meus|minhas|seu|sua|seus|suas|teu|tua|nosso|nossa|nossos|nossas)\b)/g, ''],
+  [/\b(no|na|nos|nas) (?=(meu|minha|meus|minhas|seu|sua|seus|suas|teu|tua|nosso|nossa|nossos|nossas)\b)/g, 'em '],
+  [/\b(do|da|dos|das) (?=(meu|minha|meus|minhas|seu|sua|seus|suas|teu|tua|nosso|nossa|nossos|nossas)\b)/g, 'de '],
+  [/\b(mais|menos|melhor|pior|maior|menor)( \w+)? do que\b/g, '$1$2 que'],
+  [/\beu (?=\w)/g, ''], [/^nos /, ''], // o verbo já diz quem é
 ];
 export function normalizarPt(s: string) {
-  let t = normalizar(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let t = limpar(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   for (const [r, v] of FALADO) t = t.replace(r, v);
   return t.replace(/\s+/g, ' ').trim();
 }

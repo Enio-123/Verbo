@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { jeito } from '../lingua';
+import { ingles, jeito } from '../lingua';
 import { Ex } from '../motor/gerador';
 import { analisar } from '../motor/lexico';
 import { ordemVale, palavraPorPalavra, porqueMontar } from '../motor/porque';
@@ -54,7 +54,7 @@ export function Montar({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'mont
       const ok = ex.aceitas.some(a => n(a) === n(resp)), papeis = ex.para === 'ru' ? papeisDe(ex.ru) : undefined;
       if (ok) return { v: 'certo', certa: ex.aceitas[0], certaPt: ex.para === 'pt', notas: [{ id: ex.id, nota: 4 }], papeis };
       if (ex.para === 'ru') {
-        if (ex.aceitas.some(a => ordemVale(fichas, a))) return { v: 'quase', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 4 }], titulo: 'Certo, em outra ordem', aviso: 'Em russo a ordem é mais livre, porque é o final que diz o papel de cada palavra. O jeito mais comum é este.', papeis };
+        if (ex.aceitas.some(a => ordemVale(fichas, a))) return { v: 'quase', certa: ex.aceitas[0], notas: [{ id: ex.id, nota: 4 }], titulo: 'Certo, em outra ordem', aviso: ingles() ? 'Em inglês só o "quando" pode mudar de lugar assim. O jeito mais comum é este.' : 'Em russo a ordem é mais livre, porque é o final que diz o papel de cada palavra. O jeito mais comum é este.', papeis };
         // explica pela frase aceita que mais se parece com a resposta
         const r = new Set(normalizar(resp).split(' ')), perto = [...ex.aceitas].sort((a, b) => normalizar(b).split(' ').filter(w => r.has(w)).length - normalizar(a).split(' ').filter(w => r.has(w)).length)[0];
         const p = tenta(() => porqueMontar(fichas, perto));

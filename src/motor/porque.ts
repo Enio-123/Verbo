@@ -1,5 +1,7 @@
 // Por que errei: transforma cada erro numa frase curta em português que explica o motivo.
 import type { Papel } from '../metodo/tipos';
+import * as en from '../ingles/porque';
+import { ingles } from '../lingua';
 import { analisar, foraDoDicionario, lema, nucleo, procurar, simples, type Lema, type Token } from './lexico';
 import { letras, soa } from './som';
 import { comAcento, normalizar } from './texto';
@@ -11,14 +13,19 @@ export const PAPEL: Record<Papel, { nome: string; caso: string }> = {
   g: { nome: 'de quem, de quê', caso: 'genitivo' },
   d: { nome: 'pra quem', caso: 'dativo' },
   c: { nome: 'com quem, com quê', caso: 'instrumental' },
+  s: { nome: 'he, she ou it faz', caso: 'ganha -s' },
+  v: { nome: 'já passou', caso: 'passado' },
+  i: { nome: 'acontecendo', caso: '-ing' },
+  m: { nome: 'mais de um', caso: 'plural' },
+  k: { nome: 'compara', caso: '-er e -est' },
 };
-const GLOSA = [...Object.values(PAPEL), { nome: 'a areia, ação que corre', caso: 'imperfectivo' }, { nome: 'a pedra, ação que acabou', caso: 'perfectivo' }];
+export const ORDEM_PAPEL: Papel[] = ['q', 'g', 'd', 'r', 'c', 'o']; // ordem das formas no dicionário
+const GLOSA = [...ORDEM_PAPEL.map(p => PAPEL[p]), { nome: 'a areia, ação que corre', caso: 'imperfectivo' }, { nome: 'a pedra, ação que acabou', caso: 'perfectivo' }];
 /** O nome que a gramática usa vem junto do nome que o app usa: "genitivo (de quem, de quê)". Só na primeira vez. */
 export const glosarCasos = (s: string) => GLOSA.reduce((x, { nome, caso }) => x.replace(new RegExp(`\\b${caso}\\b`, 'i'), (m, i: number) => {
   const antes = x.slice(0, i);
   return antes.split('(').length > antes.split(')').length ? `${m}, "${nome}"` : `${m} (${nome})`;
 }), s);
-export const ORDEM_PAPEL: Papel[] = ['q', 'g', 'd', 'r', 'c', 'o']; // ordem das formas no dicionário
 const PESSOA = ['', 'eu (я)', 'você (ты)', 'ele ou ela (он, она`)', 'nós (мы)', 'vocês, o senhor (вы)', 'eles (они`)'];
 
 const A = (s: string) => comAcento(s);
@@ -69,6 +76,7 @@ function ehChamado(ts: Token[], k: number): boolean {
 
 /** Por que esta palavra está nesta forma, nesta frase. */
 export function explicaForma(ts: Token[], k: number): string {
+  if (ingles()) return en.explicaForma(ts, k);
   const t = ts[k], l = t.lema;
   if (!l) return '';
   const w = A(limpa(t.w)), s = simples(limpa(t.w)), dic = A(l.dic), base = simples(l.dic), f = t.forma ?? -1, mudou = s !== base;
@@ -200,7 +208,7 @@ function explicaVerbo(ts: Token[], k: number): string {
   return '';
 }
 
-const pt1 = (l?: Lema) => (l ? l.pt.split(/[;(]/)[0].trim() : '');
+const pt1 = (l?: Lema) => (l ? l.pt.split(/[;(/]/)[0].trim() : '');
 export function significado(w: string): string {
   const f = foraDoDicionario(w);
   return f ? f.pt : pt1(procurar(w)[0]?.lema);
@@ -210,6 +218,7 @@ const LIGA = new Set(['и', 'а', 'но', 'или', 'что', 'чтобы', 'е�
 
 /** A ordem que a pessoa montou também vale em russo? Só quando nada que anda colado se separou. */
 export function ordemVale(resp: string[], alvo: string, ts = analisar(alvo)): boolean {
+  if (ingles()) return en.ordemVale(resp, alvo);
   const a = ts.map(t => normalizar(t.w)), r = resp.map(normalizar);
   if (a.length !== r.length || [...a].sort().join(' ') !== [...r].sort().join(' ') || new Set(a).size !== a.length || a.length > 7) return false;
   if (/[,:;—-]\s/.test(alvo) || a.some(w => LIGA.has(w)) || /\?\s*$/.test(alvo)) return false;
@@ -228,6 +237,7 @@ export type Porque = { texto: string; certaPalavra?: string; papel?: Papel };
 
 /** Compara o que foi montado com a frase certa e aponta a primeira coisa que mudou o sentido. */
 export function porqueMontar(resp: string[], alvo: string): Porque {
+  if (ingles()) return en.porqueMontar(resp, alvo);
   const ts = analisar(alvo), certas = ts.map(baixa), r = resp.map(limpa);
   const cn = certas.map(normalizar), rn = r.map(normalizar);
   const falta = cn.map((w, i) => (rn.includes(w) ? -1 : i)).filter(i => i >= 0), sobra = rn.map((w, i) => (cn.includes(w) ? -1 : i)).filter(i => i >= 0);
@@ -258,6 +268,7 @@ export function palavraPorPalavra(ru: string, max = 6): string {
 const PAR_VOZ: Record<string, string> = { б: 'п', в: 'ф', г: 'к', д: 'т', ж: 'ш', з: 'с' };
 /** Escreveu diferente do que ouviu: explica o som que enganou. */
 export function porqueOuvir(dito: string, certo: string): string {
+  if (ingles()) return en.porqueOuvir(dito, certo);
   if (/[a-z]/i.test(dito) && !/[а-яё]/i.test(dito)) return 'Escreva com as letras russas, no teclado que aparece aqui embaixo.';
   const c = analisar(certo).map(baixa).filter(Boolean), d = dito.trim().split(/\s+/).map(w => w.replace(/[^а-яёА-ЯЁ-]/g, ''));
   if (d.length < c.length) { const i = c.findIndex((w, k) => normalizar(d[k] ?? '') !== normalizar(w)); return `Faltou uma palavra perto de ${A(c[i < 0 ? c.length - 1 : i])}. Escute devagar.`; }

@@ -1,6 +1,8 @@
 // Compara o que a pessoa falou com a frase certa, palavra por palavra, e explica o que mudou.
-import { nucleo, procurar, simples } from './lexico';
-import { analisar } from './lexico';
+import * as somEn from '../ingles/som';
+import { cortar, expandir, porExtenso as porExtensoEn } from '../ingles/texto';
+import { ingles } from '../lingua';
+import { analisar, nucleo, procurar, simples } from './lexico';
 import { explicaForma, significado } from './porque';
 import { letras, soa } from './som';
 import { comAcento, distancia, normalizar } from './texto';
@@ -15,6 +17,7 @@ const DEZ = '  двадцать тридцать сорок пятьдесят �
 const CEM = ' сто двести триста четыреста пятьсот шестьсот семьсот восемьсот девятьсот'.split(' ');
 /** O reconhecedor escreve "5" onde a pessoa disse пять. */
 export function porExtenso(n: number): string[] {
+  if (ingles()) return porExtensoEn(n);
   if (n < 20) return [UNID[n]];
   if (n < 100) return [DEZ[Math.floor(n / 10)], ...(n % 10 ? [UNID[n % 10]] : [])];
   if (n < 1000) return [CEM[Math.floor(n / 100)], ...(n % 100 ? porExtenso(n % 100) : [])];
@@ -23,6 +26,7 @@ export function porExtenso(n: number): string[] {
 }
 type Dita = { w: string; num?: boolean };
 export function ditas(t: string): Dita[] {
+  if (ingles()) return expandir(cortar(t)).flat().map(w => ({ w }));
   return t.replace(/(\d)[\s\u00a0](?=\d{3}\b)/g, '$1').replace(/(\d)([^\d\s])/g, '$1 $2').split(/[\s-]+/).flatMap((w): Dita[] => {
     const d = w.replace(/\D/g, '');
     if (d && /^\D*\d+\D*$/.test(w)) return porExtenso(Number(d)).map(x => ({ w: x, num: true }));
@@ -33,8 +37,10 @@ export function ditas(t: string): Dita[] {
 const lemas = (w: string) => procurar(w).map(x => x.lema.i);
 const mesmaPalavra = (a: string, b: string) => { const s = lemas(a); return s.length > 0 && lemas(b).some(i => s.includes(i)); };
 const mesmoNumero = (d: Dita, alvo: string) => !!d.num && (mesmaPalavra(d.w, alvo) || (d.w.length > 3 && alvo.slice(0, 3) === d.w.slice(0, 3)));
+/** Em inglês duas escritas podem ter o mesmo som (their, there): pra fala, são a mesma palavra. */
+const mesmoSom = (a: string, b: string) => { const s = ingles() ? somEn.sons(a) : []; return s.length > 0 && s.map(l => l.c).join('') === somEn.sons(b).map(l => l.c).join(''); };
 function custo(alvo: string, d: Dita) {
-  if (alvo === d.w || mesmoNumero(d, alvo)) return 0;
+  if (alvo === d.w || mesmoNumero(d, alvo) || mesmoSom(alvo, d.w) || (ingles() && /^(a|one)$/.test(alvo) && /^(a|one)$/.test(d.w))) return 0;
   if (mesmaPalavra(alvo, d.w)) return 0.55;
   return distancia(alvo, d.w) <= Math.max(1, Math.floor(alvo.length / 3)) ? 0.6 : 1;
 }
@@ -77,6 +83,10 @@ function dicaDoSom(c: string, i: number, ls: { c: string; forte: boolean }[]): s
 const PREFERE = 'ыщхцжшчр';
 /** Como consertar o som desta palavra, olhando o que saiu no lugar. */
 export function explicaSom(palavra: string, dito?: string): string {
+  if (ingles()) {
+    const w = nucleo(palavra), som = somEn.soa(w), dica = (dito && somEn.diferenca(w, dito)) || somEn.dicasDeSom(w)[0]?.t || '';
+    return som ? `${w} soa "${som}". ${dica}`.trim() : '';
+  }
   const w = nucleo(palavra), ls = letras(w).filter(l => /[а-яё]/.test(l.c)), som = `${comAcento(w)} soa "${soa(w)}".`;
   if (!ls.length) return '';
   if (dito) {
@@ -91,12 +101,17 @@ export function explicaSom(palavra: string, dito?: string): string {
   return f ? `${som} Segure mais tempo no ${f.c.toUpperCase()}.` : som;
 }
 
+/** I'm vale duas palavras faladas (i am), e she's depende da frase: she is ou she has. */
+function subsEn(ws: string[]) {
+  const partes = ws.flatMap((w, i) => cortar(w).map(x => ({ w: x, i })));
+  return expandir(partes.map(p => p.w)).flatMap((r, k) => r.map(w => ({ w, i: partes[k].i })));
+}
 /**
  * Compara a fala com a frase certa. `alternativas` é o que o reconhecedor achou que ouviu, da mais provável para a menos.
  * Verde: ele ouviu igual. Amarelo: ficou na dúvida ou saiu bem parecido. Vermelho: saiu outra palavra ou não saiu.
  */
 export function avaliarFala(alternativas: string[], alvo: string): Avaliacao {
-  const ts = analisar(alvo), subs = ts.flatMap((t, i) => normalizar(nucleo(t.w)).split(' ').filter(Boolean).map(w => ({ w, i })));
+  const ts = analisar(alvo), subs = ingles() ? subsEn(ts.map(t => nucleo(t.w))) : ts.flatMap((t, i) => normalizar(nucleo(t.w)).split(' ').filter(Boolean).map(w => ({ w, i })));
   const alvoW = subs.map(s => s.w), alts = alternativas.map(ditas).filter(a => a.length);
   const vazio: Avaliacao = { marcas: ts.map(() => 'errado'), trechos: ts.map(t => ({ certo: nucleo(t.w), marca: 'errado' })), taxa: 0, ok: false, limpa: false, porque: '', dito: '' };
   if (!alts.length || !alvoW.length) return vazio;
@@ -120,7 +135,8 @@ export function avaliarFala(alternativas: string[], alvo: string): Avaliacao {
   let porque = '';
   if (ruim >= 0) {
     const i = subs[ruim].i, certa = nucleo(ts[i].w), d = ouvida[ruim], A = comAcento;
-    if (d && mesmaPalavra(alvoW[ruim], d)) porque = `${A(certa)} saiu como ${d}: faltou trocar o final. ${explicaForma(ts, i)}`;
+    if (d && ingles() && mesmaPalavra(alvoW[ruim], d)) porque = `${certa} saiu como ${d}. ${explicaForma(ts, i)}${/(s|ed)$/.test(certa) && certa.startsWith(d) ? ' O fim da palavra é curtinho, mas quem ouve sente falta.' : ''}`;
+    else if (d && mesmaPalavra(alvoW[ruim], d)) porque = `${A(certa)} saiu como ${d}: faltou trocar o final. ${explicaForma(ts, i)}`;
     else if (d) { const s = significado(d); porque = `${A(certa)} saiu como ${d}${s && notaSub[ruim] === 'errado' ? `, "${s}"` : ''}. ${explicaSom(certa, d)}`; }
     else porque = `${A(certa)} não deu pra ouvir. ${explicaSom(certa)}`;
   }
