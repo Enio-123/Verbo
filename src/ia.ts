@@ -25,7 +25,7 @@ export type Dito = { de: 'gota' | 'eu'; ru: string };
 export async function falaDaGota(tema: string, nivel: string, palavras: string[], conversa: Dito[], fem: boolean): Promise<string | null> {
   if (!M) return null;
   const pedido = (ingles() ? [
-    `You are Gota, a cheerful little drop of glass. You are chatting in American English with a student from Brazil. The student's level is ${nivel}.`,
+    `You are Gota, a cheerful little drop. You are chatting in American English with a student from Brazil. The student's level is ${nivel}.`,
     'Rules: answer only in English. One or two short sentences, twelve words at most. Use simple words. End with one simple question. Never repeat a question.',
     `Topic: ${tema}.`,
     palavras.length ? `The student knows these words, so use them: ${palavras.join(', ')}.` : '',
@@ -49,6 +49,6 @@ export async function traduzirIA(ru: string): Promise<string | null> {
   if (!M) return null;
   try {
     const r = (await comPrazo(M.gerar(`Traduza para o português do Brasil, só a tradução, sem comentários: ${ru.replace(/\u0301/g, '')}`), 15000)).replace(/["«»*]/g, '').split('\n').map(l => l.trim()).filter(Boolean)[0];
-    return r && !/[А-Яа-яЁё]/.test(r) ? r : null;
+    return r && !/[А-Яа-яЁё]/.test(r) && r.toLowerCase() !== ru.toLowerCase() ? r : null;
   } catch { return null; }
 }

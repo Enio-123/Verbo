@@ -12,7 +12,7 @@ import { useNav } from '../nav';
 import * as nuvem from '../nuvem';
 import type { Pessoa, Sala } from '../nuvem';
 import { useEstado } from '../store';
-import { cor, fonte, peca, raio } from '../theme';
+import { afunda, anel, cor, fonte, peca, raio } from '../theme';
 import { Simbolo } from '../ui/Simbolo';
 import { BotaoSom, Cartao } from '../exercicios/comum';
 import { FraseComBuraco } from '../exercicios/Lacuna';
@@ -118,7 +118,7 @@ function Digitar({ sair, enviar, erro, ocupado }: { sair: () => void; enviar: (c
         {grade().map((g, i) => {
           const k = sel.indexOf(i);
           return (
-            <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => ({ width: '22%', flexGrow: 1, height: 64, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', borderWidth: k >= 0 ? 1.5 : 1, borderColor: k >= 0 ? cor.marca : cor.linha, backgroundColor: k >= 0 ? cor.marcaFundo : cor.cartao, opacity: pressed ? 0.8 : 1 })}>
+            <Pressable key={g.ru} accessibilityRole="button" accessibilityLabel={comAcento(g.ru)} accessibilityState={{ selected: k >= 0 }} onPress={() => { Haptics.selectionAsync().catch(() => {}); tocar(i); }} style={({ pressed }) => [peca({ raio: raio.m, fundo: k >= 0 ? cor.marcaFundo : cor.cartao }), { width: '22%', flexGrow: 1, height: 64, alignItems: 'center', justifyContent: 'center' }, k >= 0 && anel(cor.marca), afunda(pressed)]}>
               <T style={{ fontFamily: fonte.m, fontSize: 17 }}>{comAcento(g.ru)}</T>
               {k >= 0 ? <T style={{ position: 'absolute', top: 4, right: 9, fontFamily: fonte.b, fontSize: 13, lineHeight: 17, color: cor.destaque }}>{k + 1}</T> : null}
             </Pressable>

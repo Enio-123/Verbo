@@ -16,7 +16,7 @@ EXTRA={'gota':'ɡˈOɾə','myamuh':'mIˈæmə','enio':'ˈɛniO','shh':'ʃ',
 # opções erradas dos exercícios: a pessoa toca e ouve a palavra que não existe
 'arriveed':'əɹˈIvid','arrivement':'əɹˈIvmənt','baddest':'bˈædəst','dangerouser':'dˈAnʤəɹəsəɹ','dispossible':'dɪspˈɑsəbəl','easyer':'ˈiziəɹ','expensiver':'ɪkspˈɛnsɪvəɹ','goed':'ɡˈOd','goodship':'ɡˈʊdʃˌɪp','heavyer':'hˈɛviəɹ','honestness':'ˈɑnəstnəs','kindful':'kˈIndfəl','openned':'ˈOpənd','refusement':'ɹɪfjˈuzmənt','unpossible':'ʌnpˈɑsəbəl','unsatisfaction':'ʌnsˌæɾəsfˈækʃən','unuse':'ʌnjˈus'}
 # onde o dicionário do misaki erra ou escolhe um jeito menos comum
-CERTO={'catch':'kˈæʧ',"how're":'hˌWəɹ',"there're":'ðɛɹəɹ',"what're":'wˌʌɾəɹ',"where're":'wˌɛɹəɹ',"why're":'wˌIəɹ',"who're":'hˌuəɹ','hmm':'hˈʌm'}
+CERTO={'Anna':'ˈænə','anna':'ˈænə','catch':'kˈæʧ',"how're":'hˌWəɹ',"there're":'ðɛɹəɹ',"what're":'wˌʌɾəɹ',"where're":'wˌɛɹəɹ',"why're":'wˌIəɹ',"who're":'hˌuəɹ','hmm':'hˈʌm'}
 ARPA={'AA':'ɑ','AE':'æ','AH':'ʌ','AO':'ɔ','AW':'W','AY':'I','B':'b','CH':'ʧ','D':'d','DH':'ð','EH':'ɛ','ER':'ɜɹ','EY':'A','F':'f','G':'ɡ','HH':'h','IH':'ɪ','IY':'i','JH':'ʤ','K':'k','L':'l','M':'m','N':'n','NG':'ŋ','OW':'O','OY':'Y','P':'p','R':'ɹ','S':'s','SH':'ʃ','T':'t','TH':'θ','UH':'ʊ','UW':'u','V':'v','W':'w','Y':'j','Z':'z','ZH':'ʒ'}
 import cmudict
 CMU=cmudict.dict()

@@ -172,6 +172,8 @@ export function Conserto({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'co
 export function Batida({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'acento' }>>) {
   const bs = useMemo(() => batidas(sons(ex.ru)), [ex]), contar = bs.length < 2 || escritaEngana(ex.ru);
   const forte = bs.findIndex(b => b.forte), ops = contar ? [1, 2, 3, 4].slice(0, Math.max(3, Math.min(4, bs.length + 1))) : [];
+  /** com quatro peças ou mais elas ficam menores, pra caber na mesma linha */
+  const muitas = (contar ? ops : bs).length > 3;
   const [sel, setSel] = useState<number | null>(null), certa = contar ? bs.length - 1 : forte;
   useEffect(() => { const t = setTimeout(() => falar(ex.ru), 300); return () => clearTimeout(t); }, [ex]);
   useEffect(() => {
@@ -184,10 +186,10 @@ export function Batida({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'acen
       <Enunciado>{contar ? 'Quantas batidas você ouve?' : 'Toque na batida mais forte'}</Enunciado>
       <Balao><Linha><BotaoSom texto={ex.ru} tam={48} /><View style={{ flex: 1 }}><Ru texto={simples(ex.ru)} tam={27} peso="b" cores="nao" /><T tela={false} v="mini">{ex.pt}</T></View></Linha></Balao>
       <T style={{ color: cor.mudo, marginBottom: 22 }}>{contar ? 'Conte pelo som, batendo palma. A escrita engana: tem letra que ninguém fala.' : 'Uma batida é mais alta e mais comprida. As outras passam rápido.'}</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: muitas ? 8 : 12, justifyContent: 'center' }}>
         {(contar ? ops.map(String) : bs.map(b => b.txt)).map((t, k) => (
-          <Pressable key={k} massa={0.92} accessibilityRole="button" accessibilityLabel={contar ? `${t} ${t === '1' ? 'batida' : 'batidas'}` : `Batida ${k + 1}: ${t}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setSel(k); }} style={[tinta(marca(k), sel === k && !travado), { minWidth: 76, minHeight: 74, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' }]}>
-            <T tela={false} style={{ fontFamily: fonte.b, fontSize: 25, lineHeight: 33 }}>{simples(t)}</T>
+          <Pressable key={k} massa={0.92} accessibilityRole="button" accessibilityLabel={contar ? `${t} ${t === '1' ? 'batida' : 'batidas'}` : `Batida ${k + 1}: ${t}`} disabled={travado} onPress={() => { Haptics.selectionAsync().catch(() => {}); setSel(k); }} style={[tinta(marca(k), sel === k && !travado), { minWidth: muitas ? 58 : 76, minHeight: 74, paddingHorizontal: muitas ? 11 : 18, alignItems: 'center', justifyContent: 'center' }]}>
+            <T tela={false} style={{ fontFamily: fonte.b, fontSize: muitas ? 22 : 25, lineHeight: 33 }}>{simples(t)}</T>
           </Pressable>
         ))}
       </View>

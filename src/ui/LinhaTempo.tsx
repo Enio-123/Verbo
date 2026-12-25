@@ -17,7 +17,7 @@ export const FORMA: Record<Desenho, string> = {
 
 const Y = 52, HOJE = 176;
 export function LinhaTempo({ d, alto = 74 }: { d?: Desenho; alto?: number }) {
-  const m = cor.marca, claro = mistura(cor.marca, cor.cartao, 0.42), outro = cor.novo, chao = cor.desligado;
+  const m = cor.marca, claro = mistura(cor.marca, cor.cartao, 0.42), outro = cor.novo, chao = mistura(cor.fraco, cor.cartao, 0.5);
   const faixa = (a: number, b: number, c = m) => <Path d={`M${a} ${Y}H${b}`} stroke={c} strokeWidth={17} strokeLinecap="round" />;
   const bola = (x: number, r = 11, c = m) => <Circle cx={x} cy={Y} r={r} fill={c} stroke={cor.cartao} strokeWidth={3} />;
   return (

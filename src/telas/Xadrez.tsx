@@ -9,7 +9,7 @@ import { aberta } from '../motor/progresso';
 import { useNav } from '../nav';
 import { podeOuvir, useOuvinte } from '../ouvinte';
 import { useEstado } from '../store';
-import { cor, fonte, peca, raio } from '../theme';
+import { afunda, anel, cor, fonte, peca, raio } from '../theme';
 import { Cartaz } from '../ui/Cartaz';
 import { desenho } from '../ui/desenhos';
 import { Som } from '../ui/Som';
@@ -301,7 +301,7 @@ export function TelaJogo() {
       titulo={fim ? fim.t : dela ? 'Mova a peça dela' : minhaVez ? 'Sua vez' : 'Vez da Gota'} sair={voltar} fechar
       direita={<Gota tam={34} humor={fim ? (fim.venceu ? 'triste' : 'feliz') : pensa ? 'pensa' : dela ? 'fala' : 'normal'} />}
       rodape={fim ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao tipo="secundario" titulo="Outra partida" style={{ flex: 1 }} onPress={() => setEu(0)} /><Botao titulo="Terminar" style={{ flex: 1 }} onPress={voltar} /></View> : minhaVez && mic ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => ({ height: 54, borderRadius: 27, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouv.ouvindo ? cor.marcaFundo : cor.cartao2, borderWidth: 1.5, borderColor: ouv.ouvindo ? cor.marca : cor.linha, opacity: pressed ? 0.85 : 1 })}><Mic size={21} color={cor.destaque} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={ouv.ouvindo ? 'Parar de ouvir' : 'Falar o lance'} onPress={() => { setAviso(''); setDito(null); if (ouv.ouvindo) ouv.parar(); else ouv.ouvir(['конь', 'слон', 'ладья', 'ферзь', 'король', 'пешка', 'рокировка', ...[...'abcdefgh'].flatMap(c => [1, 4, 8].map(k => casaRu(`${c}${k}`)))]); }} style={({ pressed }) => [peca({ raio: 27, fundo: ouv.ouvindo ? cor.marcaFundo : cor.cartao }), { height: 54, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' }, ouv.ouvindo && anel(cor.marca, 2), afunda(pressed)]}><Mic size={21} color={cor.destaque} /><T style={{ fontFamily: fonte.s }}>{ouv.ouvindo ? ouv.parcial || 'Pode falar' : 'Falar o lance'}</T></Pressable>
       ) : undefined}
     >
       <Faixa alta>

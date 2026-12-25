@@ -84,7 +84,7 @@ export function explicaForma(ts: Token[], k: number): string {
       case 'l': { const base = (s.replace(/n't$/, '').replace(/^ca$/, 'can').replace(/^wo$/, 'will').match(/'(ll|d)$/) ? (s.endsWith("'ll") ? 'will' : 'would') : s === 'cannot' ? 'can' : s.replace(/n't$/, '').replace(/^ca$/, 'can').replace(/^wo$/, 'will')); return MODAL[base] ? Grande(MODAL[base]) : ''; }
       case 'lets': return 'Let\'s é let us: convite pra fazer junto, "vamos".';
       // ---- nomes
-      case 'pl': return l.dic === w ? (s.endsWith('s') ? `${Grande(w)} só existe no plural em inglês.` : `${Grande(w)} já é mais de um: ${w} are, nunca ${w} is.`) : s.endsWith('s') ? `É mais de um, por isso o -s.${vira}` : `É mais de um, e este não segue a regra:${vira}`;
+      case 'pl': return l.dic === w || /^(pants|scissors|jeans|shorts)$/.test(s) ? (s.endsWith('s') ? `${Grande(w)} só existe no plural em inglês.` : `${Grande(w)} já é mais de um: ${w} are, nunca ${w} is.`) : s.endsWith('s') ? `É mais de um, por isso o -s.${vira}` : `É mais de um, e este não segue a regra:${vira}`;
       case 'pl.q': return l.dic === w ? `${Grande(w)} já é mais de um, por isso ${mw}.` : `Depois de ${mw} é mais de um.${vira}`;
       case 'nn': return `Em inglês quem descreve vem antes: ${w} diz que tipo de ${mw} é.`;
       case 'gen': return "O 's mostra de quem é: primeiro o dono, depois a coisa.";

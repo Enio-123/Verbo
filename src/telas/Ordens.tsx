@@ -10,7 +10,7 @@ import { DENTRO, fica, ficaPt, lugar, objeto, objetos, ondeFicou, ordensCorpo, o
 import { comAcento, embaralhar } from '../motor/texto';
 import { useNav } from '../nav';
 import { useEstado } from '../store';
-import { cor, raio } from '../theme';
+import { anel, cor, peca, raio } from '../theme';
 import { desenho } from '../ui/desenhos';
 import { Abertura } from '../ui/Balao';
 import { Som } from '../ui/Som';
@@ -89,7 +89,7 @@ function NaSala({ desde, sair, aoFim }: { desde: string; sair: () => void; aoFim
           <View style={{ gap: 8 }}>
             <T tela v="mini" style={{ textAlign: 'center', color: aviso ? cor.marca : cor.mudo }}>{aviso || (mao ? `Agora toque onde vai ${objeto(mao).pt}` : faltam.length < o.passos.length ? 'Falta mais uma coisa' : 'Toque na coisa e depois no lugar')}</T>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
-              {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={{ flex: 1, height: 62, borderRadius: raio.m, alignItems: 'center', justifyContent: 'center', backgroundColor: mao === b ? cor.marcaFundo : cor.cartao, borderWidth: 2, borderColor: mao === b ? cor.marca : cor.borda }}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
+              {bandeja.map(b => <Pressable key={b} accessibilityRole="button" accessibilityState={{ selected: mao === b, disabled: !!feitos[b] }} accessibilityLabel={objeto(b).pt} disabled={!!feitos[b]} onPress={() => { Haptics.selectionAsync().catch(() => {}); setAviso(''); setMao(m => (m === b ? null : b)); }} style={[peca({ raio: raio.m, fundo: mao === b ? cor.marcaFundo : cor.cartao }), { flex: 1, height: 62, alignItems: 'center', justifyContent: 'center' }, mao === b && anel(cor.marca)]}>{feitos[b] ? null : <ObjetoSolto id={b} tam={46} />}</Pressable>)}
             </View>
           </View>
         )

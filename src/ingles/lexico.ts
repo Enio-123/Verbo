@@ -91,6 +91,8 @@ export function analisar(texto: string): Token[] {
   const r = marcas.length !== ws.length ? ws.map(solta) : ws.map((w, k): Token => {
     if (marcas[k] === '-') return solta(w);
     const [l, f, cod, manda, g] = marcas[k].split(','), forma = f ? parseInt(f, 36) : 0, x = l ? lema(parseInt(l, 36)) : undefined;
+    // "thanks" quer dizer obrigado, não é o plural de uma palavra "thank"
+    if (x?.cl === 'n' && simples(nucleo(w)) === 'thanks') return { w, lema: procurar('thanks').find(y => y.lema.dic === 'thanks')?.lema ?? x, forma: 0, fim: 0 };
     return { w, lema: x, forma: x ? forma : undefined, motivo: cod || undefined, manda: manda ? parseInt(manda, 36) : undefined, junto: g ? junto(parseInt(g, 36)) : undefined, ...(x ? pinta(w, x, forma) : { fim: 0 }) };
   });
   if (feitas.size > 600) feitas.clear();
