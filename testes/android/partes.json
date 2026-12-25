@@ -1,9 +1,5 @@
 [
-  { "parte": "licoes", "api": 35 },
-  { "parte": "licoes", "api": 29 },
-  { "parte": "som", "api": 35 },
-  { "parte": "telas", "api": 35 },
-  { "parte": "telas", "api": 29 },
-  { "parte": "macaco", "api": 35 },
-  { "parte": "macaco", "api": 29 }
+  { "parte": "licoes", "api": 36 },
+  { "parte": "telas", "api": 36 },
+  { "parte": "som", "api": 36 }
 ]

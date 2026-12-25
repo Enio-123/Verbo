@@ -18,9 +18,6 @@ on:
         description: 'Outras partes, no formato de partes.json'
         required: false
         type: string
-  push:
-    branches: ['claude/project-thread-2cm1ee']
-    paths: ['testes/android/roda.py', 'testes/android/estado.json', 'testes/android/partes.json', '.github/workflows/android-abrir.yml']
 
 permissions:
   contents: read

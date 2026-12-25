@@ -1,1 +1,3 @@
-Fri Dec 25 03:43:24 UTC 2026
+Mudar este arquivo monta o APK de teste de novo.
+processador: arm64-v8a
+Fri Dec 25 04:00 UTC 2026: do mesmo jeito que vai pro celular (só ARM), pra abrir no Android 16
