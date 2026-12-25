@@ -560,6 +560,9 @@ primeiro = sys.argv[3] if parte == 'atualiza' else apk
 # a Gota respira o tempo todo, e o uiautomator só lê tela parada: liga o "remover animações" do Android, que o app respeita
 for k in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
     sh(f'settings put global {k} 0')
+# letra grande do Android, pra ver se as telas aguentam
+if os.environ.get('LETRA', '1') != '1':
+    sh(f"settings put system font_scale {os.environ['LETRA']}"); time.sleep(2)
 print('Android', sh('getprop ro.build.version.release').strip(), '| processadores que aceita:', sh('getprop ro.product.cpu.abilist').strip(), '| tamanho do APK:', round(os.path.getsize(apk) / 1e6), 'MB', flush=True)
 m = re.search(r'(\d+)x(\d+)', sh('wm size'))
 if m:
