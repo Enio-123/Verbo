@@ -282,7 +282,7 @@ def jogar(nome, minutos=7):
         if ed and rodada == 0:
             bate(ed[0], 1.2)
             if ty == 'ouvir' and 'teclado' not in vistos:
-                vistos.add('teclado'); conta(not re.search(r'mInputShown=true|mIsInputViewShown=true', sh('dumpsys input_method')), 'tocar no campo não abre o teclado do celular por cima do russo'); foto(f'{nome}-{ty}-campo')
+                vistos.add('teclado'); conta('isVisible=true' not in sh('dumpsys window InputMethod'), 'tocar no campo não abre o teclado do celular por cima do russo'); foto(f'{nome}-{ty}-campo')
             sh('input text "da"'); time.sleep(0.4); rodada = 1; continue
         ops = [n for n in ns if n.toca and n.ligado and not n.escreve and not FORA.search(n.texto) and ALT * 0.1 < n.y]
         if not ops:
@@ -423,6 +423,7 @@ def parte_fala():
     if entrar('Conversar com a Gota') and toca(r'^No café', rola=3):
         toca(r'^Escrever em vez de falar$', espera=25); time.sleep(0.6); foto('11-conversa')
         toca(r'^Escreva em russo$'); time.sleep(1.5); foto('12-conversa-teclado')
+        conta('isVisible=true' in sh('dumpsys window InputMethod'), 'o teclado do celular abre na conversa')
         sh('input text "chay"'); time.sleep(0.8); n = acha(r'^Enviar$'); foto('13-conversa-escrita')
         conta(bool(n) and n.caixa[2] <= LARG, 'dá pra escrever e enviar com o teclado aberto', '' if n else tudo()[:300])
         toca(r'^Enviar$'); time.sleep(6); foto('14-conversa-resposta'); conta(bool(nos()), 'a conversa segue depois de enviar', tudo()[:300])
