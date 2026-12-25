@@ -14,7 +14,7 @@ def troca(a, b):
 
 
 troca("import { StatusBar } from 'expo-status-bar';", "import { StatusBar } from 'expo-status-bar';\nimport Guarda from '@react-native-async-storage/async-storage';")
-troca('function Raiz() {', """function Provoca() {
+troca('function Raiz({', """function Provoca() {
   const [tem, setTem] = useState(false), [quebra, setQuebra] = useState(false);
   useEffect(() => { Guarda.getItem('verbo.provoca').then(v => setTem(!!v)); }, []);
   if (quebra) throw new Error('erro de teste na tela');
@@ -28,7 +28,7 @@ troca('function Raiz() {', """function Provoca() {
   );
 }
 
-function Raiz() {""")
+function Raiz({""")
 troca('          <Folha aberta={!!oferta', '          <Provoca />\n          <Folha aberta={!!oferta')
 open(p, 'w', encoding='utf-8').write(s)
 print('botões de erro postos no APK de teste')

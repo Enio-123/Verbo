@@ -44,7 +44,7 @@ jobs:
 
   abrir:
     needs: escolher
-    name: ${{ matrix.parte }} no Android API ${{ matrix.api }}
+    name: ${{ matrix.parte }} ${{ matrix.lingua || 'ru' }} no Android API ${{ matrix.api }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -90,11 +90,11 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           pip install --quiet --break-system-packages pillow
-          python3 testes/android/roda.py apk/*.apk ${{ matrix.parte }} antes/antes.apk
+          LINGUA=${{ matrix.lingua || 'ru' }} python3 testes/android/roda.py apk/*.apk ${{ matrix.parte }} antes/antes.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: telas-${{ matrix.parte }}-${{ matrix.api }}
+          name: telas-${{ matrix.parte }}-${{ matrix.lingua || 'ru' }}-${{ matrix.api }}
           path: |
             telas
             emulador.log

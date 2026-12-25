@@ -2,6 +2,7 @@
 
 Uso: roda.py app.apk parte [antes.apk]   (com um Android virtual já ligado; precisa ser imagem google_apis, por causa do adb root)
 Partes: licoes, telas, fala, som, macaco, atualiza. Cada uma roda sozinha, no seu próprio Android. Só a fala tem internet.
+LINGUA=en testa o inglês; sem isso, o russo.
 atualiza instala antes.apk, põe progresso nele e instala o app.apk por cima: os dois precisam da mesma chave.
 As imagens das telas vão para telas/ e, pequenas, para o registro (linhas "IMG nome parte dados"). Cada linha do
 resultado começa com PASSOU ou FALHOU.
@@ -12,6 +13,8 @@ from collections import namedtuple
 from PIL import Image
 
 APP, AQUI = 'com.enio.verbo', os.path.dirname(os.path.abspath(__file__))
+EN = os.environ.get('LINGUA') == 'en'
+TRILHA = r'^Idiomas e níveis\. Você está no ' + ('inglês' if EN else 'russo')  # o botão da bandeira, no alto da trilha
 falhas, INICIO, LIMITE = [], time.time(), 34 * 60
 vivo = {'pid': '', 'quedas': 0}
 No = namedtuple('No', 'texto x y ligado caixa toca escreve')
@@ -225,7 +228,7 @@ def por_estado(estado, **mais):
 
 
 def aba(nome):
-    n = [x for x in nos() if x.texto == nome and x.y > ALT * 0.8]
+    n = [x for x in nos() if x.texto.split(',')[0] == nome and x.y > ALT * 0.8]
     if not n:
         return False
     bate(n[0], 1); return True
@@ -307,7 +310,7 @@ def jogar(nome, minutos=7):
 
 def parte_licoes():
     conta(bool(toca(r'^Lição 1$')) and bool(acha(r'^Sair$', 15)), 'abre a primeira lição'); foto('03-licao')
-    volta(); conta(bool(acha(r'Transiberiana', 8)), 'voltar do Android sai da lição')
+    volta(); conta(bool(acha(TRILHA, 8)), 'voltar do Android sai da lição')
     toca(r'^Lição 1$'); r = jogar('L1'); conta(r.startswith('fim'), 'joga a primeira lição inteira', r)
     toca(r'^Continuar$'); time.sleep(1)
     fecha(); abrir(); conta(bool(acha(r'^Lição 1, concluída', 20)), 'fechou e abriu: a lição continua feita', tudo()[:160]); foto('04-depois')
@@ -317,14 +320,15 @@ def parte_licoes():
 
 
 def com_estado(**mais):
-    conta(por_estado(json.load(open(os.path.join(AQUI, 'estado.json'))), **mais), 'troca o progresso pelo de teste')
+    conta(por_estado(json.load(open(os.path.join(AQUI, 'estado_en.json' if EN else 'estado.json'))), **mais), 'troca o progresso pelo de teste')
     print('abriu com progresso em', abrir(), 'ms', flush=True)
     conta(bool(acha(r'^Começar$', 30)), 'trilha abre na lição da vez'); foto('05-trilha-cheia')
 
 
-TELAS = [('Conversar com a Gota', 'conversas'), ('Ligar pra Gota', 'ligacao'), ('Desenho da voz', 'curva'), ('Missões do dia a dia', 'missoes'), ('Histórias da Gota', 'historias'), ('Frases com gente de verdade', 'reais'),
-         ('Aula no fone', 'fone'), ('Rádio da Gota', 'radio'), ('Ouvido russo', 'ouvido'), ('Peças', 'pecas'), ('Mapa do movimento', 'mapa'), ('Pedra e areia', 'aspecto'), ('Ela manda, você faz', 'ordens'),
-         ('Letra de mão', 'mao'), ('Câmera', 'camera'), ('Xadrez em russo', 'xadrez'), ('Duelo de um minuto', 'duelo'), ('Provas de nível', 'provas')]
+DOS_DOIS = [('Conversar com a Gota', 'conversas'), ('Ligar pra Gota', 'ligacao'), ('Missões do dia a dia', 'missoes'), ('Histórias', 'historias'), ('Rádio da Gota', 'radio'), ('Câmera', 'camera'), ('Aula no fone', 'fone')]
+TELAS = DOS_DOIS + ([('Sons trocados', 'sons'), ('Falsos amigos', 'falsos'), ('Frase traduzida', 'traduzida'), ('Linha do tempo', 'tempos'), ('Verbo com partícula', 'phrasal'), ('Inglês emendado', 'emendado')] if EN else
+                    [('Gente de verdade', 'reais'), ('Ouvido russo', 'ouvido'), ('Desenho da voz', 'curva'), ('Ela manda, você faz', 'ordens'), ('Peças', 'pecas'), ('Mapa do movimento', 'mapa'), ('Pedra e areia', 'aspecto'),
+                     ('Letra de mão', 'mao'), ('Xadrez em russo', 'xadrez')]) + [('Duelo de um minuto', 'duelo'), ('Provas de nível', 'provas')]
 
 
 def parte_telas():
@@ -405,7 +409,7 @@ def parte_macaco():
     for rot, nome in TELAS:
         if time.time() - INICIO > LIMITE - 200:
             print('faltou tempo antes de', rot, flush=True); break
-        antes = len(falhas); por_estado(json.load(open(os.path.join(AQUI, 'estado.json')))); abrir(); acha(r'^Praticar$', 20)
+        antes = len(falhas); por_estado(json.load(open(os.path.join(AQUI, 'estado_en.json' if EN else 'estado.json')))); abrir(); acha(r'^Praticar$', 20)
         if not entrar(rot):
             conta(False, f'achar {rot}', tudo()[:200]); continue
         n = explora(rot, 45, r); total += n; foto(f'60-{nome}'); conta(len(falhas) == antes, f'{n} toques ao acaso em {rot}')
@@ -435,15 +439,20 @@ def servidor():
 def parte_fala():
     com_estado(); aba('Praticar')
     # conversa com o teclado do Android por cima
-    if entrar('Conversar com a Gota') and toca(r'^No café', rola=3):
+    if entrar('Conversar com a Gota') and toca(r'^(No café|Pedindo no café)', rola=3):
         toca(r'^Escrever em vez de falar$', espera=25); time.sleep(0.6); foto('11-conversa')
-        toca(r'^Escreva em russo$'); time.sleep(1.5); foto('12-conversa-teclado')
+        toca(r'^Escreva em (russo|inglês)$'); time.sleep(1.5); foto('12-conversa-teclado')
         conta('isVisible=true' in sh('dumpsys window InputMethod'), 'o teclado do celular abre na conversa')
         sh('input text "chay"'); time.sleep(0.8); n = acha(r'^Enviar$'); foto('13-conversa-escrita')
         conta(bool(n) and n.caixa[2] <= LARG, 'dá pra escrever e enviar com o teclado aberto', '' if n else tudo()[:300])
         toca(r'^Enviar$'); time.sleep(6); foto('14-conversa-resposta'); conta(bool(nos()), 'a conversa segue depois de enviar', tudo()[:300])
     else:
         conta(False, 'abre a conversa No café', tudo()[:300])
+    # microfone: aqui ninguém fala, então o app tem de dizer isso sem travar
+    if entrar('Ligar pra Gota') and toca(r'^Ligar$'):
+        time.sleep(9); foto('18-ligacao'); x = nos(); conta(bool(x) and not busca(x, 'travou'), 'a ligação abre com o microfone do Android', tudo(x)[:300])
+        toca(r'^Desligar$'); time.sleep(1); foto('19-ligacao-fim')
+    if EN: return
     # letra de mão: o dedo desenha de verdade
     if entrar('Letra de mão') and toca(r'^а\s+к'):
         time.sleep(3); foto('15-mao')
@@ -453,10 +462,6 @@ def parte_fala():
         toca(r'^Conferir$'); time.sleep(0.8); foto('17-mao-conferida')
     else:
         conta(False, 'abre a primeira lição da letra de mão', tudo()[:300])
-    # microfone: aqui ninguém fala, então o app tem de dizer isso sem travar
-    if entrar('Ligar pra Gota') and toca(r'^Ligar$'):
-        time.sleep(9); foto('18-ligacao'); x = nos(); conta(bool(x) and not busca(x, 'travou'), 'a ligação abre com o microfone do Android', tudo(x)[:300])
-        toca(r'^Desligar$'); time.sleep(1); foto('19-ligacao-fim')
     # desenho da voz: grava pelo microfone
     if entrar('Desenho da voz'):
         time.sleep(0.6); toca(r'^1|frase|pergunta', rola=1); time.sleep(1); foto('25-curva'); x = nos(); conta(bool(x) and not busca(x, 'travou'), 'abre um treino do desenho da voz', tudo(x)[:200])
@@ -467,8 +472,14 @@ def parte_fala():
 
 def parte_som():
     com_estado(); aba('Praticar')
-    entrar('Frases com gente de verdade'); time.sleep(0.6)
-    toca(r'frases|Cumprimentos|Conversa|Oi'); time.sleep(0.8); foto('20-reais'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), 'toca a voz de gente de verdade')
+    if EN:
+        for rot, nome in (('Histórias', 'historia'), ('Inglês emendado', 'emendado')):
+            entrar(rot); time.sleep(0.6)
+            if nome == 'historia': toca(r'lida|nova|^[A-Z]', rola=1)
+            time.sleep(0.8); foto(f'20-{nome}'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), f'toca a voz em inglês em {rot}')
+    else:
+        entrar('Gente de verdade'); time.sleep(0.6)
+        toca(r'frases|Cumprimentos|Conversa|Oi'); time.sleep(0.8); foto('20-reais'); a = som()[1]; toca(r'^Ouvir', pausa=0.2); conta(ouviu(a), 'toca a voz de gente de verdade')
     entrar('Aula no fone'); toca(r'Montar a aula'); t = time.time(); n = acha(r'^Tocar$', 90)
     conta(bool(n), 'monta a aula de 10 minutos no fone', f'{time.time() - t:.1f} s')
     a = som()[1]; onde = toca(r'^Tocar$'); conta(ouviu(a, 6), 'a aula toca'); foto('21-fone')
@@ -477,6 +488,7 @@ def parte_som():
     if onde:
         bate(onde, 1.5); conta(not tocando(), 'pausar para o som')
     entrar('Rádio da Gota'); time.sleep(0.6); foto('23-radio-lista'); toca(r'^1\. ', rola=1); time.sleep(1); a = som()[1]; toca(r'^Tocar$'); conta(ouviu(a, 6), 'a rádio toca'); foto('24-radio')
+    entrar('Rádio da Gota'); time.sleep(0.6); toca(r'^(Row, Row|Чи.?жик|Кали.?нка)', rola=5); time.sleep(1); a = som()[1]; toca(r'^Tocar$'); conta(ouviu(a, 6), 'a música toca'); time.sleep(4); foto('24-musica')
     # câmera com o reconhecedor de verdade
     entrar('Câmera'); toca(r'^Apontar a câmera$'); t = time.time(); n = acha(r'Reconhecer o que está', 40)
     while n and not n.ligado and time.time() - t < 60: n = acha(r'Reconhecer o que está')
@@ -484,6 +496,7 @@ def parte_som():
     if n:
         t = time.time(); toca(r'Reconhecer o que está'); x = acha(r'Nenhum destes|Não é isso|Tentar de novo', 40)
         conta(bool(x), 'reconhece uma foto dentro do aparelho', f'{time.time() - t:.1f} s: {tudo()[:200]}'); foto('31-camera-achou')
+    if EN: return
     # quanto a Gota demora pra pensar no xadrez
     entrar('Xadrez em russo'); toca(r'Jogar com a Gota'); toca(r'^Pra valer'); t = time.time(); toca(r'^De pretas$', pausa=0.1)
     x = acha(r'^Mova a peça dela$', 60); conta(bool(x), 'a Gota joga xadrez no nível forte', f'{time.time() - t:.1f} s'); foto('40-xadrez')
@@ -505,10 +518,11 @@ def parte_atualiza():
     r = instala(apk); conta('Success' in r, 'instala o novo por cima do antigo', r[-300:])
     print('  de', antes, 'para', versao(), flush=True)
     conta(versao() != antes, 'a versão mudou'); print('abriu em', abrir(), 'ms', flush=True)
-    x = acha(r'^Alfabeto', 60); conta(bool(x) and not acha(r'Continuar sem conta'), 'abre direto na trilha, sem pedir pra entrar de novo', tudo()[:200]); foto('72-novo-trilha')
-    # com progresso, o app já mostra algumas palavras da tela em russo
-    toca(r'^(Alfabeto|Алфави.?т)$'); time.sleep(1); foto('73-novo-alfabeto'); conta(bool(acha(r'5 (de|из) 5 ', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
-    aba('Perfil'); time.sleep(1); foto('74-novo-perfil'); x = nos(); conta(bool(busca(x, r'^27$')) and bool(busca(x, r'^3$')), 'as 27 lições e a ofensiva de 3 dias continuam', tudo(x)[:300])
+    x = acha(TRILHA, 60); conta(bool(x) and not acha(r'Continuar sem conta|^Inglês, 100'), 'abre direto na trilha do russo, sem pedir pra entrar de novo nem perguntar a língua', tudo()[:200]); foto('72-novo-trilha')
+    toca(TRILHA); time.sleep(1); foto('73-novo-niveis'); conta(bool(acha(r'^Alfabeto cirílico, 5 de 5 paradas', 6)), 'as 5 paradas do alfabeto continuam feitas', tudo()[:300])
+    toca(r'^Inglês, '); time.sleep(1.5); foto('74-novo-ingles'); toca(r'^Nada, vou do zero', 8); conta(bool(acha(r'^Idiomas e níveis\. Você está no inglês', 10)), 'a bandeira leva pro inglês', tudo()[:200]); foto('75-novo-trilha-ingles')
+    toca(r'^Idiomas e níveis'); toca(r'^Russo, '); conta(bool(acha(TRILHA, 10)), 'e volta pro russo com o progresso', tudo()[:200]); volta()
+    aba('Perfil'); time.sleep(1); foto('76-novo-perfil'); x = nos(); conta(bool(busca(x, r'^27$')) and bool(busca(x, r'^3$')), 'as 27 lições e a ofensiva de 3 dias continuam', tudo(x)[:300])
 
 
 # ------------------------------------------------------------------ começo, igual em todas as partes
@@ -537,7 +551,14 @@ if not conta(bool(acha(r'Continuar sem conta', 60)), 'abre na tela de entrar'):
 foto('01-entrar')
 if parte == 'fala': servidor()
 toca(r'Continuar sem conta')
-conta(bool(acha(r'Transiberiana|^Alfabeto cirílico', 20)), 'entra sem conta e mostra a trilha'); foto('02-trilha')
+if parte == 'atualiza':
+    conta(bool(acha(r'Transiberiana|^Alfabeto cirílico', 20)), 'o app antigo entra sem conta e mostra a trilha')
+else:
+    conta(bool(acha(r'^Russo, 102 paradas', 20)) and bool(acha(r'^Inglês, 100 paradas')), 'pergunta qual língua'); foto('02-lingua'); toca(r'^Inglês, ' if EN else r'^Russo, ')
+    if EN:
+        conta(bool(acha(r'^O básico da escola', 10)), 'pergunta quanto a pessoa já sabe'); foto('02-quanto'); toca(r'^Nada, vou do zero')
+    conta(bool(acha(TRILHA, 20)), 'entra sem conta e mostra a trilha')
+foto('02-trilha')
 try:
     globals()['parte_' + parte]()
 except Exception as e:

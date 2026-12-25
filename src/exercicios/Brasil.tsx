@@ -79,7 +79,7 @@ export function Particula({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'p
 
 export function Emendado({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'emendado' }>>) {
   const [sel, setSel] = useState<string | null>(null), { vao, respiro } = useMedida();
-  useEffect(() => { const t = setTimeout(() => falar(ex.dito), 300); return () => clearTimeout(t); }, [ex]);
+  useEffect(() => { const t = setTimeout(() => falar(ex.dito, { quem: 'E' }), 300); return () => clearTimeout(t); }, [ex]);
   useEffect(() => {
     onPronto(sel === null ? null : () => ({ v: sel === ex.inteiro ? 'certo' : 'errado', certa: ex.inteiro, esconderCerta: sel === ex.inteiro, aviso: ex.pt, porque: ex.regra, notas: [{ id: ex.id, nota: sel === ex.inteiro ? 4 : 1 }] }));
   }, [sel]);
@@ -87,7 +87,7 @@ export function Emendado({ ex, travado, onPronto }: PropsEx<Extract<Ex, { t: 'em
     <View>
       <Selo nome="raio">Do jeito que se fala</Selo>
       <Enunciado>O que a pessoa disse?</Enunciado>
-      <Linha style={{ justifyContent: 'center', gap: 16, marginTop: 4, marginBottom: travado ? 14 : respiro + 4 }}><BotaoSom texto={ex.dito} tam={112} /><BotaoSom texto={ex.dito} tam={68} lento /></Linha>
+      <Linha style={{ justifyContent: 'center', gap: 16, marginTop: 4, marginBottom: travado ? 14 : respiro + 4 }}><BotaoSom texto={ex.dito} quem="E" tam={112} /><BotaoSom texto={ex.dito} quem="E" tam={68} lento /></Linha>
       {travado ? <View style={{ alignItems: 'center', gap: 2, marginBottom: 18 }}><Ru texto={ex.dito} tam={24} peso="b" centro cores="nao" /><T style={{ color: cor.destaque, fontFamily: fonte.s, textAlign: 'center' }}>{ex.soa}</T></View> : null}
       <View style={{ gap: vao }}>
         {ex.ops.map(o => (

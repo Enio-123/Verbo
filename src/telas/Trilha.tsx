@@ -11,7 +11,7 @@ import { partesFeitas, PASSA } from '../motor/notas';
 import { glosarCasos } from '../motor/porque';
 import { chaveProva, provaAberta } from '../motor/prova';
 import { ineditasLivres, licaoFeita, META_REGRA, regraDe, unidadeAtual, unidadeFeita } from '../motor/progresso';
-import { comAcento, embaralhar } from '../motor/texto';
+import { comAcento, embaralhar, semAcento } from '../motor/texto';
 import { Pontos } from '../exercicios/Metodo';
 import { useNav } from '../nav';
 import { useEstado, type Estado } from '../store';
@@ -177,13 +177,15 @@ const Trecho = React.memo(function Trecho({ u, i, estados, vez, largura, alto, a
     { n: cena[3], x: livre(largura - 44), y: fim + 10, t: 62 },
   ].filter(v => !perto(v.y) || livre(v.x) > largura / 2).filter(v => v.y < alto - 18);
   const carro = vez >= 0 && vez < total - 1 ? (ps[vez].y + ps[vez + 1].y) / 2 + 6 : 0;
+  // na primeira lição a Gota fica debaixo da placa: quanto mais linhas a placa tem, mais ela desce
+  const desce = vez === 0 ? Math.max(0, 37 + 19 * (semAcento(p.nome).length > 13 ? 2 : 1) + (p.km === undefined ? 0 : 15) - (ps[0].y - 62)) : 0;
   return (
     <View style={{ height: alto, width: largura, alignSelf: 'center' }}>
       <Caminho ps={ps} largura={largura} alto={alto} feito={ate} />
       {vista.map((v, k) => <React.Fragment key={k}>{SEM_CHAO.has(v.n) ? null : <Chao x={v.x} y={v.y + v.t * 0.45} l={v.t * 1.36} />}<Simbolo nome={v.n} tam={v.t} style={{ position: 'absolute', left: v.x - v.t / 2, top: v.y - v.t / 2 }} /></React.Fragment>)}
       <Pressable accessibilityRole="button" accessibilityLabel={`${viagem().lugar} ${comAcento(p.nome)}. Ouvir`} hitSlop={10} onPress={() => falar(p.nome)} style={{ position: 'absolute', top: 18, maxWidth: largura / 2 - 62, ...(lado > 0 ? { left: 14 } : { right: 14 }) }}><Placa nome={p.nome} km={p.km} /></Pressable>
       {chegou && p.fato ? <T v="mini" style={{ position: 'absolute', top: meio - 66, width: largura / 2 - 66, ...(lado > 0 ? { left: 16 } : { right: 16, textAlign: 'right' }) }}>{comAcento(p.fato)}</T> : null}
-      {vez >= 0 ? <><Chao x={livre(68)} y={ps[vez].y + 52} l={132} /><View pointerEvents="none" style={{ position: 'absolute', left: livre(68) - 60, top: ps[vez].y - 62 }}><Gota tam={120} /></View></> : null}
+      {vez >= 0 ? <><Chao x={livre(68)} y={ps[vez].y + 52 + desce} l={132} /><View pointerEvents="none" style={{ position: 'absolute', left: livre(68) - 60, top: ps[vez].y - 62 + desce }}><Gota tam={120} /></View></> : null}
       {ps.map((q, n) => <Pedra key={n} p={q} n={n} total={total} u={u} abrir={abrir} estado={estados[n] === 'f' ? 'feita' : estados[n] === 'v' ? 'vez' : estados[n] === 'l' ? 'livre' : 'fechada'} />)}
       {carro ? <Simbolo nome={viagem().veiculo} tam={54} style={{ position: 'absolute', left: caminho(ps, largura, alto)(carro) - 27 - lado * 5, top: carro - 27 }} /> : null}
       {vez >= 0 ? <Chamado x={ps[vez].x} y={ps[vez].y - 98} tocar={() => abrir(u, vez)} /> : null}

@@ -18,6 +18,7 @@ import { Ru } from '../ui/Ru';
 import { T } from '../ui/Texto';
 import { Pressable } from '../ui/Toque';
 import { Tocador } from '../ui/Tocador';
+import { frases } from '../motor/texto';
 import { falar } from '../voz';
 
 export function TelaFone() {
@@ -62,7 +63,7 @@ export function TelaFone() {
         <T style={{ color: cor.mudo, marginBottom: 14 }}>Toque nas que você não lembrou a tempo. Elas voltam antes na revisão.</T>
         <View style={{ gap: 8 }}>
           {aula.itens.map((x, i) => { const e = esqueci.has(i), trocar = () => { Haptics.selectionAsync().catch(() => {}); setEsqueci(s => { const n = new Set(s); if (e) n.delete(i); else n.add(i); return n; }); }; return (
-            <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: !e }} accessibilityLabel={`${x.pt}. ${e ? 'Não lembrei' : 'Lembrei'}`} onPress={trocar} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, borderWidth: 1, borderColor: e ? cor.errado : cor.linha, backgroundColor: e ? cor.erradoFundo : cor.cartao }}>
+            <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: !e }} accessibilityLabel={frases(x.pt, e ? 'Não lembrei' : 'Lembrei')} onPress={trocar} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: raio.m, borderWidth: 1, borderColor: e ? cor.errado : cor.linha, backgroundColor: e ? cor.erradoFundo : cor.cartao }}>
               <View style={{ flex: 1 }}><Ru texto={x.ru} tam={18} aoTocar={trocar} cores="nao" /><T tela={false} v="mini">{x.pt}</T></View>
               {e ? <X size={20} color={cor.errado} /> : <Check size={20} color={cor.certo} />}
             </Pressable>

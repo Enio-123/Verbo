@@ -1,5 +1,9 @@
 [
   { "parte": "licoes", "api": 36 },
+  { "parte": "licoes", "lingua": "en", "api": 36 },
   { "parte": "telas", "api": 36 },
-  { "parte": "som", "api": 36 }
+  { "parte": "telas", "lingua": "en", "api": 36 },
+  { "parte": "som", "api": 36 },
+  { "parte": "som", "lingua": "en", "api": 36 },
+  { "parte": "fala", "lingua": "en", "api": 36 }
 ]

@@ -94,7 +94,7 @@ function Teste({ ponto, sair, entrar }: { ponto: Ponto; sair: () => void; entrar
       <Quadro titulo="Teste rápido" sair={sair} fechar chaveTopo="fim" rodape={<View style={{ gap: 10 }}>{k ? <Botao tipo="secundario" titulo="Prefiro começar do zero" onPress={() => entrar(0)} /> : null}<Botao titulo={k ? 'Começar daqui' : 'Começar'} onPress={() => entrar(k)} /></View>}>
         <View style={{ alignItems: 'center', gap: 12, paddingTop: 26 }}>
           <Gota tam={150} humor="feliz" />
-          <T v="titulo" style={{ textAlign: 'center' }}>{k ? `Você começa na parada ${k + 1}` : 'Vamos do começo'}</T>
+          <T v="titulo" style={{ textAlign: 'center' }}>{k ? `Você começa na parada\u00a0${k + 1}` : 'Vamos do começo'}</T>
           <View style={{ ...peca(), alignSelf: 'stretch', padding: 18, gap: 4 }}>
             <T style={{ fontFamily: fonte.b, fontSize: 19, lineHeight: 25 }}>{u.titulo}</T>
             <T style={{ color: cor.mudo }}>{`Nível ${u.nivel}, de ${curso.length} paradas até o avançado`}</T>

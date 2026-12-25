@@ -73,3 +73,5 @@ export function embaralhar<T>(a: T[]): T[] {
   return b;
 }
 export const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Junta título e detalhe pro leitor de tela, sem dobrar o ponto de quem já termina em pontuação. */
+export const frases = (a: string, b?: string) => b ? `${a}${/[.!?…]$/.test(a) ? '' : '.'} ${b}` : a;

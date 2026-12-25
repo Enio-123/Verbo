@@ -226,7 +226,7 @@ function perguntaDe(e: Estado, c: Coisa, daCor?: Cor): Treino | null {
   if (ingles()) {
     if (daCor) {
       const k = COR_EN[daCor]!, certa = `${k} ${c.ru}`;
-      return { titulo: 'Agora a cor. Qual está na ordem certa?', ops: [...(c.ru.length % 2 ? [certa, `${c.ru} ${k}`] : [`${c.ru} ${k}`, certa]), ...(c.plural ? [`${k}s ${c.ru}`] : [])], certa, frase: certa, dizer: [k, c.ru], isso: 'Isso! A cor vem antes da coisa.', porque: o => (o.startsWith(`${k}s `) ? `Em inglês a cor nunca vai pro plural: «${certa}».` : `Em inglês a cor vem antes da coisa: «${certa}».`) };
+      return { titulo: 'Agora a cor. Qual está na ordem certa?', ops: [...(c.ru.length % 2 ? [certa, `${c.ru} ${k}`] : [`${c.ru} ${k}`, certa]), ...(c.plural ? [`${k}s ${c.ru}`] : [])], certa, frase: certa, dizer: [certa], isso: 'Isso! A cor vem antes da coisa.', porque: o => (o.startsWith(`${k}s `) ? `Em inglês a cor nunca vai pro plural: «${certa}».` : `Em inglês a cor vem antes da coisa: «${certa}».`) };
     }
     const conta = c.art === 'a' || c.art === 'an';
     if (!aberta(e, conta ? 'e-a1u5' : 'e-a1u11')) return null;

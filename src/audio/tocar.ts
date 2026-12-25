@@ -2,8 +2,8 @@
 import { Asset } from 'expo-asset';
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
-import { ARQUIVOS_VOZES, TAMANHO_VOZES, VERSAO_VOZES } from '../dados/vozes';
 import type { Clipe } from './indice';
+import { ARQUIVOS, NOMES, TAMANHO } from './pacotes';
 
 type Punho = ReturnType<File['open']>;
 const abertos: (Promise<Punho> | undefined)[] = [];
@@ -11,24 +11,24 @@ const pasta = () => { const d = new Directory(Paths.document, 'vozes'); if (!d.e
 const cortes = () => { const d = new Directory(Paths.cache, 'falas'); if (!d.exists) d.create({ intermediates: true, idempotent: true }); return d; };
 
 async function abrir(i: number): Promise<Punho> {
-  const destino = new File(pasta(), `${VERSAO_VOZES}-${i}.bin`);
-  if (!destino.exists || destino.size !== TAMANHO_VOZES[i]) {
+  const destino = new File(pasta(), `${NOMES[i]}.bin`);
+  if (!destino.exists || destino.size !== TAMANHO[i]) {
     if (destino.exists) destino.delete();
     // apaga pacotes de versões antigas do app
-    for (const x of pasta().list()) if (x instanceof File && !x.name.startsWith(VERSAO_VOZES)) x.delete();
-    const a = Asset.fromModule(ARQUIVOS_VOZES[i]);
+    for (const x of pasta().list()) if (x instanceof File && !NOMES.includes(x.name.replace(/\.bin$/, ''))) x.delete();
+    const a = Asset.fromModule(ARQUIVOS[i]);
     await a.downloadAsync();
     const origem = new File(a.localUri ?? a.uri);
     await origem.move(destino);
   }
-  return new File(pasta(), `${VERSAO_VOZES}-${i}.bin`).open(FileMode.ReadOnly);
+  return new File(pasta(), `${NOMES[i]}.bin`).open(FileMode.ReadOnly);
 }
 /** Deixa os pacotes prontos logo que o app abre, para a primeira fala não esperar. */
-export function prepararVozes() { ARQUIVOS_VOZES.forEach((_, i) => { abertos[i] ??= abrir(i).catch(e => { abertos[i] = undefined; throw e; }); abertos[i]!.catch(() => {}); }); }
+export function prepararVozes() { ARQUIVOS.forEach((_, i) => { abertos[i] ??= abrir(i).catch(e => { abertos[i] = undefined; throw e; }); abertos[i]!.catch(() => {}); }); }
 
 /** Corta a fala do pacote e devolve o endereço de um arquivo que qualquer tocador abre. */
 export async function arquivoDe(c: Clipe): Promise<string> {
-  const f = new File(cortes(), `${VERSAO_VOZES}-${c.id}.opus`);
+  const f = new File(cortes(), `${NOMES[c.arq]}-${c.id}.opus`);
   if (f.exists && f.size === c.tam) return f.uri;
   prepararVozes();
   const p = await abertos[c.arq]!;

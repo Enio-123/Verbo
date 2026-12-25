@@ -22,11 +22,16 @@ import { Cartao } from '../exercicios/comum';
 
 type Lado = { ru: string; pt: string; audio: string; vozes: Voz[] };
 type Treino = { id: string; titulo: string; dica: string; iguais?: boolean; pares: [Lado, Lado][]; de?: string };
-const NEURAIS: Voz[] = ['x', 'e', 'b', 'k', 'a'];
-const lado = (ru: string, pt: string): Lado => ({ ru, pt, audio: ru, vozes: clipes(ru).map(c => c.voz).filter(v => NEURAIS.includes(v) || v === 'r' || v === 'm') });
+const vozesDe = (ru: string) => clipes(ru).map(c => c.voz).filter(v => 'xebkarmg'.includes(v));
+/** Os dois lados do par. Gente de verdade só entra se gravou os dois: senão a voz entregaria a resposta. Quando entra, fala metade das vezes. */
+function lados(a: [string, string], b: [string, string]): [Lado, Lado] {
+  const va = vozesDe(a[0]), vb = vozesDe(b[0]), gente = va.filter(v => 'rmg'.includes(v) && vb.includes(v));
+  const l = ([ru, pt]: [string, string], vs: Voz[]): Lado => { const n = vs.filter(v => !'rmg'.includes(v)); return { ru, pt, audio: ru, vozes: [...n, ...gente.flatMap(g => Array<Voz>(Math.max(1, n.length)).fill(g))] }; };
+  return [l(a, va), l(b, vb)];
+}
 function treinos(e: Estado): Treino[] {
-  if (ingles()) return paresDeSom().filter(g => aberta(e, g.desde)).map(g => ({ id: g.id, titulo: g.titulo, dica: `${g.pares[0][0].ru}: ${g.como[0]} ${g.pares[0][1].ru}: ${g.como[1]}`, pares: g.pares.map(([a, b]): [Lado, Lado] => [lado(a.ru, a.pt), lado(b.ru, b.pt)]) }));
-  const r: Treino[] = contrastes.filter(c => aberta(e, c.desde)).map(c => ({ id: c.id, titulo: c.titulo, dica: c.dica, iguais: c.iguais, pares: c.pares.map((p): [Lado, Lado] => [lado(p.a, p.aPt), lado(p.b, p.bPt)]) }));
+  if (ingles()) return paresDeSom().filter(g => aberta(e, g.desde)).map(g => ({ id: g.id, titulo: g.titulo, dica: `${g.pares[0][0].ru}: ${g.como[0]} ${g.pares[0][1].ru}: ${g.como[1]}`, pares: g.pares.map(([a, b]) => lados([a.ru, a.pt], [b.ru, b.pt])) }));
+  const r: Treino[] = contrastes.filter(c => aberta(e, c.desde)).map(c => ({ id: c.id, titulo: c.titulo, dica: c.dica, iguais: c.iguais, pares: c.pares.map(p => lados([p.a, p.aPt], [p.b, p.bPt])) }));
   if (aberta(e, 'alf2')) {
     const real = (l: string, h: string): Lado => ({ ru: l, pt: '', audio: `par ${h}`, vozes: ['r'] });
     r.push({ id: 'gente', titulo: 'Duro ou mole, com gente de verdade', dica: 'Antes de Я, Ё, Ю, Е e И a consoante amolece, como no "nh" e no "lh". Sozinha, a vogal ganha um "i" curto na frente.', pares: paresReais.map(p => [real(p.a, p.ha), real(p.b, p.hb)]), de: PESSOAS.ana });

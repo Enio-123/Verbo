@@ -427,7 +427,7 @@ Toque nas que você não lembrou a tempo. Elas voltam antes na revisão. | На�
 Ponha o fone e toque no botão de tocar | Наде'нь нау'шники и нажми' на кно'пку
 Sua vez | Твоя' о'чередь
 
-Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em âmbar. | В ка'ждой два-три но'вых сло'ва, они' попаду'т в повторе'ние. Всё незнако'мое отме'чено жёлтым.
+Cada uma traz duas ou três palavras novas, que entram na sua revisão. Tudo que você ainda não viu vem marcado em laranja. | В ка'ждой два-три но'вых сло'ва, они' попаду'т в повторе'ние. Всё незнако'мое отме'чено ора'нжевым.
 Mais uma palavra que a trilha ainda não mostrou | Ещё одно' но'вое сло'во
 Mais # palavras que a trilha ainda não mostrou | Ещё # [но'вое сло'во|но'вых сло'ва|но'вых слов]
 Guardar essa também | Сохрани'ть и его'
@@ -880,6 +880,34 @@ Manchetes | Заголо'вки | c1u13
 Emoções finas | Отте'нки чувств | c1u14
 Prefixos figurados | Приста'вки в перено'сном смы'сле | c1u15
 Gírias atuais | Совреме'нный сленг | c1u16
+@, parada # | @, ста'нция #
+Alfabeto, parada # | Алфави'т, ста'нция #
+Em voz alta ou escrevendo | Вслух и'ли пи'сьменно
+Sugestão de hoje | Попро'буй сего'дня
+Pra consertar | Ну'жно испра'вить
+Consertar | Испра'вить
+Histórias | Исто'рии
+Ouvir e falar | Слу'шать и говори'ть
+Jogar e provar | Игра'ть и проверя'ть себя'
+Vocês dois e seu nível | Вы вдвоём и твой у'ровень
+Palavra nova | Но'вое сло'во
+Ainda não tem nada pra revisar. As palavras da primeira lição já aparecem aqui amanhã. | Повторя'ть пока' не'чего. Слова' из пе'рвого уро'ка поя'вятся здесь за'втра.
+Fundo do app | Фон приложе'ния
+Igual ao celular | Как в телефо'не
+Claro | Све'тлый
+Escuro | Тёмный
+Russo | Ру'сский
+Inglês | Англи'йский
+# paradas de # | # из # [ста'нции|ста'нций]
+# paradas | # [ста'нция|ста'нции|ста'нций]
+# de # km da Transiberiana | # из # км Трансси'ба
+# km de Transiberiana pela frente | Впереди' # км Трансси'ба
+Alfabeto cirílico | Кири'ллица
+Nível @, iniciante | У'ровень @, нача'льный
+Nível @, básico | У'ровень @, ба'зовый
+Nível @, intermediário | У'ровень @, сре'дний
+Nível @, avançado | У'ровень @, продви'нутый
+Nível @, fluente | У'ровень @, свобо'дный
 `;
 
 export type LinhaTela = { pt: string; ru: string; quando: string };

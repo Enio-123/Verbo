@@ -130,7 +130,7 @@ export function TelaProva({ nivel }: { nivel: string }) {
       ) : (
         <View style={{ gap: 6, marginBottom: 20 }}>
           <T v="titulo">{ingles() ? frase(of.nome) : `${of.sigla}, ${of.nome}`}</T>
-          <T style={{ color: cor.mudo }}>As mesmas cinco partes da prova oficial, em tamanho menor. Você faz uma de cada vez e a correção aparece quando entrega. Passa com {PASSA}% em cada uma, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</T>
+          <T style={{ color: cor.mudo }}>{ingles() ? 'O que as provas de Cambridge medem, em cinco partes menores.' : 'As mesmas cinco partes da prova oficial, em tamanho menor.'} Você faz uma de cada vez e a correção aparece quando entrega. Passa com {PASSA}% em cada uma, e uma só pode ficar entre {TOLERA}% e {PASSA}%.</T>
         </View>
       )}
       <View style={{ ...peca(), overflow: 'hidden', marginBottom: 14 }}>
@@ -279,7 +279,7 @@ function Escuta({ nivel, sair, acabar }: PropsParte) {
       <View style={{ ...caixa(), flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28 }}>
         <Som rot="Ouvir o áudio da prova" tam={64} disabled={tocando || !resta} tocando={tocando} onPress={tocar} />
         <View style={{ flex: 1, gap: 8 }}>
-          {tocando ? <><T style={{ fontFamily: fonte.s }}>Ouvindo</T><View style={{ height: 10, flexDirection: 'row' }}><Barra valor={(linha + 1) / t.linhas.length} /></View></> : <T>{!vezes ? `Leia as perguntas antes. O áudio toca ${max === 1 ? 'uma vez só' : 'duas vezes'}, como na prova oficial.` : resta ? 'Dá pra ouvir mais uma vez.' : 'O áudio acabou. Responda com o que você lembra.'}</T>}
+          {tocando ? <><T style={{ fontFamily: fonte.s }}>Ouvindo</T><View style={{ height: 10, flexDirection: 'row' }}><Barra valor={(linha + 1) / t.linhas.length} /></View></> : <T>{!vezes ? `Leia as perguntas antes. O áudio toca ${max === 1 ? 'uma vez só' : 'duas vezes'}, como ${ingles() ? 'nas provas de Cambridge' : 'na prova oficial'}.` : resta ? 'Dá pra ouvir mais uma vez.' : 'O áudio acabou. Responda com o que você lembra.'}</T>}
         </View>
       </View>
       <Perguntas t={t} r={r} por={(q, o) => setR(x => ({ ...x, [q]: o }))} />
