@@ -1,7 +1,7 @@
 """Usa o Verbo num Android virtual e conta o que funcionou.
 
 Uso: roda.py app.apk parte [antes.apk]   (com um Android virtual já ligado; precisa ser imagem google_apis, por causa do adb root)
-Partes: licoes, telas, fala, som, macaco, atualiza. Cada uma roda sozinha, no seu próprio Android. Só a fala tem internet.
+Partes: licoes, telas, folhas, fala, som, macaco, atualiza. Cada uma roda sozinha, no seu próprio Android. Só a fala tem internet.
 LINGUA=en testa o inglês; sem isso, o russo.
 atualiza instala antes.apk, põe progresso nele e instala o app.apk por cima: os dois precisam da mesma chave.
 As imagens das telas vão para telas/ e, pequenas, para o registro (linhas "IMG nome parte dados"). Cada linha do
@@ -394,6 +394,44 @@ def parte_rede():
     toca(r'^Erro na tela$'); time.sleep(1.2); conta(bool(acha(r'^Esta tela travou$', 8)) and not caiu('erro na tela'), 'Erro na tela: o app mostra o aviso', tudo()[:200]); foto('50-rede-tela')
     toca(r'^Voltar pra trilha$'); conta(bool(acha(r'^Começar$', 10)), 'Erro na tela: volta pra trilha')
     conta('erro de teste num toque' in adb('logcat', '-d', '-v', 'brief', t=60), 'o motivo fica no registro do aparelho'); adb('logcat', '-b', 'all', '-c')
+
+
+
+def parou(onde):
+    """A tela não responde mais ao toque: mostra o que cada linha de execução do app está fazendo."""
+    pid = sh(f'pidof {APP}').strip()
+    print(f'--- parou em {onde}. Gasto por linha de execução:'); print('\n'.join('  ' + l[:150] for l in sh(f'top -H -b -n 1 -p {pid} -o PID,TID,S,%CPU,CMDLINE,CMD | head -22').splitlines()))
+    raiz(); pilhas = sh(f'debuggerd -b {pid}', t=90)
+    for bloco in re.split(r'\n(?="[^"\n]*" sysTid=)', pilhas):
+        if re.match(r'"(mqt_|com\.enio|main|hermes|[^"]*[Nn]ative)', bloco): print('\n'.join('  ' + l[:210] for l in bloco.splitlines()[:26]), flush=True)
+    for l in [l for l in adb('logcat', '-d', '-v', 'time', t=60).splitlines() if re.search(r'ReactNative|com\.enio|WindowManager|Dialog|AndroidRuntime', l)][-40:]: print('  |', l[:230], flush=True)
+
+
+def parte_folhas():
+    """Abre e fecha muitas vezes as folhas que sobem de baixo. Uma em cada tantas pode abrir cortada ou não responder, e uma vez só não mostra isso."""
+    com_estado(**{'verbo.provoca': 1}); cortadas = 0; total = 0
+    def folha(abre, sinal, fecham, vezes):
+        nonlocal cortadas, total
+        for k in range(vezes):
+            total += 1; toca(abre, pausa=0.3); n = acha(sinal, 10)
+            if not n:
+                foto(f'60-nao-abriu-{total}'); parou(f'{abre}, vez {k + 1}'); return conta(False, f'a folha abre todas as vezes ({abre})', f'vez {k + 1}: {tudo()[:200]}')
+            veu = acha(r'^Fechar$')
+            if veu and veu.caixa[3] - veu.caixa[1] < ALT * 0.99:
+                cortadas += 1; foto(f'61-cortada-{total}'); print(f'  folha cortada na vez {k + 1}: {veu.caixa} de {ALT}', flush=True)
+            como = fecham[k % len(fecham)]
+            if como == 'voltar': volta()
+            elif como == 'fora': sh(f'input tap {LARG // 2} {int(ALT * .08)}'); time.sleep(0.6)
+            else: toca(como, pausa=0.3)
+            fim = time.time() + 10
+            while acha(sinal) and time.time() < fim: time.sleep(0.5)
+            if acha(sinal):
+                foto(f'62-nao-fechou-{total}'); parou(f'{abre}, vez {k + 1}, fechando com {como}'); return conta(False, f'a folha fecha todas as vezes ({abre})', f'vez {k + 1}, com {como}')
+        return conta(True, f'a folha abre e fecha {vezes} vezes ({abre})')
+    folha(r'^Idiomas e níveis\.', r'^A2.*paradas$|^Básico.*paradas$|, \d+ de \d+ paradas$', ['voltar', 'fora'], 24)
+    folha(r'^Erro no toque$', r'^Deu um erro aqui$', [r'^Continuar$', 'voltar', 'fora'], 24)
+    folha(r'^Regra da unidade', r'^Fechar$', ['voltar', 'fora'], 12)
+    conta(cortadas == 0, 'nenhuma folha abre cortada', f'{cortadas} de {total}')
 
 
 def explora(nome, seg, r):
