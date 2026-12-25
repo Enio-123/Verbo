@@ -1,16 +1,11 @@
-# Grava as vozes do app em várias máquinas ao mesmo tempo. A entrada e a saída ficam num rascunho de versão, que só quem cuida do repositório vê.
+# Grava em várias máquinas ao mesmo tempo as falas em inglês que faltam (ferramentas/vozes-en/resto.json.gz). O som volta pelo registro, em linhas "VOZ".
 name: Vozes
 
 on:
   workflow_dispatch:
-    inputs:
-      rascunho:
-        description: Número do rascunho com o arquivo entrada.tar.gz
-        required: true
-        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   gravar:
@@ -21,10 +16,11 @@ jobs:
       matrix:
         parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     env:
-      GH_TOKEN: ${{ github.token }}
-      RASCUNHO: ${{ inputs.rascunho }}
       PARTE: ${{ matrix.parte }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ferramentas
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -32,22 +28,25 @@ jobs:
         run: |
           set -e
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-          sudo mkdir -p /home/user && sudo chown "$USER" /home/user && cd /home/user
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RASCUNHO/assets?per_page=100" --jq '.[] | select(.name=="entrada.tar.gz") | .id')
-          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > entrada.tar.gz
-          tar xzf entrada.tar.gz
-          pip install -q -r requisitos.txt
-          curl -sSfL -o baixados/kokoro/model.onnx https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model.onnx
-          sha256sum -c soma.txt
-          mkdir -p w vozes/en/clips
-          for f in config.json model.bin tokenizer.json vocabulary.txt; do curl -sSfL -o w/$f https://huggingface.co/Systran/faster-whisper-base/resolve/main/$f; done
+          B=/home/user; sudo mkdir -p $B && sudo chown "$USER" $B
+          mkdir -p $B/vozes/en/clips $B/baixados/misaki/lib $B/baixados/spacy $B/baixados/kokoro/voices $B/w
+          cp ferramentas/vozes-en/*.py $B/vozes/en/ && gunzip -c ferramentas/vozes-en/resto.json.gz > $B/vozes/en/resto.json
+          pip install -q -r ferramentas/vozes-en/requisitos.txt
+          cd $B/baixados
+          pip download -q --no-deps --ignore-requires-python misaki==0.9.4 -d misaki && unzip -q misaki/misaki-0.9.4-py3-none-any.whl -d misaki/lib
+          pega() { curl -sSfL --retry 4 -o "$1" "https://huggingface.co/$2"; }
+          pega spacy/m.whl spacy/en_core_web_md/resolve/main/en_core_web_md-any-py3-none-any.whl
+          unzip -q spacy/m.whl -d spacy/w && mv "$(dirname "$(find spacy/w -name config.cfg | head -1)")" spacy/modelo
+          K=onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main
+          pega kokoro/model.onnx $K/onnx/model.onnx; pega kokoro/tokenizer.json $K/tokenizer.json
+          for v in af_heart am_michael af_bella af_sarah am_puck; do pega kokoro/voices/$v.bin $K/voices/$v.bin; done
+          echo '651ea8291843a92276a4a003581a215cb07d15e47dde6fcfb1b768f9a1682054  kokoro/model.onnx' | sha256sum -c
+          for f in config.json model.bin tokenizer.json vocabulary.txt; do pega $B/w/$f Systran/faster-whisper-base/resolve/main/$f; done
       - name: Gravar e escutar
         run: |
-          cd /home/user && for k in 0 1 2 3; do OMP_NUM_THREADS=1 python -P grava.py $((PARTE * 4 + k)) 64 & ps="$ps $!"; done
-          for p in $ps; do wait "$p"; done
-          ls vozes/en/clips/*.opus | wc -l
-      - name: Guardar
+          cd /home/user/vozes/en && for k in 0 1 2 3; do OMP_NUM_THREADS=1 python -P grava.py $((PARTE * 4 + k)) 64 & ps="$ps $!"; done
+          for p in $ps; do wait "$p" || echo "parou $p"; done
+          ls clips/*.opus | wc -l
+      - name: Devolver
         if: always()
-        run: |
-          cd /home/user/vozes/en/clips && tar czf "/home/user/saida_$PARTE.tar.gz" .
-          curl -sSf -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/gzip' --data-binary @"/home/user/saida_$PARTE.tar.gz" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RASCUNHO/assets?name=saida_$PARTE.tar.gz" | head -c 200
+        run: cd /home/user/vozes/en/clips && tar cz . | base64 -w 6000 | sed 's/^/VOZ /'

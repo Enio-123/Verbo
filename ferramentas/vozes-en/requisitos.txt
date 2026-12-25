@@ -1,0 +1,10 @@
+numpy==2.5.3
+onnxruntime==1.29.0
+spacy==3.8.21
+thinc==10.0.0
+num2words==0.5.14
+regex==2026.12.23
+cmudict==1.1.3
+addict==2.4.0
+faster-whisper==1.2.1
+ctranslate2==4.9.5
